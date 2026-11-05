@@ -50,7 +50,7 @@ if (page) {
   graph.push(
     {
       '@type': 'Organization', '@id': orgId, name: 'Kompres', url: abs('/'),
-      logo: abs('/apple-touch-icon.png'), founder: { '@type': 'Person', name: 'João Alberto', url: 'https://joaoa.com.br' },
+      logo: abs('/apple-touch-icon.png'), founder: { '@type': 'Person', name: 'João Alberto', url: 'https://joaoa.com.br', sameAs: ['https://www.linkedin.com/in/joaoa210/'] },
     },
     {
       '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: 'pt-BR', dateModified: page.updated,
