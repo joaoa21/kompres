@@ -10,7 +10,7 @@ export const apoio = {
   /** Nome do recebedor, como aparece no app do banco (até 25 letras, sem acento). */
   name: 'João Alberto',
   /** Cidade do recebedor (até 15 letras, sem acento). */
-  city: '',
+  city: 'Recife',
   /** Valores prontos, em reais; o do meio fica em destaque. */
   amounts: [2, 5, 10, 20],
   highlighted: 10,
