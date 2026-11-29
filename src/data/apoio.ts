@@ -6,9 +6,9 @@
  */
 export const apoio = {
   /** Chave Pix (de preferência aleatória). */
-  pixKey: '',
+  pixKey: 'f85f2d42-d030-403e-8c66-b0cc00873222',
   /** Nome do recebedor, como aparece no app do banco (até 25 letras, sem acento). */
-  name: '',
+  name: 'João Alberto',
   /** Cidade do recebedor (até 15 letras, sem acento). */
   city: '',
   /** Valores prontos, em reais; o do meio fica em destaque. */
