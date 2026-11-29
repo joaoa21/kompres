@@ -123,6 +123,25 @@
     const bytes = await doc.save({ useObjectStreams: true });
     return [{ name: `${safeBase(item.name)}-girado-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
   }
+  // Espelha as páginas sem rasterizar: o conteúdo original fica entre um "q <matriz> cm" e um "Q".
+  // O eixo é o que a pessoa vê: numa página com /Rotate 90 ou 270, horizontal e vertical se invertem.
+  // Links e campos de formulário (anotações) não são espelhados.
+  async function mirror(item, indices, axis) {
+    const doc = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
+    const pages = doc.getPages();
+    for (const index of indices) {
+      const page = pages[index];
+      const box = page.getMediaBox();
+      const turned = page.getRotation().angle % 180 !== 0;
+      const horizontal = (axis === 'horizontal') !== turned;
+      const matrix = horizontal ? [-1, 0, 0, 1, 2 * box.x + box.width, 0] : [1, 0, 0, -1, 0, 2 * box.y + box.height];
+      const start = doc.context.register(doc.context.contentStream([PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(...matrix)]));
+      const end = doc.context.register(doc.context.contentStream([PDFLib.popGraphicsState()]));
+      if (!page.node.wrapContentStreams(start, end)) throw new Error('Não foi possível espelhar este PDF.');
+    }
+    const bytes = await doc.save({ useObjectStreams: true });
+    return [{ name: `${safeBase(item.name)}-espelhado-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
+  }
   async function removePages(item, indices) {
     const source = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
     const remove = new Set(indices);
@@ -438,5 +457,5 @@
     return joinPages(pages, !!options.separatePages);
   }
 
-  scope.KompresPDF = { parsePages, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, crop, layoutText, joinPages, extractText };
+  scope.KompresPDF = { parsePages, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, crop, layoutText, joinPages, extractText, mirror };
 })(window);

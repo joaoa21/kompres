@@ -15,7 +15,7 @@ const limits = [[0, 'Sem limite'], [500_000, '500 KB'], [1_000_000, '1 MB'], [2_
 const usesPageRange = (['extract', 'export', 'remove', 'rotate', 'watermark', 'number', 'crop', 'text'] as PdfMode[]).includes(mode);
 // Mesmos textos que o pdf.js aplica ao trocar de modo.
 const titles: Record<PdfMode, string> = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto' };
-const descriptions: Record<PdfMode, string> = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Escolha o ângulo e, se quiser, só algumas páginas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
+const descriptions: Record<PdfMode, string> = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
 ---
 
 <section data-ah-label="Área da ferramenta" class="tool-section page2">
@@ -80,8 +80,8 @@ const descriptions: Record<PdfMode, string> = { merge: 'Adicione os PDFs e organ
     )}
     {mode === 'rotate' && (
       <div class="control-group hidden" data-for="rotate">
-        <label for="rotateAngle">Ângulo</label>
-        <select id="rotateAngle"><option value="90">90° no sentido horário</option><option value="270">90° no sentido anti-horário</option><option value="180">180° (de cabeça para baixo)</option></select>
+        <label for="rotateAngle">Girar ou espelhar</label>
+        <select id="rotateAngle"><option value="90">Girar 90° no sentido horário</option><option value="270">Girar 90° no sentido anti-horário</option><option value="180">Girar 180° (de cabeça para baixo)</option><option value="flip-h">Espelhar na horizontal</option><option value="flip-v">Espelhar na vertical</option></select>
       </div>
     )}
 

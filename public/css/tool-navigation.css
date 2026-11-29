@@ -63,3 +63,27 @@ html.light .tools-nav a.active strong { color: #3d7000; }
 }
 
 @media (prefers-reduced-motion: reduce) { .tools-nav, .tools-filter { animation: none; } .tools-nav a, .tools-nav-icon { transition: none; } }
+
+/* "Próximo passo" (RelatedTools.astro): três ferramentas sugeridas abaixo da ferramenta. */
+.related { margin-top: clamp(64px, 7vw, 96px); max-width: 1000px; }
+.related h2 { font-family: var(--font-head); font-size: clamp(1.1rem, 2vw, 1.35rem); margin-bottom: 16px; }
+.related-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.related-list a {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 14px 16px 14px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted); text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.related-list a:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+.related-list a:hover .tools-nav-icon { color: var(--text); }
+.related-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.related-text { display: flex; flex-direction: column; min-width: 0; }
+.related-text strong { font-family: var(--font-head); font-size: .9rem; font-weight: 600; line-height: 1.25; color: var(--text); }
+.related-text small { font-size: .78rem; line-height: 1.4; color: var(--muted); margin-top: 3px; }
+.related + .guide { margin-top: clamp(64px, 7vw, 96px); }
+@media (max-width: 768px) {
+  .related-list { grid-template-columns: 1fr; gap: 8px; }
+  .related-list a { padding: 12px 14px 12px 10px; }
+  .related-list a:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .related-list a { transition: none; } }

@@ -1,0 +1,29 @@
+---
+/** "Próximo passo": três ferramentas sugeridas logo abaixo da ferramenta da página. */
+import { pages } from '../data/pages';
+import { relatedFor } from '../data/related';
+import { toolGroups, icons } from '../data/tools';
+
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const navItems = [...toolGroups.image, ...toolGroups.pdf];
+const items = relatedFor(path).map(({ key, text }) => {
+  const nav = navItems.find((item) => item.key === key);
+  return { href: pages[key].path, label: nav?.label ?? pages[key].name, icon: nav?.icon ?? icons.convert, text };
+});
+---
+{items.length > 0 && (
+  <section class="related page" aria-labelledby="related-title" data-ah-label="Próximo passo">
+    <h2 id="related-title">Próximo passo</h2>
+    <div class="related-list">
+      {items.map(({ href, label, icon, text }) => (
+        <a href={href} data-ah-label={`Próximo passo: ${label}`}>
+          <span class="tools-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={icon} /></span>
+          <span class="related-text">
+            <strong>{label}</strong>
+            <small>{text}</small>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

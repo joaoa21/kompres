@@ -50,7 +50,7 @@ if (page) {
   graph.push(
     {
       '@type': 'Organization', '@id': orgId, name: 'Kompres', url: abs('/'),
-      logo: abs('/apple-touch-icon.png'), founder: { '@type': 'Person', name: 'João Alberto', url: 'https://joaoa.com.br' },
+      logo: abs('/apple-touch-icon.png'), founder: { '@type': 'Person', name: 'João Alberto', url: 'https://joaoa.com.br', sameAs: ['https://www.linkedin.com/in/joaoa210/'] },
     },
     {
       '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: 'pt-BR', dateModified: page.updated,
@@ -135,7 +135,7 @@ if (page) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/style.css?v=ux-29">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/tool-navigation.css?v=ux-5">
+  <link rel="stylesheet" href="/css/tool-navigation.css?v=ux-6">
   <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
@@ -186,7 +186,7 @@ if (page) {
   <script is:inline src="/js/theme.js?v=app-2"></script>
   <script is:inline src="/js/input.js?v=ux-1"></script>
   <script is:inline src="/js/png-client.js?v=ux-1"></script>
-  <script is:inline src="/js/downloads.js?v=4"></script>
+  <script is:inline src="/js/downloads.js?v=meta-1"></script>
   <slot name="scripts" />
   <script is:inline src="/js/privacy.js?v=3"></script>
   <script is:inline src="/js/selects.js?v=app-1"></script>
