@@ -89,13 +89,6 @@ html.light .editor-tool { --ed-accent: #3d7000; }
 .editor-tool .control-group .ed-check { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
 .ed-check input { width: 18px; height: 18px; accent-color: var(--ed-accent); }
 
-.ed-swatches { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-.ed-swatch {
-  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-hover);
-  background: var(--swatch); cursor: pointer;
-}
-.ed-swatch[aria-pressed="true"] { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
-
 /* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
 .ed-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .editor-tool #edBgPick { width: 100%; min-height: 44px; }
@@ -212,12 +205,42 @@ html.light .editor-tool { --ed-accent: #3d7000; }
 .ed-text.selected { border: 2px solid var(--ed-accent); }
 .editor-tool .ed-text:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+/* Alças do texto selecionado: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
+.ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
+.ed-text.selected .ed-text-grip { display: flex; }
+.ed-text-grip::after {
+  content: ''; width: 12px; height: 12px; border-radius: 3px;
+  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
+.ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
+.ed-text-rotate::after { border-radius: 50%; }
+.ed-text.selected::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+
+/* ── Filtros prontos: miniaturas da própria imagem ── */
+.ed-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: .5rem; }
+.ed-filter {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; padding: .3rem .3rem .4rem;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted);
+  font: 500 .68rem/1.15 var(--font-text); text-align: center; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 7px; background: var(--surface2); }
+.ed-filter:hover { color: var(--text); border-color: var(--border-hover); }
+.ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-warn { padding: .6rem .8rem; border: 1px solid var(--border-hover); border-radius: 8px; color: var(--text); }
+
 /* ── Computador: trilho em coluna ao lado do painel ── */
 @media (min-width: 901px) {
   .editor-tool .tool-workspace { grid-template-columns: clamp(360px, 30vw, 440px) minmax(0, 1fr); }
   .editor-tool .tool-side .ed-controls { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; }
-  .ed-rail { flex-direction: column; overflow: visible; padding: .35rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-  .ed-tool { min-width: 0; width: 100%; }
+  /* Com dez ferramentas o trilho pode passar da altura da janela: ele rola por dentro e fica preso no topo. */
+  .ed-rail {
+    flex-direction: column; overflow: hidden auto; scrollbar-width: thin; position: sticky; top: 0; max-height: calc(100vh - 2rem - 2px);
+    padding: .35rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  }
+  .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
+  .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
 }
 
 /* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
@@ -232,7 +255,6 @@ html.light .editor-tool { --ed-accent: #3d7000; }
   .editor-tool:not(.has-image) .ed-action-bar { display: none; }
   .ed-viewport { height: min(54vh, 460px); min-height: 260px; padding: 12px; }
   .ed-rail { margin-inline: -4px; padding-inline: 4px; }
-  .ed-swatch { width: 44px; height: 44px; }
   .editor-tool .ed-panel .format-toggle .fmt-btn { min-height: 44px; }
 }
 @media (max-width: 600px) {

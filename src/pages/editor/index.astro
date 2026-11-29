@@ -13,6 +13,8 @@ const icons = {
   text: '<path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/>',
   remove: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0"/>',
   background: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+  filters: '<circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/>',
+  upscale: '<path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15v5"/><path d="M16.5 17.5h5"/>',
   export: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
@@ -30,9 +32,11 @@ const tools = [
   { id: 'rotate', label: 'Girar', icon: icons.rotate },
   { id: 'resize', label: 'Tamanho', icon: icons.resize },
   { id: 'adjust', label: 'Ajustes', icon: icons.adjust },
+  { id: 'filters', label: 'Filtros', icon: icons.filters },
   { id: 'text', label: 'Texto', icon: icons.text },
   { id: 'remove', label: 'Remover fundo', icon: icons.remove },
   { id: 'background', label: 'Fundo', icon: icons.background },
+  { id: 'upscale', label: 'Melhorar', icon: icons.upscale },
   { id: 'export', label: 'Exportar', icon: icons.export },
 ];
 const ratios = [
@@ -51,19 +55,23 @@ const fonts = [
   { value: 'inter', label: 'Inter' }, { value: 'syne', label: 'Syne' },
   { value: 'impact', label: 'Impact' }, { value: 'georgia', label: 'Georgia' },
 ];
-const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e44', '#ffd43b'];
+const filters = [
+  { value: 'none', label: 'Original' }, { value: 'bw', label: 'Preto e branco' }, { value: 'sepia', label: 'Sépia' },
+  { value: 'vivid', label: 'Vívido' }, { value: 'cold', label: 'Frio' }, { value: 'warm', label: 'Quente' },
+  { value: 'faded', label: 'Desbotado' }, { value: 'contrast', label: 'Alto contraste' },
+];
 ---
 <Base
   page={pages.editor}
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=1']}
+  styles={['/css/editor.css?v=2']}
 >
   <Hero
     title="Editor de imagens"
     highlight="tudo na mesma tela."
-    text="Recorte, gire, redimensione, ajuste as cores, escreva e troque o fundo da mesma foto, sem pular de ferramenta em ferramenta. É uma versão beta, e nada é enviado: a imagem fica no seu aparelho."
+    text="Recorte, gire, ajuste as cores, aplique filtros, escreva, troque o fundo e amplie a mesma foto com IA, sem pular de ferramenta em ferramenta. É uma versão beta, e nada é enviado: a imagem fica no seu aparelho."
   />
 
   <section data-ah-label="Área da ferramenta" class="tool-section page2 editor-tool" id="edSection">
@@ -125,6 +133,7 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
                 <input type="range" id="edStraighten" min="-15" max="15" step="0.5" value="0" data-ah-label="Endireitar">
                 <small class="field-hint">De -15° a +15°. As sobras nos cantos são cortadas.</small>
               </div>
+              <p class="ed-note ed-warn" id="edStraightenWarn" hidden>Ao endireitar, os textos serão fixados na imagem e deixam de ser editáveis. Girar 90° e espelhar mantêm os textos editáveis.</p>
               <div class="ed-actions">
                 <button type="button" class="btn btn-primary" id="edStraightenApply" disabled>Aplicar</button>
                 <button type="button" class="btn btn-outline" id="edStraightenCancel" disabled>Cancelar</button>
@@ -170,17 +179,66 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
               <p class="ed-note">Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>
             </div>
 
+            <div class="ed-panel" id="edPanel-filters" role="tabpanel" aria-labelledby="edTab-filters" hidden>
+              <h3>Filtros</h3>
+              <div class="ed-filters" id="edFilters" role="group" aria-label="Filtros prontos">
+                {filters.map((f, i) => (
+                  <button type="button" class:list={['ed-filter', { active: i === 0 }]} data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <canvas width="72" height="72" aria-hidden="true"></canvas>
+                    <span>{f.label}</span>
+                  </button>
+                ))}
+              </div>
+              <div class="control-group" id="edFilterAmountGroup" hidden>
+                <label for="edFilterAmount" data-ah-label="Intensidade do filtro">Intensidade <output class="ed-value" id="edFilterAmountVal" for="edFilterAmount">100%</output></label>
+                <input type="range" id="edFilterAmount" min="0" max="100" step="1" value="100" data-ah-label="Intensidade do filtro">
+              </div>
+              <div class="ed-actions">
+                <button type="button" class="btn btn-primary" id="edFilterApply" disabled>Aplicar filtro</button>
+                <button type="button" class="btn btn-outline" id="edFilterCancel" disabled>Cancelar</button>
+              </div>
+              <p class="ed-note">O filtro vale para a imagem, não para os textos nem para o fundo novo. Depois de aplicado, dá para desfazer.</p>
+            </div>
+
+            <div class="ed-panel" id="edPanel-upscale" role="tabpanel" aria-labelledby="edTab-upscale" hidden>
+              <h3>Melhorar com IA</h3>
+              <p class="ed-note">A IA amplia a imagem e recupera detalhes, aqui no navegador. Na primeira vez o modelo é baixado, o que pode levar um tempo.</p>
+              <div class="control-group">
+                <label id="edUpModelLabel">Tipo de melhoria</label>
+                <div class="format-toggle" id="edUpModel" role="group" aria-labelledby="edUpModelLabel">
+                  <button type="button" class="fmt-btn active" data-model="fast" aria-pressed="true">Rápido</button>
+                  <button type="button" class="fmt-btn" data-model="real" aria-pressed="false">Foto real</button>
+                </div>
+                <small class="field-hint" id="edUpModelHint"></small>
+              </div>
+              <div class="control-group">
+                <label id="edUpScaleLabel">Ampliação</label>
+                <div class="format-toggle" id="edUpScale" role="group" aria-labelledby="edUpScaleLabel">
+                  <button type="button" class="fmt-btn active" data-scale="2" aria-pressed="true">2×</button>
+                  <button type="button" class="fmt-btn" data-scale="4" aria-pressed="false">4×</button>
+                </div>
+                <small class="field-hint">4× só funciona no modo Foto real e com imagens de até 640 px no maior lado.</small>
+              </div>
+              <p class="ed-note" id="edUpInfo"></p>
+              <p class="ed-progress" id="edUpStatus" role="status" aria-live="polite" hidden></p>
+              <div class="ed-actions">
+                <button type="button" class="btn btn-outline" id="edUpReduce" hidden>Reduzir</button>
+                <button type="button" class="btn btn-primary" id="edUpRun">Melhorar imagem</button>
+                <button type="button" class="btn btn-outline" id="edUpCancel" hidden>Cancelar</button>
+              </div>
+            </div>
+
             <div class="ed-panel" id="edPanel-text" role="tabpanel" aria-labelledby="edTab-text" hidden>
               <h3>Texto</h3>
               <div class="ed-actions">
                 <button type="button" class="btn btn-outline" id="edTextAdd">Adicionar texto</button>
-                <button type="button" class="btn btn-outline" id="edTextRemove" disabled>Remover</button>
+                <button type="button" class="btn btn-outline" id="edTextRemove" disabled>Excluir</button>
               </div>
               <div class="ed-text-fields" id="edTextFields" hidden>
                 <div class="control-group">
                   <label for="edTextValue">Texto</label>
                   <textarea id="edTextValue" rows="2" maxlength="300" data-ah-mask></textarea>
-                  <small class="field-hint">Arraste a caixa na imagem para mudar de lugar. Com ela em foco, as setas também movem.</small>
+                  <small class="field-hint">Na imagem: arraste o texto para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.</small>
                 </div>
                 <div class="control-group">
                   <label id="edFontLabel">Fonte</label>
@@ -193,6 +251,8 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
                 <div class="control-group">
                   <label for="edTextSize" data-ah-label="Tamanho do texto">Tamanho <output class="ed-value" id="edTextSizeVal" for="edTextSize"></output></label>
                   <input type="range" id="edTextSize" min="8" max="400" step="1" value="48" data-ah-label="Tamanho do texto">
+                  <label for="edTextAngle" data-ah-label="Giro do texto">Giro <output class="ed-value" id="edTextAngleVal" for="edTextAngle">0°</output></label>
+                  <input type="range" id="edTextAngle" min="-180" max="180" step="1" value="0" data-ah-label="Giro do texto">
                 </div>
                 <div class="control-group">
                   <div class="ed-color-row">
@@ -205,11 +265,7 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
                   </div>
                 </div>
               </div>
-              <p class="ed-note" id="edTextHint">Adicione uma caixa de texto e arraste para o lugar certo.</p>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edTextApply" disabled>Aplicar texto</button>
-                <button type="button" class="btn btn-outline" id="edTextCancel" disabled>Cancelar</button>
-              </div>
+              <p class="ed-note" id="edTextHint">Adicione um texto e arraste para o lugar certo. Ele continua editável depois.</p>
             </div>
 
             <div class="ed-panel" id="edPanel-remove" role="tabpanel" aria-labelledby="edTab-remove" hidden>
@@ -250,9 +306,6 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
                   <div class="ed-color-row">
                     <label for="edBgColor">Cor do fundo</label>
                     <input type="color" id="edBgColor" value="#ffffff">
-                  </div>
-                  <div class="ed-swatches" role="group" aria-label="Cores prontas">
-                    {swatches.map((c) => <button type="button" class="ed-swatch" data-color={c} style={`--swatch:${c}`} aria-label={`Cor ${c}`}></button>)}
                   </div>
                 </div>
                 <div class="control-group" id="edBgGradientGroup" hidden>
@@ -368,14 +421,15 @@ const swatches = ['#ffffff', '#000000', '#f2f2f2', '#1f6feb', '#e5484d', '#2f9e4
   <Guide
     title="Como usar o editor de imagens"
     faqs={[
-      { q: 'O que dá para fazer no editor?', a: 'Sete coisas na mesma imagem, uma depois da outra: recortar (livre ou em 1:1, 4:5, 16:9, 9:16 e 3:4), girar, espelhar e endireitar, redimensionar em pixels ou porcentagem, ajustar brilho, contraste, saturação, temperatura e nitidez, escrever textos arrastáveis, remover o fundo com IA e colocar um fundo novo (cor, degradê ou outra imagem). No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar.' },
+      { q: 'O que dá para fazer no editor?', a: 'Várias edições na mesma imagem, uma depois da outra: recortar (livre ou em 1:1, 4:5, 16:9, 9:16 e 3:4), girar, espelhar e endireitar, redimensionar em pixels ou porcentagem, ajustar brilho, contraste, saturação, temperatura e nitidez, aplicar filtros prontos (preto e branco, sépia, vívido, frio, quente, desbotado e alto contraste), escrever textos, remover o fundo com IA, colocar um fundo novo (cor, degradê ou outra imagem) e ampliar a imagem com IA em 2× ou 4×. No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar.' },
+      { q: 'Dá para mudar um texto depois de colocado?', a: 'Sim. Os textos ficam soltos sobre a imagem até a hora de baixar. Abra a ferramenta Texto, clique no texto que quer mudar e troque as palavras, a fonte, o tamanho, a cor ou o contorno, arraste para outro lugar, gire pela alça de cima ou exclua. Recortar, girar 90°, espelhar e redimensionar levam os textos junto. A exceção é o endireitar em ângulo livre: ele fixa os textos na imagem, e o editor avisa antes.' },
       { q: 'É grátis? A imagem sai com marca d\'água?', a: 'É grátis, sem cadastro e sem marca d\'água. O arquivo baixado tem só a sua imagem com as edições que você fez, e o nome ganha o final <em>-editado</em> para não se confundir com o original.' },
-      { q: 'As fotos são enviadas para algum servidor?', a: 'Não. A imagem é aberta e editada pelo seu próprio navegador e não sai do seu aparelho. Na remoção de fundo, o que vem da internet é só o modelo de IA, baixado na primeira vez. A foto continua aí.' },
-      { q: 'Qual é o limite de tamanho?', a: 'Arquivos PNG, JPG ou WebP de até 40 MB e 24 megapixels (por exemplo, 6000 × 4000 px). Acima disso, o editor oferece abrir uma versão reduzida. Em celulares com pouca memória o limite pode ser menor, e o editor avisa. A remoção de fundo analisa uma cópia de até 12 megapixels e aplica o recorte na imagem inteira.' },
-      { q: 'Como desfazer uma edição?', a: 'Use os botões Desfazer e Refazer acima da imagem ou os atalhos Ctrl+Z e Ctrl+Shift+Z (ou Ctrl+Y). O editor guarda até 15 passos. Em fotos muito grandes ele guarda menos, para não esgotar a memória do aparelho. Para comparar com a foto de partida, segure o botão Ver original.' },
-      { q: 'O que significa beta?', a: 'Que o editor é novo e ainda está sendo testado: pode ter falhas, e algumas coisas podem mudar. Se algo não funcionar, as ferramentas avulsas continuam disponíveis e fazem o mesmo trabalho, uma por vez: <a href="/recortar/">recortar imagem</a>, <a href="/remover-fundo/">remover fundo</a>, <a href="/resizer/">redimensionar imagem</a> e <a href="/texto-em-imagem/">texto em imagem</a>.' },
+      { q: 'As fotos são enviadas para algum servidor?', a: 'Não. A imagem é aberta e editada pelo seu próprio navegador e não sai do seu aparelho. Na remoção de fundo e em Melhorar, o que vem da internet é só o modelo de IA, baixado na primeira vez. A foto continua aí.' },
+      { q: 'Qual é o limite de tamanho?', a: 'Arquivos PNG, JPG ou WebP de até 40 MB e 24 megapixels (por exemplo, 6000 × 4000 px). Acima disso, o editor oferece abrir uma versão reduzida. Em celulares com pouca memória o limite pode ser menor, e o editor avisa. A remoção de fundo analisa uma cópia de até 12 megapixels e aplica o recorte na imagem inteira. Melhorar com IA aceita até 1280 px no maior lado em 2× e 640 px em 4×. Se a imagem for maior, o editor oferece reduzir antes.' },
+      { q: 'Como desfazer uma edição?', a: 'Use os botões Desfazer e Refazer acima da imagem ou os atalhos Ctrl+Z e Ctrl+Shift+Z (ou Ctrl+Y). Vale também para as mudanças nos textos. O editor guarda até 15 passos. Em fotos muito grandes ele guarda menos, para não esgotar a memória do aparelho. Para comparar com a foto de partida, segure o botão Ver original.' },
+      { q: 'O que significa beta?', a: 'Que o editor é novo e ainda está sendo testado: pode ter falhas, e algumas coisas podem mudar. Se algo não funcionar, as ferramentas avulsas continuam disponíveis e fazem o mesmo trabalho, uma por vez: <a href="/recortar/">recortar imagem</a>, <a href="/remover-fundo/">remover fundo</a>, <a href="/resizer/">redimensionar imagem</a>, <a href="/texto-em-imagem/">texto em imagem</a> e <a href="/melhorar-imagem/">melhorar imagem com IA</a>.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/editor.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/editor.js?v=2"></script>
 </Base>

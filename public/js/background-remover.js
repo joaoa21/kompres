@@ -72,7 +72,7 @@ kompres.register('background', (signal, document) => {
   kompres.fileDrop({ signal, document, zone: $('bgDrop'), onFiles: files => { if (!busy) addFiles(files); } });
   function process(file) {
     return new Promise((resolve,reject) => {
-      worker ||= new Worker('/js/background-worker.js?v=2', { type:'module' });
+      worker ||= new Worker('/js/background-worker.js?v=3', { type:'module' });
       rejectJob = reject;
       worker.onmessage = ({data}) => {
         if (data.type === 'progress') { status(data.message); return; }

@@ -165,6 +165,53 @@ html.light .nav-col a[aria-current] { color: #3d7000; }
 .nav-col a svg .fill { fill: var(--muted); stroke: none; }
 .nav-col a svg .cut { stroke: var(--surface); stroke-width: 1.6; }
 
+/* ── Seletor de cor comum (public/js/colors.js) ──
+   O campo de cor nativo fica escondido; no lugar, um botão com a cor atual que abre o painel. */
+.kc-native { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+.kc-chip {
+  flex: none; width: 44px; height: 36px; padding: 0; border-radius: 8px; border: 1px solid var(--border-hover);
+  background: var(--kc, #000); cursor: pointer; transition: border-color .15s ease;
+}
+.kc-chip:hover { border-color: var(--text); }
+.kc-chip:focus-visible, .kc-swatch:focus-visible, .kc-plus:focus-visible, .kc-square:focus-visible, .kc-hue:focus-visible, .kc-drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kc-chip[aria-expanded="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
+.kc-chip:disabled { opacity: .4; cursor: not-allowed; }
+.kc-chip[hidden] { display: none; }
+.kc-panel {
+  position: fixed; z-index: 120; width: 284px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; box-sizing: border-box;
+  padding: 14px; border-radius: 14px; border: 1px solid var(--border-hover); background: var(--surface); color: var(--text);
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+}
+html.light .kc-panel { box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+.kc-group + .kc-group { margin-top: 12px; }
+.kc-label { margin-bottom: 6px; font-size: .74rem; font-weight: 600; color: var(--muted); }
+.kc-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.kc-swatch, .kc-plus { position: relative; aspect-ratio: 1; width: 100%; padding: 0; border-radius: 50%; border: 1px solid transparent; cursor: pointer; }
+.kc-swatch.is-light { border-color: rgba(0,0,0,.28); }
+html:not(.light) .kc-swatch:not(.is-light) { border-color: rgba(255,255,255,.14); }
+.kc-swatch[aria-pressed="true"], .kc-plus.is-custom { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+/* "+": arco de cores (é o único degradê do site, e aqui ele é a informação: "qualquer cor"). */
+.kc-plus { background: conic-gradient(#f03e3e, #f59f00, #fcc419, #40c057, #15aabf, #4263eb, #ae3ec9, #f03e3e); }
+.kc-plus::before { content: "+"; position: absolute; inset: 3px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--text); font: 600 14px/1 var(--font-text); }
+.kc-plus.is-custom::before { content: ""; background: var(--kc); }
+.kc-custom { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.kc-custom[hidden] { display: none; }
+.kc-square { position: relative; height: 132px; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.kc-knob { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45); pointer-events: none; }
+.kc-panel input[type="range"].kc-hue {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 12px; margin: 0; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  /* !important: o tema pinta o preenchimento de todo controle deslizante por estilo em linha. */
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important;
+}
+.kc-panel input[type="range"].kc-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.kc-panel input[type="range"].kc-hue::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.kc-code { display: flex; align-items: center; gap: 8px; }
+.kc-chip-now { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-hover); }
+.kc-panel input.kc-hex { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-hover); background: var(--surface2); color: var(--text); font: 500 .82rem var(--font-mono); text-transform: uppercase; }
+.kc-hex[aria-invalid="true"] { border-color: var(--danger); }
+.kc-drop { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--border-hover); background: var(--surface2); color: var(--text); cursor: pointer; }
+.kc-drop svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ── Barra do celular ── */
 .bottom-nav { display: none; }
 

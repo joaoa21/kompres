@@ -129,10 +129,11 @@ kompres.register('editor', (signal, document) => {
     for (const entry of removed) if (!live.has(entry.layer) && entry.layer.canvas) freeLayer(entry.layer);
     sweepBgImages();
   }
-  function commit(layer, bg) {
+  // `texts`: lista (imutável) dos textos deste estado; sem ela, o passo novo herda a do estado atual.
+  function commit(layer, bg, texts = cur()?.texts || []) {
     if (aborted) { if (!hist.entries.some((entry) => entry.layer === layer)) freeLayer(layer); return; }
     const removed = hist.entries.splice(hist.index + 1); // um passo novo descarta o que dava para refazer
-    hist.entries.push({ layer, bg });
+    hist.entries.push({ layer, bg, texts });
     hist.index = hist.entries.length - 1;
     // Sempre sobra o estado atual e um passo para desfazer, mesmo em imagens enormes.
     while (hist.entries.length > 2 && (hist.entries.length > MAX_STEPS + 1 || historyBytes() > MAX_BYTES)) {
@@ -223,7 +224,7 @@ kompres.register('editor', (signal, document) => {
       layoutView();
       return;
     }
-    const layer = entry.layer, source = layerPreview(layer), k = source.width / layer.w;
+    const layer = entry.layer, source = layerPreview(layer);
     const angle = active === 'rotate' ? rot.angle : 0;
     let outW = source.width, outH = source.height;
     viewW = layer.w; viewH = layer.h;
@@ -235,14 +236,22 @@ kompres.register('editor', (signal, document) => {
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, outW, outH);
     paintBackground(x, active === 'background' && bgt.pending ? bgt.pending : entry.bg, outW, outH);
-    const subject = active === 'adjust' && !adjustNeutral() ? adjustedPreview(source, adjustParams()) : source;
+    const look = active === 'adjust' && !adjustNeutral() ? adjustParams() : active === 'filters' && filterOn() ? filterParams() : null;
+    const subject = look ? adjustedPreview(source, look) : source;
+    // Os textos são uma camada viva: desenhados por cima a cada quadro, nunca gravados na camada.
+    const texts = active === 'text' ? txt.boxes : entry.texts;
     if (angle) {
+      // Endireitar gira imagem e textos juntos (ao aplicar, eles são fixados na imagem).
       x.save(); x.imageSmoothingQuality = 'high';
       x.translate(outW / 2, outH / 2); x.rotate(angle * Math.PI / 180);
-      x.drawImage(subject, -source.width / 2, -source.height / 2);
+      x.translate(-source.width / 2, -source.height / 2);
+      x.drawImage(subject, 0, 0);
+      drawTexts(x, texts, source.width, source.height);
       x.restore();
-    } else { x.drawImage(subject, 0, 0); }
-    if (active === 'text') for (const box of txt.boxes) drawText(x, box, k);
+    } else {
+      x.drawImage(subject, 0, 0);
+      drawTexts(x, texts, outW, outH);
+    }
     layoutView();
   }
   // Tamanho da imagem na tela. Imagens pequenas são ampliadas até ~480 px para dar para trabalhar.
@@ -359,7 +368,7 @@ kompres.register('editor', (signal, document) => {
     const out = makeCanvas(r.w, r.h);
     out.getContext('2d').drawImage(entry.layer.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
     setStatus();
-    commit(newLayer(out), entry.bg);
+    commit(newLayer(out), entry.bg, cropTexts(entry.texts, entry.layer.w, entry.layer.h, r));
   });
   tools.crop = {
     enter() { shade.hidden = cropBox.hidden = false; resetCrop(); },
@@ -384,6 +393,7 @@ kompres.register('editor', (signal, document) => {
     $('edStraightenVal').textContent = `${value > 0 ? '+' : ''}${String(value).replace('.', ',')}°`;
     guides.hidden = !value || active !== 'rotate';
     $('edStraightenApply').disabled = $('edStraightenCancel').disabled = !value;
+    $('edStraightenWarn').hidden = !cur()?.texts.length;
   }
   function resetStraighten() {
     rot.angle = 0; straighten.value = '0';
@@ -398,9 +408,12 @@ kompres.register('editor', (signal, document) => {
     const out = makeCanvas(size.w, size.h), x = out.getContext('2d');
     x.imageSmoothingQuality = 'high';
     x.translate(size.w / 2, size.h / 2); x.rotate(rot.angle * Math.PI / 180);
-    x.drawImage(source, -source.width / 2, -source.height / 2);
+    x.translate(-source.width / 2, -source.height / 2);
+    x.drawImage(source, 0, 0);
+    // Num ângulo livre os textos não têm como acompanhar o corte dos cantos: ficam fixados na imagem.
+    drawTexts(x, entry.texts, source.width, source.height);
     rot.angle = 0;
-    commit(newLayer(out), entry.bg);
+    commit(newLayer(out), entry.bg, []);
   });
   $('edPanel-rotate').addEventListener('click', (event) => {
     const kind = event.target.closest('[data-turn]')?.dataset.turn;
@@ -412,7 +425,7 @@ kompres.register('editor', (signal, document) => {
     else if (kind === 'flipH') { x.translate(out.width, 0); x.scale(-1, 1); x.drawImage(source, 0, 0); }
     else { x.translate(0, out.height); x.scale(1, -1); x.drawImage(source, 0, 0); }
     rot.angle = 0;
-    commit(newLayer(out), entry.bg);
+    commit(newLayer(out), entry.bg, turnTexts(entry.texts, kind));
   });
   tools.rotate = { enter: resetStraighten, leave: resetStraighten, sync: resetStraighten, flush: resetStraighten };
 
@@ -479,11 +492,13 @@ kompres.register('editor', (signal, document) => {
   })();
   const adjustNeutral = () => Object.values(adj).every((value) => value === 0);
   // Mesmas contas do CSS (brightness, contrast, saturate), para os dois caminhos darem o mesmo resultado.
+  // Um "visual" (ajustes ou filtro pronto) são sempre estes números; neutro não muda nada.
+  const NEUTRAL = { b: 1, c: 1, s: 1, t: 0, sharp: 0, sepia: 0 };
   function adjustParams() {
-    return { b: 1 + adj.brightness / 200, c: 1 + adj.contrast / 200, s: 1 + adj.saturation / 100, t: adj.temperature / 100, sharp: adj.sharpness / 100 * 0.7 };
+    return { ...NEUTRAL, b: 1 + adj.brightness / 200, c: 1 + adj.contrast / 200, s: 1 + adj.saturation / 100, t: adj.temperature / 100, sharp: adj.sharpness / 100 * 0.7 };
   }
-  const cssFilter = (p) => `brightness(${p.b}) contrast(${p.c}) saturate(${p.s})`;
-  const bcsNeutral = (p) => p.b === 1 && p.c === 1 && p.s === 1;
+  const cssFilter = (p) => `brightness(${p.b}) contrast(${p.c}) saturate(${p.s}) sepia(${p.sepia})`;
+  const bcsNeutral = (p) => p.b === 1 && p.c === 1 && p.s === 1 && p.sepia === 0;
   /* Cor pixel a pixel. `bcs`: também brilho, contraste e saturação (quando não há ctx.filter).
    * Temperatura: mais vermelho e menos azul (quente) ou o contrário (frio). */
   function colorPass(data, p, bcs) {
@@ -492,12 +507,20 @@ kompres.register('editor', (signal, document) => {
     const lut = new Uint8ClampedArray(256);
     for (let v = 0; v < 256; v++) lut[v] = bcs ? (Math.min(255, v * p.b) - 127.5) * p.c + 127.5 : v;
     const sat = bcs && p.s !== 1, s = p.s, redGain = 1 + 0.14 * p.t, blueGain = 1 - 0.14 * p.t;
+    const sepia = bcs && p.sepia > 0, keep = 1 - p.sepia;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] === 0) continue;
       let r = lut[data[i]], g = lut[data[i + 1]], b = lut[data[i + 2]];
       if (sat) {
         const luma = 0.213 * r + 0.715 * g + 0.072 * b;
         r = clamp(luma + (r - luma) * s, 0, 255); g = clamp(luma + (g - luma) * s, 0, 255); b = clamp(luma + (b - luma) * s, 0, 255);
+      }
+      if (sepia) {
+        // Matriz do sepia() do CSS, misturada com a cor original conforme a intensidade.
+        const nr = (0.393 + 0.607 * keep) * r + (0.769 - 0.769 * keep) * g + (0.189 - 0.189 * keep) * b;
+        const ng = (0.349 - 0.349 * keep) * r + (0.686 + 0.314 * keep) * g + (0.168 - 0.168 * keep) * b;
+        const nb = (0.272 - 0.272 * keep) * r + (0.534 - 0.534 * keep) * g + (0.131 + 0.869 * keep) * b;
+        r = Math.min(255, nr); g = Math.min(255, ng); b = Math.min(255, nb);
       }
       data[i] = r * redGain; data[i + 1] = g; data[i + 2] = b * blueGain;
     }
@@ -527,9 +550,13 @@ kompres.register('editor', (signal, document) => {
   }
   function adjustedPreview(source, p) {
     scratch ||= document.createElement('canvas');
+    return lookInto(scratch, source, p);
+  }
+  // Desenha `source` com o visual `p` em `target` (prévia dos ajustes e miniaturas dos filtros).
+  function lookInto(target, source, p) {
     const w = source.width, h = source.height;
-    if (scratch.width !== w || scratch.height !== h) { scratch.width = w; scratch.height = h; }
-    const x = scratch.getContext('2d', { willReadFrequently: true });
+    if (target.width !== w || target.height !== h) { target.width = w; target.height = h; }
+    const x = target.getContext('2d', { willReadFrequently: true });
     x.clearRect(0, 0, w, h);
     paintFiltered(x, source, p);
     if (needsPixels(p)) {
@@ -537,7 +564,7 @@ kompres.register('editor', (signal, document) => {
       colorPass(image.data, p, !FILTER_OK);
       x.putImageData(p.sharp > 0 ? new ImageData(sharpenRows(image.data, w, h, p.sharp, 0, h), w, h) : image, 0, 0);
     }
-    return scratch;
+    return target;
   }
   /* Ajustes na resolução cheia. A parte por pixels anda em faixas, para não dobrar a memória
    * de uma foto grande nem travar a página. Cada faixa é lida antes de a anterior ser gravada:
@@ -578,182 +605,320 @@ kompres.register('editor', (signal, document) => {
     showAdjust(); updateUI(); requestRender();
   }));
   $('edAdjustReset').addEventListener('click', () => { if (!busy) { resetAdjust(); updateUI(); } });
-  async function commitAdjust() {
-    if (adjustNeutral() || busy || !cur()) return;
-    const entry = cur(), p = adjustParams();
-    setBusy(true, 'Aplicando os ajustes…');
+  // Aplica um visual na resolução cheia como um passo do histórico. `clear` zera os controles de quem pediu.
+  async function commitLook(p, message, clear) {
+    const entry = cur();
+    setBusy(true, message);
     try {
       const canvas = await adjustFull(entry.layer.canvas, p);
-      for (const key of Object.keys(adj)) adj[key] = 0;
+      clear();
       commit(newLayer(canvas), entry.bg);
     } catch {
-      resetAdjust();
-      setStatus('Não foi possível aplicar os ajustes. Tente com uma imagem menor.', true);
+      clear(); requestRender();
+      setStatus('Não foi possível aplicar. Tente com uma imagem menor.', true);
     } finally { setBusy(false); }
+  }
+  async function commitAdjust() {
+    if (adjustNeutral() || busy || !cur()) return;
+    await commitLook(adjustParams(), 'Aplicando os ajustes…', () => { for (const key of Object.keys(adj)) adj[key] = 0; });
   }
   tools.adjust = { enter: showAdjust, leave: resetAdjust, sync: resetAdjust, flush: commitAdjust, pending: () => !adjustNeutral() };
 
-  /* ---------- 5. Texto ---------- */
+  /* ---------- Filtros prontos (mesmo mecanismo dos ajustes) ---------- */
 
-  const textsLayer = $('edTexts'), textValue = $('edTextValue'), textSize = $('edTextSize');
+  const filterButtons = [...document.querySelectorAll('[data-filter]')], filterAmount = $('edFilterAmount');
+  // Cada filtro diz o que muda em relação ao neutro, na intensidade k (0 a 1).
+  const FILTERS = {
+    none: () => ({}),
+    bw: (k) => ({ s: 1 - k }),
+    sepia: (k) => ({ sepia: k }),
+    vivid: (k) => ({ s: 1 + 0.5 * k, c: 1 + 0.15 * k }),
+    cold: (k) => ({ t: -0.8 * k, s: 1 + 0.05 * k }),
+    warm: (k) => ({ t: 0.8 * k }),
+    faded: (k) => ({ c: 1 - 0.22 * k, s: 1 - 0.35 * k, b: 1 + 0.08 * k }),
+    contrast: (k) => ({ c: 1 + 0.45 * k }),
+  };
+  const fx = { preset: 'none', amount: 100 };
+  const filterOn = () => fx.preset !== 'none' && fx.amount > 0;
+  const filterParams = (preset = fx.preset, k = fx.amount / 100) => ({ ...NEUTRAL, ...FILTERS[preset](k) });
+  function showFilters() {
+    for (const button of filterButtons) {
+      const on = button.dataset.filter === fx.preset;
+      button.classList.toggle('active', on); button.setAttribute('aria-pressed', String(on));
+    }
+    filterAmount.value = String(fx.amount); $('edFilterAmountVal').textContent = `${fx.amount}%`;
+    $('edFilterAmountGroup').hidden = fx.preset === 'none';
+    $('edFilterApply').disabled = $('edFilterCancel').disabled = fx.preset === 'none';
+    window.updateAllRangeFills?.();
+  }
+  // Miniaturas: um quadradinho da imagem atual com cada filtro no máximo.
+  function buildFilterThumbs() {
+    const layer = cur()?.layer;
+    if (!layer) return;
+    const source = layerPreview(layer), side = Math.min(source.width, source.height), base = makeCanvas(72, 72), x = base.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, 72, 72);
+    for (const button of filterButtons) lookInto(button.querySelector('canvas'), base, filterParams(button.dataset.filter, 1));
+    freeCanvas(base);
+  }
+  function resetFilter() { fx.preset = 'none'; showFilters(); requestRender(); }
+  $('edFilters').addEventListener('click', (event) => {
+    const preset = event.target.closest('[data-filter]')?.dataset.filter;
+    if (!preset || busy) return;
+    fx.preset = preset;
+    showFilters(); updateUI(); requestRender();
+  });
+  filterAmount.addEventListener('input', () => { fx.amount = Number(filterAmount.value) || 0; showFilters(); updateUI(); requestRender(); });
+  async function commitFilter() {
+    if (!filterOn() || busy || !cur()) { fx.preset = 'none'; showFilters(); return; }
+    await commitLook(filterParams(), 'Aplicando o filtro…', () => { fx.preset = 'none'; });
+  }
+  $('edFilterApply').addEventListener('click', () => { if (!busy) commitFilter(); });
+  $('edFilterCancel').addEventListener('click', () => { if (!busy) { resetFilter(); updateUI(); } });
+  tools.filters = {
+    enter() { showFilters(); buildFilterThumbs(); },
+    leave: resetFilter,
+    sync() { resetFilter(); buildFilterThumbs(); },
+    flush: commitFilter,
+    pending: filterOn,
+  };
+
+  /* ---------- 5. Texto (camada viva) ----------
+   * Cada texto é um objeto guardado junto do estado no histórico: posição em frações da imagem,
+   * tamanho em fração do lado menor (não muda ao girar 90° nem ao redimensionar) e ângulo em graus.
+   * Só é fundido na imagem ao exportar (ou ao endireitar em ângulo livre). Com a ferramenta aberta,
+   * `txt.boxes` é uma cópia de trabalho; cada gesto concluído vira um passo do histórico. */
+
+  const textsLayer = $('edTexts'), textValue = $('edTextValue'), textSize = $('edTextSize'), textAngle = $('edTextAngle');
   const FONTS = {
     inter: { family: 'Inter, system-ui, sans-serif', weight: 700 },
     syne: { family: 'Syne, system-ui, sans-serif', weight: 700 },
     impact: { family: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', weight: 400 },
     georgia: { family: 'Georgia, "Times New Roman", serif', weight: 700 },
   };
-  const txt = { boxes: [], selected: null, drag: null, uid: 0, els: new Map() };
+  const TEXT_MAX = 0.6; // maior tamanho de letra, em fração do lado menor
+  const txt = { boxes: [], selectedId: null, drag: null, uid: 0, els: new Map() };
   const measureCtx = document.createElement('canvas').getContext('2d');
   const fontOf = (box, px) => `${FONTS[box.font].weight} ${px}px ${FONTS[box.font].family}`;
-  const outlineWidth = (box) => box.outline ? box.size * 0.14 : 0;
-  // Caixa do texto em px da imagem (mede em 100 px e escala, para não depender do tamanho).
-  function measureText(box) {
-    const lines = (box.text || ' ').split('\n');
+  const selectedText = () => txt.boxes.find((box) => box.id === txt.selectedId) || null;
+  const normAngle = (degrees) => { const a = ((degrees + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
+  // Caixa do texto em px de uma imagem W × H (mede em 100 px e escala, para não depender do tamanho).
+  function textMetrics(box, W, H) {
+    const size = box.size * Math.min(W, H), lines = (box.text || ' ').split('\n');
     measureCtx.font = fontOf(box, 100);
-    const widest = Math.max(...lines.map((line) => measureCtx.measureText(line).width)) * box.size / 100;
-    const pad = outlineWidth(box) + box.size * 0.1;
-    return { w: Math.max(widest, box.size * 0.5) + pad, h: lines.length * box.size * 1.2 + pad };
+    const widest = Math.max(...lines.map((line) => measureCtx.measureText(line).width)) * size / 100;
+    const pad = (box.outline ? size * 0.14 : 0) + size * 0.1;
+    return { size, w: Math.max(widest, size * 0.5) + pad, h: lines.length * size * 1.2 + pad };
   }
-  // O mesmo desenho serve à prévia (k < 1) e ao arquivo final (k = 1): o que se vê é o que sai.
-  function drawText(x, box, k) {
+  // O mesmo desenho serve à prévia e ao arquivo final: o que se vê é o que sai.
+  function drawText(x, box, W, H) {
     if (!box.text.trim()) return;
-    const size = box.size * k, lines = box.text.split('\n'), lineHeight = size * 1.2;
+    const size = box.size * Math.min(W, H), lines = box.text.split('\n'), lineHeight = size * 1.2;
     x.save();
+    x.translate(box.x * W, box.y * H); x.rotate(box.angle * Math.PI / 180);
     x.font = fontOf(box, size); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     lines.forEach((line, index) => {
-      const y = box.y * k + (index - (lines.length - 1) / 2) * lineHeight;
-      if (box.outline) { x.lineWidth = outlineWidth(box) * k; x.strokeStyle = box.outlineColor; x.strokeText(line, box.x * k, y); }
-      x.fillStyle = box.color; x.fillText(line, box.x * k, y);
+      const y = (index - (lines.length - 1) / 2) * lineHeight;
+      if (box.outline) { x.lineWidth = size * 0.14; x.strokeStyle = box.outlineColor; x.strokeText(line, 0, y); }
+      x.fillStyle = box.color; x.fillText(line, 0, y);
     });
     x.restore();
   }
+  function drawTexts(x, texts, W, H) { for (const box of texts) drawText(x, box, W, H); }
+
+  // Recorte: os textos acompanham a imagem; some o que ficar inteiro fora da área recortada.
+  function cropTexts(texts, W, H, r) {
+    const k = Math.min(W, H) / Math.min(r.w, r.h);
+    return texts.map((box) => {
+      const m = textMetrics(box, W, H), cx = box.x * W - r.x, cy = box.y * H - r.y, reach = Math.hypot(m.w, m.h) / 2;
+      if (cx + reach < 0 || cy + reach < 0 || cx - reach > r.w || cy - reach > r.h) return null;
+      return Object.freeze({ ...box, x: cx / r.w, y: cy / r.h, size: Math.min(TEXT_MAX, box.size * k) });
+    }).filter(Boolean);
+  }
+  // Giro de 90° e espelho: muda a posição e o ângulo, mas a letra continua legível (não é espelhada).
+  function turnTexts(texts, kind) {
+    return texts.map((box) => Object.freeze(
+      kind === 'right' ? { ...box, x: 1 - box.y, y: box.x, angle: normAngle(box.angle + 90) }
+      : kind === 'left' ? { ...box, x: box.y, y: 1 - box.x, angle: normAngle(box.angle - 90) }
+      : kind === 'flipH' ? { ...box, x: 1 - box.x, angle: normAngle(-box.angle) }
+      : { ...box, y: 1 - box.y, angle: normAngle(-box.angle) }));
+  }
+
+  /* Cópia de trabalho e histórico */
+  function loadTexts() {
+    txt.boxes = (cur()?.texts || []).map((box) => ({ ...box }));
+    if (!selectedText()) txt.selectedId = null;
+  }
+  const textSnapshot = () => txt.boxes.filter((box) => box.text.trim()).map((box) => Object.freeze({ ...box }));
+  const textsPending = () => active === 'text' && !!cur() && JSON.stringify(textSnapshot()) !== JSON.stringify(cur().texts);
+  // Grava a lista atual como um passo (a camada é a mesma: não gasta memória).
+  function commitTexts() {
+    if (busy || !textsPending()) return;
+    const entry = cur();
+    commit(entry.layer, entry.bg, textSnapshot());
+  }
+
   function layoutTexts() {
-    const keep = new Set();
-    for (const box of txt.boxes) {
-      let el = txt.els.get(box.id);
-      if (!el) {
-        el = document.createElement('div');
-        el.className = 'ed-text'; el.tabIndex = 0; el.dataset.id = String(box.id);
-        el.setAttribute('role', 'button'); el.setAttribute('data-ah-label', 'Caixa de texto');
-        el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; as setas também movem e Delete remove.');
-        textsLayer.append(el); txt.els.set(box.id, el);
+    const layer = cur()?.layer, keep = new Set();
+    if (layer && active === 'text') {
+      for (const box of txt.boxes) {
+        let el = txt.els.get(box.id);
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'ed-text'; el.tabIndex = 0; el.dataset.id = String(box.id);
+          el.setAttribute('role', 'button'); el.setAttribute('data-ah-label', 'Caixa de texto');
+          el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; as setas também movem e Delete exclui.');
+          el.innerHTML = '<span class="ed-text-grip ed-text-rotate" data-grip="rotate"></span><span class="ed-text-grip ed-text-scale" data-grip="size"></span>';
+          textsLayer.append(el); txt.els.set(box.id, el);
+        }
+        const m = textMetrics(box, layer.w, layer.h);
+        el.style.width = `${m.w * scale}px`; el.style.height = `${m.h * scale}px`;
+        el.style.transform = `translate(${(box.x * layer.w - m.w / 2) * scale}px, ${(box.y * layer.h - m.h / 2) * scale}px) rotate(${box.angle}deg)`;
+        el.classList.toggle('selected', box.id === txt.selectedId);
+        keep.add(box.id);
       }
-      const size = measureText(box);
-      el.style.width = `${size.w * scale}px`; el.style.height = `${size.h * scale}px`;
-      el.style.transform = `translate(${(box.x - size.w / 2) * scale}px, ${(box.y - size.h / 2) * scale}px)`;
-      el.classList.toggle('selected', box === txt.selected);
-      keep.add(box.id);
     }
     for (const [id, el] of txt.els) if (!keep.has(id)) { el.remove(); txt.els.delete(id); }
   }
+  function sizeTextRange() {
+    const layer = cur()?.layer;
+    if (layer) { textSize.min = '8'; textSize.max = String(Math.max(16, Math.round(Math.min(layer.w, layer.h) * TEXT_MAX))); }
+  }
   function syncTextPanel() {
-    const box = txt.selected, any = txt.boxes.length > 0;
+    const box = selectedText(), layer = cur()?.layer;
     $('edTextFields').hidden = !box;
-    $('edTextHint').hidden = any;
+    $('edTextHint').textContent = txt.boxes.length
+      ? (box ? 'Os textos continuam editáveis: volte aqui quando quiser para mudar ou excluir.' : 'Clique num texto da imagem para editar.')
+      : 'Adicione um texto e arraste para o lugar certo. Ele continua editável depois.';
     $('edTextRemove').disabled = !box;
-    $('edTextApply').disabled = $('edTextCancel').disabled = !any;
-    if (!box) return;
+    if (!box || !layer) return;
     if (textValue.value !== box.text) textValue.value = box.text;
     setPressed($('edFonts'), 'font', box.font);
-    textSize.value = String(box.size); $('edTextSizeVal').textContent = `${box.size} px`;
+    const px = Math.round(box.size * Math.min(layer.w, layer.h));
+    textSize.value = String(px); $('edTextSizeVal').textContent = `${px} px`;
+    textAngle.value = String(Math.round(box.angle)); $('edTextAngleVal').textContent = `${Math.round(box.angle)}°`;
     $('edTextColor').value = box.color; $('edTextOutline').checked = box.outline; $('edTextOutlineColor').value = box.outlineColor;
     $('edTextOutlineColor').disabled = !box.outline;
     window.updateAllRangeFills?.();
   }
   function textChanged() { layoutTexts(); syncTextPanel(); updateUI(); requestRender(); }
-  function selectText(box) { txt.selected = box; textChanged(); }
-  function clearTexts() { txt.boxes = []; txt.selected = null; txt.drag = null; textChanged(); }
-  function sizeTextRange() {
-    const layer = cur()?.layer;
-    if (layer) { textSize.min = '8'; textSize.max = String(Math.max(16, Math.round(Math.min(layer.w, layer.h) * 0.5))); }
-  }
+  function selectText(box) { txt.selectedId = box ? box.id : null; textChanged(); }
+  const clampSize = (size) => { const layer = dims(); return clamp(size, Math.min(TEXT_MAX, 8 / Math.min(layer.w, layer.h)), TEXT_MAX); };
+
   $('edTextAdd').addEventListener('click', () => {
     if (busy || !cur()) return;
-    const layer = dims(), last = txt.selected || txt.boxes[txt.boxes.length - 1];
-    const size = last ? last.size : clamp(Math.round(Math.min(layer.w, layer.h) * 0.08), 8, Number(textSize.max));
-    // Cada caixa nova nasce um pouco abaixo da anterior, para não ficarem empilhadas.
-    const y = clamp(layer.h / 2 + txt.boxes.length * size * 1.4, size, layer.h - size / 2);
-    const box = { id: ++txt.uid, text: 'Seu texto', font: last?.font || 'inter', size, color: last?.color || '#ffffff', outline: last ? last.outline : true, outlineColor: last?.outlineColor || '#000000', x: layer.w / 2, y };
+    const last = selectedText() || txt.boxes[txt.boxes.length - 1];
+    const size = last ? last.size : clampSize(0.08);
+    // Cada texto novo nasce um pouco abaixo do anterior, para não ficarem empilhados.
+    const box = {
+      id: ++txt.uid, text: 'Seu texto', font: last?.font || 'inter', size, color: last?.color || '#ffffff',
+      outline: last ? last.outline : true, outlineColor: last?.outlineColor || '#000000',
+      x: 0.5, y: clamp(0.5 + txt.boxes.length * size * 1.4, 0.05, 0.95), angle: 0,
+    };
     txt.boxes.push(box);
-    selectText(box);
+    txt.selectedId = box.id;
+    textChanged();
+    commitTexts();
     textValue.focus(); textValue.select();
   });
-  $('edTextRemove').addEventListener('click', () => removeText(txt.selected));
   function removeText(box) {
     if (!box || busy) return;
     txt.boxes = txt.boxes.filter((item) => item !== box);
-    selectText(txt.boxes[txt.boxes.length - 1] || null);
+    txt.selectedId = txt.boxes[txt.boxes.length - 1]?.id ?? null;
+    textChanged();
+    commitTexts();
   }
-  const editText = (change) => { if (txt.selected) { change(txt.selected); textChanged(); } };
+  $('edTextRemove').addEventListener('click', () => removeText(selectedText()));
+  // Enquanto a pessoa mexe, só a prévia muda; ao soltar (evento change), entra no histórico.
+  const editText = (change, done = false) => {
+    const box = selectedText();
+    if (!box || busy) return;
+    change(box); textChanged();
+    if (done) commitTexts();
+  };
   textValue.addEventListener('input', () => editText((box) => { box.text = textValue.value; }));
-  $('edFonts').addEventListener('click', (event) => { const font = event.target.closest('[data-font]')?.dataset.font; if (font) editText((box) => { box.font = font; }); });
-  textSize.addEventListener('input', () => editText((box) => { box.size = Number(textSize.value) || box.size; }));
+  textValue.addEventListener('change', () => commitTexts());
+  $('edFonts').addEventListener('click', (event) => { const font = event.target.closest('[data-font]')?.dataset.font; if (font) editText((box) => { box.font = font; }, true); });
+  textSize.addEventListener('input', () => editText((box) => { box.size = clampSize((Number(textSize.value) || 8) / Math.min(dims().w, dims().h)); }));
+  textSize.addEventListener('change', () => commitTexts());
+  textAngle.addEventListener('input', () => editText((box) => { box.angle = normAngle(Number(textAngle.value) || 0); }));
+  textAngle.addEventListener('change', () => commitTexts());
   $('edTextColor').addEventListener('input', () => editText((box) => { box.color = $('edTextColor').value; }));
-  $('edTextOutline').addEventListener('change', () => editText((box) => { box.outline = $('edTextOutline').checked; }));
+  $('edTextColor').addEventListener('change', () => commitTexts());
+  $('edTextOutline').addEventListener('change', () => editText((box) => { box.outline = $('edTextOutline').checked; }, true));
   $('edTextOutlineColor').addEventListener('input', () => editText((box) => { box.outlineColor = $('edTextOutlineColor').value; }));
+  $('edTextOutlineColor').addEventListener('change', () => commitTexts());
+
+  /* Arrastar, redimensionar e girar na imagem. Tamanho e giro são medidos a partir do centro
+   * do texto, então valem do mesmo jeito com a caixa já girada. */
   const boxOf = (target) => txt.boxes.find((box) => String(box.id) === target.closest?.('.ed-text')?.dataset.id);
-  function moveText(box, x, y) {
-    const layer = dims();
-    box.x = clamp(x, 0, layer.w); box.y = clamp(y, 0, layer.h);
-    layoutTexts(); requestRender();
-  }
   textsLayer.addEventListener('pointerdown', (event) => {
     const box = boxOf(event.target);
     if (!box || busy || txt.drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
-    const el = txt.els.get(box.id);
+    const el = txt.els.get(box.id), layer = dims(), area = wrap.getBoundingClientRect();
     el.focus({ preventScroll: true });
     try { el.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
-    txt.drag = { id: event.pointerId, box, x: event.clientX, y: event.clientY, startX: box.x, startY: box.y };
-    if (txt.selected !== box) selectText(box);
+    const cx = area.left + box.x * layer.w * scale, cy = area.top + box.y * layer.h * scale;
+    txt.drag = {
+      id: event.pointerId, box, kind: event.target.closest('[data-grip]')?.dataset.grip || 'move', moved: false,
+      x: event.clientX, y: event.clientY, cx, cy, startX: box.x, startY: box.y, startSize: box.size, startAngle: box.angle,
+      reach: Math.max(1, Math.hypot(event.clientX - cx, event.clientY - cy)), turn: Math.atan2(event.clientY - cy, event.clientX - cx),
+    };
+    if (txt.selectedId !== box.id) selectText(box);
   });
   textsLayer.addEventListener('pointermove', (event) => {
     const drag = txt.drag;
     if (!drag || event.pointerId !== drag.id) return;
-    moveText(drag.box, drag.startX + (event.clientX - drag.x) / scale, drag.startY + (event.clientY - drag.y) / scale);
+    const layer = dims(), box = drag.box, dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 3) return; // um toque sem arrastar só seleciona
+    drag.moved = true;
+    if (drag.kind === 'move') {
+      box.x = clamp(drag.startX + dx / (scale * layer.w), 0, 1); box.y = clamp(drag.startY + dy / (scale * layer.h), 0, 1);
+    } else if (drag.kind === 'size') {
+      box.size = clampSize(drag.startSize * Math.hypot(event.clientX - drag.cx, event.clientY - drag.cy) / drag.reach);
+    } else {
+      let angle = normAngle(drag.startAngle + (Math.atan2(event.clientY - drag.cy, event.clientX - drag.cx) - drag.turn) * 180 / Math.PI);
+      const snap = Math.round(angle / 45) * 45; // gruda nos ângulos retos e diagonais
+      if (Math.abs(angle - snap) < 3) angle = normAngle(snap);
+      box.angle = angle;
+    }
+    layoutTexts(); syncTextPanel(); requestRender();
   });
-  const endTextDrag = (event) => { if (txt.drag && (!event || event.pointerId === txt.drag.id)) txt.drag = null; };
+  const endTextDrag = (event) => {
+    const drag = txt.drag;
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    txt.drag = null;
+    if (drag.moved) commitTexts();
+  };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => textsLayer.addEventListener(type, endTextDrag));
-  textsLayer.addEventListener('focusin', (event) => { const box = boxOf(event.target); if (box && box !== txt.selected && !txt.drag) selectText(box); });
+  textsLayer.addEventListener('focusin', (event) => { const box = boxOf(event.target); if (box && box.id !== txt.selectedId && !txt.drag) selectText(box); });
+  const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   textsLayer.addEventListener('keydown', (event) => {
     const box = boxOf(event.target);
     if (!box || busy) return;
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeText(box); return; }
-    // Um toque anda cerca de 1 px da tela (10 com Shift), seja qual for o zoom.
-    const stepSize = (event.shiftKey ? 10 : 1) / scale;
-    const move = { ArrowLeft: [-stepSize, 0], ArrowRight: [stepSize, 0], ArrowUp: [0, -stepSize], ArrowDown: [0, stepSize] }[event.key];
+    const move = ARROWS[event.key];
     if (!move) return;
     event.preventDefault();
-    moveText(box, box.x + move[0], box.y + move[1]);
+    // Um toque anda cerca de 1 px da tela (10 com Shift), seja qual for o zoom.
+    const layer = dims(), stepSize = (event.shiftKey ? 10 : 1) / scale;
+    box.x = clamp(box.x + move[0] * stepSize / layer.w, 0, 1); box.y = clamp(box.y + move[1] * stepSize / layer.h, 0, 1);
+    layoutTexts(); requestRender();
   });
+  textsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key]) commitTexts(); });
   // Garante as fontes do site carregadas antes de medir e desenhar; sem isso o canvas usaria a substituta.
   function loadFonts() {
     if (!document.fonts?.load) return Promise.resolve();
     return Promise.all(['700 40px Inter', '700 40px Syne'].map((font) => document.fonts.load(font).catch(() => {})));
   }
-  async function commitText() {
-    const boxes = txt.boxes.filter((box) => box.text.trim());
-    if (!boxes.length || busy || !cur()) { if (txt.boxes.length) clearTexts(); return; }
-    const entry = cur();
-    setBusy(true, 'Aplicando o texto…');
-    try {
-      await loadFonts();
-      const out = copyCanvas(entry.layer.canvas), x = out.getContext('2d');
-      for (const box of boxes) drawText(x, box, 1);
-      txt.boxes = []; txt.selected = null;
-      commit(newLayer(out), entry.bg);
-    } catch { setStatus('Não foi possível aplicar o texto.', true); }
-    finally { setBusy(false); }
-  }
-  $('edTextApply').addEventListener('click', () => { if (!busy) commitText(); });
-  $('edTextCancel').addEventListener('click', () => { if (!busy) clearTexts(); });
   tools.text = {
-    enter() { sizeTextRange(); textChanged(); loadFonts().then(() => { if (active === 'text' && !aborted) textChanged(); }); },
-    leave: clearTexts,
-    sync() { sizeTextRange(); clearTexts(); },
-    flush: commitText,
+    enter() { loadTexts(); sizeTextRange(); textChanged(); loadFonts().then(() => { if (active === 'text' && !aborted) textChanged(); }); },
+    leave() { txt.boxes = []; txt.selectedId = null; txt.drag = null; layoutTexts(); },
+    sync() { loadTexts(); sizeTextRange(); textChanged(); },
+    flush: commitTexts,
     layout: layoutTexts,
-    pending: () => txt.boxes.length > 0,
+    pending: textsPending,
   };
 
   /* ---------- 6. Remover fundo (IA) ---------- */
@@ -866,7 +1031,6 @@ kompres.register('editor', (signal, document) => {
     $('edBgGradientGroup').hidden = bg.type !== 'gradient';
     $('edBgImageGroup').hidden = bg.type !== 'image';
     $('edBgColor').value = bg.color; $('edBgGradA').value = bg.a; $('edBgGradB').value = bg.b;
-    document.querySelectorAll('.ed-swatch').forEach((swatch) => swatch.setAttribute('aria-pressed', String(bg.type === 'color' && swatch.dataset.color === bg.color)));
     $('edBgFileName').textContent = bg.name || 'A imagem preenche o quadro inteiro. O que sobrar dos lados é cortado.';
   }
   function setBg(change) {
@@ -880,7 +1044,6 @@ kompres.register('editor', (signal, document) => {
   $('edBgColor').addEventListener('input', () => setBg({ color: $('edBgColor').value }));
   $('edBgGradA').addEventListener('input', () => setBg({ a: $('edBgGradA').value }));
   $('edBgGradB').addEventListener('input', () => setBg({ b: $('edBgGradB').value }));
-  document.querySelectorAll('.ed-swatch').forEach((swatch) => swatch.addEventListener('click', () => setBg({ type: 'color', color: swatch.dataset.color })));
   $('edBgPick').addEventListener('click', () => { if (!busy) $('edBgFile').click(); });
   $('edBgGo').addEventListener('click', () => selectTool('remove'));
   $('edBgFile').addEventListener('change', async () => {
@@ -907,6 +1070,120 @@ kompres.register('editor', (signal, document) => {
     pending: bgPending,
   };
 
+  /* ---------- Melhorar (IA): amplia 2× ou 4× com o worker do /melhorar-imagem/ ---------- */
+
+  const upRun = $('edUpRun'), upCancel = $('edUpCancel'), upLine = $('edUpStatus'), upReduce = $('edUpReduce');
+  const up = { model: 'fast', scale: 2, worker: null, reject: null, cancelled: false };
+  const UP_SIZE = { fast: 'cerca de 8 MB', real: 'cerca de 50 MB' };
+  // A IA aceita até 1280 px no maior lado em 2× e 640 px em 4× (o resultado vai até 2560 px).
+  const upLimit = () => (up.scale === 4 ? 640 : 1280);
+  function upStatus(message = '') { upLine.textContent = message; upLine.hidden = !message; }
+  function upFit(layer) {
+    const factor = Math.min(1, upLimit() / Math.max(layer.w, layer.h));
+    return { over: factor < 1, w: Math.max(1, Math.round(layer.w * factor)), h: Math.max(1, Math.round(layer.h * factor)) };
+  }
+  function syncUpscale() {
+    const layer = cur()?.layer;
+    setPressed($('edUpModel'), 'model', up.model);
+    setPressed($('edUpScale'), 'scale', String(up.scale));
+    $('edUpModelHint').textContent = up.model === 'real'
+      ? 'Modelo maior (50 MB), melhor em fotos com ruído ou compressão. É mais lento sem placa de vídeo.'
+      : 'Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.';
+    if (!layer) return;
+    const fit = upFit(layer);
+    $('edUpInfo').textContent = fit.over
+      ? `A imagem tem ${layer.w} × ${layer.h} px. Em ${up.scale}×, a IA aceita até ${upLimit()} px no maior lado. Reduza antes para ${fit.w} × ${fit.h} px (entra como um passo e dá para desfazer). O resultado sai com ${fit.w * up.scale} × ${fit.h * up.scale} px.`
+      : `De ${layer.w} × ${layer.h} px para ${layer.w * up.scale} × ${layer.h * up.scale} px.`;
+    upReduce.hidden = !fit.over; upReduce.textContent = `Reduzir para ${fit.w} × ${fit.h} px`;
+    upRun.disabled = fit.over || busy;
+  }
+  // 4× só existe no Foto real: escolher 4× liga o Foto real, e voltar para o Rápido volta para 2×.
+  $('edUpModel').addEventListener('click', (event) => {
+    const model = event.target.closest('[data-model]')?.dataset.model;
+    if (!model || busy) return;
+    up.model = model; if (model === 'fast') up.scale = 2;
+    syncUpscale();
+  });
+  $('edUpScale').addEventListener('click', (event) => {
+    const value = Number(event.target.closest('[data-scale]')?.dataset.scale);
+    if (!value || busy) return;
+    up.scale = value; if (value === 4) up.model = 'real';
+    syncUpscale();
+  });
+  upReduce.addEventListener('click', () => {
+    if (busy || !cur()) return;
+    const entry = cur(), fit = upFit(entry.layer);
+    if (fit.over) commit(newLayer(scaled(entry.layer.canvas, fit.w, fit.h)), entry.bg);
+  });
+  function stopUpscaler() { up.worker?.terminate(); up.worker = null; }
+  // Manda os pixels e pinta em `out` cada bloco que volta (já na escala de saída).
+  function askUpscaler(layer, out) {
+    return new Promise((resolve, reject) => {
+      const x = out.getContext('2d');
+      const pixels = layer.canvas.getContext('2d').getImageData(0, 0, layer.w, layer.h).data;
+      up.worker ||= new Worker('/js/upscale-worker.js?v=3', { type: 'module' });
+      up.reject = reject;
+      const say = (message) => { upStatus(message); busyText.textContent = message; };
+      up.worker.onerror = () => reject(new Error('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'));
+      up.worker.onmessage = ({ data }) => {
+        if (data.type === 'progress') {
+          say(data.phase === 'download' && data.percent < 100
+            ? `Baixando o modelo de IA (${UP_SIZE[up.model]}, só na primeira vez)… ${data.percent}%`
+            : 'Carregando o modelo de IA…');
+        } else if (data.type === 'start') { say('Melhorando… 0%'); }
+        else if (data.type === 'tile') {
+          x.putImageData(new ImageData(new Uint8ClampedArray(data.pixels), data.width, data.height), data.x, data.y);
+          say(`Melhorando… ${Math.floor(data.done / data.total * 100)}%`);
+        } else if (data.type === 'done') { resolve(); }
+        else if (data.type === 'error') { reject(new Error(data.message || 'Não foi possível melhorar a imagem.')); }
+      };
+      up.worker.postMessage({ type: 'upscale', model: up.model, scale: up.scale, pixels: pixels.buffer, width: layer.w, height: layer.h }, [pixels.buffer]);
+    });
+  }
+  upRun.addEventListener('click', async () => {
+    if (busy || !cur()) return;
+    const entry = cur(), layer = entry.layer;
+    if (upFit(layer).over) return;
+    let out = null, done = false;
+    up.cancelled = false;
+    setBusy(true, 'Preparando a IA…', true);
+    upRun.disabled = true; upCancel.hidden = false; setStatus(); upStatus('Preparando a IA…');
+    try {
+      // O resultado começa como a ampliação comum; cada bloco pronto da IA substitui o seu pedaço.
+      out = makeCanvas(layer.w * up.scale, layer.h * up.scale);
+      const x = out.getContext('2d');
+      x.imageSmoothingQuality = 'high'; x.drawImage(layer.canvas, 0, 0, out.width, out.height);
+      await askUpscaler(layer, out);
+      if (aborted) return;
+      if (layerHasAlpha(layer)) {
+        // A IA só trata as cores: a transparência volta da ampliação comum, que é suave.
+        x.globalCompositeOperation = 'destination-in'; x.drawImage(layer.canvas, 0, 0, out.width, out.height);
+        x.globalCompositeOperation = 'source-over';
+      }
+      commit(newLayer(out), entry.bg);
+      out = null; done = true;
+    } catch (error) {
+      stopUpscaler(); // depois de erro ou cancelamento o worker não é reaproveitado
+      if (!aborted) {
+        if (up.cancelled) setStatus('Melhoria cancelada. A imagem ficou como estava.');
+        else setStatus(error?.message || 'Não foi possível melhorar a imagem.', true);
+      }
+    } finally {
+      up.reject = null; freeCanvas(out);
+      if (!aborted) { upStatus(); upCancel.hidden = true; setBusy(false); syncUpscale(); }
+    }
+    if (done && !aborted) setStatus(`Imagem ampliada para ${cur().layer.w} × ${cur().layer.h} px. Use Ver original para comparar.`);
+  });
+  // Encerrar o worker é o único jeito de parar a IA no meio de um bloco.
+  upCancel.addEventListener('click', () => {
+    if (!up.reject) return;
+    up.cancelled = true;
+    const reject = up.reject; up.reject = null;
+    stopUpscaler();
+    reject(new Error('cancelado'));
+  });
+  tools.upscale = { enter: syncUpscale, sync: syncUpscale };
+
   /* ---------- Exportar ---------- */
 
   const exp = { format: 'jpg', quality: 90, touched: false, cache: null, timer: 0 };
@@ -928,11 +1205,12 @@ kompres.register('editor', (signal, document) => {
   // Fundo + camada num canvas só. Sem fundo (e fora do JPG) a própria camada serve, sem cópia.
   function composite(entry, format) {
     const layer = entry.layer;
-    if (!bgPaints(entry.bg) && format !== 'jpg') return { canvas: layer.canvas, temp: false };
+    if (!bgPaints(entry.bg) && !entry.texts.length && format !== 'jpg') return { canvas: layer.canvas, temp: false };
     const canvas = makeCanvas(layer.w, layer.h), x = canvas.getContext('2d');
     if (format === 'jpg') { x.fillStyle = '#fff'; x.fillRect(0, 0, layer.w, layer.h); } // JPEG não tem transparência
     paintBackground(x, entry.bg, layer.w, layer.h);
     x.drawImage(layer.canvas, 0, 0);
+    drawTexts(x, entry.texts, layer.w, layer.h); // é aqui, e só aqui, que os textos são fundidos
     return { canvas, temp: true };
   }
   /* Codifica o estado atual. O resultado fica guardado: o tamanho mostrado no painel é o do
@@ -1176,6 +1454,8 @@ kompres.register('editor', (signal, document) => {
     observer.disconnect();
     worker?.terminate(); worker = null;
     const reject = aiReject; aiReject = null; reject?.(new Error('abort'));
+    stopUpscaler();
+    const stop = up.reject; up.reject = null; stop?.(new Error('abort'));
     bgt.pending = null;
     resetDocument();
     freeCanvas(scratch); scratch = null;

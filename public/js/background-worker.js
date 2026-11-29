@@ -100,6 +100,12 @@ async function remove(file, wanted) {
   // claro ou escuro em volta do cabelo quando o recorte vai para outro fundo). Estima a cor só do
   // objeto nesses pixels (fusão por desfoque: médias ponderadas pela máscara) e pinta por cima.
   const edge = decontaminate(source, result, rw, rh);
+  // Aperta a máscara: o que a IA marcou com menos de ~10% some e a transição fica mais firme
+  // (curva suave), o que tira a franja clara em volta de cabelo e roupa.
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(1, Math.max(0, (result[i] - 0.1) / 0.82));
+    maskData.data[i * 4 + 3] = Math.round(t * t * (3 - 2 * t) * 255);
+  }
   rc.clearRect(0, 0, rw, rh); rc.putImageData(maskData, 0, 0);
   const full = new OffscreenCanvas(w, h); full.getContext('2d').drawImage(refined, 0, 0, w, h);
   if (edge) {
@@ -190,12 +196,15 @@ self.onmessage = async event => {
       if (!partial) return null;
       const r = Math.max(6, Math.round(Math.max(w, h) / 24));
       const tmp = new Float32Array(n), wf = new Float32Array(n), wb = new Float32Array(n), num = new Float32Array(n);
-      for (let i = 0; i < n; i++) { wf[i] = alpha[i]; wb[i] = 1 - alpha[i]; }
+      // Peso do objeto: só o miolo confiável conta (alfa alto). A própria borda já vem misturada
+      // com o fundo antigo e contaminaria a estimativa.
+      const sure = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const a = alpha[i]; sure[i] = a >= 0.95 ? 1 : a * a * a * a; wf[i] = sure[i]; wb[i] = 1 - a; }
       boxMean(wf, wf, tmp, w, h, r); boxMean(wb, wb, tmp, w, h, r);
       const out = new ImageData(w, h), o = out.data;
       for (let c = 0; c < 3; c++) {
         // Cor média do objeto e do fundo em volta de cada pixel.
-        for (let i = 0; i < n; i++) num[i] = rgba[i * 4 + c] * alpha[i];
+        for (let i = 0; i < n; i++) num[i] = rgba[i * 4 + c] * sure[i];
         boxMean(num, num, tmp, w, h, r);
         const fg = new Float32Array(n);
         for (let i = 0; i < n; i++) fg[i] = wf[i] > 1e-4 ? num[i] / wf[i] : rgba[i * 4 + c];
@@ -204,14 +213,16 @@ self.onmessage = async event => {
         for (let i = 0; i < n; i++) {
           const a = alpha[i], bgc = wb[i] > 1e-4 ? num[i] / wb[i] : rgba[i * 4 + c];
           // Corrige a estimativa para que objeto e fundo, misturados pela máscara, deem o pixel real.
-          const v = fg[i] + a * (rgba[i * 4 + c] - a * fg[i] - (1 - a) * bgc);
+          // Na borda bem transparente vale a cor do miolo vizinho; perto do opaco, a correção fina.
+          const fine = fg[i] + a * (rgba[i * 4 + c] - a * fg[i] - (1 - a) * bgc);
+          const v = a < 0.5 ? fg[i] : fg[i] + (fine - fg[i]) * ((a - 0.5) * 2);
           o[i * 4 + c] = v < 0 ? 0 : v > 255 ? 255 : v;
         }
       }
       // Só a faixa de borda é repintada; o miolo opaco do objeto fica intocado.
       for (let i = 0; i < n; i++) {
         const a = alpha[i];
-        o[i * 4 + 3] = a >= 0.98 || a <= 0.004 ? 0 : Math.min(255, Math.round((1 - a) * 4 * 255));
+        o[i * 4 + 3] = a <= 0.004 ? 0 : a >= 0.985 ? 0 : a <= 0.9 ? 255 : Math.round((0.985 - a) / 0.085 * 255);
       }
       return out;
     }
