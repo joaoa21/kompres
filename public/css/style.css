@@ -1837,12 +1837,12 @@ html.light .dl-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); }
   display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.5rem 0.95rem; border: 1px solid var(--accent); border-radius: 999px;
   background: var(--accent); color: #0c0c0d; cursor: pointer;
-  font: 700 0.85rem var(--font-head); transition: box-shadow 0.2s, filter 0.2s;
+  font: 700 0.85rem var(--font-head); transition: background-color 0.2s, color 0.2s;
 }
 .support-btn svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.support-btn:hover { box-shadow: 0 6px 18px rgba(184, 245, 90, 0.3); filter: brightness(1.05); }
+.support-btn:hover { background: transparent; color: var(--accent); }
 html.light .support-btn { background: #3d7000; border-color: #3d7000; color: #fff; }
-html.light .support-btn:hover { box-shadow: 0 6px 18px rgba(61, 112, 0, 0.25); }
+html.light .support-btn:hover { background: transparent; color: #3d7000; }
 @media (max-width: 520px) { .support-btn span { display: none; } .support-btn { padding: 0.55rem; } }
 
 .support-dialog {
