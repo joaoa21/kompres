@@ -1831,7 +1831,8 @@ html.light .dl-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); }
 .tool-side .action-bar .dl-split .dl-caret { width: 2.8rem; flex: 0 0 2.8rem; min-height: 0; padding: 0; font-size: 1rem; }
 
 /* ── Apoiar (Pix): botão no cabeçalho, janela e aviso depois do download (public/js/support.js) ── */
-.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.9rem; justify-self: end; }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1.75rem; justify-self: end; }
+@media (max-width: 520px) { .header-actions { gap: 1.1rem; } }
 .support-btn {
   display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.5rem 0.9rem; border: 1px solid var(--border); border-radius: 999px;
