@@ -186,7 +186,7 @@
       <div class="done-head">
         <span class="done-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
         <span class="done-title"><strong>Arquivo baixado</strong>${next.length ? '<span>Quer fazer mais alguma coisa com ele?</span>' : ''}</span>
-        <button type="button" class="done-close" aria-label="Fechar aviso" data-ah-label="Fechar aviso de download">×</button>
+        <button type="button" class="done-close" aria-label="Fechar aviso" data-ah-label="Fechar aviso de download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="done-next"></div>
       <div class="done-keep"></div>`;
