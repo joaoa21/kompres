@@ -95,8 +95,9 @@
   // ── Aviso depois do download: uma vez por visita, sem cobrir o aviso de cookies ──
   function hideToast() { document.querySelector('.support-toast')?.remove(); }
   function showToast() {
+    // Só marca como mostrado quando aparece de fato: com o aviso de cookies na tela, tenta no próximo download.
+    if (!dialog() || document.querySelector('.support-toast') || document.getElementById('cookie-banner')?.offsetParent) return;
     try { if (sessionStorage.getItem(TOAST_KEY)) return; sessionStorage.setItem(TOAST_KEY, '1'); } catch { return; }
-    if (!dialog() || document.getElementById('cookie-banner')?.offsetParent) return;
     const toast = document.createElement('div');
     toast.className = 'support-toast';
     toast.setAttribute('role', 'status');
