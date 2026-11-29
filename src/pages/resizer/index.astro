@@ -1,18 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
+import PresetBar from '../../components/PresetBar.astro';
 import { pages } from '../../data/pages';
+
+// Medidas de cada preset em /js/resizer.js (PRESETS).
+const presets = [
+  ['square', 'Post quadrado', '1080 × 1080 px, cortando o centro'],
+  ['portrait', 'Post retrato', '1080 × 1350 px (4:5), cortando o centro'],
+  ['story', 'Stories e Reels', '1080 × 1920 px (9:16), cortando o centro'],
+  ['thumb', 'Miniatura do YouTube', '1280 × 720 px (16:9), cortando o centro'],
+  ['profile', 'Foto de perfil', '400 × 400 px, cortando o centro'],
+  ['send', 'WhatsApp e e-mail', 'Largura de até 1600 px, sem cortar'],
+] as const;
 ---
 <Base page={pages.resize} section="image" activeTool="resize" tool="resizer">
-  <section class="hero page">
-        <div class="hero-content">
-          <h1>Redimensionar imagens.<br><span>Simples e em lote.</span></h1>
-          <p class="hero-text">
-            Redimensione imagens em lote direto no navegador. Escolha por largura, altura, porcentagem
-            ou medida exata, veja o preview e baixe tudo em ZIP.
-          </p>
-        </div>
-      </section>
+  <Hero
+    title="Redimensionar imagens."
+    highlight="Simples e em lote."
+    text="Redimensione imagens em lote direto no navegador. Escolha por largura, altura, porcentagem ou medida exata, veja o preview e baixe tudo em ZIP."
+  />
 
       <section data-ah-label="Área da ferramenta" class="tool-section page2">
         <div class="tool-header page-inner">
@@ -21,6 +29,8 @@ import { pages } from '../../data/pages';
             <p>Reduza fotos pesadas ou ajuste para a medida exata de redes sociais. O resultado aparece assim que você solta as imagens.</p>
           </div>
         </div>
+
+        <PresetBar presets={presets} customHint="Você escolhe o modo e as medidas" label="Medidas do redimensionamento" />
 
         <div class="tool-workspace page-inner">
           <div class="tool-side" data-ah-label="Coluna de ajustes">
@@ -127,5 +137,5 @@ import { pages } from '../../data/pages';
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/resizer.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/resizer.js?v=preset-1"></script>
 </Base>

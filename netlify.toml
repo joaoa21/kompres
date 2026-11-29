@@ -38,3 +38,9 @@
   to = "/comprimir-imagem-para-100kb/"
   status = 301
   force = true
+
+# Arquivos do botão "Teste com um exemplo": não são conteúdo para o Google.
+[[headers]]
+  for = "/exemplos/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

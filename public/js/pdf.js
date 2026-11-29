@@ -46,6 +46,23 @@ kompres.register('pdf', (signal, document) => {
   // Limite de tamanho da compressão (0 = sem limite), em bytes como o resto do site (1 MB = 1.000.000).
   const limitSelect = document.getElementById('pdfLimit');
   const sizeLimit = () => Number(limitSelect?.value) || 0;
+
+  // Presets da barra acima da ferramenta (só em /pdf/comprimir/): limite, resolução e qualidade.
+  const PDF_PRESETS = {
+    email: { limit: 10_000_000, dpi: 120, quality: 80 },
+    form: { limit: 2_000_000, dpi: 120, quality: 75 },
+    small: { limit: 0, dpi: 96, quality: 60 },
+    print: { limit: 0, dpi: 150, quality: 90 },
+  };
+  kompres.presetBar({ signal, bar: document.getElementById('use-group'), controls: document.querySelector('.tool-side'), apply: (name) => {
+    const preset = PDF_PRESETS[name];
+    if (!preset || !limitSelect) return;
+    limitSelect.value = preset.limit; limitSelect.dispatchEvent(new Event('kompres:sync'));
+    dpiSelect.value = preset.dpi; dpiSelect.dispatchEvent(new Event('kompres:sync'));
+    qualityIn.value = preset.quality;
+    // O mesmo aviso de quando a pessoa mexe no campo: atualiza o rótulo e o estado dos resultados.
+    qualityIn.dispatchEvent(new Event('input', { bubbles: true }));
+  } });
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   document.querySelectorAll('#pdfControls input, #pdfControls select, #allow-rasterize').forEach(el => el.addEventListener('input', () => {
     if (busy) return;

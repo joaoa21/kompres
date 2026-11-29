@@ -1,0 +1,42 @@
+---
+/** Galeria "O que você quer fazer?": todas as ferramentas com a ilustração do que cada uma faz,
+ *  agrupadas pela intenção, com busca e as usadas por último (preenchidas por /js/journey.js).
+ *  Fica no fim de todas as páginas; o botão "Todas as ferramentas" do cabeçalho leva até aqui. */
+import ToolArt from './ToolArt.astro';
+import { gallery } from '../data/gallery';
+const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+---
+<section class="gallery page" id="ferramentas" aria-labelledby="gallery-title" data-ah-label="Galeria de ferramentas">
+  <div class="gallery-head">
+    <h2 id="gallery-title">O que você quer <span>fazer hoje?</span></h2>
+    <p>Escolha pela imagem ou escreva com as suas palavras. Tudo grátis, sem cadastro.</p>
+    <label class="gallery-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr-only">Buscar ferramenta</span>
+      <input type="search" id="gallery-search" placeholder="Ex.: diminuir foto, tirar o fundo, juntar PDF" autocomplete="off" enterkeyhint="search">
+    </label>
+  </div>
+
+  <div class="gallery-recent" id="gallery-recent" hidden>
+    <span>Você usou por último</span>
+    <div class="gallery-recent-list"></div>
+  </div>
+
+  <p class="gallery-empty" id="gallery-empty" role="status" hidden>Não achamos nenhuma ferramenta com essas palavras. Tente outro termo, como "diminuir", "juntar" ou "converter".</p>
+
+  {gallery.map(({ id, title, text, cards }) => (
+    <div class="gallery-group" data-group={id}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <div class="gallery-grid">
+        {cards.map(({ href, label, description, art, search }) => (
+          <a class="gallery-card" href={href} data-search={search} data-ah-label={`Galeria: ${label}`} aria-current={href === current ? 'page' : undefined}>
+            <ToolArt art={art} />
+            <strong>{label}</strong>
+            <small>{description}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  ))}
+</section>

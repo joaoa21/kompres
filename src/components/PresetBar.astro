@@ -1,0 +1,26 @@
+---
+/** Barra acima da ferramenta: "Personalizado" (padrão) e, à parte, os presets por destino.
+ *  Cada preset preenche os ajustes da coluna lateral, que continuam à vista; mexer neles
+ *  volta para "Personalizado". A parte comum está em kompres.presetBar (/js/journey.js);
+ *  os valores de cada preset ficam no script da ferramenta. Estilos em /css/journey.css. */
+interface Props {
+  /** [chave, nome no botão, o que o preset faz]. A chave é a mesma usada no script da ferramenta. */
+  presets: readonly (readonly [string, string, string])[];
+  /** Frase mostrada enquanto "Personalizado" está marcado. */
+  customHint: string;
+  /** Nome do grupo para leitores de tela. */
+  label: string;
+}
+const { presets, customHint, label } = Astro.props;
+---
+<div class="tool-topbar page-inner" id="use-group" data-ah-label="Barra de presets">
+  <div class="use-list" role="group" aria-label={label}>
+    <button type="button" class="use-btn active" data-use="custom" data-hint={customHint} aria-pressed="true" data-ah-label="Uso: Personalizado">Personalizado</button>
+    <span class="use-sep" aria-hidden="true"></span>
+    <span class="tool-topbar-label">Presets para</span>
+    {presets.map(([key, name, hint]) => (
+      <button type="button" class="use-btn" data-use={key} data-hint={hint} aria-pressed="false" data-ah-label={`Preset: ${name}`}>{name}</button>
+    ))}
+  </div>
+  <p class="use-hint" aria-live="polite">{customHint}</p>
+</div>

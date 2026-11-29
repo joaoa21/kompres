@@ -1,0 +1,137 @@
+/**
+ * Ilustrações das ferramentas e a galeria "O que você quer fazer?".
+ *
+ * Cada página tem uma ilustração (`artFor`) que mostra, com as fotos de exemplo de
+ * /img/exemplo, o que a ferramenta faz: aparece no topo da página (Hero.astro), no
+ * "Próximo passo" e nos cartões da galeria (ToolsGallery.astro). O desenho de cada
+ * `kind` está em ToolArt.astro. O build falha se uma página ficar sem ilustração.
+ */
+import { pages, type PageKey } from './pages';
+
+export type ArtKind =
+  | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
+  | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop';
+
+export interface Art {
+  kind: ArtKind;
+  /** Rótulos da ilustração (formato ou tamanho de antes e depois). */
+  from?: string;
+  to?: string;
+  /** Frase curta sob a ilustração no topo da página: o que a ferramenta faz, sem termos técnicos. */
+  caption: string;
+}
+
+const a = (kind: ArtKind, caption: string, from?: string, to?: string): Art => ({ kind, caption, from, to });
+
+export const artFor: Record<PageKey, Art> = {
+  compress: a('compress', 'A foto continua igual aos olhos, mas o arquivo fica bem menor.'),
+  compress100kb: a('compress', 'Você diz o limite e a imagem sai dentro dele.', '2,4 MB', '100 KB'),
+  fotoLattes: a('compress', 'A foto sai no tamanho que o Lattes aceita.', '1,8 MB', '70 KB'),
+  resize: a('resize', 'A imagem inteira, só que na medida que você precisa.'),
+  upscaleImage: a('upscale', 'A IA dobra a resolução e devolve a nitidez.'),
+  background: a('background', 'A IA separa a pessoa ou o produto e apaga o resto.'),
+  cropImage: a('crop', 'Fica só a parte da imagem que você escolher.'),
+  rotateImage: a('rotate', 'A foto que saiu deitada volta para a posição certa.'),
+  blurImage: a('blur', 'Você marca a área e ela fica ilegível.'),
+  watermarkImage: a('watermark', 'Seu nome ou logo por cima das fotos.'),
+  heicToJpg: a('convert', 'A foto do iPhone passa a abrir em qualquer lugar.', 'HEIC', 'JPG'),
+  pngToJpg: a('convert', 'A mesma imagem, em um formato mais leve e aceito em todo lugar.', 'PNG', 'JPG'),
+  jpgToPng: a('convert', 'A mesma imagem, em PNG, sem nova perda de qualidade.', 'JPG', 'PNG'),
+  webpToJpg: a('convert', 'A imagem WebP vira um JPG que qualquer programa abre.', 'WebP', 'JPG'),
+  webpToPng: a('convert', 'A imagem WebP vira PNG e mantém a transparência.', 'WebP', 'PNG'),
+  pngToWebp: a('convert', 'A mesma imagem, bem mais leve para sites.', 'PNG', 'WebP'),
+  jpgToWebp: a('convert', 'A mesma foto, bem mais leve para sites.', 'JPG', 'WebP'),
+  svgToPng: a('svg', 'O desenho vetorial vira uma imagem comum, na largura que quiser.'),
+  pngToIco: a('favicon', 'Sua imagem vira o ícone que aparece na aba do site.'),
+  gifMaker: a('gif', 'Várias fotos em sequência viram uma animação.'),
+  pdfMerge: a('merge', 'Vários arquivos viram um PDF só, na ordem que você escolher.'),
+  pdfSplit: a('split', 'Você salva só as páginas que interessam.'),
+  pdfRemove: a('remove', 'As páginas que sobram saem do arquivo.'),
+  pdfRotate: a('pdfRotate', 'As páginas que vieram de lado ficam em pé.'),
+  pdfOrganize: a('organize', 'Arraste as páginas para mudar a ordem.'),
+  pdfCompress: a('pdfCompress', 'O mesmo PDF, leve o bastante para enviar.', '8 MB', '1,2 MB'),
+  pdfCompress1mb: a('pdfCompress', 'O PDF sai dentro do limite que o site exige.', '8 MB', '1 MB'),
+  pdfFromImages: a('imgToPdf', 'Fotos e documentos fotografados viram páginas de um PDF.', 'JPG'),
+  pngToPdf: a('imgToPdf', 'As imagens PNG viram páginas de um PDF.', 'PNG'),
+  svgToPdf: a('imgToPdf', 'O desenho SVG vira uma página de PDF.', 'SVG'),
+  pdfToImages: a('pdfToImg', 'Cada página do PDF vira uma imagem.', undefined, 'JPG'),
+  pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
+  pdfSign: a('sign', 'Desenhe sua assinatura e coloque onde precisar.'),
+  pdfNumber: a('number', 'Cada página ganha o seu número.'),
+  pdfWatermark: a('pdfWatermark', 'Um texto ou logo atravessa todas as páginas.'),
+  pdfCrop: a('pdfCrop', 'As margens em branco somem das páginas.'),
+};
+
+const missingArt = (Object.keys(pages) as PageKey[]).filter((key) => !artFor[key]);
+if (missingArt.length) throw new Error(`gallery.ts: sem ilustração para ${missingArt.join(', ')}`);
+
+export function artForPath(path: string): Art | undefined {
+  const key = (Object.keys(pages) as PageKey[]).find((k) => pages[k].path === path);
+  return key ? artFor[key] : undefined;
+}
+
+export interface GalleryCard {
+  key: PageKey;
+  href: string;
+  label: string;
+  description: string;
+  art: Art;
+  /** Palavras que a pessoa pode digitar na busca (além do nome e da descrição). */
+  search: string;
+}
+
+const card = (key: PageKey, label: string, description: string, keywords: string): GalleryCard =>
+  ({ key, href: pages[key].path, label, description, art: artFor[key], search: `${label} ${description} ${keywords}` });
+
+/** Seções pelo que a pessoa quer fazer, e não por tipo de arquivo. */
+export const gallery: { id: string; title: string; text: string; cards: GalleryCard[] }[] = [
+  {
+    id: 'leve', title: 'Deixar o arquivo mais leve', text: 'Para enviar por WhatsApp, e-mail ou caber num formulário.',
+    cards: [
+      card('compress', 'Comprimir imagem', 'A mesma foto, com muito menos KB', 'diminuir reduzir tamanho peso foto leve kb mb otimizar compactar whatsapp email'),
+      card('compress100kb', 'Comprimir até um limite', 'Deixe com 100 KB, 200 KB ou 1 MB', 'diminuir reduzir limite maximo formulario inscricao concurso 50kb 100kb 200kb 500kb'),
+      card('resize', 'Redimensionar', 'Mude a largura e a altura da foto', 'tamanho pixels medida dimensao largura altura diminuir aumentar 1080 instagram'),
+      card('pdfCompress', 'Comprimir PDF', 'Reduza o PDF para enviar sem erro', 'diminuir reduzir tamanho peso leve compactar mb email'),
+    ],
+  },
+  {
+    id: 'editar', title: 'Editar a foto', text: 'Arrume a imagem antes de publicar ou enviar.',
+    cards: [
+      card('background', 'Remover fundo', 'A IA recorta a pessoa ou o produto', 'tirar fundo transparente sem fundo png recortar produto ia apagar'),
+      card('upscaleImage', 'Melhorar com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd upscale'),
+      card('cropImage', 'Recortar', 'Corte as sobras ou use medidas prontas', 'cortar crop 3x4 quadrado perfil proporcao'),
+      card('rotateImage', 'Girar e espelhar', 'Endireite a foto que saiu deitada', 'virar rotacionar inverter deitada de lado cabeca para baixo espelho'),
+      card('blurImage', 'Desfocar', 'Esconda rostos, placas e dados pessoais', 'borrar pixelar censurar esconder rosto placa cpf documento tarja'),
+      card('watermarkImage', "Marca d'água", 'Assine suas fotos com texto ou logo', 'logo assinatura nome copyright proteger foto'),
+    ],
+  },
+  {
+    id: 'formato', title: 'Trocar o formato', text: 'Quando o site, o programa ou o celular não aceita o arquivo.',
+    cards: [
+      card('heicToJpg', 'Foto do iPhone para JPG', 'Abra fotos HEIC em qualquer lugar', 'heic heif iphone apple converter nao abre'),
+      card('pngToJpg', 'PNG para JPG', 'Imagem mais leve e aceita em todo lugar', 'converter jpeg formato transformar'),
+      card('webpToJpg', 'WebP para JPG', 'Para quando o programa não abre WebP', 'converter jpeg formato transformar nao abre'),
+      card('svgToPng', 'SVG para PNG', 'Desenho vetorial vira imagem comum', 'converter vetor logo'),
+      card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
+      card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
+      card('pdfFromImages', 'Imagens para PDF', 'Fotos e documentos escaneados num PDF', 'jpg png foto para pdf converter transformar escanear documento'),
+      card('pdfToImages', 'PDF para imagens', 'Cada página vira uma foto JPG ou PNG', 'converter pdf em jpg png foto transformar'),
+      card('pdfToText', 'PDF para texto', 'Copie o texto de dentro do PDF', 'extrair copiar texto txt word'),
+    ],
+  },
+  {
+    id: 'pdf', title: 'Arrumar um PDF', text: 'Junte, separe, assine e organize sem instalar nada.',
+    cards: [
+      card('pdfMerge', 'Juntar PDF', 'Vários arquivos viram um só', 'unir combinar mesclar juntar arquivos'),
+      card('pdfSplit', 'Extrair ou dividir', 'Salve só as páginas que interessam', 'separar dividir extrair paginas cortar'),
+      card('pdfOrganize', 'Organizar páginas', 'Arraste para mudar a ordem', 'ordem reordenar mover paginas'),
+      card('pdfRemove', 'Remover páginas', 'Tire o que não precisa ir junto', 'excluir apagar deletar tirar paginas'),
+      card('pdfRotate', 'Girar PDF', 'Endireite páginas que vieram de lado', 'virar rotacionar deitado de lado'),
+      card('pdfSign', 'Assinar PDF', 'Desenhe a assinatura e coloque na página', 'assinatura assinar contrato documento rubrica'),
+      card('pdfNumber', 'Numerar páginas', 'Coloque o número em cada página', 'numeracao numero pagina rodape'),
+      card('pdfWatermark', "Marca d'água no PDF", 'Texto ou logo em todas as páginas', 'confidencial carimbo logo rascunho'),
+      card('pdfCrop', 'Recortar margens', 'Tire as bordas brancas das páginas', 'cortar margem borda'),
+    ],
+  },
+];

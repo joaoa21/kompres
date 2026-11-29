@@ -148,7 +148,7 @@ html.light .org-rot { color: #3d7000; border-color: #3d7000; }
   font-size: .95rem;
   line-height: 1;
   cursor: pointer;
-  transition: all .15s;
+  transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
 }
 .org-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 html.light .org-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; }
