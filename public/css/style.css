@@ -235,7 +235,7 @@ html.light .theme-knob {
     justify-self: start;
   }
 
-  .theme-switch {
+  .header-actions {
     grid-area: theme;
     justify-self: end;
   }
@@ -1772,7 +1772,7 @@ button:disabled { cursor: not-allowed; }
    Chrome), e o Firefox, que só entende as propriedades padrão, recebe as cores pelo @supports. */
 :root { --scroll-thumb: rgba(255, 255, 255, 0.16); --scroll-thumb-hover: var(--accent); }
 html.light { --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-hover: #3d7000; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 14px; height: 14px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background-color: var(--scroll-thumb);
@@ -1785,7 +1785,7 @@ html.light { --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-hover: #3d7000;
 ::-webkit-scrollbar-thumb:active { background-color: var(--scroll-thumb-hover); border-width: 2px; }
 ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 @supports (-moz-appearance: none) {
-  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+  * { scrollbar-width: auto; scrollbar-color: var(--scroll-thumb) transparent; }
 }
 
 /* ── Botão de baixar com formas de download (public/js/downloads.js) ──
@@ -1829,3 +1829,81 @@ html.light .dl-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); }
 .tool-side .action-bar .dl-split { width: 100%; }
 .tool-side .action-bar .dl-split > .btn:first-child { width: auto; flex: 1 1 auto; min-width: 0; }
 .tool-side .action-bar .dl-split .dl-caret { width: 2.8rem; flex: 0 0 2.8rem; min-height: 0; padding: 0; font-size: 1rem; }
+
+/* ── Apoiar (Pix): botão no cabeçalho, janela e aviso depois do download (public/js/support.js) ── */
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.9rem; justify-self: end; }
+.support-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.9rem; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); cursor: pointer;
+  font: 600 0.85rem var(--font-head); transition: border-color 0.2s, color 0.2s;
+}
+.support-btn svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+html.light .support-btn svg { stroke: #3d7000; }
+.support-btn:hover { border-color: var(--accent); }
+html.light .support-btn:hover { border-color: #3d7000; }
+@media (max-width: 520px) { .support-btn span { display: none; } .support-btn { padding: 0.55rem; } }
+
+.support-dialog {
+  width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto;
+  margin: auto; padding: 1.75rem; border: 1px solid var(--border-hover); border-radius: 18px;
+  background: var(--surface); color: var(--text); font-family: var(--font-text);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+.support-dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
+.support-dialog h2 { font: 700 1.35rem var(--font-head); margin: 0 2rem 0.9rem 0; }
+.support-dialog > p { color: var(--muted); line-height: 1.6; font-size: 0.92rem; margin-bottom: 0.7rem; }
+.support-close {
+  position: absolute; top: 1rem; right: 1rem; width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.support-close:hover { background: var(--surface2); color: var(--text); }
+.support-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.support-dialog { position: fixed; }
+.support-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 0.5rem; margin: 1.1rem 0 0.8rem; }
+.support-amount {
+  padding: 0.7rem 0.3rem; border: 1px solid var(--border-hover); border-radius: 10px; background: transparent;
+  color: var(--text); font: 600 0.92rem var(--font-text); font-variant-numeric: lining-nums tabular-nums; cursor: pointer; white-space: nowrap;
+}
+.support-amount.active { background: var(--accent); border-color: var(--accent); color: #0c0c0d; }
+html.light .support-amount.active { background: #3d7000; border-color: #3d7000; color: #fff; }
+.support-custom { display: grid; gap: 0.35rem; margin-bottom: 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.support-custom[hidden] { display: none; }
+.support-custom input {
+  padding: 0.65rem 0.8rem; border: 1px solid var(--border-hover); border-radius: 10px;
+  background: var(--bg); color: var(--text); font: 600 1rem var(--font-text);
+}
+.support-pix { display: grid; grid-template-columns: 168px 1fr; gap: 1.1rem; align-items: center; margin: 0.4rem 0 1rem; }
+.support-qr { width: 168px; aspect-ratio: 1; padding: 6px; border-radius: 12px; background: #fff; display: grid; place-items: center; }
+.support-qr svg { width: 100%; height: 100%; display: block; }
+.support-qr span { color: #555; font-size: 0.75rem; text-align: center; padding: 0.5rem; }
+.support-total { font: 700 1.1rem var(--font-text); font-variant-numeric: lining-nums; margin-bottom: 0.4rem; }
+.support-hint { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin-bottom: 0.8rem; }
+.support-copy .btn { width: 100%; justify-content: center; }
+.support-status { color: var(--accent); font-size: 0.82rem; line-height: 1.45; margin-top: 0.6rem; min-height: 1.2em; }
+html.light .support-status { color: #3d7000; }
+.support-note { font-size: 0.75rem !important; margin: 0 !important; }
+@media (max-width: 520px) {
+  .support-dialog { padding: 1.4rem 1.1rem; }
+  .support-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .support-amount[data-amount="custom"] { grid-column: span 2; }
+  .support-pix { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+}
+
+.support-toast {
+  position: fixed; left: 50%; bottom: 1.25rem; z-index: 90; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.75rem; width: max-content; max-width: calc(100% - 32px);
+  padding: 0.7rem 0.6rem 0.7rem 1rem; border: 1px solid var(--border-hover); border-radius: 14px;
+  background: var(--surface); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); font-size: 0.85rem;
+  animation: cookie-rise 0.35s ease both;
+}
+.support-toast p { color: var(--muted); }
+.support-toast-open {
+  flex: 0 0 auto; padding: 0.45rem 0.8rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--accent); color: #0c0c0d; font: 600 0.82rem var(--font-head);
+}
+html.light .support-toast-open { background: #3d7000; color: #fff; }
+.support-toast-close { flex: 0 0 auto; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+@media (max-width: 900px) { .support-toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media (max-width: 520px) { .support-toast p { font-size: 0.8rem; } }
+@media (prefers-reduced-motion: reduce) { .support-toast { animation: none; } }
