@@ -7,7 +7,7 @@ const columns: { title: string; keys: PageKey[] }[] = [
   { title: 'Editar imagens', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage', 'background', 'rotateImage', 'cropImage', 'watermarkImage', 'blurImage'] },
   { title: 'Converter imagens', keys: ['heicToJpg', 'svgToPng', 'pngToIco', 'gifMaker', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp'] },
   { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
-  { title: 'Editar e converter PDF', keys: ['pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'pdfToImages', 'pdfToText'] },
+  { title: 'Editar e converter PDF', keys: ['pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
 ];
 // Página nova sem lugar no rodapé quebra o build, para nenhuma ficar sem link.
 const listed = new Set(columns.flatMap((column) => column.keys).map((key) => pages[key].path));

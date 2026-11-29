@@ -315,6 +315,15 @@ export const pages = {
     appName: 'Kompres PNG para PDF',
     group: 'pdf',
   },
+  svgToPdf: {
+    path: '/pdf/svg-para-pdf/',
+    updated: '2026-11-28',
+    title: 'Converter SVG para PDF online grátis | Kompres',
+    description: 'Transforme arquivos SVG em PDF em alta resolução, um por página ou vários juntos, em A4 ou no tamanho do desenho. Grátis, no navegador e sem upload.',
+    name: 'SVG para PDF',
+    appName: 'Kompres SVG para PDF',
+    group: 'pdf',
+  },
   pdfSign: {
     path: '/pdf/assinar/',
     updated: '2026-10-27',

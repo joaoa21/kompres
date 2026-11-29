@@ -502,9 +502,9 @@ kompres.register('pdf', (signal, document) => {
     const single = bankKey() === 'single';
     if (busy) return;
     if (single && files.length > 1) { setStatus('Selecione um PDF por vez.', true); return; }
-    const isImage = file => /^image\/(png|jpeg)$/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+    const isImage = file => /^image\/(png|jpeg|svg\+xml)$/.test(file.type) || /\.(png|jpe?g|svg)$/i.test(file.name);
     const valid = files.filter(file => imageMode ? isImage(file) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
-    if (valid.length !== files.length) { setStatus(imageMode ? 'Selecione apenas imagens JPG ou PNG.' : 'Selecione apenas arquivos PDF.', true); return; }
+    if (valid.length !== files.length) { setStatus(imageMode ? 'Selecione apenas imagens JPG, PNG ou SVG.' : 'Selecione apenas arquivos PDF.', true); return; }
     if (single) { items.length = 0; field('pageRange').value = ''; }
     invalidateResults(); busy = true;
     try {
@@ -563,10 +563,10 @@ kompres.register('pdf', (signal, document) => {
     syncWatermarkUi();
     updateRangePlaceholder();
     const imageMode = mode === 'images', single = bankKey() === 'single';
-    fileInput.accept = imageMode ? 'image/jpeg,image/png,.jpg,.jpeg,.png' : 'application/pdf,.pdf'; fileInput.multiple = !single;
-    fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG ou PNG' : 'Selecionar arquivos PDF');
+    fileInput.accept = imageMode ? 'image/jpeg,image/png,image/svg+xml,.jpg,.jpeg,.png,.svg' : 'application/pdf,.pdf'; fileInput.multiple = !single;
+    fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG, PNG ou SVG' : 'Selecionar arquivos PDF');
     downloadBtn.classList.toggle('hidden', mode === 'text'); // no modo texto, os botões ficam junto do resultado
-    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG' : 'PDF'}`;
+    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, SVG' : 'PDF'}`;
     invalidateResults(); refresh();
     if (window.updateAllRangeFills) window.updateAllRangeFills();
   }

@@ -48,6 +48,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   pdfNumber: { headline: 'Numerar páginas de PDF', subline: 'Escolha posição, formato e número inicial.', icon: 'hash' },
   pdfOrganize: { headline: 'Organizar PDF', subline: 'Reordene, gire e exclua páginas pelas miniaturas.', icon: 'grid' },
   pngToPdf: { headline: 'PNG para PDF', subline: 'Prints e imagens em um PDF, na ordem que quiser.', icon: 'images' },
+  svgToPdf: { headline: 'SVG para PDF', subline: 'Logos e ilustrações em PDF, em alta resolução.', icon: 'images' },
   pdfSign: { headline: 'Assinar PDF', subline: 'Desenhe ou envie sua assinatura e posicione na página.', icon: 'pen' },
   pdfToText: { headline: 'PDF para texto', subline: 'Copie ou baixe o texto do PDF em .txt.', icon: 'fileText' },
   pdfCrop: { headline: 'Recortar PDF', subline: 'Corte as margens de todas as páginas.', icon: 'crop' },
