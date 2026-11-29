@@ -38,7 +38,7 @@ export const pages = {
   },
   background: {
     path: '/remover-fundo/',
-    updated: '2026-10-27',
+    updated: '2026-11-29',
     title: 'Remover fundo de imagem online grátis com IA | Kompres',
     description: 'Remova ou tire o fundo de fotos e imagens com IA, direto no navegador e sem enviar arquivos. Ajuste o recorte e baixe em PNG transparente, grátis.',
     name: 'Remover fundo de imagem',
@@ -110,7 +110,7 @@ export const pages = {
   },
   upscaleImage: {
     path: '/melhorar-imagem/',
-    updated: '2026-10-27',
+    updated: '2026-11-29',
     title: 'Melhorar qualidade de imagem com IA: 2x grátis | Kompres',
     description: 'Aumente a resolução de fotos em 2x com inteligência artificial e recupere nitidez, direto no navegador. Grátis, sem cadastro e sem enviar a imagem.',
     name: 'Melhorar imagem com IA',

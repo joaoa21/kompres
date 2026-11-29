@@ -32,6 +32,15 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
       <div class="tool-side" data-ah-label="Coluna de ajustes">
         <div class="controls page-inner controls-upscale">
           <div class="control-group">
+            <label id="upModelLabel">Tipo de melhoria</label>
+            <div class="format-toggle" role="group" aria-labelledby="upModelLabel">
+              <label class="fmt-btn"><input type="radio" name="upModel" value="fast" checked>Rápido</label>
+              <label class="fmt-btn"><input type="radio" name="upModel" value="real">Foto real (beta)</label>
+            </div>
+            <small class="field-hint" id="upModelHint">Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.</small>
+          </div>
+
+          <div class="control-group">
             <label>Formato de saída</label>
             <div class="format-toggle" role="group" aria-label="Formato de saída">
               {formats.map((f, i) => (
@@ -54,7 +63,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
           <button class="btn btn-primary" id="upRun" disabled>Melhorar imagem</button>
           <button class="btn btn-outline" id="upCancel" hidden>Cancelar</button>
           <button class="btn btn-outline" id="upClear" disabled>Limpar</button>
-          <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (cerca de 8 MB). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos.</small>
+          <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (8 MB no Rápido, 50 MB no Foto real). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos.</small>
         </div>
       </div>
 
@@ -112,6 +121,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     title="Como melhorar a qualidade de uma imagem com IA"
     faqs={[
       { q: 'O que a inteligência artificial faz com a minha foto?', a: 'Ela dobra a largura e a altura da imagem (uma foto de 800 × 600 vira 1600 × 1200) e, em vez de só esticar os pixels, reconstrói bordas, texturas e contornos que a ampliação comum deixa borrados ou serrilhados. Funciona melhor em fotos pequenas, prints e imagens que ficaram borradas por terem sido reduzidas ou comprimidas. A IA não inventa detalhes que nunca estiveram na foto: um rosto fora de foco não ganha traços novos e um texto ilegível continua ilegível. Use a comparação <strong>Antes</strong> e <strong>Depois</strong> e o botão <strong>Ver em 100%</strong> para conferir a diferença.' },
+      { q: 'Qual a diferença entre Rápido e Foto real?', a: 'Os dois dobram a resolução. Rápido usa um modelo leve (8 MB), que vai bem em ilustrações, prints e fotos já limpas. Foto real (em teste) usa um modelo maior (50 MB), treinado em fotos com ruído e marcas de compressão: ele recupera mais detalhe em fotos de celular, antigas ou baixadas de redes sociais, mas demora mais, principalmente em aparelhos sem placa de vídeo compatível. Dá para rodar um, trocar o modo e comparar.' },
       { q: 'Por que a primeira vez demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de IA (cerca de 8 MB) e o guarda no cache; nas próximas, ele já está no aparelho e o processamento começa logo. O tempo depois disso depende do computador: com uma placa de vídeo compatível com WebGPU, leva segundos; sem ela, a IA roda no processador e uma imagem grande pode levar alguns minutos. A barra mostra a porcentagem, e dá para cancelar a qualquer momento.' },
       { q: 'Por que só 2x? Dá para ampliar 4x?', a: 'O modelo usado foi treinado para dobrar a resolução, que é onde ele entrega mais nitidez com um arquivo leve o bastante para rodar no navegador. Para 4x, rode a imagem melhorada mais uma vez (até o limite de tamanho) ou amplie o resultado no <a href="/resizer/">redimensionador de imagens</a>. Lembre que cada ampliação além do que a foto tem de informação deixa o resultado mais artificial.' },
       { q: 'Qual o tamanho máximo da imagem?', a: 'O maior lado pode ter até 1280 pixels, o que gera um resultado de até 2560 pixels. Se a imagem for maior, a ferramenta avisa e oferece reduzi-la para 1280 pixels antes de melhorar, mantendo a proporção. Fotos grandes de celular costumam já ter nitidez de sobra; nelas, a IA ajuda mais em um recorte ou depois de reduzir no <a href="/resizer/">redimensionador</a>.' },
@@ -120,5 +130,5 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/upscale.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/upscale.js?v=real-1"></script>
 </Base>

@@ -14,6 +14,11 @@ kompres.register('upscale', (signal, document) => {
   const progress = $('upProgress'), progressBar = $('upProgressBar');
 
   const MAX_SIDE = 1280, SCALE = 2;
+  // Modo de melhoria: "fast" (modelo leve) ou "real" (modelo maior, para fotos). Os dois entregam 2×.
+  const MODEL_INFO = {
+    fast: { size: 'cerca de 8 MB', hint: 'Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.' },
+    real: { size: 'cerca de 50 MB', hint: 'Modelo maior (50 MB), treinado em fotos com ruído e compressão. Recupera mais detalhe, mas é bem mais lento sem placa de vídeo.' },
+  };
   const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
   const FORMAT_OF = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
@@ -161,18 +166,18 @@ kompres.register('upscale', (signal, document) => {
 
     const pixels = image.source.getContext('2d').getImageData(0, 0, image.width, image.height).data;
     if (!worker) {
-      worker = new Worker('/js/upscale-worker.js?v=1', { type: 'module' });
+      worker = new Worker('/js/upscale-worker.js?v=2', { type: 'module' });
       worker.onerror = () => { if (job) fail('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'); else stopWorker(); };
     }
     worker.onmessage = ({ data }) => onMessage(data);
-    worker.postMessage({ type: 'upscale', pixels: pixels.buffer, width: image.width, height: image.height }, [pixels.buffer]);
+    worker.postMessage({ type: 'upscale', model: checked('upModel'), pixels: pixels.buffer, width: image.width, height: image.height }, [pixels.buffer]);
   }
 
   function onMessage(data) {
     if (!job) return;
     if (data.type === 'progress') {
       if (data.phase === 'download' && data.percent < 100) {
-        setStatus(`Baixando o modelo de IA (cerca de 8 MB, só na primeira vez)… ${data.percent}%. Sem placa de vídeo compatível, o processamento pode levar alguns minutos.`);
+        setStatus(`Baixando o modelo de IA (${MODEL_INFO[checked('upModel')].size}, só na primeira vez)… ${data.percent}%. Sem placa de vídeo compatível, o processamento pode levar alguns minutos.`);
         setWorking(true, `Baixando a IA… ${data.percent}%`);
       } else {
         setStatus('Carregando o modelo de IA…');
@@ -257,6 +262,17 @@ kompres.register('upscale', (signal, document) => {
     setStatus();
     update();
   });
+
+  // Trocar o modo descarta o resultado pronto: o botão volta a "Melhorar imagem".
+  document.querySelectorAll('input[name="upModel"]').forEach((input) => input.addEventListener('change', () => {
+    $('upModelHint').textContent = MODEL_INFO[checked('upModel')].hint;
+    if (job || saving || !done) return;
+    done = false;
+    setCompare(false);
+    $('upInfoTime').textContent = '—';
+    setStatus();
+    update();
+  }));
 
   function setProgress(pct) {
     progress.hidden = false;
@@ -403,6 +419,7 @@ kompres.register('upscale', (signal, document) => {
     changeBtn.disabled = !!job || saving;
     reduceBtn.disabled = !!job;
     fileInput.disabled = !!job || saving;
+    document.querySelectorAll('input[name="upModel"]').forEach((input) => { input.disabled = !!job || saving; });
     $('upInfoDims').textContent = image
       ? `${fmt(image.width)} × ${fmt(image.height)} → ${fmt(image.width * SCALE)} × ${fmt(image.height * SCALE)} px`
       : '—';
