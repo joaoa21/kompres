@@ -281,8 +281,8 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = name;
-      link.click();
+      link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
+      document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 

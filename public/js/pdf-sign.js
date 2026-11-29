@@ -84,7 +84,7 @@ kompres.register('pdf-sign', (signal, document) => {
   function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = filename;
+    a.href = url; a.download = filename; a.setAttribute('data-ah-label', 'Arquivo baixado');
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }

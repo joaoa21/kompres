@@ -740,8 +740,8 @@ kompres.register('compressor', (signal, document) => {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = name;
-    anchor.click();
+    anchor.download = name; anchor.setAttribute('data-ah-label', 'Arquivo baixado');
+    document.body.append(anchor); anchor.click(); anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 

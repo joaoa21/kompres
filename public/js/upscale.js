@@ -288,7 +288,7 @@ kompres.register('upscale', (signal, document) => {
       if (signal.aborted) return;
       const base = image.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'imagem';
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = `${base}-2x-kompres.${format}`; a.click();
+      a.href = url; a.download = `${base}-2x-kompres.${format}`; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setStatus(`Baixado: ${fmt(after.width)} × ${fmt(after.height)} px · ${formatBytes(blob.size)}.`);
     } catch {

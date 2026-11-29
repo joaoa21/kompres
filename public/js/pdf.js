@@ -479,7 +479,7 @@ kompres.register('pdf', (signal, document) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = filename; a.setAttribute('data-ah-label', 'Arquivo baixado');
     document.body.appendChild(a);
     a.click();
     a.remove();
