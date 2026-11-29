@@ -76,6 +76,8 @@ Remover fundo e PDF continuam com botão (de propósito: modelo de IA pesado; ju
 - O remover fundo processando uma imagem de verdade nunca foi testado automaticamente (modelo externo). Vale testar no navegador.
 - Para testar sem arquivos reais no painel do navegador: gerar PDFs com o `PDFLib` da própria página (ou imagens com canvas), criar um `File`, colocar num `DataTransfer` e atribuir a `input.files` + evento `change`. O download pode ser capturado trocando `HTMLAnchorElement.prototype.click`.
 
+- **Apoiar (Pix):** botão verde no cabeçalho e linha no painel "Arquivo baixado" (uma vez por visita). QR Code e copia e cola gerados no navegador por `public/js/support.js` (BR Code estático, CRC16; QR via qrcode-generator do cdnjs, carregado ao abrir). Chave, nome e cidade em `src/data/apoio.ts`; com a chave vazia, tudo some. O Trackik registra cliques, não pagamentos.
+
 ## Decisões já tomadas (não reabrir sem motivo)
 
 - Sem React/SPA pura: Astro estático mantém SEO e peso baixo; `ClientRouter` dá a fluidez.

@@ -1,0 +1,37 @@
+---
+/** Janela "Apoiar": valor, QR Code e Pix copia e cola (lógica em /js/support.js). */
+import { apoio } from '../data/apoio';
+const brl = (value: number) => `R$ ${value}`;
+---
+<dialog id="support-dialog" class="support-dialog" aria-labelledby="support-title"
+  data-pix-key={apoio.pixKey} data-pix-name={apoio.name} data-pix-city={apoio.city} data-ah-label="Janela Apoiar">
+  <button type="button" class="support-close" data-support-close aria-label="Fechar" data-ah-label="Apoiar: fechar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <h2 id="support-title">Ajude a manter o Kompres grátis</h2>
+  <p>Oi, eu sou o João Alberto. Criei e mantenho o Kompres sozinho: ele é grátis, sem anúncio e sem cadastro, e seus arquivos nunca saem do navegador.</p>
+  <p>Domínio, hospedagem e o tempo para criar ferramentas novas têm custo. Se o Kompres te ajudou, um Pix de qualquer valor faz diferença.</p>
+
+  <div class="support-amounts" role="group" aria-label="Valor do Pix">
+    {apoio.amounts.map((value) => (
+      <button type="button" class:list={['support-amount', { active: value === apoio.highlighted }]} data-amount={value} aria-pressed={value === apoio.highlighted ? 'true' : 'false'} data-ah-label={`Apoiar: ${brl(value)}`}>{brl(value)}</button>
+    ))}
+    <button type="button" class="support-amount" data-amount="custom" aria-pressed="false" data-ah-label="Apoiar: outro valor">Outro valor</button>
+  </div>
+  <label class="support-custom" hidden>
+    <span>Valor em reais</span>
+    <input type="number" id="support-custom-value" min="1" max="9999" step="1" inputmode="numeric" placeholder="Ex.: 15">
+    <small>Deixe vazio para escolher o valor no app do banco.</small>
+  </label>
+
+  <div class="support-pix">
+    <div class="support-qr" aria-label="QR Code do Pix" role="img"><span>Gerando QR Code…</span></div>
+    <div class="support-copy">
+      <p class="support-total"></p>
+      <p class="support-hint">Abra o app do seu banco, escolha Pix e leia o QR Code, ou copie o código.</p>
+      <button type="button" class="btn btn-primary" data-support-copy data-ah-label="Apoiar: copiar código">Copiar código Pix</button>
+      <p class="support-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="support-note">Recebedor: {apoio.name}.<br>O pagamento acontece no app do seu banco; o Kompres não recebe nenhum dado seu.</p>
+</dialog>

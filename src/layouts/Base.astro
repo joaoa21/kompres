@@ -6,6 +6,8 @@ import { ogSlug, ogCards } from '../data/og';
 import { allPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
 import CookieBanner from '../components/CookieBanner.astro';
+import SupportDialog from '../components/SupportDialog.astro';
+import { apoioAtivo } from '../data/apoio';
 import { ClientRouter } from 'astro:transitions';
 import type { PageInfo } from '../data/pages';
 
@@ -134,9 +136,9 @@ if (page) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=ux-32">
+  <link rel="stylesheet" href="/css/style.css?v=ux-34">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/journey.css?v=2">
+  <link rel="stylesheet" href="/css/journey.css?v=3">
   <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
@@ -182,6 +184,7 @@ if (page) {
 
   <SiteFooter />
   <CookieBanner />
+  {apoioAtivo && <SupportDialog />}
 
   {/* Bibliotecas externas da ferramenta (carregam antes do tema e do script da página). */}
   <slot name="libs" />
@@ -189,9 +192,10 @@ if (page) {
   <script is:inline src="/js/input.js?v=ux-2"></script>
   <script is:inline src="/js/png-client.js?v=ux-1"></script>
   <script is:inline src="/js/downloads.js?v=meta-1"></script>
-  <script is:inline src="/js/journey.js?v=2"></script>
+  <script is:inline src="/js/journey.js?v=3"></script>
   <slot name="scripts" />
   <script is:inline src="/js/privacy.js?v=3"></script>
+  {apoioAtivo && <script is:inline src="/js/support.js?v=3"></script>}
   <script is:inline src="/js/selects.js?v=app-1"></script>
 
   <script>
