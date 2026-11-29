@@ -20,7 +20,7 @@ export interface PageInfo {
 export const pages = {
   compress: {
     path: '/',
-    updated: '2026-11-28',
+    updated: '2026-11-29',
     title: 'Comprimir imagem online grátis: PNG, JPG e WebP | Kompres',
     description: 'Comprima imagens e fotos PNG, JPG e WebP e diminua o tamanho em KB, em lote, grátis e sem enviar arquivos. Também remova o fundo e edite PDFs.',
     name: 'Comprimir imagens',
