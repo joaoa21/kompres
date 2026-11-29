@@ -1,6 +1,6 @@
 /* "Apoiar": gera o Pix (BR Code do Banco Central) no navegador, sem servidor.
  * O QR Code usa a biblioteca qrcode-generator, baixada só quando a janela abre.
- * Também mostra, uma vez por visita, um aviso discreto depois do primeiro download. */
+ * Depois do primeiro download da visita, põe uma linha "Apoiar" no painel Arquivo baixado. */
 (() => {
   if (window.kompresSupport) return; // os cliques são ouvidos no document: liga uma vez só
   window.kompresSupport = true;
@@ -79,7 +79,7 @@
 
   function open() {
     const d = dialog(); if (!d) return;
-    hideToast();
+    document.querySelector('.done-bar')?.remove(); // tira o painel sem impedir que ele volte em outro download
     if (!d.open) d.showModal();
     selectAmount(d.querySelector('.support-amount.active') || d.querySelector('.support-amount'));
   }
@@ -92,35 +92,32 @@
     status.textContent = ok ? 'Código copiado. Cole no app do banco, em Pix copia e cola. Obrigado!' : 'Não foi possível copiar. Use o QR Code.';
   }
 
-  // ── Aviso depois do download: uma vez por visita, sem cobrir o aviso de cookies ──
-  function hideToast() { document.querySelector('.support-toast')?.remove(); }
-  function showToast() {
-    // Só marca como mostrado quando aparece de fato: com o aviso de cookies na tela, tenta no próximo download.
-    if (!dialog() || document.querySelector('.support-toast') || document.getElementById('cookie-banner')?.offsetParent) return;
+  // ── Depois do download: uma linha no painel "Arquivo baixado" (journey.js), uma vez por visita ──
+  function addToDoneBar(bar) {
+    if (!dialog() || bar.querySelector('.done-support')) return;
     try { if (sessionStorage.getItem(TOAST_KEY)) return; sessionStorage.setItem(TOAST_KEY, '1'); } catch { return; }
-    const toast = document.createElement('div');
-    toast.className = 'support-toast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('data-ah-label', 'Aviso Apoiar');
-    toast.innerHTML = '<p>Deu certo? O Kompres é grátis e feito por uma pessoa só.</p>'
-      + '<button type="button" class="support-toast-open" data-support-open data-ah-label="Apoiar: aviso">Apoiar com Pix</button>'
-      + '<button type="button" class="support-toast-close" aria-label="Fechar aviso" data-ah-label="Apoiar: fechar aviso">×</button>';
-    document.body.append(toast);
-    setTimeout(hideToast, 12000);
+    const row = document.createElement('div');
+    row.className = 'done-support';
+    row.innerHTML = '<span>O Kompres é grátis e feito por uma pessoa só.</span>'
+      + '<button type="button" class="done-support-btn" data-support-open data-ah-label="Apoiar: depois de baixar">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>Apoiar com Pix</button>';
+    bar.append(row);
   }
+  new MutationObserver((records) => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node instanceof Element && node.classList.contains('done-bar')) addToDoneBar(node);
+    }
+  }).observe(document.body, { childList: true });
 
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target.closest('[data-support-open]')) { event.preventDefault(); open(); return; }
     if (target.closest('[data-support-close]')) { dialog()?.close(); return; }
-    if (target.closest('.support-toast-close')) { hideToast(); return; }
     if (target.closest('[data-support-copy]')) { copy(); return; }
     const amountBtn = target.closest('.support-amount');
     if (amountBtn) { selectAmount(amountBtn); return; }
     if (target === dialog()) { dialog().close(); return; } // clique fora do cartão fecha
-    // Downloads criam um link com download e clicam nele (inclusive pelos scripts).
-    if (target.closest('a[download]')) setTimeout(showToast, 1500);
   });
   document.addEventListener('input', (event) => {
     if (event.target.id !== 'support-custom-value') return;

@@ -1891,20 +1891,16 @@ html.light .support-status { color: #3d7000; }
   .support-pix { grid-template-columns: 1fr; justify-items: center; text-align: center; }
 }
 
-.support-toast {
-  position: fixed; left: 50%; bottom: 1.25rem; z-index: 90; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 0.75rem; width: max-content; max-width: calc(100% - 32px);
-  padding: 0.7rem 0.6rem 0.7rem 1rem; border: 1px solid var(--border-hover); border-radius: 14px;
-  background: var(--surface); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); font-size: 0.85rem;
-  animation: cookie-rise 0.35s ease both;
+.done-support {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: .8rem; color: var(--muted); line-height: 1.5;
 }
-.support-toast p { color: var(--muted); }
-.support-toast-open {
-  flex: 0 0 auto; padding: 0.45rem 0.8rem; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--accent); color: #0c0c0d; font: 600 0.82rem var(--font-head);
+.done-support-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px;
+  background: var(--accent); color: #0c0c0d; font: 700 .8rem var(--font-head); cursor: pointer; transition: background-color .2s, color .2s;
 }
-html.light .support-toast-open { background: #3d7000; color: #fff; }
-.support-toast-close { flex: 0 0 auto; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
-@media (max-width: 900px) { .support-toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
-@media (max-width: 520px) { .support-toast p { font-size: 0.8rem; } }
-@media (prefers-reduced-motion: reduce) { .support-toast { animation: none; } }
+.done-support-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.done-support-btn:hover { background: transparent; color: var(--accent); }
+html.light .done-support-btn { background: #3d7000; border-color: #3d7000; color: #fff; }
+html.light .done-support-btn:hover { background: transparent; color: #3d7000; }
