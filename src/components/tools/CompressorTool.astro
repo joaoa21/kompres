@@ -26,6 +26,9 @@ const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
 // oferece "Personalizado" e os presets por destino. Cada preset preenche os ajustes da coluna lateral, que continuam à
 // vista; mexer neles volta para "Personalizado" (o padrão). Valores de cada uso em compressor.js.
 const showUses = !Astro.props.format && !target && !svg;
+// Páginas de conversão (a página define o formato): só enviar e escolher a saída. Sem modo nem
+// seletor de qualidade; a conversão usa 90%, que mantém a imagem praticamente igual.
+const converter = !!Astro.props.format;
 const uses = [
   ['site', 'Site ou loja', 'WebP a 80%: a página carrega mais rápido'],
   ['whats', 'WhatsApp e redes', 'JPG a 75%: leve e abre em qualquer celular'],
@@ -46,8 +49,8 @@ const uses = [
 
   <div class="tool-workspace page-inner">
     <div class="tool-side" data-ah-label="Coluna de ajustes">
-      <div class="controls page-inner controls-compressor">
-    <div class="control-group">
+      <div class="controls page-inner controls-compressor" id="compressor-controls" data-converter={converter ? "true" : undefined}>
+    <div class:list={["control-group", { hidden: converter }]}>
       <label>Modo</label>
       <div class="format-toggle" id="mode-toggle">
         <button class:list={['fmt-btn', { active: !target }]} type="button" data-mode="quality">Qualidade</button>
@@ -55,10 +58,10 @@ const uses = [
       </div>
     </div>
 
-    <div class:list={['control-group', { hidden: target }]} id="quality-group">
+    <div class:list={['control-group', { hidden: target || converter }]} id="quality-group">
       <label for="quality-slider">Qualidade</label>
-      <div class="value" id="quality-val">80%</div>
-      <input type="range" min="30" max="100" value="80" step="1" id="quality-slider">
+      <div class="value" id="quality-val">{converter ? 90 : 80}%</div>
+      <input type="range" min="30" max="100" value={converter ? 90 : 80} step="1" id="quality-slider">
     </div>
 
     <div class:list={['control-group', { hidden: !target }]} id="size-group">
@@ -96,7 +99,7 @@ const uses = [
   </div>
 
       <div class="action-bar page-inner">
-    <button class="btn btn-primary" id="btn-compress" disabled>Comprimir tudo</button>
+    <button class="btn btn-primary" id="btn-compress" disabled>{converter ? "Converter tudo" : "Comprimir tudo"}</button>
     <button class="btn btn-outline" id="btn-download-all" disabled>↓ Baixar ZIP</button>
     <button class="btn btn-outline" id="btn-clear" disabled>Limpar</button>
   </div>

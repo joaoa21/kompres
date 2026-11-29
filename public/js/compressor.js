@@ -75,8 +75,10 @@ kompres.register('compressor', (signal, document) => {
     });
   });
 
+  // Páginas de conversão: só o formato de saída fica à vista (qualidade fixa, definida na página).
+  const converter = document.getElementById('compressor-controls')?.dataset.converter === 'true';
   function updateFormatControls() {
-    qualityGroup.classList.toggle('hidden', compressMode !== 'quality');
+    qualityGroup.classList.toggle('hidden', converter || compressMode !== 'quality');
   }
 
   // Atalhos de tamanho (só nas páginas que os têm): preenchem o campo; digitar outro valor desmarca.
@@ -667,7 +669,9 @@ kompres.register('compressor', (signal, document) => {
 
     document.querySelectorAll('.card-note-actions button').forEach((el) => el.disabled = busy);
     btnCompress.disabled = busy || !hasImages;
-    btnCompress.textContent = busy ? 'Comprimindo…' : hasImages && !pendingImages().length ? 'Comprimir novamente' : 'Comprimir tudo';
+    btnCompress.textContent = converter
+      ? (busy ? 'Convertendo…' : hasImages && !pendingImages().length ? 'Converter novamente' : 'Converter tudo')
+      : (busy ? 'Comprimindo…' : hasImages && !pendingImages().length ? 'Comprimir novamente' : 'Comprimir tudo');
     btnClear.disabled = !hasImages;
     btnDownloadAll.disabled = !done;
     dl.update(done);
