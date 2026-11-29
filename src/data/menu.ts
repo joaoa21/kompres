@@ -13,10 +13,10 @@ const menuKeys: Menu[] = [
     key: 'image', label: 'Imagem',
     columns: [
       { title: 'Com IA', keys: ['background', 'upscaleImage', 'editor'] },
+      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
       { title: 'Editar', keys: ['cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
       { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
-      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
     ],
   },
   {

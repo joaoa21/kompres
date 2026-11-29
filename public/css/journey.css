@@ -155,9 +155,13 @@ html.light .nav-drop.open .nav-drop-btn { color: #3d7000; }
 }
 .nav-drop.open .nav-panel { visibility: visible; opacity: 1; transition-delay: 0s; pointer-events: auto; }
 .nav-panel-card {
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 40px; max-width: 100%; box-sizing: border-box; padding: 24px 28px;
+  /* Três colunas equilibradas: os grupos descem um embaixo do outro (ex.: "Com IA" e "Criar"
+     dividem a primeira), em vez de um grupo sozinho cair para uma segunda fileira. */
+  width: min(100%, 880px); box-sizing: border-box; padding: 24px 28px 4px; column-count: 3; column-gap: 40px;
   border-radius: 16px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 12px 32px rgba(0,0,0,.3);
 }
+.nav-col { break-inside: avoid; margin-bottom: 20px; }
+@media (max-width: 980px) { .nav-panel-card { column-count: 2; } }
 html.light .nav-panel-card { box-shadow: 0 8px 24px rgba(0,0,0,.1); }
 .nav-col-title { margin-bottom: 8px; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .nav-col ul { display: grid; gap: 2px; list-style: none; }
