@@ -1882,7 +1882,7 @@ html.light .support-amount.active { background: #3d7000; border-color: #3d7000; 
 .support-copy .btn { width: 100%; justify-content: center; }
 .support-status { color: var(--accent); font-size: 0.82rem; line-height: 1.45; margin-top: 0.6rem; min-height: 1.2em; }
 html.light .support-status { color: #3d7000; }
-.support-note { font-size: 0.75rem !important; margin: 0 !important; }
+.support-note { font-size: 0.75rem !important; margin: 0 !important; text-align: center; }
 @media (max-width: 520px) {
   .support-dialog { padding: 1.4rem 1.1rem; }
   .support-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
