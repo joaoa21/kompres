@@ -217,6 +217,14 @@ html.light .editor-tool { --ed-accent: #3d7000; }
 .ed-text-rotate::after { border-radius: 50%; }
 .ed-text.selected::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
 
+/* ── Retoque: área de pintura do pincel de mancha e o círculo que acompanha o ponteiro ── */
+.ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
+.ed-brush {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
+}
+.ed-progress.error { border-left-color: var(--danger); }
+
 /* ── Filtros prontos: miniaturas da própria imagem ── */
 .ed-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: .5rem; }
 .ed-filter {

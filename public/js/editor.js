@@ -237,7 +237,7 @@ kompres.register('editor', (signal, document) => {
     x.clearRect(0, 0, outW, outH);
     paintBackground(x, active === 'background' && bgt.pending ? bgt.pending : entry.bg, outW, outH);
     const look = active === 'adjust' && !adjustNeutral() ? adjustParams() : active === 'filters' && filterOn() ? filterParams() : null;
-    const subject = look ? adjustedPreview(source, look) : source;
+    const subject = look ? adjustedPreview(source, look) : active === 'retouch' && rtOn() ? retouchPreview(source) : source;
     // Os textos são uma camada viva: desenhados por cima a cada quadro, nunca gravados na camada.
     const texts = active === 'text' ? txt.boxes : entry.texts;
     if (angle) {
@@ -250,6 +250,7 @@ kompres.register('editor', (signal, document) => {
       x.restore();
     } else {
       x.drawImage(subject, 0, 0);
+      paintStroke(x, source.width / layer.w);
       drawTexts(x, texts, outW, outH);
     }
     layoutView();
@@ -681,6 +682,385 @@ kompres.register('editor', (signal, document) => {
     sync() { resetFilter(); buildFilterThumbs(); },
     flush: commitFilter,
     pending: filterOn,
+  };
+
+  /* ---------- Retoque: suavizar pele, clarear dentes e remover mancha ----------
+   * Pele e dentes dependem dos pontos do rosto (Face Landmarker do MediaPipe, carregado só ao
+   * abrir a ferramenta; a foto não sai do aparelho). A detecção roda uma vez por camada, numa
+   * cópia reduzida, e os pontos ficam em frações da imagem: servem à prévia e à resolução cheia.
+   * O pincel de mancha não depende de rosto. */
+
+  const rtStatusLine = $('edRtStatus'), rtAmount = $('edRtAmount'), rtBrush = $('edRtBrush');
+  const spotLayer = $('edSpot'), brushDot = $('edBrushDot');
+  const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  // Anel interno dos lábios: o que aparece dentro dele é a boca aberta (dentes, língua, gengiva).
+  const INNER_LIPS = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
+  const rt = { mode: 'skin', amount: 0, brush: 24, state: 'idle', token: 0, cache: null, cacheKey: null, cacheKind: '', stroke: null };
+  let vision = null, landmarker = null, landmarkerLoading = null, rtScratch = null;
+
+  function loadLandmarker() {
+    if (!landmarkerLoading) {
+      landmarkerLoading = (async () => {
+        const lib = await import(`${VISION}/vision_bundle.mjs`);
+        const files = await lib.FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+        const created = await lib.FaceLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: '/models/face_landmarker.task' }, runningMode: 'IMAGE', numFaces: 5,
+        });
+        if (aborted) { created.close(); throw new Error('abort'); }
+        vision = lib; landmarker = created;
+        return created;
+      })();
+      // Falhou (sem conexão, por exemplo): a próxima abertura tenta de novo.
+      landmarkerLoading.catch(() => { landmarkerLoading = null; });
+    }
+    return landmarkerLoading;
+  }
+  // Contorno convexo de um grupo de pontos: basta para oval do rosto, olhos, sobrancelhas e lábios.
+  function hull(points) {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (sorted.length < 3) return sorted;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => {
+      const out = [];
+      for (const p of list) { while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop(); out.push(p); }
+      out.pop();
+      return out;
+    };
+    return [...half(sorted), ...half(sorted.reverse())];
+  }
+  function polyArea(poly) {
+    let sum = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; sum += a[0] * b[1] - b[0] * a[1]; }
+    return Math.abs(sum) / 2;
+  }
+  function buildFace(points) {
+    const F = vision.FaceLandmarker;
+    const group = (connections) => hull([...new Set(connections.flatMap((c) => [c.start, c.end]))].map((i) => [points[i].x, points[i].y]));
+    const oval = group(F.FACE_LANDMARKS_FACE_OVAL), mouth = INNER_LIPS.map((i) => [points[i].x, points[i].y]);
+    const xs = oval.map((p) => p[0]), ys = oval.map((p) => p[1]);
+    const faceArea = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) || 1;
+    return {
+      oval, mouth,
+      holes: [F.FACE_LANDMARKS_LEFT_EYE, F.FACE_LANDMARKS_RIGHT_EYE, F.FACE_LANDMARKS_LEFT_EYEBROW, F.FACE_LANDMARKS_RIGHT_EYEBROW, F.FACE_LANDMARKS_LIPS].map(group),
+      // Boca fechada: o anel interno dos lábios quase não tem área.
+      open: polyArea(mouth) / faceArea > 0.004,
+    };
+  }
+  async function detectFaces() {
+    const layer = cur()?.layer;
+    if (!layer) return;
+    if (layer.faces) { rt.state = layer.faces.length ? 'ready' : 'none'; syncRetouch(); return; }
+    const token = ++rt.token;
+    rt.state = 'loading'; syncRetouch();
+    try {
+      const detector = await loadLandmarker();
+      if (aborted || token !== rt.token || !layer.canvas) return;
+      // Cópia reduzida sobre branco: é o bastante para achar os pontos e bem mais rápido.
+      const factor = Math.min(1, 1024 / Math.max(layer.w, layer.h));
+      const small = makeCanvas(layer.w * factor, layer.h * factor), x = small.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, small.width, small.height);
+      x.imageSmoothingQuality = 'high'; x.drawImage(layer.canvas, 0, 0, small.width, small.height);
+      let result;
+      try { result = detector.detect(small); } finally { freeCanvas(small); }
+      layer.faces = (result.faceLandmarks || []).map(buildFace);
+      if (cur()?.layer !== layer) return;
+      rt.state = layer.faces.length ? 'ready' : 'none';
+    } catch (error) {
+      console.error(error);
+      if (aborted || token !== rt.token) return;
+      rt.state = 'error';
+    }
+    syncRetouch(); requestRender();
+  }
+
+  /* Máscaras e mistura (valem para a prévia e para a resolução cheia) */
+  function tracePoly(x, poly, W, H) {
+    x.beginPath();
+    poly.forEach(([px, py], index) => { if (index) x.lineTo(px * W, py * H); else x.moveTo(px * W, py * H); });
+    x.closePath();
+  }
+  function polyBox(poly, W, H, pad) {
+    const xs = poly.map((p) => p[0] * W), ys = poly.map((p) => p[1] * H);
+    const x0 = clamp(Math.floor(Math.min(...xs) - pad), 0, W), y0 = clamp(Math.floor(Math.min(...ys) - pad), 0, H);
+    const x1 = clamp(Math.ceil(Math.max(...xs) + pad), 0, W), y1 = clamp(Math.ceil(Math.max(...ys) + pad), 0, H);
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  // Desfoque de um canvas: ctx.filter quando existe; senão, reduzir e ampliar de volta.
+  function blurred(source, radius) {
+    const out = makeCanvas(source.width, source.height), x = out.getContext('2d', { willReadFrequently: true });
+    radius = Math.max(0.5, radius);
+    if (FILTER_OK) { x.filter = `blur(${radius}px)`; x.drawImage(source, 0, 0); x.filter = 'none'; return out; }
+    const tiny = makeCanvas(source.width / (radius * 1.5), source.height / (radius * 1.5)), tx = tiny.getContext('2d');
+    tx.imageSmoothingQuality = 'high'; tx.drawImage(source, 0, 0, tiny.width, tiny.height);
+    x.imageSmoothingQuality = 'high'; x.drawImage(tiny, 0, 0, out.width, out.height);
+    freeCanvas(tiny);
+    return out;
+  }
+  function alphaOf(canvas) {
+    const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data;
+    freeCanvas(canvas);
+    return data;
+  }
+  /* Prepara um rosto numa imagem W × H: recorte original, máscara esfumada (canal alfa) e, para a
+   * pele, a versão desfocada. Pele: oval do rosto menos olhos, sobrancelhas e lábios (com folga).
+   * Dentes: só o interior da boca. */
+  function facePrep(source, face, kind, W, H) {
+    const faceW = polyBox(face.oval, W, H, 0).w;
+    const box = kind === 'skin' ? polyBox(face.oval, W, H, faceW * 0.06) : polyBox(face.mouth, W, H, faceW * 0.04);
+    if (box.w < 4 || box.h < 4) return null;
+    const orig = source.getContext('2d').getImageData(box.x, box.y, box.w, box.h);
+    const maskCanvas = makeCanvas(box.w, box.h), mx = maskCanvas.getContext('2d');
+    mx.translate(-box.x, -box.y); mx.fillStyle = mx.strokeStyle = '#fff';
+    if (kind === 'skin') {
+      tracePoly(mx, face.oval, W, H); mx.fill();
+      mx.globalCompositeOperation = 'destination-out'; mx.lineJoin = 'round'; mx.lineWidth = faceW * 0.05;
+      for (const hole of face.holes) { tracePoly(mx, hole, W, H); mx.fill(); mx.stroke(); }
+    } else { tracePoly(mx, face.mouth, W, H); mx.fill(); }
+    const mask = alphaOf(blurred(maskCanvas, kind === 'skin' ? faceW * 0.035 : Math.max(1, faceW * 0.008)));
+    freeCanvas(maskCanvas);
+    let blur = null;
+    if (kind === 'skin') {
+      const region = makeCanvas(box.w, box.h);
+      region.getContext('2d').drawImage(source, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+      blur = alphaOf(blurred(region, Math.max(1.5, faceW * 0.018)));
+      freeCanvas(region);
+    }
+    return { box, orig, mask, blur };
+  }
+  const ramp = (from, to, value) => value <= from ? 0 : value >= to ? 1 : (value - from) / (to - from);
+  /* Pele: tira as variações suaves (manchas, poros marcados) e deixa as bordas fortes como estão.
+   * Onde a diferença para o desfoque é pequena, sobra só 25% dela (a textura que evita o ar de
+   * plástico); onde é grande (cílios, narinas, fios de cabelo), nada muda.
+   * Dentes: só pixels claros e amarelados (não avermelhados): menos saturação e um pouco mais de luz. */
+  function blendFace(prep, kind, amount) {
+    const o = prep.orig.data, m = prep.mask, b = prep.blur, out = new Uint8ClampedArray(o);
+    for (let i = 0; i < o.length; i += 4) {
+      const a = m[i + 3] / 255 * amount;
+      if (!a) continue;
+      const r = o[i], g = o[i + 1], bl = o[i + 2];
+      if (kind === 'skin') {
+        const dr = r - b[i], dg = g - b[i + 1], db = bl - b[i + 2];
+        const keep = 0.25 + 0.75 * ramp(6, 30, Math.abs(0.3 * dr + 0.59 * dg + 0.11 * db));
+        const take = (1 - keep) * a;
+        out[i] = r - dr * take; out[i + 1] = g - dg * take; out[i + 2] = bl - db * take;
+      } else {
+        const luma = 0.3 * r + 0.59 * g + 0.11 * bl;
+        const tooth = ramp(90, 150, luma) * ramp(0.66, 0.8, g / (r || 1)) * a;
+        if (!tooth) continue;
+        const sat = 1 - 0.65 * tooth, gain = 1 + 0.16 * tooth;
+        out[i] = (luma + (r - luma) * sat) * gain; out[i + 1] = (luma + (g - luma) * sat) * gain; out[i + 2] = (luma + (bl - luma) * sat) * gain;
+      }
+    }
+    return out;
+  }
+  const rtFaces = () => cur()?.layer.faces || [];
+  const rtUsable = (kind = rt.mode) => rt.state === 'ready' && (kind === 'skin' || (kind === 'teeth' && rtFaces().some((face) => face.open)));
+  const rtOn = () => rt.mode !== 'spot' && rt.amount > 0 && rtUsable();
+  // Prévia ao vivo: o preparo de cada rosto fica guardado; mexer na intensidade só refaz a mistura.
+  function retouchPreview(source) {
+    rtScratch ||= document.createElement('canvas');
+    if (rtScratch.width !== source.width || rtScratch.height !== source.height) { rtScratch.width = source.width; rtScratch.height = source.height; }
+    const x = rtScratch.getContext('2d', { willReadFrequently: true });
+    x.clearRect(0, 0, source.width, source.height);
+    x.drawImage(source, 0, 0);
+    if (rt.cacheKey !== source || rt.cacheKind !== rt.mode) {
+      rt.cache = rtFaces().map((face) => rt.mode === 'teeth' && !face.open ? null : facePrep(source, face, rt.mode, source.width, source.height));
+      rt.cacheKey = source; rt.cacheKind = rt.mode;
+    }
+    for (const prep of rt.cache) if (prep) x.putImageData(new ImageData(blendFace(prep, rt.mode, rt.amount / 100), prep.box.w, prep.box.h), prep.box.x, prep.box.y);
+    return rtScratch;
+  }
+  function dropRetouchCache() { rt.cache = null; rt.cacheKey = null; }
+  async function commitRetouch() {
+    if (!rtOn() || busy || !cur()) { rt.amount = 0; return; }
+    const entry = cur(), layer = entry.layer, kind = rt.mode, amount = rt.amount / 100;
+    let out = null;
+    setBusy(true, 'Aplicando…');
+    try {
+      out = copyCanvas(layer.canvas);
+      const x = out.getContext('2d');
+      for (const face of layer.faces) {
+        if (kind === 'teeth' && !face.open) continue;
+        await pause(); // um rosto por vez, cedendo a vez para a página não travar
+        const prep = facePrep(out, face, kind, layer.w, layer.h);
+        if (!prep) continue;
+        await pause();
+        if (aborted) return;
+        x.putImageData(new ImageData(blendFace(prep, kind, amount), prep.box.w, prep.box.h), prep.box.x, prep.box.y);
+      }
+      rt.amount = 0;
+      const next = newLayer(out); out = null;
+      next.faces = layer.faces; // mesma geometria: não precisa procurar os rostos de novo
+      commit(next, entry.bg);
+    } catch {
+      rt.amount = 0; requestRender();
+      setStatus('Não foi possível aplicar o retoque. Tente com uma imagem menor.', true);
+    } finally { freeCanvas(out); if (!aborted) setBusy(false); }
+  }
+
+  /* Remover mancha: cura por clonagem. Procura ao redor o trecho cuja vizinhança mais se parece
+   * com a da mancha, copia para cima dela com a cor acertada e a borda esfumada. */
+  function heal(layer, points, radius) {
+    const W = layer.w, H = layer.h, band = Math.max(3, Math.round(radius * 0.5));
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const x0 = clamp(Math.floor(Math.min(...xs) - radius - band), 0, W), y0 = clamp(Math.floor(Math.min(...ys) - radius - band), 0, H);
+    const x1 = clamp(Math.ceil(Math.max(...xs) + radius + band), 0, W), y1 = clamp(Math.ceil(Math.max(...ys) + radius + band), 0, H);
+    const bw = x1 - x0, bh = y1 - y0;
+    if (bw < 2 || bh < 2) return null;
+    // Candidatos: a mesma caixa deslocada para os lados, sem encostar na área pintada.
+    const sx = bw + 2, sy = bh + 2;
+    const shifts = [[sx, 0], [-sx, 0], [0, sy], [0, -sy], [sx, sy], [-sx, sy], [sx, -sy], [-sx, -sy], [2 * sx, 0], [-2 * sx, 0], [0, 2 * sy], [0, -2 * sy]]
+      .filter(([dx, dy]) => x0 + dx >= 0 && x1 + dx <= W && y0 + dy >= 0 && y1 + dy <= H);
+    if (!shifts.length) return null;
+    const rx0 = Math.min(x0, ...shifts.map((s) => x0 + s[0])), ry0 = Math.min(y0, ...shifts.map((s) => y0 + s[1]));
+    const rx1 = Math.max(x1, ...shifts.map((s) => x1 + s[0])), ry1 = Math.max(y1, ...shifts.map((s) => y1 + s[1]));
+    const rw = rx1 - rx0, region = layer.canvas.getContext('2d').getImageData(rx0, ry0, rw, ry1 - ry0).data;
+    const at = (x, y) => ((y - ry0) * rw + (x - rx0)) * 4;
+
+    const maskCanvas = makeCanvas(bw, bh), mx = maskCanvas.getContext('2d', { willReadFrequently: true });
+    mx.translate(-x0, -y0); mx.strokeStyle = mx.fillStyle = '#fff'; mx.lineCap = mx.lineJoin = 'round'; mx.lineWidth = radius * 2;
+    mx.beginPath(); mx.arc(points[0][0], points[0][1], radius, 0, Math.PI * 2); mx.fill();
+    mx.beginPath(); points.forEach(([px, py], index) => { if (index) mx.lineTo(px, py); else mx.moveTo(px, py); }); mx.stroke();
+    const hard = mx.getImageData(0, 0, bw, bh).data;
+    const soft = alphaOf(blurred(maskCanvas, Math.max(1, radius * 0.3)));
+    freeCanvas(maskCanvas);
+
+    // Vizinhança da mancha: os pixels da caixa que ficaram fora da pincelada (amostrados).
+    const stride = Math.max(1, Math.floor(Math.sqrt(bw * bh / 4000))), samples = [];
+    for (let y = 0; y < bh; y += stride) for (let x = 0; x < bw; x += stride) if (hard[(y * bw + x) * 4 + 3] === 0) samples.push([x0 + x, y0 + y]);
+    let best = shifts[0], bestScore = Infinity, offset = [0, 0, 0];
+    for (const shift of shifts) {
+      let score = 0; const sum = [0, 0, 0];
+      for (const [x, y] of samples) {
+        const d = at(x, y), s = at(x + shift[0], y + shift[1]);
+        for (let c = 0; c < 3; c++) { const diff = region[d + c] - region[s + c]; score += diff * diff; sum[c] += diff; }
+      }
+      if (score < bestScore) { bestScore = score; best = shift; offset = samples.length ? sum.map((v) => clamp(v / samples.length, -40, 40)) : [0, 0, 0]; }
+    }
+    const patch = new Uint8ClampedArray(bw * bh * 4);
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        const p = (y * bw + x) * 4, d = at(x0 + x, y0 + y), a = soft[p + 3] / 255;
+        if (!a || region[d + 3] === 0) { patch[p] = region[d]; patch[p + 1] = region[d + 1]; patch[p + 2] = region[d + 2]; patch[p + 3] = region[d + 3]; continue; }
+        const s = at(x0 + x + best[0], y0 + y + best[1]);
+        for (let c = 0; c < 3; c++) patch[p + c] = region[d + c] + (region[s + c] + offset[c] - region[d + c]) * a;
+        patch[p + 3] = region[d + 3];
+      }
+    }
+    const out = copyCanvas(layer.canvas);
+    out.getContext('2d').putImageData(new ImageData(patch, bw, bh), x0, y0);
+    return out;
+  }
+  const spotPoint = (event) => {
+    const area = wrap.getBoundingClientRect(), layer = dims();
+    return [clamp((event.clientX - area.left) / scale, 0, layer.w), clamp((event.clientY - area.top) / scale, 0, layer.h)];
+  };
+  function moveBrush(event) {
+    const area = wrap.getBoundingClientRect(), size = rt.brush * 2 * scale;
+    brushDot.hidden = false;
+    brushDot.style.width = brushDot.style.height = `${size}px`;
+    brushDot.style.transform = `translate(${event.clientX - area.left - size / 2}px, ${event.clientY - area.top - size / 2}px)`;
+  }
+  spotLayer.addEventListener('pointerdown', (event) => {
+    if (busy || rt.stroke || !cur() || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    event.preventDefault();
+    try { spotLayer.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
+    rt.stroke = { id: event.pointerId, points: [spotPoint(event)] };
+    moveBrush(event); requestRender();
+  });
+  spotLayer.addEventListener('pointermove', (event) => {
+    moveBrush(event);
+    const stroke = rt.stroke;
+    if (!stroke || event.pointerId !== stroke.id) return;
+    const point = spotPoint(event), last = stroke.points[stroke.points.length - 1];
+    if (Math.hypot(point[0] - last[0], point[1] - last[1]) < rt.brush / 4) return;
+    stroke.points.push(point); requestRender();
+  });
+  spotLayer.addEventListener('pointerup', (event) => {
+    const stroke = rt.stroke;
+    if (!stroke || event.pointerId !== stroke.id) return;
+    rt.stroke = null;
+    if (event.pointerType !== 'mouse') brushDot.hidden = true;
+    const entry = cur();
+    let out = null;
+    try { out = heal(entry.layer, stroke.points, rt.brush); } catch { out = null; }
+    if (!out) { requestRender(); setStatus('Não deu para corrigir essa área: ela é grande demais para o que há em volta. Tente um pincel menor ou pinceladas curtas.', true); return; }
+    setStatus();
+    const next = newLayer(out);
+    next.faces = entry.layer.faces;
+    commit(next, entry.bg); // cada pincelada é um passo de desfazer
+  });
+  const dropStroke = () => { if (rt.stroke) { rt.stroke = null; requestRender(); } };
+  spotLayer.addEventListener('pointercancel', dropStroke);
+  spotLayer.addEventListener('lostpointercapture', dropStroke);
+  spotLayer.addEventListener('pointerleave', () => { if (!rt.stroke) brushDot.hidden = true; });
+  // Pincelada em andamento, por cima da prévia (k: px da prévia por px da imagem).
+  function paintStroke(x, k) {
+    const stroke = rt.stroke;
+    if (!stroke || active !== 'retouch') return;
+    x.save();
+    x.strokeStyle = x.fillStyle = 'rgba(184, 245, 90, .5)'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = rt.brush * 2 * k;
+    x.beginPath();
+    if (stroke.points.length === 1) { x.arc(stroke.points[0][0] * k, stroke.points[0][1] * k, rt.brush * k, 0, Math.PI * 2); x.fill(); }
+    else { stroke.points.forEach(([px, py], index) => { if (index) x.lineTo(px * k, py * k); else x.moveTo(px * k, py * k); }); x.stroke(); }
+    x.restore();
+  }
+
+  function syncRetouch() {
+    const layer = cur()?.layer;
+    if (!layer || active !== 'retouch') return;
+    // Sem rosto (ou sem a detecção), só o pincel de mancha faz sentido.
+    if (rt.mode !== 'spot' && (rt.state === 'none' || rt.state === 'error')) { rt.mode = 'spot'; rt.amount = 0; }
+    const faces = layer.faces?.length || 0, spot = rt.mode === 'spot', usable = rtUsable();
+    $('edRtMode').querySelectorAll('[data-mode]').forEach((button) => {
+      const on = button.dataset.mode === rt.mode;
+      button.classList.toggle('active', on); button.setAttribute('aria-pressed', String(on));
+      button.disabled = button.dataset.mode !== 'spot' && (rt.state === 'none' || rt.state === 'error');
+    });
+    const message = rt.state === 'loading' ? 'Procurando rostos…'
+      : rt.state === 'error' ? 'Não foi possível carregar a detecção de rosto. Verifique a conexão e abra o Retoque de novo. O pincel de mancha funciona sem ela.'
+      : rt.state === 'none' ? 'Nenhum rosto encontrado nesta foto. O pincel de mancha continua disponível.'
+      : rt.state === 'ready' && rt.mode === 'teeth' && !usable ? 'Não achamos dentes à mostra nesta foto.'
+      : rt.state === 'ready' ? `${faces} ${faces === 1 ? 'rosto encontrado' : 'rostos encontrados'}.` : '';
+    rtStatusLine.textContent = message; rtStatusLine.hidden = !message;
+    rtStatusLine.classList.toggle('error', rt.state === 'error');
+    $('edRtFace').hidden = spot; $('edRtSpot').hidden = !spot;
+    $('edRtAmountLabel').textContent = rt.mode === 'teeth' ? 'Clarear dentes' : 'Suavizar pele';
+    $('edRtHint').textContent = rt.mode === 'teeth'
+      ? 'Atua só nos dentes à mostra: tira o amarelado e clareia um pouco. Gengiva, língua e lábios não mudam.'
+      : 'Só a pele do rosto é suavizada. Olhos, sobrancelhas, boca, cabelo e fundo continuam nítidos.';
+    rtAmount.disabled = !usable; rtAmount.value = String(rt.amount); $('edRtAmountVal').textContent = `${rt.amount}%`;
+    $('edRtApply').disabled = $('edRtCancel').disabled = !rtOn();
+    rtBrush.max = String(Math.max(16, Math.round(Math.min(layer.w, layer.h) * 0.1)));
+    rt.brush = clamp(rt.brush, 4, Number(rtBrush.max));
+    rtBrush.value = String(rt.brush); $('edRtBrushVal').textContent = `${rt.brush} px`;
+    spotLayer.hidden = !spot;
+    if (!spot) brushDot.hidden = true;
+    window.updateAllRangeFills?.();
+  }
+  $('edRtMode').addEventListener('click', async (event) => {
+    const mode = event.target.closest('[data-mode]')?.dataset.mode;
+    if (!mode || busy || mode === rt.mode) return;
+    await commitRetouch(); // o que estava em prévia no modo anterior entra como um passo
+    if (busy || aborted || active !== 'retouch') return;
+    rt.mode = mode; rt.amount = 0; dropRetouchCache();
+    syncRetouch(); updateUI(); requestRender();
+  });
+  rtAmount.addEventListener('input', () => { rt.amount = Number(rtAmount.value) || 0; syncRetouch(); updateUI(); requestRender(); });
+  rtBrush.addEventListener('input', () => { rt.brush = Number(rtBrush.value) || 4; syncRetouch(); });
+  $('edRtApply').addEventListener('click', () => { if (!busy) commitRetouch(); });
+  $('edRtCancel').addEventListener('click', () => { if (!busy) { rt.amount = 0; syncRetouch(); updateUI(); requestRender(); } });
+  function resetRetouch() { rt.amount = 0; rt.stroke = null; dropRetouchCache(); }
+  tools.retouch = {
+    enter() {
+      const layer = dims();
+      if (rt.state === 'idle') rt.brush = clamp(Math.round(Math.min(layer.w, layer.h) * 0.025), 4, 200); // primeiro uso: pincel proporcional à foto
+      resetRetouch(); detectFaces(); // detectFaces atualiza o painel em todos os casos
+    },
+    leave() { resetRetouch(); rt.token++; spotLayer.hidden = true; brushDot.hidden = true; },
+    sync() { resetRetouch(); detectFaces(); },
+    flush: commitRetouch,
+    pending: rtOn,
   };
 
   /* ---------- 5. Texto (camada viva) ----------
@@ -1459,6 +1839,9 @@ kompres.register('editor', (signal, document) => {
     bgt.pending = null;
     resetDocument();
     freeCanvas(scratch); scratch = null;
+    freeCanvas(rtScratch); rtScratch = null; rt.cache = null; rt.token++;
+    try { landmarker?.close(); } catch { /* já encerrado */ }
+    landmarker = null;
     freeCanvas(view);
     file = pendingFile = null;
   });
