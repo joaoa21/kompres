@@ -52,6 +52,27 @@ kompres.register('resizer', (signal, document) => {
   });
   [percentSelect, exactFitSelect].forEach((select) => select.addEventListener('change', settingsChanged));
 
+  // Presets da barra acima da ferramenta: medidas prontas por destino.
+  const PRESETS = {
+    square: { exact: [1080, 1080] }, portrait: { exact: [1080, 1350] }, story: { exact: [1080, 1920] },
+    thumb: { exact: [1280, 720] }, profile: { exact: [400, 400] }, send: { width: 1600 },
+  };
+  kompres.presetBar({ signal, bar: document.getElementById('use-group'), controls: document.querySelector('.tool-side'), apply: (name) => {
+    const preset = PRESETS[name];
+    if (!preset) return;
+    if (preset.exact) {
+      [exactWidthInput.value, exactHeightInput.value] = preset.exact;
+      exactFitSelect.value = 'cover';
+      exactFitSelect.dispatchEvent(new Event('kompres:sync'));
+    } else {
+      maxWidthInput.value = preset.width;
+    }
+    // Marcar o modo dispara o mesmo caminho de quando a pessoa troca: mostra o grupo certo e refaz.
+    const radio = document.querySelector(`input[name="resizeMode"][value="${preset.exact ? 'exact' : 'width'}"]`);
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+  } });
+
   processBtn.addEventListener('click', () => processImages(true));
   downloadZipBtn.addEventListener('click', downloadAllAsZip);
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).

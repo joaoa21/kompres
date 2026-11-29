@@ -1,6 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
-import ToolsNav from '../components/ToolsNav.astro';
+import ToolsGallery from '../components/ToolsGallery.astro';
 import type { ToolKey } from '../data/tools';
 import { ogSlug, ogCards } from '../data/og';
 import { allPages } from '../data/pages';
@@ -15,7 +15,7 @@ interface Props {
   /** Título de páginas fora do registro (ex.: 404, que não é indexada). */
   title?: string;
   section: 'image' | 'pdf';
-  /** Ferramenta ativa nos cartões de navegação abaixo do cabeçalho. */
+  /** Ferramenta da página (mantido para as páginas existentes; a navegação agora é a galeria no fim). */
   activeTool?: ToolKey;
   /** Ferramenta montada nesta página (nome registrado em /js/*.js via kompres.register). */
   tool?: string;
@@ -26,7 +26,7 @@ interface Props {
 }
 
 const {
-  page, section, activeTool, tool, styles = [], noscriptNote = true,
+  page, section, tool, styles = [], noscriptNote = true,
 } = Astro.props;
 const title = page?.title ?? Astro.props.title ?? 'Kompres';
 const description = page?.description;
@@ -133,9 +133,10 @@ if (page) {
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/style.css?v=ux-29">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css?v=ux-32">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/tool-navigation.css?v=ux-6">
+  <link rel="stylesheet" href="/css/journey.css?v=2">
   <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
@@ -162,19 +163,20 @@ if (page) {
     </>
   )}
 
-  <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f2f0eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19191b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#dcd8cf" media="(prefers-color-scheme: light)">
 
   <script is:inline src="https://analytics-hub-production-9abd.up.railway.app/t.js" data-key="pk_T-P-dYFljYL8Ss4QDtCCFmb3w0QSwIWP" defer></script>
 </head>
-<body data-tools={['theme', tool, 'selects'].filter(Boolean).join(' ')}>
+<body data-tools={['theme', tool, 'selects'].filter(Boolean).join(' ')} data-page={page?.path} data-page-name={page?.name}>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <SiteHeader section={section} />
-  {activeTool && <ToolsNav active={activeTool} />}
 
   <main id="main">
     {noscriptNote && <noscript><p class="page tool-note">Ative o JavaScript para processar arquivos. As instruções abaixo continuam disponíveis.</p></noscript>}
     <slot />
+    {/* Nas páginas de ferramenta a galeria vem do Guide.astro, antes das perguntas; aqui, só na 404. */}
+    {!page && <ToolsGallery />}
   </main>
   <slot name="after-main" />
 
@@ -184,9 +186,10 @@ if (page) {
   {/* Bibliotecas externas da ferramenta (carregam antes do tema e do script da página). */}
   <slot name="libs" />
   <script is:inline src="/js/theme.js?v=app-2"></script>
-  <script is:inline src="/js/input.js?v=ux-1"></script>
+  <script is:inline src="/js/input.js?v=ux-2"></script>
   <script is:inline src="/js/png-client.js?v=ux-1"></script>
   <script is:inline src="/js/downloads.js?v=meta-1"></script>
+  <script is:inline src="/js/journey.js?v=2"></script>
   <slot name="scripts" />
   <script is:inline src="/js/privacy.js?v=3"></script>
   <script is:inline src="/js/selects.js?v=app-1"></script>

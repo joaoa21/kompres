@@ -123,7 +123,7 @@ html.light .pos-btn[aria-pressed="true"]::after { background: #3d7000; }
   color: var(--muted);
   font-size: .8rem;
   cursor: pointer;
-  transition: all .15s;
+  transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
 }
 .pos-tile:hover { border-color: var(--border-hover); color: var(--text); }
 .pos-tile[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }

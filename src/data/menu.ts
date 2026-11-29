@@ -1,0 +1,46 @@
+/**
+ * Menus suspensos do cabeçalho ("Imagem" e "PDF"): todas as páginas, em colunas por assunto,
+ * a um clique de qualquer lugar do site. O build falha se uma página ficar fora do menu.
+ */
+import { pages, type PageKey } from './pages';
+import { toolGroups, icons } from './tools';
+
+interface MenuColumn { title: string; keys: PageKey[] }
+interface Menu { key: 'image' | 'pdf'; label: string; columns: MenuColumn[] }
+
+const menuKeys: Menu[] = [
+  {
+    key: 'image', label: 'Imagem',
+    columns: [
+      { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage'] },
+      { title: 'Editar', keys: ['background', 'cropImage', 'rotateImage', 'blurImage', 'watermarkImage'] },
+      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
+      { title: 'Criar', keys: ['gifMaker', 'pngToIco'] },
+    ],
+  },
+  {
+    key: 'pdf', label: 'PDF',
+    columns: [
+      { title: 'Organizar', keys: ['pdfMerge', 'pdfSplit', 'pdfOrganize', 'pdfRemove', 'pdfRotate'] },
+      { title: 'Otimizar e editar', keys: ['pdfCompress', 'pdfCompress1mb', 'pdfSign', 'pdfNumber', 'pdfWatermark', 'pdfCrop'] },
+      { title: 'Converter em PDF', keys: ['pdfFromImages', 'pngToPdf', 'svgToPdf'] },
+      { title: 'Converter de PDF', keys: ['pdfToImages', 'pdfToText'] },
+    ],
+  },
+];
+
+const listed = new Set(menuKeys.flatMap((menu) => menu.columns.flatMap((column) => column.keys)));
+const missing = (Object.keys(pages) as PageKey[]).filter((key) => !listed.has(key));
+if (missing.length) throw new Error(`menu.ts: sem lugar no menu para ${missing.join(', ')}`);
+
+// Ícone do cartão da ferramenta, quando ela tem um; as páginas de conversão usam o das setas.
+const navItems = [...toolGroups.image, ...toolGroups.pdf];
+const iconOf = (key: PageKey) => navItems.find((item) => item.key === key)?.icon ?? icons.convert;
+
+export const menus = menuKeys.map((menu) => ({
+  ...menu,
+  columns: menu.columns.map((column) => ({
+    title: column.title,
+    items: column.keys.map((key) => ({ href: pages[key].path, label: pages[key].name, icon: iconOf(key) })),
+  })),
+}));

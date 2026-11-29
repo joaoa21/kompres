@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
 
@@ -10,16 +11,12 @@ const positions = [
   ['bl', 'Canto inferior esquerdo'], ['bc', 'Centro inferior'], ['br', 'Canto inferior direito'],
 ] as const;
 ---
-<Base page={pages.watermarkImage} section="image" activeTool="watermarkImage" tool="watermark" styles={['/css/image-edit.css?v=6']}>
-  <section class="hero page">
-    <div class="hero-content">
-      <h1>Marca d'água em imagens.<br><span>Texto ou logo, em lote.</span></h1>
-      <p class="hero-text">
-        Proteja e assine suas fotos com um texto ou o seu logo, em várias imagens de uma vez.
-        Escolha posição, tamanho e opacidade; tudo acontece no navegador, sem upload.
-      </p>
-    </div>
-  </section>
+<Base page={pages.watermarkImage} section="image" activeTool="watermarkImage" tool="watermark" styles={['/css/image-edit.css?v=7']}>
+  <Hero
+    title="Marca d'água em imagens."
+    highlight="Texto ou logo, em lote."
+    text="Proteja e assine suas fotos com um texto ou o seu logo, em várias imagens de uma vez. Escolha posição, tamanho e opacidade; tudo acontece no navegador, sem upload."
+  />
 
   <section data-ah-label="Área da ferramenta" class="tool-section page2">
     <div class="tool-header page-inner">

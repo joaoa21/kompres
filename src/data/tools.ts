@@ -1,6 +1,7 @@
 /**
- * Navegação entre ferramentas (cartões abaixo do cabeçalho): nome curto,
- * descrição de uma linha e ícone. Os caminhos vêm do registro de páginas.
+ * Nome curto, descrição de uma linha, categoria e ícone de cada ferramenta (usados no
+ * "Próximo passo"). Os caminhos vêm do registro de páginas. Os cartões com ilustração
+ * da galeria ficam em gallery.ts.
  */
 import { pages, type PageKey } from './pages';
 

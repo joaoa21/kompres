@@ -97,6 +97,34 @@ kompres.register('compressor', (signal, document) => {
   targetSizeInput.addEventListener('change', () => { markPreset(); resetCompressedResults(); });
   targetUnit.addEventListener('change', () => { markPreset(); resetCompressedResults(); });
 
+  // Presets (só na página inicial): cada um define modo, formato e qualidade de uma vez.
+  // Os ajustes da coluna lateral mostram o que o uso escolheu; mexer neles volta para "Personalizado".
+  const USES = {
+    site: { fmt: 'webp', mode: 'quality', quality: 80 },
+    whats: { fmt: 'jpeg', mode: 'quality', quality: 75 },
+    email: { fmt: 'jpeg', mode: 'size', size: 500, unit: 'KB' },
+    max: { fmt: 'jpeg', mode: 'quality', quality: 92 },
+  };
+  kompres.presetBar({ signal, bar: document.getElementById('use-group'), controls: document.querySelector('.tool-side'), apply: (name) => {
+    const use = USES[name];
+    if (!use) return;
+    selectedFormat = use.fmt;
+    fmtToggle.querySelectorAll('.fmt-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.fmt === use.fmt));
+    compressMode = use.mode;
+    modeToggle.querySelectorAll('.fmt-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === use.mode));
+    if (use.quality) { qualitySlider.value = use.quality; qualityVal.textContent = `${use.quality}%`; }
+    if (use.size) {
+      targetSizeInput.value = use.size;
+      targetUnit.value = use.unit;
+      targetUnit.dispatchEvent(new Event('kompres:sync'));
+      markPreset();
+    }
+    updateFormatControls();
+    sizeGroup.classList.toggle('hidden', compressMode !== 'size');
+    updateAllRangeFills();
+    resetCompressedResults();
+  } });
+
   // SVG: a largura escolhida muda a rasterização, então o data URL é refeito.
   svgWidthInput.addEventListener('change', () => {
     images.filter((image) => image.svgText).forEach((image) => {

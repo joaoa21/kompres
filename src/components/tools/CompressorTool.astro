@@ -1,5 +1,6 @@
 ---
 /** Compressor/conversor de imagens (lógica em /js/compressor.js). */
+import PresetBar from '../PresetBar.astro';
 interface Props {
   /** Formato de saída selecionado ao abrir a página. */
   format?: 'webp' | 'png' | 'jpeg';
@@ -21,6 +22,16 @@ const {
   intro = 'Arraste suas imagens, escolha o formato e gere versões otimizadas em poucos cliques.',
 } = Astro.props;
 const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
+// Página inicial (sem formato nem limite definidos pela página): uma barra acima da ferramenta
+// oferece "Personalizado" e os presets por destino. Cada preset preenche os ajustes da coluna lateral, que continuam à
+// vista; mexer neles volta para "Personalizado" (o padrão). Valores de cada uso em compressor.js.
+const showUses = !Astro.props.format && !target && !svg;
+const uses = [
+  ['site', 'Site ou loja', 'WebP a 80%: a página carrega mais rápido'],
+  ['whats', 'WhatsApp e redes', 'JPG a 75%: leve e abre em qualquer celular'],
+  ['email', 'E-mail ou formulário', 'JPG com até 500 KB'],
+  ['max', 'Máxima qualidade', 'JPG a 92%: quase sem perda'],
+] as const;
 ---
 
 <section data-ah-label="Área da ferramenta" class="tool-section page2">
@@ -30,6 +41,8 @@ const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
       <p>{intro}</p>
     </div>
   </div>
+
+  {showUses && <PresetBar presets={uses} customHint="Você escolhe o formato e a qualidade" label="Ajustes da compressão" />}
 
   <div class="tool-workspace page-inner">
     <div class="tool-side" data-ah-label="Coluna de ajustes">
@@ -66,12 +79,6 @@ const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
       )}
     </div>
 
-    <div class:list={['control-group', { hidden: !svg }]} id="svg-group" data-always={svg ? 'true' : undefined}>
-      <label for="svg-width">Largura do SVG rasterizado</label>
-      <input type="number" id="svg-width" min="16" max="8192" step="1" placeholder="Tamanho do arquivo" inputmode="numeric">
-      <small class="field-hint">Em pixels; a altura segue a proporção. Vazio usa o tamanho definido no SVG.</small>
-    </div>
-
     <div class="control-group">
       <label>Formato de saída</label>
       <div class="format-toggle" id="fmt-toggle">
@@ -79,6 +86,12 @@ const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
           <button class:list={['fmt-btn', { active: fmt === format }]} type="button" data-fmt={fmt}>{label}</button>
         ))}
       </div>
+    </div>
+
+    <div class:list={['control-group', { hidden: !svg }]} id="svg-group" data-always={svg ? 'true' : undefined}>
+      <label for="svg-width">Largura do SVG rasterizado</label>
+      <input type="number" id="svg-width" min="16" max="8192" step="1" placeholder="Tamanho do arquivo" inputmode="numeric">
+      <small class="field-hint">Em pixels; a altura segue a proporção. Vazio usa o tamanho definido no SVG.</small>
     </div>
   </div>
 

@@ -3,8 +3,8 @@
 Projeto: `C:\Users\joaoa\OneDrive\Área de Trabalho\Arquivos\Dev\kompres` — Astro 7 estático, ferramentas de imagem e PDF que rodam 100% no navegador (nada é enviado a servidor). Idioma de interface, textos e comentários: **português do Brasil**. Leia `CONTEXTO.md` antes.
 
 ## Peças compartilhadas
-- `src/data/pages.ts` (registro: título, descrição, `path`, `updated`), `src/data/tools.ts` (cartões de navegação; `ToolKey` = chave de `pages`), `src/data/og.ts`, `src/layouts/Base.astro`, `src/layouts/CompressorPage.astro`, `src/scripts/app.ts`, `public/css/style.css`, `public/css/tool-navigation.css`, `public/js/input.js`, `public/js/png-client.js`, `public/js/theme.js`. São compartilhados por todas as ferramentas: mexa neles só quando a mudança vale para todas.
-- Antes de criar a página, registre a rota em `src/data/pages.ts`, o cartão (com categoria) em `src/data/tools.ts` e o texto da imagem de compartilhamento em `src/data/og.ts`. Sitemap, `llms.txt`, imagem OG e links "Todas as ferramentas" saem daí sozinhos.
+- `src/data/pages.ts` (registro: título, descrição, `path`, `updated`), `src/data/tools.ts` (nome curto e categoria; `ToolKey` = chave de `pages`), `src/data/gallery.ts` (ilustração e cartão da galeria), `src/data/og.ts`, `src/layouts/Base.astro`, `src/layouts/CompressorPage.astro`, `src/scripts/app.ts`, `public/css/style.css`, `public/css/journey.css`, `public/js/journey.js`, `public/js/input.js`, `public/js/png-client.js`, `public/js/theme.js`. São compartilhados por todas as ferramentas: mexa neles só quando a mudança vale para todas.
+- Antes de criar a página, registre a rota em `src/data/pages.ts`, o cartão (com categoria) em `src/data/tools.ts`, a ilustração em `artFor` e o cartão numa seção de `gallery` em `src/data/gallery.ts` (ilustração nova: um `kind` em `ToolArt.astro` + CSS em `journey.css`), e o texto da imagem de compartilhamento em `src/data/og.ts`. Sitemap, `llms.txt`, imagem OG e links "Todas as ferramentas" saem daí sozinhos.
 - Valide com `node --check arquivo.js`, `npm run build` e teste no navegador com arquivos gerados na própria página (canvas ou `PDFLib`, injetados num `DataTransfer` atribuído a `input.files`).
 
 ## Como uma ferramenta funciona
@@ -21,7 +21,7 @@ Use como modelo `src/pages/girar/index.astro` (ferramenta de imagem em lote) ou 
 
 ```astro
 <Base page={pages.CHAVE} section="image|pdf" activeTool="CHAVE" tool="<nome>" styles={['/css/<nome>.css?v=1']}>
-  <Hero title="..." highlight="..." text="..." />            <!-- único h1 -->
+  <Hero title="..." highlight="..." text="..." />            <!-- único h1; a ilustração ao lado vem de gallery.ts -->
   <section class="tool-section page2">
     <div class="tool-header page-inner"><div><h2>...</h2><p>...</p></div></div>
     <div class="tool-workspace page-inner">

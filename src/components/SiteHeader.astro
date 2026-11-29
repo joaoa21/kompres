@@ -1,10 +1,9 @@
 ---
+import { menus } from '../data/menu';
 interface Props { section: 'image' | 'pdf' }
 const { section } = Astro.props;
-const links = [
-  { key: 'image', href: '/', label: 'Imagem' },
-  { key: 'pdf', href: '/pdf/', label: 'PDF' },
-];
+const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
 ---
 <header class="site-header page">
   <a class="brand" href="/" aria-label="Kompres - Página inicial">
@@ -12,10 +11,41 @@ const links = [
     <span class="brand-name">Kompres</span>
   </a>
 
-  <nav class="site-nav" aria-label="Categorias de ferramentas">
-    {links.map(({ key, href, label }) => (
-      <a class:list={['nav-link', { active: key === section }]} aria-current={key === section ? 'true' : undefined} href={href}>{label}</a>
+  <nav class="site-nav" aria-label="Ferramentas">
+    {/* Menus suspensos: abrem ao passar o mouse ou ao clicar (lógica em /js/journey.js).
+        Os links ficam no HTML de todas as páginas. */}
+    {menus.map(({ key, label, columns }) => (
+      <div class="nav-drop">
+        <button type="button" class:list={['nav-link', 'nav-drop-btn', { active: key === section }]} aria-expanded="false" aria-controls={`menu-${key}`} data-ah-label={`Menu: ${label}`}>
+          {label}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-panel" id={`menu-${key}`}>
+          <div class="nav-panel-card">
+            {columns.map(({ title, items }) => (
+              <div class="nav-col">
+                <p class="nav-col-title">{title}</p>
+                <ul aria-label={title}>
+                  {items.map(({ href, label: name, icon }) => (
+                    <li>
+                      <a href={href} aria-current={href === current ? 'page' : undefined} data-ah-label={`Menu: ${name}`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />
+                        {name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     ))}
+    {/* Leva à galeria com todas as ferramentas, mais abaixo na página (ToolsGallery.astro). */}
+    <a class="nav-link nav-all" href="#ferramentas" data-ah-label="Todas as ferramentas">
+      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={grid} />
+      <span>Todas as ferramentas</span>
+    </a>
   </nav>
 
   <button id="theme-switch" class="theme-switch" type="button" aria-label="Alternar tema" title="Alternar tema">
@@ -23,3 +53,19 @@ const links = [
     <span class="theme-track"></span>
   </button>
 </header>
+
+{/* Celular: barra fixa embaixo, ao alcance do polegar (os menus suspensos são do computador). */}
+<nav class="bottom-nav" aria-label="Navegação rápida">
+  <a class:list={{ active: section === 'image' }} href="/" data-ah-label="Barra: Imagem">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+    Imagem
+  </a>
+  <a class:list={{ active: section === 'pdf' }} href="/pdf/" data-ah-label="Barra: PDF">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    PDF
+  </a>
+  <a href="#ferramentas" data-ah-label="Barra: Todas as ferramentas">
+    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={grid} />
+    Todas
+  </a>
+</nav>
