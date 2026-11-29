@@ -31,7 +31,40 @@
       else reject(new Error('Não foi possível gerar a imagem. Tente uma resolução menor.'));
     }, mime, quality));
   }
+  const isSvg = file => file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+  // SVG: o navegador rasteriza o vetor na medida pedida (nítido em qualquer tamanho).
+  // Devolve o desenho num canvas e o tamanho "natural" do SVG, que define a página em Tamanho da imagem.
+  // Fontes e imagens por link externo não carregam (o SVG é aberto como <img>, sem scripts).
+  async function svgCanvas(file, longSide) {
+    const doc = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (svg.nodeName !== 'svg' || doc.querySelector('parsererror')) throw new Error('SVG inválido.');
+    const px = value => { const n = parseFloat(value); return /%/.test(value || '') || !(n > 0) ? null : n; };
+    const viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const box = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0 ? { w: viewBox[2], h: viewBox[3] } : null;
+    let w = px(svg.getAttribute('width')), h = px(svg.getAttribute('height'));
+    if (!w || !h) { w = box?.w ?? w ?? h ?? 1024; h = box?.h ?? h ?? w; }
+    if (!box) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const scale = Math.min(longSide / Math.max(w, h), Math.sqrt(40000000 / (w * h)));
+    const rw = Math.max(1, Math.round(w * scale)), rh = Math.max(1, Math.round(h * scale));
+    svg.setAttribute('width', String(rw)); svg.setAttribute('height', String(rh));
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = rw; canvas.height = rh;
+      canvas.getContext('2d').drawImage(img, 0, 0, rw, rh);
+      return { canvas, width: w, height: h };
+    } finally { URL.revokeObjectURL(url); }
+  }
   async function imageInfo(file) {
+    if (isSvg(file)) {
+      const { canvas, width, height } = await svgCanvas(file, 168);
+      try { return { width: Math.round(width), height: Math.round(height), thumbUrl: canvas.toDataURL('image/png') }; }
+      finally { canvas.width = 0; canvas.height = 0; }
+    }
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     try {
       if (bitmap.width * bitmap.height > 40000000) throw new Error('Imagem muito grande. Reduza suas dimensões antes de adicionar.');
@@ -49,12 +82,15 @@
     if (!Number.isFinite(margin) || margin < 0 || margin > 40 * 72 / 25.4) throw new Error('Margem inválida.');
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
-      const bitmap = await createImageBitmap(item.file, { imageOrientation: 'from-image' });
-      const canvas = document.createElement('canvas');
+      // SVG: rasterizado com 3508 px no lado maior (A4 a 300 dpi); a página usa o tamanho natural do SVG.
+      const svg = isSvg(item.file) ? await svgCanvas(item.file, 3508) : null;
+      const bitmap = svg ? { width: svg.width, height: svg.height, close() {} } : await createImageBitmap(item.file, { imageOrientation: 'from-image' });
+      const canvas = svg ? svg.canvas : document.createElement('canvas');
       try {
-        canvas.width = bitmap.width; canvas.height = bitmap.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(bitmap, 0, 0);
+        if (!svg) {
+          canvas.width = bitmap.width; canvas.height = bitmap.height;
+          canvas.getContext('2d').drawImage(bitmap, 0, 0);
+        }
         // Normalize EXIF orientation. PNG keeps alpha; JPEG uses high quality.
         const jpeg = item.file.type === 'image/jpeg' || /\.jpe?g$/i.test(item.file.name);
         const blob = await toBlob(canvas, jpeg ? 'image/jpeg' : 'image/png', .98);

@@ -59,7 +59,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   svgToPng: [
     r('compress', 'Diminua o peso do PNG sem perder a transparência'),
     r('pngToIco', 'Transforme o PNG em favicon ICO'),
-    r('resize', 'Gere outras medidas a partir do PNG'),
+    r('svgToPdf', 'Precisa de PDF? Converta o SVG direto para PDF'),
   ],
   upscaleImage: [
     r('compress', 'Diminua o peso da imagem ampliada'),
@@ -175,6 +175,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('pdfCompress', 'O PDF ficou pesado? Comprima'),
     r('pdfMerge', 'Junte com outros PDFs'),
     r('pngToJpg', 'Precisa das imagens em JPG? Converta'),
+  ],
+  svgToPdf: [
+    r('svgToPng', 'Precisa do desenho como imagem? Converta para PNG'),
+    r('pdfMerge', 'Junte o PDF com outros documentos'),
+    r('pdfCompress', 'O PDF ficou pesado? Comprima'),
   ],
   pdfSign: [
     r('pdfMerge', 'Junte o documento assinado com anexos'),
