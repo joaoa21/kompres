@@ -450,6 +450,7 @@ kompres.register('pdf', (signal, document) => {
     triggerDownload(blob, `${KompresPDF.safeBase(items[0].name)}-texto-kompres.txt`);
   });
   // Trocar "Separar páginas" refaz a extração na hora (é rápida e não muda o arquivo).
+  field('rotateAngle')?.addEventListener('change', () => updateButtons());
   field('textSeparate')?.addEventListener('change', () => { if (mode === 'text' && !busy && items[0]?.status === 'ready') runAction(); });
   field('pageRange')?.addEventListener('keydown', event => { if (mode === 'text' && event.key === 'Enter') { event.preventDefault(); runAction(); } });
 
@@ -555,7 +556,7 @@ kompres.register('pdf', (signal, document) => {
     document.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('hidden', !el.dataset.for.split(' ').includes(mode)));
     if (mode === 'export') field('exportQualityGroup').classList.toggle('hidden', field('exportFormat').value === 'png');
     const titles = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto' };
-    const descriptions = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Escolha o ângulo e, se quiser, só algumas páginas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
+    const descriptions = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
     field('toolTitle').textContent = titles[mode]; field('toolDescription').textContent = descriptions[mode];
     const hints = { remove: 'Separe por vírgula e use hífen para intervalos: 2, 5-7.', number: 'Deixe vazio para numerar todas. Páginas fora da lista ficam sem número, mas contam na sequência.', watermark: 'Deixe vazio para marcar todas as páginas.', crop: 'Deixe vazio para recortar todas as páginas.', text: 'Deixe vazio para extrair o texto de todas as páginas.' };
     if (SINGLE.includes(mode)) field('rangeHint').textContent = hints[mode] || 'Deixe vazio para todas as páginas.';
@@ -781,7 +782,7 @@ kompres.register('pdf', (signal, document) => {
   function updateButtons() {
     const ready = items.filter(item => item.status === 'ready' || item.status === 'done');
     document.querySelectorAll('#pdfControls input, #pdfControls select, #pdfControls button, #allow-rasterize, #fileInput, #cameraBtn, #cameraInput').forEach(el => el.disabled = busy);
-    const labels = { merge: 'Juntar PDFs', compress: 'Comprimir tudo', images: 'Criar PDF', extract: 'Extrair páginas', remove: 'Remover páginas', rotate: 'Girar páginas', export: 'Converter páginas', watermark: "Aplicar marca d'água", number: 'Numerar páginas', crop: 'Recortar margens', text: 'Extrair texto' };
+    const labels = { merge: 'Juntar PDFs', compress: 'Comprimir tudo', images: 'Criar PDF', extract: 'Extrair páginas', remove: 'Remover páginas', rotate: field('rotateAngle')?.value.startsWith('flip-') ? 'Espelhar páginas' : 'Girar páginas', export: 'Converter páginas', watermark: "Aplicar marca d'água", number: 'Numerar páginas', crop: 'Recortar margens', text: 'Extrair texto' };
     actionBtn.textContent = busy ? 'Processando…' : labels[mode];
     actionBtn.disabled = busy || ready.length < (mode === 'merge' ? 2 : 1) || items.some(item => item.status === 'error');
     const files = downloadable();
@@ -835,7 +836,10 @@ kompres.register('pdf', (signal, document) => {
       } else if (mode === 'remove') {
         outputs = await KompresPDF.removePages(items[0], indices);
       } else if (mode === 'rotate') {
-        outputs = await KompresPDF.rotate(items[0], indices, Number(field('rotateAngle').value));
+        const action = field('rotateAngle').value;
+        outputs = action.startsWith('flip-')
+          ? await KompresPDF.mirror(items[0], indices, action === 'flip-h' ? 'horizontal' : 'vertical')
+          : await KompresPDF.rotate(items[0], indices, Number(action));
       } else if (mode === 'export') {
         outputs = await KompresPDF.exportImages(items[0], indices, { format: field('exportFormat').value, dpi: Number(field('exportDpi').value), quality: Number(field('exportQuality').value) / 100 }, progress);
       } else if (mode === 'watermark') {

@@ -71,7 +71,7 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge', 'organizar'),
     item('pdfSplit', 'Extrair / dividir', 'Salve só algumas páginas', 'split', 'organizar'),
     item('pdfRemove', 'Remover páginas', 'Tire páginas do arquivo', 'fileMinus', 'organizar'),
-    item('pdfRotate', 'Girar', 'Corrija a orientação', 'rotate', 'organizar'),
+    item('pdfRotate', 'Girar', 'Gire ou espelhe as páginas', 'rotate', 'organizar'),
     item('pdfOrganize', 'Organizar', 'Reordene, gire e exclua páginas', 'grid', 'organizar'),
     item('pdfCompress', 'Comprimir', 'Reduza o tamanho do arquivo', 'fileDown', 'otimizar'),
     item('pdfFromImages', 'Imagens → PDF', 'JPG e PNG viram páginas', 'images', 'converter'),

@@ -1,0 +1,205 @@
+/**
+ * "Próximo passo": três ferramentas sugeridas depois de usar cada página, com o motivo
+ * no contexto dela. Aparece logo abaixo da ferramenta (RelatedTools.astro) e ajuda a
+ * pessoa a seguir para a tarefa seguinte, além de ligar as páginas entre si.
+ * O build falha se uma página ficar sem sugestões ou apontar para si mesma.
+ */
+import { pages, type PageKey } from './pages';
+
+export interface RelatedItem { key: PageKey; text: string }
+
+const r = (key: PageKey, text: string): RelatedItem => ({ key, text });
+
+export const related: Record<PageKey, RelatedItem[]> = {
+  compress: [
+    r('resize', 'Diminua a largura e a altura, não só o peso'),
+    r('compress100kb', 'Precisa caber num limite? Escolha 100 KB, 200 KB ou 1 MB'),
+    r('pdfFromImages', 'Junte as imagens comprimidas num PDF'),
+  ],
+  resize: [
+    r('compress', 'Depois de redimensionar, reduza ainda mais os KB'),
+    r('cropImage', 'Corte as bordas em vez de esticar a imagem'),
+    r('upscaleImage', 'Precisa aumentar? Dobre a resolução com IA'),
+  ],
+  background: [
+    r('cropImage', 'Recorte o espaço vazio em volta do objeto'),
+    r('compress', 'Diminua o peso do PNG transparente'),
+    r('resize', 'Deixe na medida da loja ou da rede social'),
+  ],
+  pngToJpg: [
+    r('compress', 'Reduza o peso do JPG que você acabou de gerar'),
+    r('pngToPdf', 'Transforme os PNG num PDF, sem converter antes'),
+    r('pngToWebp', 'Para sites, WebP fica ainda menor que JPG'),
+  ],
+  webpToJpg: [
+    r('compress', 'Diminua o peso do JPG'),
+    r('webpToPng', 'Precisa de fundo transparente? Use PNG'),
+    r('pdfFromImages', 'Junte as imagens num PDF'),
+  ],
+  webpToPng: [
+    r('compress', 'O PNG ficou pesado? Comprima sem perder a transparência'),
+    r('webpToJpg', 'Sem transparência, JPG fica bem menor'),
+    r('pngToIco', 'Transforme o PNG em favicon ICO'),
+  ],
+  rotateImage: [
+    r('cropImage', 'Depois de endireitar, corte as bordas'),
+    r('compress', 'Diminua o peso das fotos giradas'),
+    r('pdfRotate', 'A foto está dentro de um PDF? Gire as páginas'),
+  ],
+  cropImage: [
+    r('resize', 'Deixe o recorte numa medida exata em pixels'),
+    r('background', 'Tire o fundo da imagem recortada'),
+    r('compress', 'Diminua o peso antes de enviar'),
+  ],
+  watermarkImage: [
+    r('compress', 'Diminua o peso das fotos marcadas'),
+    r('resize', 'Padronize o tamanho de todas as fotos'),
+    r('pdfWatermark', "Marca d'água em PDF também"),
+  ],
+  svgToPng: [
+    r('compress', 'Diminua o peso do PNG sem perder a transparência'),
+    r('pngToIco', 'Transforme o PNG em favicon ICO'),
+    r('resize', 'Gere outras medidas a partir do PNG'),
+  ],
+  upscaleImage: [
+    r('compress', 'Diminua o peso da imagem ampliada'),
+    r('cropImage', 'Recorte a área que importa'),
+    r('background', 'Tire o fundo da imagem'),
+  ],
+  blurImage: [
+    r('cropImage', 'Corte o que não precisa aparecer'),
+    r('watermarkImage', "Proteja a imagem com marca d'água"),
+    r('compress', 'Diminua o peso antes de compartilhar'),
+  ],
+  heicToJpg: [
+    r('compress', 'Diminua o peso das fotos do iPhone'),
+    r('rotateImage', 'Foto de lado? Gire em lote'),
+    r('pdfFromImages', 'Junte as fotos num PDF'),
+  ],
+  pngToIco: [
+    r('svgToPng', 'Seu logo está em SVG? Converta para PNG primeiro'),
+    r('background', 'Tire o fundo do logo antes'),
+    r('cropImage', 'Deixe o logo quadrado'),
+  ],
+  gifMaker: [
+    r('resize', 'Fotos menores geram um GIF mais leve'),
+    r('cropImage', 'Deixe todas as fotos na mesma proporção'),
+    r('compress', 'Comprima as fotos antes de montar o GIF'),
+  ],
+  jpgToPng: [
+    r('background', 'Quer fundo transparente? Remova o fundo'),
+    r('compress', 'O PNG ficou pesado? Comprima sem perdas visíveis'),
+    r('pdfFromImages', 'Junte as imagens num PDF, sem converter antes'),
+  ],
+  pngToWebp: [
+    r('compress', 'Compare WebP, PNG e JPG na mesma ferramenta'),
+    r('resize', 'Para sites, ajuste também a largura'),
+    r('webpToPng', 'Precisa voltar para PNG? Converta de volta'),
+  ],
+  jpgToWebp: [
+    r('resize', 'Para sites, ajuste também a largura'),
+    r('compress', 'Compare WebP, PNG e JPG na mesma ferramenta'),
+    r('webpToJpg', 'Precisa voltar para JPG? Converta de volta'),
+  ],
+  compress100kb: [
+    r('resize', 'Ainda não coube? Diminua as dimensões'),
+    r('pdfCompress1mb', 'É um PDF? Comprima para caber em 1 MB'),
+    r('fotoLattes', 'Foto do Currículo Lattes com até 70 KB'),
+  ],
+  fotoLattes: [
+    r('cropImage', 'Centralize o rosto antes de comprimir'),
+    r('background', 'Troque um fundo poluído por um liso'),
+    r('compress100kb', 'Para limites de 100 KB, 200 KB ou 1 MB'),
+  ],
+  pdfMerge: [
+    r('pdfCompress', 'O PDF juntado ficou grande? Comprima'),
+    r('pdfNumber', 'Numere as páginas do arquivo final'),
+    r('pdfOrganize', 'Reordene e exclua páginas'),
+  ],
+  pdfCompress: [
+    r('pdfCompress1mb', 'Precisa caber em 1 MB? Defina o limite'),
+    r('pdfSplit', 'Ainda grande? Divida em partes'),
+    r('pdfRemove', 'Tire as páginas que não precisam ir'),
+  ],
+  pdfCompress1mb: [
+    r('pdfSplit', 'Não coube? Divida o PDF em partes'),
+    r('pdfRemove', 'Tire páginas para diminuir o arquivo'),
+    r('compress100kb', 'É uma imagem? Comprima para 100 KB'),
+  ],
+  pdfFromImages: [
+    r('pdfCompress', 'Fotos geram PDF pesado: comprima depois'),
+    r('pdfMerge', 'Junte com outros PDFs'),
+    r('pdfNumber', 'Numere as páginas'),
+  ],
+  pdfSplit: [
+    r('pdfMerge', 'Junte as partes com outros PDFs'),
+    r('pdfCompress', 'Diminua o tamanho de cada parte'),
+    r('pdfToImages', 'Precisa da página como imagem? Converta para JPG'),
+  ],
+  pdfRemove: [
+    r('pdfOrganize', 'Reordene as páginas que ficaram'),
+    r('pdfNumber', 'Numere de novo as páginas'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfRotate: [
+    r('pdfOrganize', 'Gire só algumas e reordene arrastando'),
+    r('pdfCrop', 'Corte as margens das páginas'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfToImages: [
+    r('compress', 'Diminua o peso das imagens geradas'),
+    r('cropImage', 'Recorte só o trecho da página que importa'),
+    r('pdfToText', 'Precisa do texto, não da imagem? Extraia o texto'),
+  ],
+  pdfWatermark: [
+    r('pdfSign', 'Assine o documento'),
+    r('pdfNumber', 'Numere as páginas'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfNumber: [
+    r('pdfMerge', 'Junte os arquivos antes de numerar'),
+    r('pdfSign', 'Assine o documento'),
+    r('pdfWatermark', "Marca d'água em todas as páginas"),
+  ],
+  pdfOrganize: [
+    r('pdfNumber', 'Numere as páginas na nova ordem'),
+    r('pdfMerge', 'Junte com outros PDFs'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfCrop: [
+    r('pdfRotate', 'Corrija a orientação das páginas'),
+    r('pdfToImages', 'Transforme as páginas em JPG'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pngToPdf: [
+    r('pdfCompress', 'O PDF ficou pesado? Comprima'),
+    r('pdfMerge', 'Junte com outros PDFs'),
+    r('pngToJpg', 'Precisa das imagens em JPG? Converta'),
+  ],
+  pdfSign: [
+    r('pdfMerge', 'Junte o documento assinado com anexos'),
+    r('pdfCompress', 'Diminua o tamanho para enviar'),
+    r('pdfFromImages', 'Tem o documento em foto? Transforme em PDF'),
+  ],
+  pdfToText: [
+    r('pdfToImages', 'PDF escaneado? Converta as páginas em JPG'),
+    r('pdfSplit', 'Salve só as páginas que importam'),
+    r('pdfCompress', 'Diminua o tamanho do PDF'),
+  ],
+};
+
+for (const [key, items] of Object.entries(related) as [PageKey, RelatedItem[]][]) {
+  if (!items.length) throw new Error(`related.ts: ${key} sem sugestões`);
+  for (const item of items) {
+    if (item.key === key) throw new Error(`related.ts: ${key} sugere a si mesma`);
+    if (!pages[item.key]) throw new Error(`related.ts: ${key} sugere página inexistente ${item.key}`);
+  }
+}
+for (const key of Object.keys(pages) as PageKey[]) {
+  if (!related[key]) throw new Error(`related.ts: ${key} sem sugestões`);
+}
+
+export function relatedFor(path: string): RelatedItem[] {
+  const key = (Object.keys(pages) as PageKey[]).find((k) => pages[k].path === path);
+  return key ? related[key] : [];
+}

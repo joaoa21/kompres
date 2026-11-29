@@ -20,7 +20,7 @@ export interface PageInfo {
 export const pages = {
   compress: {
     path: '/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Comprimir imagem online grátis: PNG, JPG e WebP | Kompres',
     description: 'Comprima imagens e fotos PNG, JPG e WebP e diminua o tamanho em KB, em lote, grátis e sem enviar arquivos. Também remova o fundo e edite PDFs.',
     name: 'Comprimir imagens',
@@ -47,7 +47,7 @@ export const pages = {
   },
   pngToJpg: {
     path: '/converter/png-para-jpg/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Converter PNG para JPG online grátis e em lote | Kompres',
     description: 'Converta PNG para JPG (JPEG) em lote, direto no navegador e sem enviar arquivos. Áreas transparentes ficam brancas. Grátis, com ajuste de qualidade.',
     name: 'PNG para JPG',
@@ -101,7 +101,7 @@ export const pages = {
   },
   svgToPng: {
     path: '/converter/svg-para-png/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Converter SVG para PNG online grátis | Kompres',
     description: 'Transforme SVG em PNG sem fundo e em alta qualidade, na largura que você escolher. Em lote, direto no navegador e sem enviar arquivos. Grátis.',
     name: 'SVG para PNG',
@@ -155,7 +155,7 @@ export const pages = {
   },
   jpgToPng: {
     path: '/converter/jpg-para-png/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Converter JPG para PNG online grátis e em lote | Kompres',
     description: 'Converta JPG para PNG em lote, direto no navegador e sem upload. PNG não perde qualidade a cada edição. Grátis, com download em ZIP.',
     name: 'JPG para PNG',
@@ -191,7 +191,7 @@ export const pages = {
   },
   fotoLattes: {
     path: '/foto-curriculo-lattes/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Foto do Currículo Lattes: reduza para 70 KB grátis | Kompres',
     description: 'Deixe a foto do Currículo Lattes com até 70 KB em um clique. O limite já vem configurado. Grátis, direto no navegador e sem enviar a sua foto.',
     name: 'Foto do Currículo Lattes (70 KB)',
@@ -227,7 +227,7 @@ export const pages = {
   },
   pdfFromImages: {
     path: '/pdf/jpg-para-pdf/',
-    updated: '2026-11-05',
+    updated: '2026-11-28',
     title: 'Converter JPG para PDF online grátis | Kompres',
     description: 'Transforme imagens JPG e PNG em um PDF, na ordem que quiser. Escolha A4 ou o tamanho da imagem e a margem. Grátis e sem upload dos arquivos.',
     name: 'JPG para PDF',
@@ -254,9 +254,9 @@ export const pages = {
   },
   pdfRotate: {
     path: '/pdf/girar/',
-    updated: '2026-10-27',
-    title: 'Girar PDF online grátis: 90° ou 180° | Kompres',
-    description: 'Gire todas as páginas ou só algumas de um PDF em 90° ou 180° e salve o arquivo corrigido. Grátis, direto no navegador e sem enviar o documento.',
+    updated: '2026-11-28',
+    title: 'Girar PDF online grátis: 90°, 180° ou espelhar | Kompres',
+    description: 'Gire ou espelhe todas as páginas ou só algumas de um PDF, em 90° ou 180°, e salve o arquivo corrigido. Grátis, no navegador e sem enviar o documento.',
     name: 'Girar PDF',
     appName: 'Kompres Girar PDF',
     group: 'pdf',
@@ -308,7 +308,7 @@ export const pages = {
   },
   pngToPdf: {
     path: '/pdf/png-para-pdf/',
-    updated: '2026-10-26',
+    updated: '2026-11-28',
     title: 'Converter PNG para PDF online grátis | Kompres',
     description: 'Transforme imagens PNG, como prints e logos, em um PDF na ordem que quiser. Escolha A4 ou o tamanho da imagem. Grátis e sem upload.',
     name: 'PNG para PDF',
