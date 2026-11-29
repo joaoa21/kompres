@@ -33,7 +33,7 @@ const current = Astro.url.pathname;
             <p class="footer-col-title">{title}</p>
             <ul aria-label={title}>
               {keys.map((key) => (
-                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{pages[key].name}</a></li>
+                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{pages[key].name}{(pages[key] as { beta?: boolean }).beta && <span class="beta-tag">Beta</span>}</a></li>
               ))}
             </ul>
           </div>

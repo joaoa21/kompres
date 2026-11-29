@@ -18,7 +18,7 @@ export const ogSlug = (path: string) => path.replace(/^\/|\/$/g, '').replace(/\/
 const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   compress: { headline: 'Imagens e PDFs, direto no navegador', subline: 'Comprima, converta, recorte e edite. Grátis e sem enviar arquivos.', icon: 'shrink' },
   resize: { headline: 'Redimensionar imagens', subline: 'Por largura, altura, porcentagem ou medida exata, em lote.', icon: 'scaling' },
-  background: { headline: 'Remover fundo', subline: 'Recorte com IA e baixe em PNG transparente.', icon: 'eraser' },
+  background: { headline: 'Remover fundo', subline: 'Recorte com IA: PNG transparente ou fundo novo (branco, cor, degradê ou imagem).', icon: 'eraser' },
   rotateImage: { headline: 'Girar e espelhar imagens', subline: '90°, 180° ou espelho, em várias fotos de uma vez.', icon: 'flip' },
   cropImage: { headline: 'Recortar imagem', subline: 'Livre ou em 1:1, 4:5, 16:9 e outras proporções prontas.', icon: 'crop' },
   watermarkImage: { headline: "Marca d'água em imagens", subline: 'Texto ou logo em várias fotos, com posição e opacidade.', icon: 'stamp' },
@@ -26,7 +26,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   webpToJpg: { headline: 'WebP para JPG', subline: 'JPG compatível com qualquer programa, em lote.', icon: 'convert' },
   webpToPng: { headline: 'WebP para PNG', subline: 'Mantém a transparência. Em lote e sem upload.', icon: 'convert' },
   svgToPng: { headline: 'SVG para PNG', subline: 'Na largura que você escolher, com fundo transparente.', icon: 'convert' },
-  upscaleImage: { headline: 'Melhorar imagem com IA', subline: 'Dobre a resolução e recupere nitidez, sem enviar a foto.', icon: 'sparkles' },
+  upscaleImage: { headline: 'Melhorar qualidade da foto com IA', subline: 'Aumente a resolução em 2x ou 4x e recupere a nitidez, sem enviar a foto.', icon: 'sparkles' },
   blurImage: { headline: 'Desfocar imagem', subline: 'Desfoque ou pixele rostos, placas e dados de prints.', icon: 'blur' },
   heicToJpg: { headline: 'HEIC para JPG/PNG', subline: 'Fotos do iPhone em JPG ou PNG, em lote.', icon: 'phone' },
   pngToIco: { headline: 'Favicon ICO', subline: 'Ícone de site em vários tamanhos, a partir de PNG ou SVG.', icon: 'appWindow' },
@@ -55,7 +55,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   splitImage: { headline: 'Dividir imagem para carrossel', subline: 'Partes iguais para o carrossel do Instagram ou grade 3x3.', icon: 'columns' },
   joinImages: { headline: 'Juntar imagens', subline: 'Duas ou mais fotos em uma: lado a lado, empilhadas ou em grade.', icon: 'layout' },
   textOnImage: { headline: 'Texto em imagem', subline: 'Escreva sobre fotos com fonte, cor e contorno à sua escolha.', icon: 'type' },
-  editor: { headline: 'Editor de imagens (beta)', subline: 'Recorte, gire, ajuste, escreva e troque o fundo na mesma tela.', icon: 'sliders' },
+  editor: { headline: 'Editor de fotos', subline: 'Recorte, filtros, texto, retoque de pele, remover fundo e melhorar com IA, tudo na mesma tela.', icon: 'sliders' },
   pdfToText: { headline: 'PDF para texto', subline: 'Copie ou baixe o texto do PDF em .txt.', icon: 'fileText' },
   pdfCrop: { headline: 'Recortar PDF', subline: 'Corte as margens de todas as páginas.', icon: 'crop' },
 };

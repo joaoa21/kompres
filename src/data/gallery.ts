@@ -84,15 +84,25 @@ export interface GalleryCard {
   label: string;
   description: string;
   art: Art;
+  /** Em teste: etiqueta BETA ao lado do nome. */
+  beta: boolean;
   /** Palavras que a pessoa pode digitar na busca (além do nome e da descrição). */
   search: string;
 }
 
 const card = (key: PageKey, label: string, description: string, keywords: string): GalleryCard =>
-  ({ key, href: pages[key].path, label, description, art: artFor[key], search: `${label} ${description} ${keywords}` });
+  ({ key, href: pages[key].path, label, description, art: artFor[key], beta: !!(pages[key] as { beta?: boolean }).beta, search: `${label} ${description} ${keywords}` });
 
 /** Seções pelo que a pessoa quer fazer, e não por tipo de arquivo. */
 export const gallery: { id: string; title: string; text: string; cards: GalleryCard[] }[] = [
+  {
+    id: 'ia', title: 'Com inteligência artificial', text: 'A IA roda no seu aparelho: a foto não é enviada.',
+    cards: [
+      card('background', 'Remover fundo', 'Recorte com IA e fundo novo', 'tirar fundo transparente sem fundo png recortar produto ia apagar trocar fundo branco'),
+      card('upscaleImage', 'Melhorar qualidade com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd 4k upscale melhorar foto'),
+      card('editor', 'Editor de fotos', 'Recorte, filtros, texto e retoque', 'editar foto ajustar brilho contraste filtro tudo junto clarear dentes suavizar pele mancha'),
+    ],
+  },
   {
     id: 'leve', title: 'Deixar o arquivo mais leve', text: 'Para enviar por WhatsApp, e-mail ou caber num formulário.',
     cards: [
@@ -105,15 +115,12 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
   {
     id: 'editar', title: 'Editar a foto', text: 'Arrume a imagem antes de publicar ou enviar.',
     cards: [
-      card('background', 'Remover fundo', 'A IA recorta a pessoa ou o produto', 'tirar fundo transparente sem fundo png recortar produto ia apagar'),
-      card('upscaleImage', 'Melhorar com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd upscale'),
       card('cropImage', 'Recortar', 'Corte as sobras ou use medidas prontas', 'cortar crop 3x4 quadrado perfil proporcao'),
       card('rotateImage', 'Girar e espelhar', 'Endireite a foto que saiu deitada', 'virar rotacionar inverter deitada de lado cabeca para baixo espelho'),
       card('blurImage', 'Desfocar', 'Esconda rostos, placas e dados pessoais', 'borrar pixelar censurar esconder rosto placa cpf documento tarja'),
       card('watermarkImage', "Marca d'água", 'Assine suas fotos com texto ou logo', 'logo assinatura nome copyright proteger foto'),
       card('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para WhatsApp e redes', 'circulo circular redondo avatar perfil whatsapp instagram linkedin'),
       card('textOnImage', 'Texto em imagem', 'Escreva por cima da foto', 'escrever frase legenda titulo meme letras'),
-      card('editor', 'Editor (beta)', 'Várias edições na mesma imagem', 'editar foto ajustar brilho contraste filtro tudo junto'),
     ],
   },
   {

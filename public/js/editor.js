@@ -34,7 +34,8 @@ kompres.register('editor', (signal, document) => {
   const hist = { entries: [], index: -1 }; // entradas: { layer, bg }
   const tools = {};
   let active = null;                       // ferramenta aberta
-  let zoom = 'fit', scale = 1, viewW = 1, viewH = 1, comparing = false, frame = 0;
+  // zoom: 'fit' (cabe na área), 'actual' (100%) ou 'custom' (valor livre em zoomScale).
+  let zoom = 'fit', zoomScale = 1, fitScale = 1, scale = 1, viewW = 1, viewH = 1, comparing = false, frame = 0;
   let version = 0;                         // muda a cada estado novo; invalida o arquivo já codificado
 
   /* ---------- utilidades ---------- */
@@ -167,7 +168,7 @@ kompres.register('editor', (signal, document) => {
 
   // "Ajustar" usa uma cópia menor; em 100% a cópia cresce para o zoom não ficar borrado
   // (acima desse teto, 100% mostra a imagem um pouco suavizada, e só na tela).
-  function previewCap() { return zoom === 'actual' ? (small() ? 2560 : 4096) : (small() ? 1600 : 2048); }
+  function previewCap() { return zoom === 'actual' || (zoom === 'custom' && zoomScale > fitScale) ? (small() ? 2560 : 4096) : (small() ? 1600 : 2048); }
   function layerPreview(layer) {
     const cap = previewCap();
     if (!layer.preview || layer.cap !== cap) {
@@ -259,11 +260,98 @@ kompres.register('editor', (signal, document) => {
   function layoutView() {
     const availW = Math.max(80, viewport.clientWidth - 32), availH = Math.max(80, viewport.clientHeight - 32);
     const fit = Math.min(availW / viewW, availH / viewH, Math.max(1, 480 / Math.max(viewW, viewH)));
-    scale = zoom === 'actual' && !comparing ? 1 : fit;
+    fitScale = fit;
+    scale = comparing || zoom === 'fit' ? fit : zoom === 'actual' ? 1 : zoomScale;
     wrap.style.width = `${viewW * scale}px`; wrap.style.height = `${viewH * scale}px`;
+    syncZoomUI();
     wrap.classList.toggle('comparing', comparing);
     tools[active]?.layout?.();
   }
+  // Zoom livre: de 10% a 800% (sem deixar a imagem passar de ~16000 px na tela).
+  const ZOOM_STEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
+  const zoomMax = () => Math.max(1, Math.min(8, 16000 / Math.max(viewW, viewH)));
+  const zoomMin = () => Math.min(0.1, fitScale);
+  function syncZoomUI() {
+    const label = document.getElementById('edZoomVal');
+    if (label) label.textContent = `${Math.round(scale * 100)}%`;
+    document.querySelectorAll('.ed-zoom [data-zoom]').forEach((button) => {
+      const on = button.dataset.zoom === 'fit' ? zoom === 'fit' : zoom === 'actual' || (zoom === 'custom' && Math.abs(zoomScale - 1) < 0.001);
+      button.classList.toggle('active', on); button.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('.ed-zoom [data-zoom-step]').forEach((button) => {
+      button.disabled = !cur() || (button.dataset.zoomStep === '1' ? scale >= zoomMax() - 0.001 : scale <= zoomMin() + 0.001);
+    });
+  }
+  // Muda o zoom mantendo sob o cursor (ou no centro da área) o mesmo ponto da imagem.
+  function zoomTo(next, clientX, clientY) {
+    if (!cur() || busy) return;
+    next = clamp(next, zoomMin(), zoomMax());
+    if (Math.abs(next - scale) < 0.0005 && zoom !== 'fit') return;
+    const area = viewport.getBoundingClientRect();
+    const cx = clientX ?? area.left + area.width / 2, cy = clientY ?? area.top + area.height / 2;
+    const before = wrap.getBoundingClientRect();
+    const fx = (cx - before.left) / before.width, fy = (cy - before.top) / before.height;
+    const capBefore = previewCap();
+    zoom = 'custom'; zoomScale = next;
+    layoutView();
+    const after = wrap.getBoundingClientRect();
+    viewport.scrollLeft += after.left + fx * after.width - cx;
+    viewport.scrollTop += after.top + fy * after.height - cy;
+    // Passou do tamanho em que a cópia da tela fica borrada: refaz a prévia com mais pixels.
+    if (previewCap() !== capBefore) requestRender();
+  }
+  function zoomStep(direction, clientX, clientY) {
+    const next = direction > 0
+      ? ZOOM_STEPS.find((value) => value > scale + 0.001) ?? zoomMax()
+      : [...ZOOM_STEPS].reverse().find((value) => value < scale - 0.001) ?? zoomMin();
+    zoomTo(next, clientX, clientY);
+  }
+  // Ctrl + roda (e o gesto de pinça do trackpad, que chega como Ctrl + roda): zoom no ponto do cursor.
+  viewport.addEventListener('wheel', (event) => {
+    if (!cur() || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    zoomTo(scale * Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : 0.0025)), event.clientX, event.clientY);
+  }, { passive: false, signal });
+  // Pinça com dois dedos no celular.
+  let pinch = null;
+  const touchGap = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  viewport.addEventListener('touchstart', (event) => {
+    if (event.touches.length === 2 && cur()) { pinch = { gap: touchGap(event.touches), scale }; event.preventDefault(); }
+  }, { passive: false, capture: true, signal });
+  viewport.addEventListener('touchmove', (event) => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault(); event.stopPropagation();
+    const midX = (event.touches[0].clientX + event.touches[1].clientX) / 2, midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+    zoomTo(pinch.scale * touchGap(event.touches) / pinch.gap, midX, midY);
+  }, { passive: false, capture: true, signal });
+  ['touchend', 'touchcancel'].forEach((type) => viewport.addEventListener(type, (event) => { if (event.touches.length < 2) pinch = null; }, { capture: true, signal }));
+  // Arrastar a imagem pela área: segurando Espaço, ou com o botão do meio do mouse.
+  let spaceDown = false, pan = null;
+  const typing = (target) => !!target?.closest?.('input, textarea, select, [contenteditable]');
+  document.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || typing(event.target) || !cur()) return;
+    if (viewport.matches(':hover') || pan) { event.preventDefault(); spaceDown = true; viewport.classList.add('can-pan'); }
+  }, { signal });
+  document.addEventListener('keyup', (event) => { if (event.code === 'Space') { spaceDown = false; viewport.classList.remove('can-pan'); } }, { signal });
+  viewport.addEventListener('pointerdown', (event) => {
+    if (!cur() || !(event.button === 1 || (event.button === 0 && spaceDown))) return;
+    event.preventDefault(); event.stopPropagation();
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+    viewport.setPointerCapture(event.pointerId); viewport.classList.add('panning');
+  }, { capture: true, signal });
+  viewport.addEventListener('pointermove', (event) => {
+    if (!pan || event.pointerId !== pan.id) return;
+    viewport.scrollLeft = pan.left - (event.clientX - pan.x); viewport.scrollTop = pan.top - (event.clientY - pan.y);
+  }, { signal });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => viewport.addEventListener(type, () => { pan = null; viewport.classList.remove('panning'); }, { signal }));
+  // Ctrl + (mais), Ctrl - (menos) e Ctrl 0 (ajustar), quando o foco não está num campo.
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || typing(event.target) || !cur() || !viewport.matches(':hover')) return;
+    if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomStep(1); }
+    else if (event.key === '-') { event.preventDefault(); zoomStep(-1); }
+    else if (event.key === '0') { event.preventDefault(); zoom = 'fit'; render(); }
+  }, { signal });
+
   const observer = new ResizeObserver(() => { if (cur()) layoutView(); });
   observer.observe(viewport);
   window.addEventListener('resize', () => { if (cur()) requestRender(); }, { signal });
@@ -1722,13 +1810,11 @@ kompres.register('editor', (signal, document) => {
   compareBtn.addEventListener('contextmenu', (event) => event.preventDefault()); // toque longo no celular
 
   toolbar.addEventListener('click', (event) => {
+    const step = event.target.closest('[data-zoom-step]')?.dataset.zoomStep;
+    if (step) { zoomStep(Number(step)); return; }
     const mode = event.target.closest('[data-zoom]')?.dataset.zoom;
-    if (!mode || busy || !cur() || mode === zoom) return;
+    if (!mode || busy || !cur()) return;
     zoom = mode;
-    toolbar.querySelectorAll('[data-zoom]').forEach((button) => {
-      const on = button.dataset.zoom === zoom;
-      button.classList.toggle('active', on); button.setAttribute('aria-pressed', String(on));
-    });
     render();
     // Em 100% a imagem costuma passar da área visível: começa pelo meio.
     viewport.scrollLeft = Math.max(0, (viewport.scrollWidth - viewport.clientWidth) / 2);

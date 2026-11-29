@@ -99,6 +99,15 @@ html.light .art-turn { stroke: #3d7000; }
 .art-rail i { display: block; aspect-ratio: 1; border-radius: 22%; background: rgba(255,255,255,.28); }
 .art-rail i:first-child { background: #b8f55a; }
 
+/* ── Etiqueta BETA: vale para tudo que está em teste (menus, cartões, botões, títulos) ── */
+.beta-tag {
+  display: inline-block; margin-left: .5em; padding: .28em .55em; border-radius: 6px; vertical-align: middle;
+  background: #b8f55a; color: #0c0c0d; font: 700 .62em/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+html.light .beta-tag { background: #3d7000; color: #fff; }
+.fmt-btn .beta-tag { font-size: .68em; }
+.tool-header h2 .beta-tag { font-size: .36em; letter-spacing: .08em; }
+
 /* ── Acabamento geral ──
    Títulos um pouco menos pesados, e o ícone da área de arrastar em traço (o "⬇" do HTML fica
    só como texto de reserva): mesma linha e espessura dos outros ícones do site. */

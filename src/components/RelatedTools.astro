@@ -12,18 +12,18 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.ur
 const navItems = [...toolGroups.image, ...toolGroups.pdf];
 const items = relatedFor(path).map(({ key, text }) => {
   const nav = navItems.find((item) => item.key === key);
-  return { href: pages[key].path, label: nav?.label ?? pages[key].name, art: artFor[key], text };
+  return { href: pages[key].path, label: nav?.label ?? pages[key].name, art: artFor[key], text, beta: !!(pages[key] as { beta?: boolean }).beta };
 });
 ---
 {items.length > 0 && (
   <section class="related page" aria-labelledby="related-title" data-ah-label="Próximo passo">
     <h2 id="related-title">Próximo passo</h2>
     <div class="related-list">
-      {items.map(({ href, label, art, text }) => (
+      {items.map(({ href, label, art, text, beta }) => (
         <a href={href} data-label={label} data-ah-label={`Próximo passo: ${label}`}>
           <ToolArt art={art} />
           <span class="related-text">
-            <strong>{label}</strong>
+            <strong>{label}{beta && <span class="beta-tag">Beta</span>}</strong>
             <small>{text}</small>
           </span>
         </a>

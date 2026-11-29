@@ -127,8 +127,20 @@ html.light .editor-tool { --ed-accent: #3d7000; }
 .ed-bar-btn:disabled { opacity: .4; cursor: not-allowed; }
 .ed-bar-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 .ed-zoom { display: flex; }
-.ed-zoom .ed-bar-btn:first-child { border-radius: 9px 0 0 9px; }
-.ed-zoom .ed-bar-btn:last-child { border-radius: 0 9px 9px 0; margin-left: -1px; }
+.ed-zoom { align-items: stretch; }
+.ed-zoom .ed-bar-btn { border-radius: 0; margin-left: -1px; }
+.ed-zoom .ed-bar-btn:first-child { border-radius: 9px 0 0 9px; margin-left: 0; }
+.ed-zoom .ed-bar-btn:last-child { border-radius: 0 9px 9px 0; }
+.ed-zoom-step { padding-inline: 10px; }
+.ed-zoom-step svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ed-zoom-val {
+  display: grid; place-items: center; min-width: 58px; margin-left: -1px; padding: 0 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: 500 .8rem var(--font-mono); font-variant-numeric: tabular-nums;
+}
+/* Segurando Espaço (ou com o botão do meio), a imagem é arrastada pela área. */
+.ed-viewport.panning, .ed-viewport.panning * { cursor: grabbing !important; }
+.ed-viewport.can-pan, .ed-viewport.can-pan * { cursor: grab !important; }
 .ed-zoom .ed-bar-btn.active { position: relative; z-index: 1; }
 
 .ed-frame { position: relative; min-width: 0; }

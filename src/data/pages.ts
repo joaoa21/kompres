@@ -17,6 +17,8 @@ export interface PageInfo {
   group: 'image' | 'pdf';
   /** Página em teste: fica fora do Google (noindex) e do sitemap, mas aparece nos menus. */
   noindex?: boolean;
+  /** Ferramenta ou página em teste: ganha a etiqueta BETA ao lado do nome nos menus. */
+  beta?: boolean;
 }
 
 export const pages = {
@@ -42,7 +44,7 @@ export const pages = {
     path: '/remover-fundo/',
     updated: '2026-11-29',
     title: 'Remover fundo de imagem online grátis com IA | Kompres',
-    description: 'Remova ou tire o fundo de fotos e imagens com IA, direto no navegador e sem enviar arquivos. Ajuste o recorte e baixe em PNG transparente, grátis.',
+    description: 'Remova o fundo de fotos com IA e baixe em PNG transparente, ou troque por fundo branco, outra cor ou imagem. Grátis, no navegador e sem enviar arquivos.',
     name: 'Remover fundo de imagem',
     appName: 'Kompres Remover Fundo',
     group: 'image',
@@ -113,9 +115,9 @@ export const pages = {
   upscaleImage: {
     path: '/melhorar-imagem/',
     updated: '2026-11-29',
-    title: 'Melhorar qualidade de imagem com IA: 2x grátis | Kompres',
-    description: 'Aumente a resolução de fotos em 2x com inteligência artificial e recupere nitidez, direto no navegador. Grátis, sem cadastro e sem enviar a imagem.',
-    name: 'Melhorar imagem com IA',
+    title: 'Melhorar qualidade da foto com IA online grátis | Kompres',
+    description: 'Melhore a qualidade da foto com IA: aumente a resolução em 2x ou 4x e recupere a nitidez de imagens pequenas ou borradas. Grátis e sem enviar a imagem.',
+    name: 'Melhorar qualidade da foto com IA',
     appName: 'Kompres Melhorar Imagem',
     group: 'image',
   },
@@ -347,7 +349,7 @@ export const pages = {
   profilePhoto: {
     path: '/foto-de-perfil/',
     updated: '2026-11-29',
-    title: 'Foto de perfil redonda online grátis: recorte circular | Kompres',
+    title: 'Foto redonda para perfil: recorte circular grátis | Kompres',
     description: 'Recorte sua foto em círculo para perfil do WhatsApp, Instagram e LinkedIn. Ajuste o enquadramento, escolha o tamanho e baixe em PNG, grátis e sem enviar a foto.',
     name: 'Foto de perfil redonda',
     appName: 'Kompres Foto de Perfil',
@@ -356,7 +358,7 @@ export const pages = {
   qrCode: {
     path: '/gerar-qr-code/',
     updated: '2026-11-29',
-    title: 'Gerador de QR Code grátis: link, texto e Wi-Fi | Kompres',
+    title: 'Gerador de QR Code gratuito: link, Wi-Fi e WhatsApp | Kompres',
     description: 'Crie QR Code de link, texto, Wi-Fi, WhatsApp ou e-mail, com cores e tamanho à sua escolha. Baixe em PNG ou SVG, grátis, sem cadastro e sem prazo de validade.',
     name: 'Gerador de QR Code',
     appName: 'Kompres QR Code',
@@ -365,8 +367,8 @@ export const pages = {
   splitImage: {
     path: '/dividir-imagem/',
     updated: '2026-11-29',
-    title: 'Dividir imagem para carrossel do Instagram grátis | Kompres',
-    description: 'Divida uma imagem em partes iguais para o carrossel do Instagram ou em grade 3x3 para o feed. Escolha colunas e linhas, veja a prévia e baixe tudo, sem enviar a foto.',
+    title: 'Dividir imagem em partes para carrossel do Instagram | Kompres',
+    description: 'Divida uma imagem em 2, 3, 4 ou mais partes iguais para o carrossel do Instagram, ou em grade 3x3 para o feed. Veja a prévia e baixe tudo, sem enviar a foto.',
     name: 'Dividir imagem para carrossel',
     appName: 'Kompres Dividir Imagem',
     group: 'image',
@@ -374,8 +376,8 @@ export const pages = {
   joinImages: {
     path: '/juntar-imagens/',
     updated: '2026-11-29',
-    title: 'Juntar imagens online grátis: lado a lado ou em grade | Kompres',
-    description: 'Junte duas ou mais fotos em uma só: lado a lado, uma embaixo da outra ou em grade. Ajuste espaço e cor de fundo e baixe em JPG ou PNG, sem enviar as imagens.',
+    title: 'Juntar fotos em uma só: lado a lado, online e grátis | Kompres',
+    description: 'Junte duas ou mais fotos em uma só imagem: lado a lado, uma embaixo da outra ou em grade. Ajuste espaço e fundo e baixe em JPG ou PNG, sem enviar as fotos.',
     name: 'Juntar imagens',
     appName: 'Kompres Juntar Imagens',
     group: 'image',
@@ -383,8 +385,8 @@ export const pages = {
   textOnImage: {
     path: '/texto-em-imagem/',
     updated: '2026-11-29',
-    title: 'Colocar texto em imagem online grátis | Kompres',
-    description: 'Escreva em fotos e imagens: escolha fonte, tamanho, cor e contorno, arraste o texto para onde quiser e baixe. Grátis, direto no navegador e sem enviar a imagem.',
+    title: 'Colocar texto em foto online grátis e sem cadastro | Kompres',
+    description: 'Coloque texto em fotos online e grátis: escolha fonte, tamanho, cor e contorno, arraste para onde quiser e baixe. Direto no navegador, sem enviar a imagem.',
     name: 'Texto em imagem',
     appName: 'Kompres Texto em Imagem',
     group: 'image',
@@ -392,12 +394,12 @@ export const pages = {
   editor: {
     path: '/editor/',
     updated: '2026-11-29',
-    title: 'Editor de imagens online grátis (beta) | Kompres',
-    description: 'Recorte, gire, redimensione, ajuste cores, escreva e troque o fundo da mesma imagem, sem mudar de página. Grátis, direto no navegador e sem enviar a foto.',
-    name: 'Editor de imagens (beta)',
+    title: 'Editor de fotos online grátis: recorte, filtros e IA | Kompres',
+    description: 'Edite fotos online e grátis: recorte, ajuste cores, aplique filtros, escreva, tire o fundo, suavize a pele e melhore a qualidade com IA. Sem enviar a foto.',
+    name: 'Editor de fotos',
     appName: 'Kompres Editor',
     group: 'image',
-    noindex: true,
+    beta: true,
   },
 } satisfies Record<string, PageInfo>;
 

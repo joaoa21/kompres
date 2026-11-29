@@ -27,11 +27,11 @@ const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3
               <div class="nav-col">
                 <p class="nav-col-title">{title}</p>
                 <ul aria-label={title}>
-                  {items.map(({ href, label: name, icon }) => (
+                  {items.map(({ href, label: name, icon, beta }) => (
                     <li>
                       <a href={href} aria-current={href === current ? 'page' : undefined} data-ah-label={`Menu: ${name}`}>
                         <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />
-                        {name}
+                        {name}{beta && <span class="beta-tag">Beta</span>}
                       </a>
                     </li>
                   ))}

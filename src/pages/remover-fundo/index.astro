@@ -33,7 +33,7 @@ const swatches = [
           <label id="bgQualityLabel">Qualidade do recorte</label>
           <div class="format-toggle" id="bgQuality" role="group" aria-labelledby="bgQualityLabel">
             <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
-            <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Detalhado (beta)</button>
+            <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Detalhado<span class="beta-tag">Beta</span></button>
           </div>
           <small class="field-hint" id="bgQualityHint">Bom para a maioria das fotos e roda em qualquer aparelho.</small>
         </div>
@@ -100,6 +100,7 @@ const swatches = [
   <Guide
     title="Como remover ou tirar o fundo de uma imagem"
     faqs={[
+      { q: 'Como trocar o fundo de uma foto?', a: 'Envie a foto e clique em Remover fundo: a inteligência artificial recorta a pessoa ou o objeto. Depois, em Fundo novo, escolha Cor (branco, preto ou qualquer outra), Degradê ou Imagem para colocar outro cenário atrás. Você pode trocar quantas vezes quiser sem processar de novo e baixar em JPG ou PNG. Tudo acontece no navegador, sem enviar a foto.' },
       { q: 'Como remover ou tirar o fundo de uma foto?', a: 'Selecione até 10 imagens PNG, JPG ou WebP e clique em Remover fundo. A inteligência artificial identifica o objeto principal e apaga o restante. Depois, baixe cada resultado em PNG ou todos de uma vez: separados, numa pasta ou em ZIP.' },
       { q: 'Como deixar uma imagem com fundo transparente?', a: 'Remova o fundo aqui e baixe o resultado: o arquivo sai em PNG sem fundo, com transparência, pronto para usar sobre qualquer cor. Funciona com fotos de pessoas, produtos, animais e logos.' },
       { q: 'Qual a diferença entre Rápido e Detalhado?', a: 'Rápido analisa a imagem uma vez: resolve a maioria das fotos em segundos. Detalhado (em teste) analisa a imagem inteira e depois quatro recortes ampliados, o que pega melhor fios de cabelo, pelos de animais e objetos finos; demora cerca de cinco vezes mais, principalmente em aparelhos sem placa de vídeo compatível. Os dois usam o mesmo modelo de IA, então não há download extra. Nos dois, as bordas têm a cor corrigida para não levar um halo do fundo antigo.' },

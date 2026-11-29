@@ -24,7 +24,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   background: [
     r('cropImage', 'Recorte o espaço vazio em volta do objeto'),
     r('compress', 'Diminua o peso do PNG transparente'),
-    r('resize', 'Deixe na medida da loja ou da rede social'),
+    r('upscaleImage', 'Foto pequena ou borrada? Melhore a qualidade com IA'),
   ],
   pngToJpg: [
     r('compress', 'Reduza o peso do JPG que você acabou de gerar'),
@@ -188,7 +188,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   ],
   profilePhoto: [
     r('background', 'Tire o fundo antes de recortar em círculo'),
-    r('compress', 'Deixe a foto leve para enviar'),
+    r('upscaleImage', 'Foto pequena? Melhore a qualidade com IA'),
     r('editor', 'Ajuste cores e escreva na mesma imagem'),
   ],
   qrCode: [

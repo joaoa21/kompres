@@ -78,7 +78,7 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns', 'editar'),
     item('joinImages', 'Juntar imagens', 'Lado a lado ou em grade', 'layout', 'editar'),
     item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr', 'converter'),
-    item('editor', 'Editor (beta)', 'Várias edições na mesma imagem', 'sliders', 'editar'),
+    item('editor', 'Editor de fotos', 'Várias edições na mesma imagem', 'sliders', 'editar'),
   ],
   pdf: [
     item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge', 'organizar'),

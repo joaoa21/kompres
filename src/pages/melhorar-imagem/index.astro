@@ -15,9 +15,9 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
   noscriptNote={false}
 >
   <Hero
-    title="Melhorar imagem"
-    highlight="com IA, em 2x."
-    text="Dobre a largura e a altura de fotos pequenas ou borradas e recupere nitidez com inteligência artificial, direto no navegador. A imagem não sai do seu aparelho."
+    title="Melhorar qualidade da foto"
+    highlight="com IA, grátis."
+    text="Aumente a resolução de fotos pequenas ou borradas em 2x ou 4x e recupere a nitidez com inteligência artificial, direto no navegador. A imagem não sai do seu aparelho."
   />
 
   <section data-ah-label="Área da ferramenta" class="tool-section page2 upscale-tool">
@@ -35,7 +35,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
             <label id="upModelLabel">Tipo de melhoria</label>
             <div class="format-toggle" role="group" aria-labelledby="upModelLabel">
               <label class="fmt-btn"><input type="radio" name="upModel" value="fast" checked>Rápido</label>
-              <label class="fmt-btn"><input type="radio" name="upModel" value="real">Foto real (beta)</label>
+              <label class="fmt-btn"><input type="radio" name="upModel" value="real">Foto real<span class="beta-tag">Beta</span></label>
             </div>
             <small class="field-hint" id="upModelHint">Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.</small>
           </div>
@@ -44,7 +44,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
             <label id="upScaleLabel">Ampliação</label>
             <div class="format-toggle" role="group" aria-labelledby="upScaleLabel">
               <label class="fmt-btn"><input type="radio" name="upScale" value="2" checked>2x</label>
-              <label class="fmt-btn"><input type="radio" name="upScale" value="4">4x (beta)</label>
+              <label class="fmt-btn"><input type="radio" name="upScale" value="4">4x<span class="beta-tag">Beta</span></label>
             </div>
             <small class="field-hint">4x usa o modo Foto real e aceita imagens de até 640 px no maior lado.</small>
           </div>
@@ -127,8 +127,11 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
   </section>
 
   <Guide
-    title="Como melhorar a qualidade de uma imagem com IA"
+    title="Como melhorar a qualidade de uma foto com IA"
     faqs={[
+      { q: 'Como melhorar a qualidade de uma foto?', a: 'Envie a foto (PNG, JPG ou WebP), escolha o tipo de melhoria e clique em Melhorar imagem. A inteligência artificial aumenta a resolução em 2x (ou 4x) e reconstrói bordas e texturas, em vez de só esticar os pixels. No fim, arraste a linha sobre a imagem para comparar o antes e o depois e baixe em PNG, JPG ou WebP. É grátis, não pede cadastro e a foto não é enviada a nenhum servidor: a IA roda no seu navegador.' },
+      { q: 'Dá para melhorar foto borrada, pixelada ou antiga?', a: 'Ajuda bastante em fotos pequenas, com serrilhado, ruído ou marcas de compressão (as que vêm de redes sociais, prints e celulares antigos): use o modo Foto real, treinado nesse tipo de imagem. O limite é o que a foto ainda guarda: um rosto tremido ou totalmente fora de foco não volta, porque a IA não inventa o detalhe que nunca foi registrado. O resultado é mais nitidez e mais pixels, não uma foto nova.' },
+      { q: 'Como aumentar a resolução de uma imagem sem perder qualidade?', a: 'Ampliar do jeito comum só espalha os mesmos pixels e deixa a imagem borrada. Aqui a ampliação é feita por um modelo de super-resolução (Swin2SR), que estima o detalhe que falta: uma imagem de 800 × 600 px sai com 1600 × 1200 px em 2x, ou 3200 × 2400 px em 4x. Para imprimir ou usar em tela grande, isso costuma bastar. Se precisar de uma medida exata depois, ajuste no <a href="/resizer/">redimensionador</a>.' },
       { q: 'O que a inteligência artificial faz com a minha foto?', a: 'Ela dobra a largura e a altura da imagem (uma foto de 800 × 600 vira 1600 × 1200) e, em vez de só esticar os pixels, reconstrói bordas, texturas e contornos que a ampliação comum deixa borrados ou serrilhados. Funciona melhor em fotos pequenas, prints e imagens que ficaram borradas por terem sido reduzidas ou comprimidas. A IA não inventa detalhes que nunca estiveram na foto: um rosto fora de foco não ganha traços novos e um texto ilegível continua ilegível. Use a comparação <strong>Antes</strong> e <strong>Depois</strong> e o botão <strong>Ver em 100%</strong> para conferir a diferença.' },
       { q: 'Qual a diferença entre Rápido e Foto real?', a: 'Os dois dobram a resolução. Rápido usa um modelo leve (8 MB), que vai bem em ilustrações, prints e fotos já limpas. Foto real (em teste) usa um modelo maior (50 MB), treinado em fotos com ruído e marcas de compressão: ele recupera mais detalhe em fotos de celular, antigas ou baixadas de redes sociais, mas demora mais, principalmente em aparelhos sem placa de vídeo compatível. Dá para rodar um, trocar o modo e comparar.' },
       { q: 'Por que a primeira vez demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de IA (cerca de 8 MB) e o guarda no cache; nas próximas, ele já está no aparelho e o processamento começa logo. O tempo depois disso depende do computador: com uma placa de vídeo compatível com WebGPU, leva segundos; sem ela, a IA roda no processador e uma imagem grande pode levar alguns minutos. A barra mostra a porcentagem, e dá para cancelar a qualquer momento.' },
@@ -139,5 +142,5 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/upscale.js?v=real-2"></script>
+  <script slot="scripts" is:inline src="/js/upscale.js?v=real-3"></script>
 </Base>
