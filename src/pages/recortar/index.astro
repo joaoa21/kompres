@@ -7,6 +7,7 @@ import { pages } from '../../data/pages';
 const ratios = [
   { value: 'free', label: 'Livre' }, { value: '1:1', label: '1:1' }, { value: '4:5', label: '4:5' },
   { value: '16:9', label: '16:9' }, { value: '9:16', label: '9:16' }, { value: '4:3', label: '4:3' }, { value: '3:2', label: '3:2' },
+  { value: 'circle', label: 'Círculo' },
 ];
 const formats = [
   { value: 'same', label: 'Mesmo formato' }, { value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' }, { value: 'webp', label: 'WebP' },
@@ -18,7 +19,7 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
   section="image"
   activeTool="cropImage"
   tool="crop"
-  styles={['/css/crop.css?v=2']}
+  styles={['/css/crop.css?v=3']}
 >
   <Hero
     title="Recortar imagem"
@@ -41,10 +42,10 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
         <label>Proporção</label>
         <div class="format-toggle" role="group" aria-label="Proporção do recorte">
           {ratios.map((r, i) => (
-            <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropRatio" value={r.value} checked={i === 0}>{r.label}</label>
+            <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropRatio" value={r.value} checked={i === 0}>{r.value === 'circle' && <span class="crop-circle-icon" aria-hidden="true"></span>}{r.label}</label>
           ))}
         </div>
-        <small class="field-hint">1:1 e 4:5 para feed, 9:16 para stories e reels, 16:9 para capas e YouTube.</small>
+        <small class="field-hint">1:1 e 4:5 para feed, 9:16 para stories e reels, 16:9 para capas e YouTube. Círculo recorta redondo, com os cantos transparentes, e salva em PNG.</small>
       </div>
 
       <div class="control-group">
@@ -59,12 +60,12 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 
       <div class="control-group">
         <label>Formato de saída</label>
-        <div class="format-toggle" role="group" aria-label="Formato de saída">
+        <div class="format-toggle" id="cropFormatToggle" role="group" aria-label="Formato de saída">
           {formats.map((f, i) => (
             <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropFormat" value={f.value} checked={i === 0}>{f.label}</label>
           ))}
         </div>
-        <small class="field-hint">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
+        <small class="field-hint" id="cropFormatHint" role="status">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
       </div>
     </div>
 
@@ -111,12 +112,13 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
     faqs={[
       { q: 'Como recortar uma foto?', a: 'Arraste a imagem para a página, cole com Ctrl+V ou clique na área pontilhada para escolher um arquivo PNG, JPG ou WebP. Uma caixa aparece sobre a foto: mova-a arrastando o interior e ajuste o tamanho pelas alças dos cantos e dos lados. Quando a área estiver certa, clique em Recortar e baixar.' },
       { q: 'Como recortar na proporção certa para Instagram, stories ou YouTube?', a: 'Escolha uma proporção pronta: <strong>1:1</strong> para posts quadrados, <strong>4:5</strong> para fotos verticais no feed, <strong>9:16</strong> para stories, reels e TikTok, <strong>16:9</strong> para capas e miniaturas do YouTube. A caixa se ajusta ao maior recorte possível e mantém a proporção enquanto você redimensiona. Para a medida final em pixels (por exemplo, 1080 × 1350), passe depois pelo <a href="/resizer/">redimensionador de imagens</a> no modo Exato.' },
+      { q: 'Como recortar uma foto em círculo?', a: 'Em Proporção, escolha <strong>Círculo</strong>. A caixa fica travada em 1:1 e a prévia mostra a máscara redonda: o que está escurecido fica de fora. Mova e redimensione até enquadrar e clique em Recortar e baixar. O arquivo sai sempre em <strong>PNG</strong>, porque é o formato que guarda os cantos transparentes; em JPG eles ficariam brancos. Se o objetivo é a foto de perfil do WhatsApp, do Instagram ou do LinkedIn, a ferramenta de <a href="/foto-de-perfil/">foto de perfil redonda</a> é dedicada a isso e deixa escolher o tamanho.' },
       { q: 'Dá para definir o recorte em pixels exatos?', a: 'Sim. Digite a largura e a altura nos campos de Tamanho do recorte, em pixels da imagem original, e a caixa se ajusta. A posição X e Y aparece logo abaixo. Para um ajuste fino, clique na área de edição e use as setas do teclado: cada toque move a seleção 1 pixel, ou 10 pixels com Shift pressionado.' },
       { q: 'O recorte perde qualidade?', a: 'Não. A caixa que você vê na tela é apenas uma prévia em escala; o corte é aplicado nos pixels da imagem original, sem redimensionar. Em PNG o resultado passa por uma otimização sem perdas; em JPG e WebP, a imagem é salva com qualidade 92%. Se quiser reduzir o tamanho do arquivo depois, use o <a href="/">compressor de imagens</a>.' },
-      { q: 'Em qual formato o recorte é salvo?', a: 'Por padrão, no mesmo formato do arquivo original. Você também pode escolher PNG, JPG ou WebP em Formato de saída. PNG e WebP mantêm o fundo transparente; JPG não aceita transparência, então as áreas transparentes ficam brancas. O arquivo é baixado com o sufixo <em>-recortado-kompres</em>. Fotos de celular giradas são corrigidas automaticamente pela orientação EXIF.' },
+      { q: 'Em qual formato o recorte é salvo?', a: 'Por padrão, no mesmo formato do arquivo original. Você também pode escolher PNG, JPG ou WebP em Formato de saída. PNG e WebP mantêm o fundo transparente; JPG não aceita transparência, então as áreas transparentes ficam brancas. No recorte em Círculo o formato é sempre PNG. O arquivo é baixado com o sufixo <em>-recortado-kompres</em>. Fotos de celular giradas são corrigidas automaticamente pela orientação EXIF.' },
       { q: 'A imagem é enviada para algum servidor?', a: 'Não. A imagem é aberta e recortada pelo seu próprio navegador e nunca sai do seu dispositivo. Nenhum arquivo é enviado ao Kompres ou a terceiros, e por isso a ferramenta também funciona com fotos grandes sem esperar upload.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/crop.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/crop.js?v=circulo-1"></script>
 </Base>

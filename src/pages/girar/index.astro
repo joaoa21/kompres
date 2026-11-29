@@ -16,7 +16,7 @@ const actions = [
   { value: 'flipV', label: 'Espelhar vertical', title: 'Inverter alto e baixo', icon: svg('<path d="m17 3-5 5-5-5h10"/><path d="m17 21-5-5-5 5h10"/><path d="M4 12H2"/><path d="M10 12H8"/><path d="M16 12h-2"/><path d="M22 12h-2"/>') },
 ];
 ---
-<Base page={pages.rotateImage} section="image" activeTool="rotateImage" tool="rotate" styles={['/css/image-edit.css?v=7']}>
+<Base page={pages.rotateImage} section="image" activeTool="rotateImage" tool="rotate" styles={['/css/image-edit.css?v=8']}>
   <Hero
     title="Girar e espelhar imagens."
     highlight="Em lote, sem perder qualidade."
@@ -48,6 +48,15 @@ const actions = [
         </div>
         <small class="field-hint">Clique nos botões para girar todas as imagens, ou use ↺ ↻ em cada miniatura. Fotos de celular já chegam na orientação correta (EXIF).</small>
       </div>
+
+      <div class="control-group straighten-group">
+        <div class="rotate-head">
+          <label for="straighten" class="range-head">Endireitar <span class="range-val" id="straightenVal">0°</span></label>
+          <button type="button" class="rotate-reset" id="straightenReset" aria-label="Zerar o ângulo de endireitar" disabled>Zerar</button>
+        </div>
+        <input type="range" id="straighten" data-ah-label="Endireitar" min="-45" max="45" value="0" step="0.5">
+        <small class="field-hint">Para foto torta: incline até o horizonte ficar reto. Vale para todas as imagens e as bordas são cortadas para não sobrar canto vazio.</small>
+      </div>
     </div>
 
         <div class="action-bar page-inner">
@@ -75,14 +84,15 @@ const actions = [
     title="Como girar e espelhar imagens sem perder qualidade"
     faqs={[
       { q: 'Como girar uma foto que ficou de lado?', a: 'Solte a foto na área acima e clique em Direita ou Esquerda: a miniatura gira na hora e o arquivo é gerado em seguida. Cada clique soma 90°, então dois cliques em Direita dão 180° (ou use o botão 180° direto). Errou o sentido? Clique no outro botão, que desfaz, ou em Redefinir todas para voltar ao original.' },
+      { q: 'Como endireitar uma foto torta?', a: 'Use o controle Endireitar, que inclina a imagem de -45° a 45° em passos de meio grau: arraste até o horizonte, o prédio ou a página ficar reto, acompanhando pela miniatura. As bordas são cortadas na mesma proporção da foto para não sobrar canto vazio, então o resultado fica um pouco menor quanto maior for o ângulo. O ajuste vale para todas as imagens carregadas e se soma aos giros de 90° e aos espelhos de cada uma; Zerar volta ao ângulo reto. Para escolher você mesmo o que fica na foto, use depois o <a href="/recortar/">recorte de imagens</a>.' },
       { q: 'Dá para girar só uma das imagens?', a: 'Sim. Cada miniatura tem os botões ↺ e ↻, que giram apenas aquela imagem; no celular eles ficam sempre visíveis, no computador aparecem ao passar o mouse. Os botões grandes acima agem em todas as imagens carregadas, somando ao que cada uma já tinha. Abaixo do nome do arquivo aparece o estado atual, como "90°" ou "sem alteração".' },
       { q: 'Qual a diferença entre girar e espelhar?', a: 'Girar muda a orientação da imagem, como virar uma folha de papel sobre a mesa. Espelhar inverte a imagem como num espelho: na horizontal, o que estava à esquerda vai para a direita (útil para selfies invertidas); na vertical, o alto e o baixo trocam de lugar. Você pode combinar os dois na mesma imagem.' },
-      { q: 'Girar a imagem reduz a qualidade?', a: 'Girar em 90° ou 180° e espelhar não reamostram os pixels, então nenhum detalhe se perde. PNG e WebP saem com transparência preservada; o JPEG é recodificado em qualidade alta (92), o que pode mudar um pouco o tamanho em KB. Imagens sem alteração são baixadas exatamente como entraram. Se quiser reduzir o peso depois, use o <a href="/">compressor de imagens</a>.' },
+      { q: 'Girar a imagem reduz a qualidade?', a: 'Girar em 90° ou 180° e espelhar não reamostram os pixels, então nenhum detalhe se perde. Endireitar em ângulo livre redesenha a imagem com suavização de alta qualidade; a diferença costuma ser imperceptível, mas a foto sai um pouco menor por causa do corte das bordas. PNG e WebP saem com transparência preservada; o JPEG é recodificado em qualidade alta (92), o que pode mudar um pouco o tamanho em KB. Imagens sem alteração são baixadas exatamente como entraram. Se quiser reduzir o peso depois, use o <a href="/">compressor de imagens</a>.' },
       { q: 'Por que minha foto de celular aparece na posição certa antes de girar?', a: 'Fotos de celular guardam a orientação em um dado chamado EXIF. A ferramenta lê essa informação e já endireita a imagem antes de aplicar a rotação escolhida, então o arquivo final fica exatamente como você vê na tela, em qualquer programa.' },
       { q: 'Posso girar várias imagens de uma vez?', a: 'Sim. Solte quantas imagens quiser (PNG, JPG ou WebP). Os botões de rotação valem para todas as que estão carregadas; imagens adicionadas depois entram sem rotação. Com um resultado só, o botão Baixar entrega o arquivo direto; com vários, um ZIP reúne tudo. Cada cartão também tem o botão de baixar individual.' },
       { q: 'Dá para girar PDF também?', a: 'Para documentos, use a ferramenta de <a href="/pdf/girar/">girar páginas de PDF</a>, que permite escolher as páginas e o ângulo sem converter o arquivo em imagem.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/rotate.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/rotate.js?v=endireitar-1"></script>
 </Base>

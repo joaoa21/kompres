@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { allPages } from '../data/pages';
+import { indexedPages } from '../data/pages';
 import { ogCards, ogSlug } from '../data/og';
 
 // /llms.txt: resumo do site em Markdown para assistentes e buscadores com IA (ChatGPT,
 // Perplexity, Claude, Gemini). Gerado do registro de páginas: ferramenta nova entra sozinha.
 export const GET: APIRoute = ({ site }) => {
-  const line = (page: (typeof allPages)[number]) => {
+  const line = (page: (typeof indexedPages)[number]) => {
     const card = ogCards.find((item) => item.slug === ogSlug(page.path));
     // A home usa um texto geral do site na imagem; aqui vale a descrição do compressor.
     const text = page.path === '/' ? 'Reduza o tamanho de PNG, JPG e WebP em lote, por qualidade ou tamanho máximo em KB, e converta entre formatos.' : card?.subline ?? page.description;
@@ -21,11 +21,11 @@ Criado por: João Alberto (https://joaoa.com.br)
 
 ## Ferramentas de imagem
 
-${allPages.filter((page) => page.group === 'image').map(line).join('\n')}
+${indexedPages.filter((page) => page.group === 'image').map(line).join('\n')}
 
 ## Ferramentas de PDF
 
-${allPages.filter((page) => page.group === 'pdf').map(line).join('\n')}
+${indexedPages.filter((page) => page.group === 'pdf').map(line).join('\n')}
 
 ## Como funciona
 

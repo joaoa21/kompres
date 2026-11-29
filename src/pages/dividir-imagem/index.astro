@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+
+const modes = [
+  { value: 'carousel', label: 'Carrossel' }, { value: 'grid', label: 'Grade' },
+];
+const counts = [2, 3, 4, 5];
+const grids = [
+  { value: '3x3', label: '3 × 3' }, { value: '3x1', label: '3 × 1' }, { value: '2x2', label: '2 × 2' }, { value: '3x2', label: '3 × 2' },
+];
+const shapes = [
+  { value: 'asis', label: 'Como está' }, { value: '1:1', label: 'Quadrado 1:1' },
+  { value: '4:5', label: 'Retrato 4:5' }, { value: '3:4', label: 'Retrato 3:4' },
+];
+const formats = [
+  { value: 'same', label: 'Mesmo formato' }, { value: 'jpg', label: 'JPG' }, { value: 'png', label: 'PNG' },
+];
+---
+<Base
+  page={pages.splitImage}
+  section="image"
+  activeTool="splitImage"
+  tool="split-image"
+  styles={['/css/split-image.css?v=1']}
+>
+  <Hero
+    title="Dividir imagem para carrossel"
+    highlight="do Instagram, sem emenda."
+    text="Divida uma imagem em partes iguais para postar como carrossel contínuo no Instagram ou como grade 3 × 3 no feed. Você escolhe o número de partes, confere os cortes na prévia e baixa tudo numerado. A imagem não sai do seu aparelho."
+  />
+
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 split-tool">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Divisor de imagens</h2>
+        <p>Solte uma imagem, escolha em quantas partes cortar e baixe os arquivos já na ordem de postagem.</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-split">
+          <div class="control-group">
+            <label>Modo</label>
+            <div class="format-toggle" role="group" aria-label="Modo de divisão">
+              {modes.map((m, i) => (
+                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitMode" value={m.value} checked={i === 0}>{m.label}</label>
+              ))}
+            </div>
+
+            <div class="split-sub" id="splitCarouselBox">
+              <label for="splitCount">Número de partes</label>
+              <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de número de partes">
+                {counts.map((n) => (
+                  <button type="button" class:list={['fmt-btn', { active: n === 3 }]} data-count={n} aria-pressed={n === 3 ? 'true' : 'false'} data-ah-label={`Carrossel em ${n} partes`}>{n}</button>
+                ))}
+              </div>
+              <input type="number" id="splitCount" min="2" max="10" step="1" value="3" inputmode="numeric">
+              <small class="field-hint">De 2 a 10 partes, lado a lado, em uma linha.</small>
+            </div>
+
+            <div class="split-sub" id="splitGridBox" hidden>
+              <label for="splitCols">Colunas × linhas</label>
+              <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de grade">
+                {grids.map((g) => (
+                  <button type="button" class:list={['fmt-btn', { active: g.value === '3x3' }]} data-grid={g.value} aria-pressed={g.value === '3x3' ? 'true' : 'false'} data-ah-label={`Grade ${g.label}`}>{g.label}</button>
+                ))}
+              </div>
+              <div class="target-size-row dimension-row">
+                <input type="number" id="splitCols" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de colunas">
+                <span class="dimension-x" aria-hidden="true">×</span>
+                <input type="number" id="splitRows" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de linhas">
+              </div>
+              <small class="field-hint">Até 10 colunas e 10 linhas.</small>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Formato de cada parte</label>
+            <div class="format-toggle" role="group" aria-label="Formato de cada parte">
+              {shapes.map((s, i) => (
+                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitShape" value={s.value} checked={i === 0}>{s.label}</label>
+              ))}
+            </div>
+            <label class="split-check" id="splitFixedRow" for="splitFixed" hidden>
+              <input type="checkbox" id="splitFixed" checked>
+              <span>Sair com 1080 px de largura</span>
+            </label>
+            <small class="field-hint" id="splitInfo">Como está divide a imagem inteira. Nos outros formatos, a imagem é cortada para caber exatamente nas partes.</small>
+          </div>
+
+          <div class="control-group">
+            <label>Formato de saída</label>
+            <div class="format-toggle" role="group" aria-label="Formato de saída">
+              {formats.map((f, i) => (
+                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitFormat" value={f.value} checked={i === 0}>{f.label}</label>
+              ))}
+            </div>
+            <small class="field-hint">PNG mantém a transparência; JPG recebe fundo branco.</small>
+          </div>
+        </div>
+
+        <div class="action-bar page-inner">
+          <button class="btn btn-primary" id="splitDownload" disabled>Baixar partes</button>
+          <button class="btn btn-outline" id="splitClear" disabled>Limpar</button>
+        </div>
+      </div>
+
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="splitStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="drop-zone page-inner" id="splitDrop">
+          <input type="file" id="splitFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para dividir">
+          <span class="drop-icon">⬇</span>
+          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+        </div>
+
+        <div class="tool-stage page-inner split-stage" id="splitStage" hidden>
+          <div class="split-meta">
+            <strong id="splitName" data-ah-mask></strong>
+            <span id="splitDims"></span>
+          </div>
+          <div class="split-canvas-wrap">
+            <div class="split-view" id="splitView" tabindex="0" role="group" aria-label="Prévia dos cortes. Quando sobra imagem fora da área usada, arraste a área destacada ou use as setas do teclado para escolher o enquadramento.">
+              <canvas id="splitCanvas" width="1" height="1" aria-hidden="true"></canvas>
+              <div class="split-shade" id="splitShade"></div>
+              <div class="split-frame" id="splitFrame" aria-hidden="true"></div>
+            </div>
+          </div>
+          <small class="field-hint split-help" id="splitHelp">As linhas mostram onde a imagem será cortada e os números, a ordem de postagem.</small>
+
+          <h3 class="split-parts-title" id="splitPartsTitle" hidden>Partes na ordem de postagem</h3>
+          <div class="split-parts" id="splitParts" data-ah-mask data-ah-label="Cartão de resultado"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como dividir uma imagem para carrossel do Instagram"
+    faqs={[
+      { q: 'Como dividir uma imagem para carrossel do Instagram?', a: 'Abra o divisor de imagens do Kompres e siga quatro passos. 1) Arraste a imagem para a página, cole com Ctrl+V ou toque na área pontilhada para escolher um arquivo PNG, JPG ou WebP. 2) No modo <strong>Carrossel</strong>, escolha em quantas partes cortar, de 2 a 10. 3) Em Formato de cada parte, escolha <strong>Quadrado 1:1</strong> ou <strong>Retrato 4:5</strong> e confira na prévia as linhas de corte e o número de cada parte. 4) Clique em Baixar partes. Os arquivos saem numerados (nome-1, nome-2, nome-3) na ordem em que devem ser adicionados ao carrossel, da esquerda para a direita.' },
+      { q: 'Como fazer um carrossel panorâmico contínuo, sem emenda?', a: 'Um carrossel panorâmico é uma única imagem larga cortada em partes iguais: ao deslizar, o fim de uma parte continua exatamente no começo da seguinte. Para dar certo, todas as partes precisam ter o mesmo tamanho e os cortes não podem pular nem repetir pixels, e é isso que o divisor do Kompres faz. Monte a arte com a largura de uma parte multiplicada pelo número de partes (por exemplo, 3240 × 1350 px para 3 partes em retrato 4:5), divida no modo Carrossel e publique as partes na ordem dos números. Se a imagem ainda não está nessa medida, ajuste antes no <a href="/resizer/">redimensionador de imagens</a> ou escolha um formato fixo aqui e arraste a área destacada para decidir o enquadramento. Evite deixar rostos e textos pequenos bem em cima de uma linha de corte.' },
+      { q: 'Qual o tamanho de cada imagem do carrossel do Instagram?', a: 'As medidas mais usadas para cada imagem do carrossel são <strong>1080 × 1080 px</strong> (quadrado, 1:1) e <strong>1080 × 1350 px</strong> (retrato, 4:5). O retrato 3:4, com 1080 × 1440 px, também aparece bastante. A largura de 1080 px é a referência comum nos três casos. Para um carrossel contínuo, a imagem inteira deve ter 1080 px vezes o número de partes na largura: 2160 px para 2 partes, 3240 px para 3, 4320 px para 4 e 5400 px para 5. Essas são medidas de uso corrente, não uma regra publicada aqui em nome da plataforma, e o aplicativo pode mudar os formatos aceitos. Com a opção Sair com 1080 px de largura ligada, o Kompres já entrega cada parte nessas medidas.' },
+      { q: 'Quantas imagens cabem em um carrossel do Instagram?', a: 'O limite de imagens por carrossel no Instagram já mudou ao longo do tempo e pode variar conforme a versão do aplicativo e o tipo de conta. Por isso, o mais seguro é conferir no próprio aplicativo: ao criar uma publicação e selecionar várias fotos, ele avisa quando o máximo é atingido. O divisor do Kompres corta em até 10 partes no modo Carrossel. Para a maioria dos panoramas, de 2 a 5 partes bastam, porque cada parte a mais deixa a imagem original mais larga e estreita.' },
+      { q: 'Como dividir uma imagem em grade 3 × 3 para o feed e em que ordem postar?', a: 'Escolha o modo <strong>Grade</strong> e o atalho 3 × 3: a imagem é cortada em 9 partes iguais, numeradas da esquerda para a direita e de cima para baixo. Para montar o mosaico no perfil, publique as partes uma a uma em ordem inversa, da parte 9 até a parte 1. Como a publicação mais recente sempre ocupa a primeira posição do perfil, a parte 1 termina no canto superior esquerdo e a imagem aparece inteira. Dois cuidados: qualquer publicação nova depois disso desloca o mosaico, e o perfil pode mostrar as miniaturas cortadas em um formato diferente do arquivo, então vale conferir no aplicativo como a primeira linha ficou antes de publicar o resto. Para o caminho contrário, unir várias fotos em uma só, use o <a href="/juntar-imagens/">juntar imagens</a>.' },
+      { q: 'Dividir a imagem perde qualidade?', a: 'O corte em si não perde qualidade: as partes são tiradas da imagem original em resolução cheia, e a soma delas tem exatamente os mesmos pixels, sem faltar nem repetir nenhum. Em Como está com saída em PNG, o resultado é sem perdas. Em JPG ou WebP, cada parte é salva de novo com qualidade 92%, uma diferença que normalmente não se nota. Com a opção Sair com 1080 px de largura, cada parte é redimensionada para 1080 px: imagens maiores são reduzidas e imagens menores são ampliadas, o que pode deixar o resultado menos nítido (a página avisa quando isso acontece). Se precisar de arquivos mais leves depois, passe as partes pelo <a href="/">compressor de imagens</a>.' },
+      { q: 'A imagem é enviada para algum servidor?', a: 'Não. A imagem é aberta, cortada e salva pelo seu próprio navegador e não sai do seu aparelho. Nenhum arquivo é enviado ao Kompres nem a terceiros, e não é preciso criar conta. Por isso a ferramenta também funciona com fotos grandes sem tempo de envio. Se quiser tirar sobras da foto antes de dividir, o <a href="/recortar/">recortador de imagens</a> funciona do mesmo jeito, no navegador.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/split-image.js?v=1"></script>
+</Base>

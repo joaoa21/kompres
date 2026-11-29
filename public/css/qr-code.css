@@ -1,0 +1,153 @@
+/* Gerador de QR Code (/gerar-qr-code/): campos de texto, cores, logo e o palco com o código.
+   Complementa style.css; aqui fica só o que esta página precisa além das classes comuns. */
+.qr-tool { --qr-accent: var(--accent); --qr-danger: var(--danger); }
+html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
+.qr-tool [hidden] { display: none !important; }
+
+.controls-qr { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Campos ── style.css só estiliza number e select; texto e textarea seguem o mesmo visual. */
+.qr-tool .control-group input[type="text"],
+.qr-tool .control-group input[type="url"],
+.qr-tool .control-group input[type="tel"],
+.qr-tool .control-group input[type="email"],
+.qr-tool .control-group textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .7rem .9rem;
+  font: .85rem/1.5 var(--font-mono);
+  outline: none;
+  transition: border-color .15s;
+}
+.qr-tool .control-group textarea { display: block; resize: vertical; min-height: 5rem; }
+.qr-tool .control-group input[type="number"] { box-sizing: border-box; min-height: 44px; }
+.qr-tool .control-group input:focus,
+.qr-tool .control-group textarea:focus { border-color: var(--qr-accent); }
+.qr-tool .control-group input:focus-visible,
+.qr-tool .control-group textarea:focus-visible { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
+.qr-tool .control-group input:disabled { opacity: .45; cursor: not-allowed; }
+.qr-tool .control-group ::placeholder { color: var(--muted); opacity: .7; }
+/* Vários campos no mesmo grupo: o rótulo seguinte respira depois do campo anterior. */
+.qr-fields > :is(input, textarea, .field-hint, .format-toggle) + label { margin-top: .9rem; }
+.qr-fields .field-hint + label { margin-top: .9rem; }
+.qr-tool .qr-off { opacity: .5; }
+
+/* ── Botões de opção ── alvo de toque de 44 px e rádio alcançável pelo teclado. */
+.qr-tool .format-toggle { flex-wrap: wrap; }
+.qr-tool .format-toggle .fmt-btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-height: 44px; margin: 0;
+  flex: 1 1 auto; min-width: 4.6rem; white-space: nowrap;
+}
+.qr-tool .fmt-btn input {
+  display: block; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none;
+}
+.qr-tool .fmt-btn:has(input:focus-visible),
+.qr-tool button.fmt-btn:focus-visible { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
+.qr-tool .fmt-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.qr-tool .fmt-btn:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.qr-tool .fmt-btn:has(input:disabled):hover { border-color: var(--border); color: var(--muted); }
+.qr-sizes { margin-top: .6rem; }
+.qr-sizes .fmt-btn { font-family: var(--font-mono); }
+
+/* ── Cores ── */
+.qr-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.qr-tool .control-group .qr-color {
+  display: flex; align-items: center; gap: .6rem; margin: 0; min-width: 0;
+  padding: .4rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2);
+  color: var(--muted); font-size: .78rem; line-height: 1.35; cursor: pointer;
+  transition: border-color .15s;
+}
+.qr-tool .control-group .qr-color:hover,
+.qr-tool .control-group .qr-color:focus-within { border-color: var(--qr-accent); }
+.qr-color input[type="color"] {
+  flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 6px;
+  background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.qr-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.qr-color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.qr-color input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.qr-color span { display: grid; min-width: 0; }
+.qr-color b { color: var(--text); font: 500 .78rem var(--font-mono); }
+.qr-tool .field-hint.qr-warn { color: var(--qr-danger); }
+
+/* ── Margem ── rótulo com o valor atual à direita. */
+.qr-tool .control-group .qr-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.qr-range-val { font: .8rem var(--font-mono); color: var(--qr-accent); }
+.qr-tool input[type="range"] { margin-block: .9rem .4rem; }
+
+/* ── Logo ── o campo de arquivo fica invisível mas focável; o rótulo ao lado faz de botão. */
+.qr-file { position: relative; display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.qr-file input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.qr-tool .control-group .qr-file-btn {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 1rem; margin: 0;
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-size: .85rem; cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.qr-file-btn:hover { border-color: var(--qr-accent); color: var(--qr-accent); }
+.qr-file:has(input:focus-visible) .qr-file-btn { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
+.qr-file-name {
+  flex: 1 1 auto; min-width: 0; font: .75rem var(--font-mono); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.qr-file-remove {
+  flex: 0 0 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.qr-file-remove:hover { border-color: var(--qr-danger); color: var(--qr-danger); }
+.qr-file-remove:focus-visible { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
+.qr-file-remove svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ── Palco ── o código no centro, sobre um quadro neutro para o fundo branco aparecer. */
+.qr-stage { display: flex; flex-direction: column; align-items: center; gap: .9rem; min-width: 0; }
+.qr-frame {
+  box-sizing: border-box; width: min(100%, 460px); padding: 14px;
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+}
+.qr-code { line-height: 0; transition: opacity .2s; }
+.qr-code svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+/* Sem conteúdo: o exemplo fica esmaecido para não ser confundido com o código da pessoa. */
+.qr-frame.is-empty { border-style: dashed; }
+.qr-frame.is-empty .qr-code { opacity: .2; }
+.qr-caption { margin: 0; max-width: 460px; color: var(--muted); font-size: .85rem; line-height: 1.5; text-align: center; }
+.qr-content-line {
+  margin: 0; max-width: min(100%, 460px); color: var(--muted); font: .75rem/1.5 var(--font-mono); text-align: center;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+
+@media (min-width: 901px) {
+  .qr-tool .tool-main > .qr-stage { flex: 1; justify-content: center; padding-block: 1rem; }
+  /* Avisos acima do código, sem empurrar o palco. */
+  .qr-tool .tool-main > .tool-status { margin: 0 0 .5rem; }
+}
+
+/* Celular e tablet: tipo e campos, depois o código, depois os ajustes finos e os botões. */
+@media (max-width: 900px) {
+  .qr-tool .tool-workspace .qr-content { order: 1; margin-bottom: 0; }
+  .qr-tool .tool-workspace .tool-stage { order: 2; }
+  .qr-tool .tool-workspace .tool-status { order: 3; margin-block: .75rem 0; }
+  .qr-tool .tool-workspace .qr-adjust { order: 4; }
+  .qr-tool .tool-workspace .action-bar { order: 6; flex-wrap: wrap; margin-top: 0; }
+  .qr-tool .action-bar .btn { flex: 1 1 auto; min-height: 44px; }
+  .qr-tool .action-bar .btn-primary { flex-basis: 100%; }
+  .qr-stage {
+    margin-top: 1rem; padding: 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .qr-frame { width: min(100%, 320px); padding: 10px; }
+}
+@media (max-width: 420px) {
+  .qr-colors { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-code { transition: none; }
+}

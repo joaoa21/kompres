@@ -1,0 +1,101 @@
+/* Foto de perfil redonda: prévia quadrada com a moldura circular desenhada no canvas. */
+.profile-tool { --pf-accent: var(--accent); }
+html.light .profile-tool { --pf-accent: #3d7000; }
+
+/* ---------- coluna de ajustes ---------- */
+
+.pf-size-row { display: flex; align-items: center; gap: .5rem; }
+.pf-size-row input[type="number"] { flex: 1; min-width: 0; }
+.pf-unit { color: var(--muted); font: .8rem var(--font-mono); flex-shrink: 0; }
+.profile-tool .size-presets .fmt-btn { font-family: inherit; white-space: nowrap; }
+.profile-tool .size-presets .fmt-btn:focus-visible,
+.pf-change:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+
+/* Rótulo com o valor do controle à direita ("Zoom ...... 120%").
+   Seletores com mais peso para vencer `.control-group label` do style.css. */
+.profile-tool .control-group .range-head, .pf-zoom .range-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;
+  font-size: .8rem; color: var(--muted); margin-bottom: 0;
+}
+.profile-tool .control-group .range-val, .pf-zoom .range-val {
+  font-family: var(--font-mono); font-size: .8rem; color: var(--pf-accent);
+}
+.profile-tool input[type="range"] { margin-block: .9rem .4rem; }
+.profile-tool input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+
+.pf-border-options { margin-top: .9rem; }
+.pf-border-options[hidden] { display: none; }
+.pf-color-row { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; }
+.profile-tool .control-group .pf-color-row label { margin: 0 auto 0 0; }
+.pf-color-row input[type="color"] {
+  width: 44px; height: 44px; padding: 3px; flex-shrink: 0;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
+}
+.pf-color-row input[type="color"]:hover { border-color: var(--border-hover); }
+.pf-color-row input[type="color"]:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+.pf-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.pf-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.pf-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.pf-color-hex { font: .8rem var(--font-mono); color: var(--text); min-width: 4.6em; }
+
+/* JPG quadrado: a borda não se aplica, então as opções ficam apagadas. */
+.pf-off .format-toggle { opacity: .45; }
+.pf-off .fmt-btn { cursor: not-allowed; }
+
+/* ---------- palco ---------- */
+
+.pf-stage[hidden] { display: none !important; }
+.pf-stage { min-width: 0; margin-bottom: 1.5rem; }
+/* Celular: a prévia vem logo depois do "+", antes dos ajustes, para enquadrar sem rolar. */
+.tool-workspace .pf-stage { order: 0; }
+
+.pf-meta {
+  display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
+  margin-bottom: .8rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+}
+.pf-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.pf-change {
+  margin-left: auto; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.pf-change:hover:not(:disabled) { color: var(--pf-accent); border-color: var(--pf-accent); }
+.pf-change:disabled { opacity: .4; cursor: not-allowed; }
+
+.pf-frame { display: flex; justify-content: center; }
+/* Quadrado que cabe na coluna e na altura da janela; o JS desenha nele em escala. */
+.pf-circle {
+  position: relative; width: min(100%, 520px, 62vh); min-width: 200px; aspect-ratio: 1 / 1;
+  border-radius: 12px; overflow: hidden; line-height: 0; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pf-circle.dragging { cursor: grabbing; }
+.pf-circle:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 4px; }
+/* Quadriculado por baixo: mostra onde a foto é transparente. */
+.pf-circle canvas {
+  display: block; width: 100%; height: 100%;
+  background-color: #fff;
+  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-size: 20px 20px;
+}
+
+.pf-zoom { width: min(100%, 520px); margin: 1rem auto 0; }
+.pf-help { width: min(100%, 520px); margin: .6rem auto 0; }
+
+/* ---------- larguras ---------- */
+
+@media (min-width: 901px) {
+  .tool-workspace .pf-stage { order: 8; margin-bottom: 0; }
+  /* O "+" verde do style.css se sobrepõe ao canto superior esquerdo do palco: abre espaço. */
+  .tool-main .pf-meta { min-height: 52px; padding-left: 64px; }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .controls-profile { grid-template-columns: 1fr 1fr; }
+  .controls-profile .control-group:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 768px) {
+  .pf-circle { width: min(100%, 520px, 70vh); }
+  .pf-meta .pf-change { margin-left: 0; width: 100%; min-height: 44px; padding: .7rem; }
+  .profile-tool .size-presets .fmt-btn { min-height: 44px; }
+  .pf-help { font-size: .72rem; }
+}

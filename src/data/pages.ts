@@ -15,6 +15,8 @@ export interface PageInfo {
   /** Nome no JSON-LD WebApplication. */
   appName: string;
   group: 'image' | 'pdf';
+  /** Página em teste: fica fora do Google (noindex) e do sitemap, mas aparece nos menus. */
+  noindex?: boolean;
 }
 
 export const pages = {
@@ -342,7 +344,64 @@ export const pages = {
     appName: 'Kompres PDF para Texto',
     group: 'pdf',
   },
+  profilePhoto: {
+    path: '/foto-de-perfil/',
+    updated: '2026-11-29',
+    title: 'Foto de perfil redonda online grátis: recorte circular | Kompres',
+    description: 'Recorte sua foto em círculo para perfil do WhatsApp, Instagram e LinkedIn. Ajuste o enquadramento, escolha o tamanho e baixe em PNG, grátis e sem enviar a foto.',
+    name: 'Foto de perfil redonda',
+    appName: 'Kompres Foto de Perfil',
+    group: 'image',
+  },
+  qrCode: {
+    path: '/gerar-qr-code/',
+    updated: '2026-11-29',
+    title: 'Gerador de QR Code grátis: link, texto e Wi-Fi | Kompres',
+    description: 'Crie QR Code de link, texto, Wi-Fi, WhatsApp ou e-mail, com cores e tamanho à sua escolha. Baixe em PNG ou SVG, grátis, sem cadastro e sem prazo de validade.',
+    name: 'Gerador de QR Code',
+    appName: 'Kompres QR Code',
+    group: 'image',
+  },
+  splitImage: {
+    path: '/dividir-imagem/',
+    updated: '2026-11-29',
+    title: 'Dividir imagem para carrossel do Instagram grátis | Kompres',
+    description: 'Divida uma imagem em partes iguais para o carrossel do Instagram ou em grade 3x3 para o feed. Escolha colunas e linhas, veja a prévia e baixe tudo, sem enviar a foto.',
+    name: 'Dividir imagem para carrossel',
+    appName: 'Kompres Dividir Imagem',
+    group: 'image',
+  },
+  joinImages: {
+    path: '/juntar-imagens/',
+    updated: '2026-11-29',
+    title: 'Juntar imagens online grátis: lado a lado ou em grade | Kompres',
+    description: 'Junte duas ou mais fotos em uma só: lado a lado, uma embaixo da outra ou em grade. Ajuste espaço e cor de fundo e baixe em JPG ou PNG, sem enviar as imagens.',
+    name: 'Juntar imagens',
+    appName: 'Kompres Juntar Imagens',
+    group: 'image',
+  },
+  textOnImage: {
+    path: '/texto-em-imagem/',
+    updated: '2026-11-29',
+    title: 'Colocar texto em imagem online grátis | Kompres',
+    description: 'Escreva em fotos e imagens: escolha fonte, tamanho, cor e contorno, arraste o texto para onde quiser e baixe. Grátis, direto no navegador e sem enviar a imagem.',
+    name: 'Texto em imagem',
+    appName: 'Kompres Texto em Imagem',
+    group: 'image',
+  },
+  editor: {
+    path: '/editor/',
+    updated: '2026-11-29',
+    title: 'Editor de imagens online grátis (beta) | Kompres',
+    description: 'Recorte, gire, redimensione, ajuste cores, escreva e troque o fundo da mesma imagem, sem mudar de página. Grátis, direto no navegador e sem enviar a foto.',
+    name: 'Editor de imagens (beta)',
+    appName: 'Kompres Editor',
+    group: 'image',
+    noindex: true,
+  },
 } satisfies Record<string, PageInfo>;
 
 export type PageKey = keyof typeof pages;
 export const allPages: PageInfo[] = Object.values(pages);
+/** Páginas que vão para o Google: sitemap, llms.txt e a lista de ferramentas do JSON-LD. */
+export const indexedPages: PageInfo[] = allPages.filter((page) => !page.noindex);

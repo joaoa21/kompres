@@ -6,6 +6,17 @@
 .controls-watermark { grid-template-columns: repeat(3, 1fr); }
 /* Um grupo só (girar: cinco operações) usa a largura inteira. */
 .controls-edit > .control-group:only-child { grid-column: 1 / -1; }
+/* Girar: os botões e o Endireitar ficam um embaixo do outro, cada um na largura inteira. */
+.controls-edit > .rotate-group,
+.controls-edit > .straighten-group { grid-column: 1 / -1; }
+/* Rótulo com o valor colado ("Endireitar 2,5°"); o Zerar vai para a direita. */
+.control-group.straighten-group .rotate-head { margin-bottom: 0; align-items: center; }
+.control-group.straighten-group .range-head { justify-content: flex-start; }
+/* Área de toque de 44 px para o Zerar sem mudar o desenho do link. */
+.control-group.straighten-group .rotate-reset { min-height: 44px; padding-inline: .25rem; }
+
+/* Marca d'água: letra de mão para o texto (as outras fontes vêm do style.css). */
+@font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
 
 /* Botões de opção e campos na mesma altura dos outros formulários do site. */
 .controls-edit .fmt-btn,
@@ -183,7 +194,9 @@ html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: #3d7000
 /* A miniatura mostra o resultado com transform em CSS: anima em todo clique, nos dois sentidos. */
 .rotate-grid .card-thumb.rotate-previewing { transition: transform .3s ease; }
 /* Segurando a miniatura: o original, sem rotação (vence o transform inline). */
-.rotate-grid .image-card.comparing .card-thumb { transform: none !important; transition: none; }
+.rotate-grid .image-card.comparing .card-thumb { transform: none !important; clip-path: none !important; transition: none; }
+/* Arrastando o Endireitar: a miniatura segue o controle sem o atraso da transição. */
+.rotate-grid.straightening .card-thumb.rotate-previewing { transition: none; }
 
 /* ↺ ↻ sobre a miniatura: só no hover no computador, sempre visíveis no toque. */
 .rotate-card-btns {

@@ -30,12 +30,56 @@ html.light .gif-tool { --gif-accent: #3d7000; }
 .gif-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
 .gif-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
 .gif-color-hex { font: .85rem var(--font-mono); color: var(--text); }
+/* Classes com display próprio precisam respeitar o atributo hidden. */
+.controls-gif .format-toggle[hidden], .gif-color-row[hidden], .gif-link[hidden] { display: none; }
+.gif-bg-modes { margin-bottom: .75rem; }
+
+/* Botão em forma de texto ("Usar o tempo geral em todos os quadros"). */
+.gif-link {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: .25rem; padding: 0;
+  border: 0; background: none; color: var(--gif-accent); font: inherit; font-size: .8rem;
+  text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.gif-link:hover { color: var(--text); }
+.gif-link:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 2px; border-radius: 4px; }
 
 /* ── Palco ───────────────────────────────────────────────────────── */
 /* No celular os itens da ferramenta seguem `order` (style.css): o palco vai depois dos botões. */
 .tool-workspace .gif-stage { order: 8; }
 .gif-stage { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; min-width: 0; }
 .gif-stage[hidden] { display: none; }
+/* Prévia e fila ficam num grupo só para sumirem juntas enquanto não há quadros
+   (o palco pode estar aberto só com o painel do vídeo); o grupo não cria caixa. */
+.gif-body { display: contents; }
+.gif-body[hidden] { display: none; }
+
+/* ── Trecho do vídeo ─────────────────────────────────────────────── */
+.gif-video {
+  display: flex; flex-direction: column; gap: 1rem; min-width: 0;
+}
+.gif-video[hidden] { display: none; }
+.gif-video-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.gif-video-head h3 { font: 600 .95rem var(--font-head); color: var(--text); margin: 0; }
+.gif-video-head small { font-size: .78rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.gif-video-view {
+  display: flex; justify-content: center; padding: 8px; border-radius: 10px; background: var(--surface2);
+}
+.gif-video-view video { display: block; max-width: 100%; max-height: min(46vh, 420px); border-radius: 4px; background: #000; }
+.gif-video-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.25rem; align-items: start; }
+.gif-video-fields .control-group { min-width: 0; margin: 0; padding: .85rem 1rem; }
+.gif-video-fields input[type="range"] { margin-block: .9rem .4rem; }
+.gif-video-fields .fmt-btn {
+  flex: 1 1 0; min-width: 0; box-sizing: border-box; min-height: 2.75rem;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.gif-video-hint { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.gif-video-hint.warn { color: var(--danger); }
+html.light .gif-video-hint.warn { color: #ad2424; }
+.gif-video-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.gif-video-actions .btn { min-height: 44px; }
+/* Vídeo usado só para copiar os quadros: fica fora da tela, mas no documento,
+   para o navegador continuar apresentando os quadros. */
+.gif-offscreen { position: fixed; left: -9999px; top: 0; width: 320px; height: auto; opacity: 0; pointer-events: none; }
 
 .gif-player {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-height: 52px;
@@ -63,6 +107,10 @@ html.light .gif-tool { --gif-accent: #3d7000; }
 .gif-preview canvas {
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(60vh, 620px);
   border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+}
+/* Fundo transparente: quadriculado atrás da prévia, para ver o que fica vazado. */
+.gif-preview canvas.is-transparent {
+  background: repeating-conic-gradient(var(--surface) 0 25%, var(--border-hover) 0 50%) 0 0 / 16px 16px;
 }
 
 .gif-queue-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
@@ -117,6 +165,25 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
 }
 .gif-grip:hover { color: var(--text); background: var(--surface2); }
 
+/* Tempo próprio do quadro, em segundos; vazio mostra o tempo geral como dica. */
+.gif-frame-time {
+  display: flex; align-items: center; gap: .3rem; margin: 0; padding: 0 6px 6px;
+  font: .72rem var(--font-mono); color: var(--muted);
+}
+.gif-frame-time input {
+  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; height: 2.1rem; padding: 0 .4rem;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--text);
+  font: .8rem var(--font-mono); text-align: center;
+  user-select: text; -webkit-user-select: text; /* o cartão bloqueia seleção; o campo precisa aceitar digitação */
+  transition: border-color .15s;
+}
+.gif-frame-time input::placeholder { color: var(--muted); opacity: .7; }
+.gif-frame-time input:hover:not(:disabled) { border-color: var(--border-hover); }
+.gif-frame-time input:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 1px; border-color: var(--gif-accent); }
+.gif-frame-time input:disabled { opacity: .4; cursor: not-allowed; }
+.gif-frame.has-time .gif-frame-time input { border-color: var(--gif-accent); }
+.gif-frame.has-time .gif-frame-time { color: var(--gif-accent); }
+
 /* Cópia que segue o ponteiro e barra que indica onde o quadro vai entrar. */
 .gif-ghost {
   position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92;
@@ -134,8 +201,17 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
 @media (min-width: 901px) {
   .gif-tool .tool-workspace:has(.tool-stage:not([hidden])) .tool-main > .drop-zone { align-self: flex-end; }
   .gif-player { padding-right: 64px; }
+  /* Com o painel do vídeo aberto ele é o primeiro item do palco: o título desvia do "+". */
+  .gif-video-head { padding-right: 64px; min-height: 36px; }
   .tool-side .controls-gif .fmt-btn { flex: 1 1 calc(50% - .25rem); }
   .tool-side .controls-gif .gif-colors .fmt-btn { flex: 1 1 0; }
+}
+
+@media (max-width: 768px) {
+  .gif-video-fields { grid-template-columns: minmax(0, 1fr); }
+  .gif-video-actions .btn { flex: 1 1 auto; }
+  /* Toque: campo mais alto e com letra de 16 px, para o iPhone não ampliar a página ao focar. */
+  .gif-frame-time input { height: 44px; font-size: 16px; }
 }
 
 @media (max-width: 600px) {

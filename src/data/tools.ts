@@ -47,6 +47,12 @@ export const icons = {
   appWindow: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
   pen: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
   fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  userCircle: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>',
+  qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  columns: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+  layout: '<rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
+  sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
   grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
 };
 
@@ -67,6 +73,12 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('heicToJpg', 'HEIC para JPG/PNG', 'Fotos do iPhone em JPG ou PNG', 'phone', 'converter'),
     item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow', 'converter'),
     item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film', 'converter'),
+    item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle', 'editar'),
+    item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type', 'editar'),
+    item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns', 'editar'),
+    item('joinImages', 'Juntar imagens', 'Lado a lado ou em grade', 'layout', 'editar'),
+    item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr', 'converter'),
+    item('editor', 'Editor (beta)', 'Várias edições na mesma imagem', 'sliders', 'editar'),
   ],
   pdf: [
     item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge', 'organizar'),

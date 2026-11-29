@@ -11,7 +11,10 @@ kompres.register('crop', (signal, document) => {
   const statusLine = $('cropStatus');
 
   const MIN = 16; // menor lado do recorte, em px da imagem original
-  const RATIOS = { '1:1': 1, '4:5': 4 / 5, '16:9': 16 / 9, '9:16': 9 / 16, '4:3': 4 / 3, '3:2': 3 / 2 };
+  // 'circle' é um 1:1 com máscara redonda: a geometria da caixa é a mesma do quadrado.
+  const RATIOS = { '1:1': 1, circle: 1, '4:5': 4 / 5, '16:9': 16 / 9, '9:16': 9 / 16, '4:3': 4 / 3, '3:2': 3 / 2 };
+  const FORMAT_HINT = 'PNG e WebP mantêm a transparência; JPG recebe fundo branco.';
+  const CIRCLE_HINT = 'No círculo o arquivo sai sempre em PNG, que guarda os cantos transparentes.';
   const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 
   let image = null;   // { file, bitmap, width, height }
@@ -26,6 +29,7 @@ kompres.register('crop', (signal, document) => {
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const ratio = () => RATIOS[document.querySelector('input[name="cropRatio"]:checked').value] || 0;
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const isCircle = () => checked('cropRatio') === 'circle';
   function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -104,6 +108,12 @@ kompres.register('crop', (signal, document) => {
     box.style.width = `${w}px`; box.style.height = `${h}px`;
     // Polígono evenodd: o retângulo externo menos o buraco da seleção.
     shade.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x}px ${y}px, ${x}px ${y + h}px, ${x + w}px ${y + h}px, ${x + w}px ${y}px, ${x}px ${y}px)`;
+    if (isCircle()) {
+      // Buraco redondo: mostra o que fica fora do círculo. Onde path() não é aceito,
+      // a atribuição é ignorada e vale o buraco quadrado acima (o contorno redondo continua).
+      const sw = image.width * scale, sh = image.height * scale, rx = w / 2, ry = h / 2;
+      shade.style.clipPath = `path(evenodd, "M0 0H${sw}V${sh}H0Z M${x} ${y + ry}a${rx} ${ry} 0 1 0 ${w} 0a${rx} ${ry} 0 1 0 ${-w} 0Z")`;
+    }
     if (document.activeElement !== widthInput) widthInput.value = rect.w;
     if (document.activeElement !== heightInput) heightInput.value = rect.h;
     position.textContent = `Posição X ${rect.x}, Y ${rect.y} · em pixels da imagem original.`;
@@ -205,9 +215,18 @@ kompres.register('crop', (signal, document) => {
   document.querySelectorAll('input[name="cropRatio"], input[name="cropFormat"]').forEach((radio) => {
     radio.addEventListener('change', () => {
       document.querySelectorAll(`input[name="${radio.name}"]`).forEach((input) => input.closest('.fmt-btn')?.classList.toggle('active', input.checked));
-      if (radio.name === 'cropRatio' && image) resetRect();
+      if (radio.name === 'cropRatio') { syncShape(); if (image) resetRect(); }
     });
   });
+
+  // Círculo: contorno redondo na caixa e formato de saída travado em PNG (com aviso).
+  function syncShape() {
+    const circle = isCircle();
+    box.classList.toggle('circle', circle);
+    $('cropFormatToggle').classList.toggle('locked', circle);
+    document.querySelectorAll('input[name="cropFormat"]').forEach((input) => { input.disabled = circle; });
+    $('cropFormatHint').textContent = circle ? CIRCLE_HINT : FORMAT_HINT;
+  }
 
   // Campos de largura/altura: aplicam ao sair do campo ou com Enter; a caixa fica
   // onde está se couber, senão desliza para dentro da imagem.
@@ -243,6 +262,7 @@ kompres.register('crop', (signal, document) => {
   /* ---------- saída ---------- */
 
   function outputMime() {
+    if (isCircle()) return 'image/png'; // os cantos precisam de transparência
     const choice = checked('cropFormat');
     return choice === 'same' ? image.file.type : MIME[choice];
   }
@@ -251,12 +271,18 @@ kompres.register('crop', (signal, document) => {
     if (!image || !rect || busy) return;
     busy = true; updateUI(); setStatus('Recortando…');
     try {
-      const mime = outputMime();
+      const mime = outputMime(), circle = isCircle();
       const out = document.createElement('canvas');
       out.width = rect.w; out.height = rect.h;
       const ctx = out.getContext('2d');
       // JPEG não tem transparência: fundo branco por baixo, como no compressor.
       if (mime === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, rect.w, rect.h); }
+      if (circle) {
+        // Só o interior do círculo é desenhado; o resto do canvas fica transparente.
+        ctx.beginPath();
+        ctx.ellipse(rect.w / 2, rect.h / 2, rect.w / 2, rect.h / 2, 0, 0, Math.PI * 2);
+        ctx.clip();
+      }
       ctx.drawImage(image.bitmap, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
 
       const blob = mime === 'image/png'
@@ -269,7 +295,9 @@ kompres.register('crop', (signal, document) => {
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const base = image.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'imagem';
       download(blob, `${base}-recortado-kompres.${ext}`);
-      setStatus(`Recorte de ${rect.w} × ${rect.h} px salvo em ${ext.toUpperCase()} · ${formatBytes(blob.size)}.`);
+      setStatus(circle
+        ? `Recorte circular de ${rect.w} × ${rect.h} px salvo em PNG, com os cantos transparentes · ${formatBytes(blob.size)}.`
+        : `Recorte de ${rect.w} × ${rect.h} px salvo em ${ext.toUpperCase()} · ${formatBytes(blob.size)}.`);
     } catch (err) {
       setStatus(err?.message || 'Não foi possível recortar a imagem.', true);
     } finally { busy = false; updateUI(); }
@@ -293,6 +321,7 @@ kompres.register('crop', (signal, document) => {
     widthInput.disabled = heightInput.disabled = busy || !has;
   }
 
+  syncShape(); // o navegador pode restaurar a escolha ao voltar à página
   updateUI();
 
   // Saiu da página: libera o bitmap e o canvas da prévia.

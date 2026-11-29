@@ -11,6 +11,7 @@ kompres.register('compressor', (signal, document) => {
   const btnCompress = document.getElementById('btn-compress');
   const btnDownloadAll = document.getElementById('btn-download-all');
   const btnClear = document.getElementById('btn-clear');
+  const btnCancel = document.getElementById('btn-cancel');
   const statsBar = document.getElementById('stats-bar');
   const statCount = document.getElementById('stat-count');
   const statOriginal = document.getElementById('stat-original');
@@ -32,6 +33,7 @@ kompres.register('compressor', (signal, document) => {
   let images = [];
   let busy = false;
   let rerun = false;       // configurações mudaram ou chegaram arquivos durante um processamento
+  let batch = 0;           // muda a cada lote e a cada cancelamento: o lote antigo percebe e para
   let inputGeneration = 0;
   const statusLine = document.getElementById('compressor-status');
   function setStatus(message = '', error = false) {
@@ -48,12 +50,14 @@ kompres.register('compressor', (signal, document) => {
     resetCompressedResults();
   });
 
+  function selectFormat(format) {
+    selectedFormat = format;
+    fmtToggle.querySelectorAll('.fmt-btn').forEach((item) => item.classList.toggle('active', item.dataset.fmt === format));
+  }
+
   fmtToggle.querySelectorAll('.fmt-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      fmtToggle.querySelectorAll('.fmt-btn').forEach((item) => item.classList.remove('active'));
-      btn.classList.add('active');
-
-      selectedFormat = btn.dataset.fmt;
+      selectFormat(btn.dataset.fmt);
       updateFormatControls();
       resetCompressedResults();
     });
@@ -77,8 +81,17 @@ kompres.register('compressor', (signal, document) => {
 
   // Páginas de conversão: só o formato de saída fica à vista (qualidade fixa, definida na página).
   const converter = document.getElementById('compressor-controls')?.dataset.converter === 'true';
+  // AVIF só existe na página inicial e fica fora do modo Tamanho máx.: a busca pelo limite
+  // exigiria várias codificações, e cada uma em AVIF é lenta.
+  const avifBtn = fmtToggle.querySelector('.fmt-btn[data-fmt="avif"]');
+  const avifHint = document.getElementById('avif-hint');
   function updateFormatControls() {
     qualityGroup.classList.toggle('hidden', converter || compressMode !== 'quality');
+    if (avifBtn) {
+      avifBtn.classList.toggle('hidden', compressMode === 'size');
+      if (compressMode === 'size' && selectedFormat === 'avif') selectFormat('webp');
+    }
+    avifHint?.classList.toggle('hidden', selectedFormat !== 'avif');
   }
 
   // Atalhos de tamanho (só nas páginas que os têm): preenchem o campo; digitar outro valor desmarca.
@@ -110,8 +123,7 @@ kompres.register('compressor', (signal, document) => {
   kompres.presetBar({ signal, bar: document.getElementById('use-group'), controls: document.querySelector('.tool-side'), apply: (name) => {
     const use = USES[name];
     if (!use) return;
-    selectedFormat = use.fmt;
-    fmtToggle.querySelectorAll('.fmt-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.fmt === use.fmt));
+    selectFormat(use.fmt);
     compressMode = use.mode;
     modeToggle.querySelectorAll('.fmt-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === use.mode));
     if (use.quality) { qualitySlider.value = use.quality; qualityVal.textContent = `${use.quality}%`; }
@@ -130,9 +142,9 @@ kompres.register('compressor', (signal, document) => {
   // SVG: a largura escolhida muda a rasterização, então o data URL é refeito.
   svgWidthInput.addEventListener('change', () => {
     images.filter((image) => image.svgText).forEach((image) => {
-      try { image.dataUrl = svgDataUrl(image.svgText, svgWidth()); } catch { return; }
+      try { image.previewUrl = svgDataUrl(image.svgText, svgWidth()); } catch { return; }
       const thumb = document.querySelector(`.image-card[data-id="${CSS.escape(image.id)}"] .card-thumb`);
-      if (thumb) thumb.src = image.dataUrl;
+      if (thumb) thumb.src = image.previewUrl;
     });
     resetCompressedResults();
   });
@@ -143,7 +155,10 @@ kompres.register('compressor', (signal, document) => {
     handleFiles([...fileInput.files]);
   });
 
-  btnCompress.addEventListener('click', () => compressAllImages(true));
+  // Com imagens ainda sem resultado (depois de um cancelamento, por exemplo), o botão continua
+  // de onde parou e preserva o que já está pronto; com tudo pronto, refaz tudo.
+  btnCompress.addEventListener('click', () => compressAllImages(!pendingImages().length));
+  btnCancel?.addEventListener('click', cancelRun);
   btnDownloadAll.addEventListener('click', downloadAllAsZip);
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
   const dl = kompres.downloads.attach({ signal, button: btnDownloadAll, onPick: () => downloadAllAsZip() });
@@ -163,21 +178,11 @@ kompres.register('compressor', (signal, document) => {
 
     validFiles.forEach((file) => {
       const id = `${Date.now()}-${Math.random()}`;
-      const reader = new FileReader();
-
-      const svg = fileType(file) === 'image/svg+xml';
-      reader.onload = (event) => {
-        if (generation !== inputGeneration) return;
-        let dataUrl = event.target.result, svgText = null;
-        if (svg) {
-          // SVG vira um data URL com largura explícita; o <img> rasteriza na hora de desenhar.
-          try { svgText = event.target.result; dataUrl = svgDataUrl(svgText, svgWidth()); }
-          catch { setStatus(`"${file.name}" não é um SVG válido.`, true); loaded(); return; }
-        }
+      const add = (previewUrl, svgText = null) => {
         images.push({
           id,
           file,
-          dataUrl,
+          previewUrl,
           svgText,
           compressed: null,
           compressedName: null,
@@ -186,13 +191,35 @@ kompres.register('compressor', (signal, document) => {
         renderCard(images[images.length - 1]);
         updateUI();
         updateStats();
+      };
+
+      if (fileType(file) !== 'image/svg+xml') {
+        // A miniatura aponta para o próprio arquivo (object URL): um data URL guardaria na
+        // memória uma cópia em texto, cerca de um terço maior que o arquivo.
+        add(URL.createObjectURL(file));
+        loaded();
+        return;
+      }
+
+      // SVG vira um data URL com largura explícita; o <img> rasteriza na hora de desenhar.
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (generation !== inputGeneration) return;
+        const svgText = event.target.result;
+        let previewUrl;
+        try { previewUrl = svgDataUrl(svgText, svgWidth()); }
+        catch { setStatus(`"${file.name}" não é um SVG válido.`, true); loaded(); return; }
+        add(previewUrl, svgText);
         loaded();
       };
       reader.onerror = loaded;
-
-      if (svg) reader.readAsText(file);
-      else reader.readAsDataURL(file);
+      reader.readAsText(file);
     });
+  }
+
+  // Só as miniaturas de arquivo são object URLs; as de SVG são data URLs e não precisam ser liberadas.
+  function releasePreview(image) {
+    if (image.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(image.previewUrl);
   }
 
   // Processa o que estiver pendente; se já houver um processamento, ele repete ao terminar.
@@ -208,7 +235,7 @@ kompres.register('compressor', (signal, document) => {
 
     card.innerHTML = `
       <div class="card-thumb-wrap">
-        <img class="card-thumb" src="${image.dataUrl}" alt="${escapeHtml(image.file.name)}">
+        <img class="card-thumb" src="${image.previewUrl}" alt="${escapeHtml(image.file.name)}">
         <button class="card-remove" type="button" data-ah-label="Remover imagem" title="Remover" aria-label="Remover imagem">✕</button>
         <span class="card-saving-overlay" id="overlay-${image.id}"></span>
       </div>
@@ -234,13 +261,13 @@ kompres.register('compressor', (signal, document) => {
     thumb.addEventListener('pointerdown', (event) => {
       if (!image.resultUrl || event.button !== 0) return;
       event.preventDefault();
-      thumb.src = image.dataUrl;
+      thumb.src = image.previewUrl;
       card.classList.add('comparing');
     });
     const release = () => {
       if (!card.classList.contains('comparing')) return;
       card.classList.remove('comparing');
-      thumb.src = image.resultUrl || image.dataUrl;
+      thumb.src = image.resultUrl || image.previewUrl;
     };
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => thumb.addEventListener(type, release));
     thumb.addEventListener('contextmenu', (event) => { if (image.resultUrl) event.preventDefault(); });
@@ -253,6 +280,7 @@ kompres.register('compressor', (signal, document) => {
     if (removed) {
       removed.runId = (removed.runId || 0) + 1;
       if (removed.resultUrl) URL.revokeObjectURL(removed.resultUrl);
+      releasePreview(removed);
     }
     images = images.filter((image) => image.id !== id);
 
@@ -287,7 +315,7 @@ kompres.register('compressor', (signal, document) => {
 
       if (card) {
         card.classList.remove('done');
-        card.querySelector('.card-thumb').src = image.dataUrl;
+        card.querySelector('.card-thumb').src = image.previewUrl;
       }
       if (progress) progress.style.width = '0%';
 
@@ -323,6 +351,8 @@ kompres.register('compressor', (signal, document) => {
     if (force) resetCompressedResults({ run: false });
     if (!pendingImages().length) { updateUI(); return; }
 
+    const myBatch = ++batch;
+    const stale = () => batch !== myBatch; // cancelado ou limpo: quem cancelou já liberou a tela
     busy = true;
     updateUI();
 
@@ -340,6 +370,9 @@ kompres.register('compressor', (signal, document) => {
       setStatus('');
 
       for (const image of pendingImages()) {
+        // Cede a vez entre uma imagem e outra: a tela (e o Cancelar) continua respondendo.
+        await pause();
+        if (stale()) return;
         if (!images.includes(image)) continue;
 
         const run = (image.runId = (image.runId || 0) + 1);
@@ -347,10 +380,16 @@ kompres.register('compressor', (signal, document) => {
         const progress = document.getElementById(`prog-${image.id}`);
         if (progress) progress.style.width = '15%';
 
+        let source = null;
         try {
+          // Decodificada uma vez só; todas as tentativas desta imagem reaproveitam.
+          source = await openSource(image);
+          source.alive = () => !stale() && image.runId === run;
+          if (!source.alive()) continue;
+
           if (compressMode === 'size') {
-            const result = await compressToTarget(image, format, target.bytes, progress);
-            if (image.runId !== run) continue;
+            const result = await compressToTarget(image, source, format, target.bytes, progress);
+            if (!source.alive()) continue;
 
             if (result.fits) {
               showResult(image, result.blob, format, { note: `${result.label} · até ${target.label}` });
@@ -358,8 +397,8 @@ kompres.register('compressor', (signal, document) => {
               askResize(image, format, target, result.blob);
             }
           } else {
-            let blob = await compressImage(image.dataUrl, format, quality);
-            if (image.runId !== run) continue;
+            let blob = await encode(source, format, quality);
+            if (!source.alive()) continue;
 
             if (!isConversion(image, format) && blob.size >= image.file.size) {
               blob = image.file;
@@ -367,16 +406,69 @@ kompres.register('compressor', (signal, document) => {
             showResult(image, blob, format, { note: blob === image.file ? 'Original mantido: não houve redução com esta qualidade.' : '' });
           }
         } catch (error) {
-          if (image.runId !== run) continue;
+          if (stale() || image.runId !== run) continue;
           image.failed = true;
-          setNote(image, 'Não foi possível processar esta imagem. Verifique o arquivo e tente novamente.', true);
+          showError(image, error, format);
           if (progress) progress.style.width = '0%';
+        } finally {
+          source?.close();
         }
       }
     } while (rerun);
 
+    if (stale()) return;
     busy = false;
     updateUI();
+  }
+
+  // Interrompe o lote: o que já ficou pronto continua; o resto volta a "aguardando".
+  function cancelRun() {
+    if (!busy) return;
+    batch++;
+    busy = false;
+    rerun = false;
+    stopAvif();
+    images.forEach((image) => {
+      if (image.compressed || image.awaiting) return;
+      image.runId = (image.runId || 0) + 1;
+      const progress = document.getElementById(`prog-${image.id}`);
+      if (progress) progress.style.width = '0%';
+      if (!image.failed) setNote(image, '');
+    });
+    const done = images.some((image) => image.compressed);
+    setStatus(`Processamento cancelado.${done ? ' Os resultados que já estavam prontos foram mantidos.' : ''}`);
+    updateUI();
+  }
+
+  // Devolve o controle ao navegador para a tela não travar. Com a aba em segundo plano não há
+  // tela para atender e os temporizadores ficam lentos, então segue direto.
+  function pause() {
+    if (window.document.hidden) return Promise.resolve();
+    if (window.scheduler?.yield) return window.scheduler.yield();
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  /* ── Erros com motivo ── */
+
+  const fail = (code) => Object.assign(new Error(code), { code });
+  const FORMAT_LABEL = { webp: 'WebP', png: 'PNG', jpeg: 'JPG', avif: 'AVIF' };
+  // Acima disto os navegadores (principalmente no celular) costumam recusar o canvas.
+  const tooBig = (width, height) => width * height > 16777216 || Math.max(width, height) > 16384;
+
+  function showError(image, error, format) {
+    const note = document.getElementById(`note-${image.id}`);
+    if (!note) return;
+    note.className = 'card-note warn';
+    const code = error?.code;
+    if (code === 'size') {
+      note.innerHTML = 'Esta imagem é grande demais para o navegador processar. <a href="/resizer/" data-ah-label="Abrir redimensionador" style="color:inherit;text-decoration:underline">Reduza as dimensões no redimensionador</a> e tente de novo.';
+    } else if (code === 'decode') {
+      note.textContent = 'Não foi possível abrir este arquivo. Ele pode estar corrompido ou não ser uma imagem PNG, JPG, WebP ou SVG válida.';
+    } else if (code === 'avif-load') {
+      note.textContent = 'Não foi possível carregar o codificador AVIF. Verifique a conexão e tente de novo, ou escolha outro formato.';
+    } else {
+      note.textContent = `Falha ao gerar o arquivo em ${FORMAT_LABEL[format] || format}. Escolha outro formato de saída ou tente de novo.`;
+    }
   }
 
   // O formato se chama jpeg no navegador, mas o arquivo sai .jpg: é o que formulários costumam pedir.
@@ -445,7 +537,7 @@ kompres.register('compressor', (signal, document) => {
   }
 
   // Busca a MAIOR qualidade que ainda cabe no limite
-  async function compressToTarget(image, format, targetBytes, progress) {
+  async function compressToTarget(image, source, format, targetBytes, progress) {
     const setProgress = (pct) => { if (progress) progress.style.width = `${pct}%`; };
 
     // já cabe e não é conversão: mantém o original, sem perda nenhuma
@@ -453,16 +545,16 @@ kompres.register('compressor', (signal, document) => {
       return { fits: true, blob: image.file, label: 'original já estava no limite' };
     }
 
-    if (format === 'png') return pngToTarget(image, targetBytes, setProgress);
+    if (format === 'png') return pngToTarget(image, source, targetBytes, setProgress);
 
     const MIN = 0.3;
     const MAX = 0.95;
 
-    const top = await compressImage(image.dataUrl, format, MAX);
+    const top = await encode(source, format, MAX);
     if (top.size <= targetBytes) return { fits: true, blob: top, label: `qualidade ${Math.round(MAX * 100)}%` };
     setProgress(25);
 
-    const bottom = await compressImage(image.dataUrl, format, MIN);
+    const bottom = await encode(source, format, MIN);
     if (bottom.size > targetBytes) return { fits: false, blob: bottom };
     setProgress(35);
 
@@ -473,7 +565,7 @@ kompres.register('compressor', (signal, document) => {
 
     for (let i = 0; i < steps; i++) {
       const mid = (lo + hi) / 2;
-      const blob = await compressImage(image.dataUrl, format, mid);
+      const blob = await encode(source, format, mid);
       if (blob.size <= targetBytes) {
         best = { blob, q: mid };
         lo = mid;
@@ -487,8 +579,8 @@ kompres.register('compressor', (signal, document) => {
   }
 
   // PNG: tenta compressão inteligente antes de oferecer redução de dimensões.
-  async function pngToTarget(image, targetBytes, setProgress) {
-    let blob = await compressPNG(image.dataUrl, 1, 1, targetBytes);
+  async function pngToTarget(image, source, targetBytes, setProgress) {
+    let blob = await encode(source, 'png', 1, 1, targetBytes);
     if (!isConversion(image, 'png') && image.file.size < blob.size) blob = image.file;
     setProgress(90);
     return { fits: blob.size <= targetBytes, blob, label: 'Concluído' };
@@ -525,13 +617,17 @@ kompres.register('compressor', (signal, document) => {
     note.querySelector('[data-act="resize"]').onclick = async () => {
       if (image.runId !== run || busy) return;
       image.awaiting = false;
+      const myBatch = ++batch;
       busy = true; updateUI();
+      let source = null;
       try {
       setNote(image, 'Redimensionando…');
       if (progress) progress.style.width = '30%';
 
-      const result = await resizeToTarget(image, format, target.bytes, progress);
-      if (image.runId !== run) return;
+      source = await openSource(image);
+      source.alive = () => batch === myBatch && image.runId === run;
+      const result = await resizeToTarget(source, format, target.bytes, progress);
+      if (!source.alive()) return;
 
       if (result) {
         showResult(image, result.blob, format, {
@@ -544,8 +640,13 @@ kompres.register('compressor', (signal, document) => {
           warn: true,
         });
       }
-      } catch { image.failed = true; setNote(image, 'Falha ao redimensionar. Tente novamente.', true); }
-      finally { busy = false; updateUI(); if (rerun) scheduleRun(); }
+      } catch (error) {
+        if (batch === myBatch && image.runId === run) { image.failed = true; showError(image, error, format); }
+      } finally {
+        source?.close();
+        // Se foi cancelado, quem cancelou já liberou a tela (e pode haver outro lote em andamento).
+        if (batch === myBatch) { busy = false; updateUI(); if (rerun) scheduleRun(); }
+      }
     };
 
     note.querySelector('[data-act="keep"]').onclick = () => {
@@ -559,8 +660,7 @@ kompres.register('compressor', (signal, document) => {
   }
 
   // Maior escala (dimensões) que cabe no limite, com qualidade boa fixa
-  async function resizeToTarget(image, format, targetBytes, progress) {
-    const source = await loadImage(image.dataUrl);
+  async function resizeToTarget(source, format, targetBytes, progress) {
     const quality = format === 'png' ? 0.75 : 0.8;
     const steps = format === 'png' ? 5 : 8;
 
@@ -570,7 +670,7 @@ kompres.register('compressor', (signal, document) => {
 
     for (let i = 0; i < steps; i++) {
       const mid = (lo + hi) / 2;
-      const blob = await compressImage(image.dataUrl, format, quality, mid);
+      const blob = await encode(source, format, quality, mid);
       if (blob.size <= targetBytes) {
         best = { blob, scale: mid };
         lo = mid;
@@ -581,15 +681,15 @@ kompres.register('compressor', (signal, document) => {
     }
 
     if (!best) {
-      const blob = await compressImage(image.dataUrl, format, quality, 0.05);
+      const blob = await encode(source, format, quality, 0.05);
       if (blob.size > targetBytes) return null;
       best = { blob, scale: 0.05 };
     }
 
     return {
       blob: best.blob,
-      width: scaledSize(source.naturalWidth, best.scale),
-      height: scaledSize(source.naturalHeight, best.scale),
+      width: scaledSize(source.width, best.scale),
+      height: scaledSize(source.height, best.scale),
     };
   }
 
@@ -650,9 +750,15 @@ kompres.register('compressor', (signal, document) => {
 
   function clearAll() {
     inputGeneration++;
+    // Um lote em andamento para aqui (também ao sair da página).
+    batch++;
+    busy = false;
+    rerun = false;
+    stopAvif();
     images.forEach((image) => {
       image.runId = (image.runId || 0) + 1;
       if (image.resultUrl) URL.revokeObjectURL(image.resultUrl);
+      releasePreview(image);
     });
     images = [];
     imageGrid.innerHTML = '';
@@ -668,6 +774,7 @@ kompres.register('compressor', (signal, document) => {
     const done = images.filter((image) => image.compressed).length;
 
     document.querySelectorAll('.card-note-actions button').forEach((el) => el.disabled = busy);
+    btnCancel?.classList.toggle('hidden', !busy);
     btnCompress.disabled = busy || !hasImages;
     btnCompress.textContent = converter
       ? (busy ? 'Convertendo…' : hasImages && !pendingImages().length ? 'Converter novamente' : 'Converter tudo')
@@ -710,53 +817,148 @@ kompres.register('compressor', (signal, document) => {
     statSaved.textContent = `${formatSignedBytes(saved)} (${savedPercent}%)`;
   }
 
-  async function compressImage(dataUrl, format, quality, scale = 1) {
-    if (format === 'png') return compressPNG(dataUrl, quality, scale);
-    return compressCanvas(dataUrl, format, quality, scale);
+  /* ── Decodificar uma vez, codificar quantas vezes precisar ── */
+
+  // Abre a imagem UMA vez por processamento. O bitmap é decodificado fora da thread principal
+  // e respeita a rotação do EXIF; SVG (e navegadores que recusam o bitmap) seguem pelo <img>.
+  async function openSource(image) {
+    let element = null;
+    if (!image.svgText && typeof createImageBitmap === 'function') {
+      try { element = await createImageBitmap(image.file, { imageOrientation: 'from-image' }); }
+      catch { element = null; } // tenta pelo <img> antes de dizer que o arquivo não abre
+    }
+    const bitmap = !!element;
+    if (!element) {
+      try { element = await loadImage(image.previewUrl); }
+      catch { throw fail('decode'); }
+    }
+    const width = bitmap ? element.width : element.naturalWidth;
+    const height = bitmap ? element.height : element.naturalHeight;
+    if (!width || !height) { if (bitmap) element.close(); throw fail('decode'); }
+
+    const source = {
+      element,
+      width,
+      height,
+      full: null,          // canvas em tamanho real, reaproveitado entre as tentativas
+      alive: () => true,   // quem abre troca por um teste de "ainda vale a pena continuar"
+      close() {
+        if (bitmap) element.close();
+        if (source.full) { source.full.canvas.width = source.full.canvas.height = 0; source.full = null; }
+      },
+    };
+    return source;
   }
 
-  function compressCanvas(dataUrl, format, quality, scale = 1) {
-    return new Promise((resolve, reject) => {
-      const image = new Image();
+  // Canvas com a imagem na escala pedida. O de tamanho real é desenhado uma vez e reaproveitado.
+  function canvasFor(source, format, scale = 1) {
+    const white = format === 'jpeg'; // JPG não tem transparência: fundo branco
+    if (scale === 1 && source.full?.white === white) return source.full.canvas;
 
-      image.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = scaledSize(image.naturalWidth, scale);
-        canvas.height = scaledSize(image.naturalHeight, scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = scaledSize(source.width, scale);
+    canvas.height = scaledSize(source.height, scale);
 
-        const context = canvas.getContext('2d');
-        context.imageSmoothingEnabled = scale !== 1;
+    const context = canvas.getContext('2d');
+    if (!context) throw fail('size');
+    context.imageSmoothingEnabled = scale !== 1;
     context.imageSmoothingQuality = 'high';
-        if (format === 'jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); }
-        if (scale === 1) context.drawImage(image, 0, 0);
-    else context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    try {
+      if (white) { context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); }
+      if (scale === 1) context.drawImage(source.element, 0, 0);
+      else context.drawImage(source.element, 0, 0, canvas.width, canvas.height);
+    } catch {
+      throw fail(tooBig(canvas.width, canvas.height) ? 'size' : 'decode');
+    }
 
-        const mimeType = format === 'jpeg' ? 'image/jpeg' : `image/${format}`;
+    if (scale === 1) {
+      if (source.full) source.full.canvas.width = source.full.canvas.height = 0;
+      source.full = { white, canvas };
+    }
+    return canvas;
+  }
+
+  // Uma tentativa de codificação. Cede a vez antes de cada uma e para cedo se o resultado
+  // já não interessa (cancelado, removido ou ajustes trocados).
+  async function encode(source, format, quality, scale = 1, targetBytes = null) {
+    await pause();
+    if (!source.alive()) throw fail('cancel');
+
+    const canvas = canvasFor(source, format, scale);
+    try {
+      // PNG: otimização em Web Worker (png-client.js). Sem upload.
+      if (format === 'png') return await kompres.pngFromCanvas(canvas, quality, targetBytes);
+      if (format === 'avif') return await encodeAvif(canvas, quality);
+      return await canvasBlob(canvas, format, quality);
+    } catch (error) {
+      if (error?.code) throw error;
+      throw fail(tooBig(canvas.width, canvas.height) ? 'size' : 'encode');
+    } finally {
+      if (canvas !== source.full?.canvas) canvas.width = canvas.height = 0;
+    }
+  }
+
+  function canvasBlob(canvas, format, quality) {
+    const mimeType = `image/${format}`;
+    const width = canvas.width, height = canvas.height;
+    return new Promise((resolve, reject) => {
+      try {
         canvas.toBlob((blob) => {
-          if (!blob || blob.type !== mimeType) reject(new Error('Formato não suportado pelo navegador.'));
+          // Sem arquivo: em geral o canvas passou do limite do navegador. Tipo trocado: o
+          // navegador não sabe gerar este formato (WebP em Safari antigo, por exemplo).
+          if (!blob) reject(fail(tooBig(width, height) ? 'size' : 'encode'));
+          else if (blob.type !== mimeType) reject(fail('encode'));
           else resolve(blob);
         }, mimeType, quality);
-      };
-
-      image.onerror = () => reject(new Error('Imagem inválida.'));
-      image.src = dataUrl;
+      } catch { reject(fail('encode')); }
     });
   }
 
-  async function compressPNG(dataUrl, quality, scale = 1, targetBytes = null) {
-    const image = await loadImage(dataUrl);
-    const canvas = document.createElement('canvas');
-    canvas.width = scaledSize(image.naturalWidth, scale);
-    canvas.height = scaledSize(image.naturalHeight, scale);
+  /* ── AVIF: codificador em WebAssembly dentro de um worker, carregado só ao ser usado ── */
 
-    const context = canvas.getContext('2d');
-    context.imageSmoothingEnabled = scale !== 1;
-    context.imageSmoothingQuality = 'high';
-    if (scale === 1) context.drawImage(image, 0, 0);
-    else context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  let avifWorker = null;
+  let avifJob = null;
+  let avifSeq = 0;
 
-    // Otimização em Web Worker (png-client.js). Sem upload.
-    return kompres.pngFromCanvas(canvas, quality, targetBytes);
+  function encodeAvif(canvas, quality) {
+    return new Promise((resolve, reject) => {
+      let pixels;
+      try { pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); }
+      catch { reject(fail('size')); return; }
+
+      avifJob?.cancel();
+      try { avifWorker ||= new Worker('/js/compressor-worker.js?v=1', { type: 'module' }); }
+      catch { reject(fail('avif-load')); return; }
+
+      const worker = avifWorker;
+      const id = ++avifSeq;
+      const finish = (error, blob) => {
+        if (avifJob?.id !== id) return;
+        clearTimeout(avifJob.timer);
+        avifJob = null;
+        if (!error) { resolve(blob); return; }
+        // Depois de um erro (ou cancelamento) o worker é descartado: o próximo começa limpo.
+        worker.terminate();
+        if (avifWorker === worker) avifWorker = null;
+        reject(error);
+      };
+      avifJob = { id, cancel: () => finish(fail('cancel')), timer: setTimeout(() => finish(fail('encode')), 300000) };
+      worker.onmessage = ({ data }) => {
+        if (data.id !== id) return;
+        if (data.error) finish(fail(data.error));
+        else finish(null, new Blob([data.buffer], { type: 'image/avif' }));
+      };
+      worker.onerror = () => finish(fail('avif-load'));
+      // A escala do AVIF rende mais que a do JPG: 80% no controle equivale a 64 no codificador.
+      worker.postMessage({ id, buffer: pixels.data.buffer, width: pixels.width, height: pixels.height, quality: Math.round(quality * 80) }, [pixels.data.buffer]);
+    });
+  }
+
+  // Interrompe a codificação em andamento (cancelar, limpar ou sair da página).
+  function stopAvif() {
+    avifJob?.cancel();
+    avifWorker?.terminate();
+    avifWorker = null;
   }
 
   function loadImage(src) {

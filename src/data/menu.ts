@@ -13,9 +13,9 @@ const menuKeys: Menu[] = [
     key: 'image', label: 'Imagem',
     columns: [
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage'] },
-      { title: 'Editar', keys: ['background', 'cropImage', 'rotateImage', 'blurImage', 'watermarkImage'] },
+      { title: 'Editar', keys: ['editor', 'background', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
       { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
-      { title: 'Criar', keys: ['gifMaker', 'pngToIco'] },
+      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
     ],
   },
   {

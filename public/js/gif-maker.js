@@ -1,24 +1,34 @@
-/* Criar GIF (/criar-gif/): várias imagens viram os quadros de um GIF animado.
+/* Criar GIF (/criar-gif/): imagens, um trecho de vídeo ou um GIF pronto viram os quadros de um GIF animado.
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta.
  * A prévia toca os quadros num canvas; o GIF é codificado com gifenc num Web Worker
  * (gif-worker.js), carregado só quando o usuário pede para criar o arquivo. */
 kompres.register('gif-maker', (signal, document) => {
   const $ = (id) => document.getElementById(id);
-  const fileInput = $('gifFile'), dropZone = $('gifDrop'), stage = $('gifStage');
+  const fileInput = $('gifFile'), dropZone = $('gifDrop'), stage = $('gifStage'), body = $('gifBody');
   const canvas = $('gifCanvas'), playBtn = $('gifPlay'), counter = $('gifCounter'), info = $('gifInfo');
   const queue = $('gifQueue'), indicator = $('gifIndicator');
-  const delayInput = $('gifDelay'), delayVal = $('gifDelayVal'), delayHint = $('gifDelayHint');
+  const delayInput = $('gifDelay'), delayVal = $('gifDelayVal'), delayHint = $('gifDelayHint'), delayReset = $('gifDelayReset');
   const widthSelect = $('gifWidth'), sizeHint = $('gifSizeHint'), bgInput = $('gifBg'), bgHex = $('gifBgHex');
+  const bgModes = $('gifBgModes'), colorRow = $('gifColorRow'), bgHint = $('gifBgHint');
   const runBtn = $('gifRun'), clearBtn = $('gifClear'), statusLine = $('gifStatus');
+  // Painel de trecho do vídeo.
+  const vPanel = $('gifVideo'), vEl = $('gifVideoEl'), vMeta = $('gifVideoMeta'), vHint = $('gifVideoHint');
+  const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartVal = $('gifVideoStartVal'), vEndVal = $('gifVideoEndVal');
+  const vOk = $('gifVideoOk'), vPlay = $('gifVideoPlay'), vCancel = $('gifVideoCancel');
 
   const MAX_FRAMES = 60;
   const MAX_SOURCE_PIXELS = 1.5e6;  // cada foto é guardada reduzida: 60 fotos de 12 MP não cabem na memória
+  const MAX_VIDEO_WIDTH = 800;      // maior largura de saída: quadro de vídeo maior que isso só gastaria memória
+  const MAX_CLIP_SECONDS = 15;
+  const MIN_CLIP_SECONDS = 0.2;
+  const MIN_DELAY = 20, MAX_DELAY = 10000; // ms; abaixo de 20 ms os navegadores tocam o quadro em 100 ms
   const SAMPLE_PIXELS = 400000;     // pixels amostrados de todos os quadros para montar a paleta
-  const WORKER_URL = '/js/gif-worker.js?v=1';
+  const WORKER_URL = '/js/gif-worker.js?v=2';
   const FILE_NAME = 'kompres-animado.gif';
+  const BG_HINT = bgHint.textContent;
 
-  let frames = [];      // { id, name, bitmap, width, height, thumbUrl, el }
+  let frames = [];      // { id, name, bitmap, width, height, thumbUrl, el, delay (ms ou null = geral), alpha }
   let nextId = 1;
   let current = 0;      // quadro exibido na prévia
   let playing = true;
@@ -27,6 +37,9 @@ kompres.register('gif-maker', (signal, document) => {
   let jobId = 0;        // invalida uma criação em andamento (Limpar, sair da página)
   let encoder = null;   // codificador da criação em andamento
   let loading = Promise.resolve();
+  let epoch = 0;        // muda no Limpar: leituras em andamento param de acrescentar quadros
+  let clip = null;      // painel de trecho aberto, esperando a escolha: { duration, room, resolve }
+  let extracting = null; // extração de quadros do vídeo em andamento: { cancelled }
   const ctx = canvas.getContext('2d');
 
   /* ---------- utilidades ---------- */
@@ -46,9 +59,17 @@ kompres.register('gif-maker', (signal, document) => {
     width: Number(widthSelect.value),
     fit: checked('gifFit'),
     bg: bgInput.value,
+    // Só vale enquanto algum quadro tiver transparência; sem isso a opção nem aparece.
+    transparent: frames.some((frame) => frame.alpha) && checked('gifBgMode') === 'transparent',
     repeat: checked('gifRepeat') === 'once' ? -1 : 0, // gifenc: 0 = sempre, -1 = sem bloco de repetição (toca uma vez)
     colors: Number(checked('gifColors')),
   });
+  const backdrop = (s) => (s.transparent ? null : s.bg);
+
+  // O GIF guarda o tempo em centésimos de segundo: arredonda para 10 ms, como o arquivo vai ficar.
+  const roundDelay = (ms) => Math.min(MAX_DELAY, Math.max(MIN_DELAY, Math.round(ms / 10) * 10));
+  // Tempo de um quadro: o dele, se tiver; senão o geral.
+  const frameDelay = (frame, general = Number(delayInput.value)) => frame.delay ?? general;
 
   // Largura escolhida; altura pela proporção do primeiro quadro.
   function outputSize() {
@@ -58,9 +79,10 @@ kompres.register('gif-maker', (signal, document) => {
   }
 
   // Desenha um quadro no tamanho do GIF: "fit" cabe inteiro sobre o fundo, "fill" cobre e corta o centro.
+  // `bg` nulo deixa o fundo transparente; com cor, ela também cobre as áreas transparentes do quadro.
   function drawFrame(context, frame, width, height, fit, bg) {
-    context.fillStyle = bg; // também cobre as áreas transparentes de PNG: o GIF sai com fundo sólido
-    context.fillRect(0, 0, width, height);
+    if (bg) { context.fillStyle = bg; context.fillRect(0, 0, width, height); }
+    else context.clearRect(0, 0, width, height);
     const scale = fit === 'fill'
       ? Math.max(width / frame.width, height / frame.height)
       : Math.min(width / frame.width, height / frame.height);
@@ -70,7 +92,17 @@ kompres.register('gif-maker', (signal, document) => {
     context.drawImage(frame.bitmap, (width - w) / 2, (height - h) / 2, w, h);
   }
 
+  function disposeFrame(frame) {
+    frame.bitmap.close();
+    URL.revokeObjectURL(frame.thumbUrl);
+  }
+
   /* ---------- entrada ---------- */
+
+  const isImage = (file) => /^image\/(png|jpeg|webp)$/.test(file.type);
+  const isGif = (file) => file.type === 'image/gif' || (!file.type && /\.gif$/i.test(file.name));
+  // Alguns sistemas entregam .mov sem tipo: a extensão também vale.
+  const isVideo = (file) => /^video\//.test(file.type) || (!file.type && /\.(mp4|m4v|webm|mov)$/i.test(file.name));
 
   fileInput.addEventListener('change', () => { const files = Array.from(fileInput.files); fileInput.value = ''; addFiles(files); }, { signal });
   kompres.fileDrop({ signal, document, zone: dropZone, onFiles: (files) => addFiles(files) });
@@ -82,58 +114,94 @@ kompres.register('gif-maker', (signal, document) => {
 
   async function loadFiles(files) {
     if (signal.aborted || !files.length) return;
-    const images = files.filter((file) => /^image\/(png|jpeg|webp)$/.test(file.type));
-    const rejected = files.length - images.length;
-    const room = MAX_FRAMES - frames.length;
-    const accepted = images.slice(0, Math.max(0, room));
-    const notes = [];
-    if (rejected) notes.push(rejected === 1 ? '1 arquivo não é PNG, JPG ou WebP e foi ignorado.' : `${rejected} arquivos não são PNG, JPG ou WebP e foram ignorados.`);
-    if (images.length > accepted.length) {
-      const left = images.length - accepted.length;
-      notes.push(`O GIF aceita até ${MAX_FRAMES} quadros: ${left === 1 ? '1 imagem ficou' : `${left} imagens ficaram`} de fora.`);
-    }
+    const mine = epoch;
+    const stale = () => signal.aborted || mine !== epoch;
+    const usable = files.filter((file) => isImage(file) || isGif(file) || isVideo(file));
+    const rejected = files.length - usable.length;
+    const infos = [], notes = [];
+    if (rejected) notes.push(rejected === 1 ? '1 arquivo não é imagem, GIF nem vídeo e foi ignorado.' : `${rejected} arquivos não são imagem, GIF nem vídeo e foram ignorados.`);
 
     let failed = 0;
-    for (let i = 0; i < accepted.length; i++) {
-      if (signal.aborted) return;
-      if (accepted.length > 1) setStatus(`Abrindo imagem ${i + 1} de ${accepted.length}…`);
+    for (let i = 0; i < usable.length; i++) {
+      if (stale()) return;
+      const file = usable[i];
+      if (frames.length >= MAX_FRAMES) {
+        const left = usable.length - i;
+        notes.push(`O GIF aceita até ${MAX_FRAMES} quadros: ${left === 1 ? '1 arquivo ficou' : `${left} arquivos ficaram`} de fora.`);
+        break;
+      }
       try {
-        const frame = await openImage(accepted[i]);
-        if (signal.aborted) { frame.bitmap.close(); URL.revokeObjectURL(frame.thumbUrl); return; }
-        frames.push(frame);
-        queue.append(frame.el);
-        // Com o segundo quadro já existe animação: a prévia começa a tocar sozinha.
-        if (frames.length === 2) playing = true;
-        refresh();
-      } catch { failed++; }
+        if (isVideo(file)) await addVideo(file, infos, notes, stale);
+        else if (isGif(file)) await addGif(file, notes, stale);
+        else {
+          if (usable.length > 1) setStatus(`Abrindo imagem ${i + 1} de ${usable.length}…`);
+          const frame = await openImage(file);
+          if (stale()) { disposeFrame(frame); return; }
+          addFrame(frame);
+        }
+      } catch (err) {
+        if (stale()) return;
+        console.error(err);
+        if (isVideo(file)) notes.push('O navegador não conseguiu abrir este vídeo. Isso acontece com formatos que ele não toca (alguns MOV e MP4 gravados em HEVC, por exemplo). Tente em outro navegador ou converta o vídeo para MP4 comum (H.264).');
+        else failed++;
+      }
     }
+    if (stale()) return;
     if (failed) notes.push(failed === 1 ? '1 imagem não pôde ser aberta (arquivo corrompido?).' : `${failed} imagens não puderam ser abertas (arquivos corrompidos?).`);
-    setStatus(notes.join(' '), notes.length > 0);
+    setStatus([...infos, ...notes].join(' '), notes.length > 0);
   }
 
-  // Decodifica respeitando o EXIF, guarda uma cópia reduzida e gera a miniatura.
+  function addFrame(frame) {
+    frames.push(frame);
+    queue.append(frame.el);
+    // Com o segundo quadro já existe animação: a prévia começa a tocar sozinha.
+    if (frames.length === 2) playing = true;
+    refresh();
+  }
+
+  // Decodifica respeitando o EXIF e guarda como quadro.
   async function openImage(file) {
     const source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    try { return await makeFrame(source, source.width, source.height, file.name); }
+    finally { source.close(); }
+  }
+
+  // Guarda uma cópia reduzida da fonte (imagem, quadro de GIF ou de vídeo) e gera a miniatura e o cartão.
+  async function makeFrame(source, sourceWidth, sourceHeight, name, { maxWidth = Infinity, checkAlpha = true } = {}) {
+    const factor = Math.min(1, Math.sqrt(MAX_SOURCE_PIXELS / (sourceWidth * sourceHeight)), maxWidth / sourceWidth);
+    const width = Math.max(1, Math.round(sourceWidth * factor)), height = Math.max(1, Math.round(sourceHeight * factor));
+    let bitmap;
+    if (factor < 1 || !(source instanceof ImageBitmap)) {
+      const work = document.createElement('canvas');
+      work.width = width; work.height = height;
+      const c = work.getContext('2d');
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(source, 0, 0, width, height);
+      bitmap = await createImageBitmap(work);
+      work.width = work.height = 0;
+    } else {
+      bitmap = await createImageBitmap(source);
+    }
     try {
-      const factor = Math.min(1, Math.sqrt(MAX_SOURCE_PIXELS / (source.width * source.height)));
-      const width = Math.max(1, Math.round(source.width * factor)), height = Math.max(1, Math.round(source.height * factor));
-      let bitmap;
-      if (factor < 1) {
-        const work = document.createElement('canvas');
-        work.width = width; work.height = height;
-        const c = work.getContext('2d');
-        c.imageSmoothingQuality = 'high';
-        c.drawImage(source, 0, 0, width, height);
-        bitmap = await createImageBitmap(work);
-        work.width = work.height = 0;
-      } else {
-        bitmap = await createImageBitmap(source);
-      }
       const thumbUrl = URL.createObjectURL(await thumbnail(bitmap));
-      const frame = { id: nextId++, name: file.name, bitmap, width, height, thumbUrl, el: null };
+      const frame = { id: nextId++, name, bitmap, width, height, thumbUrl, el: null, delay: null, alpha: checkAlpha && hasTransparency(bitmap) };
       frame.el = buildCard(frame);
       return frame;
-    } finally { source.close(); }
+    } catch (err) { bitmap.close(); throw err; }
+  }
+
+  // Procura pixels transparentes numa cópia pequena: basta para decidir se a opção "Fundo transparente" aparece.
+  function hasTransparency(bitmap) {
+    const side = 96, factor = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    const probe = document.createElement('canvas');
+    probe.width = Math.max(1, Math.round(bitmap.width * factor));
+    probe.height = Math.max(1, Math.round(bitmap.height * factor));
+    const c = probe.getContext('2d', { willReadFrequently: true });
+    c.drawImage(bitmap, 0, 0, probe.width, probe.height);
+    const data = c.getImageData(0, 0, probe.width, probe.height).data;
+    probe.width = probe.height = 0;
+    for (let a = 3; a < data.length; a += 4) if (data[a] < 250) return true;
+    return false;
   }
 
   // Miniatura pequena em JPEG: um <img> com a foto original decodificaria a imagem inteira.
@@ -159,12 +227,298 @@ kompres.register('gif-maker', (signal, document) => {
         <button type="button" class="gif-frame-btn" data-act="left">‹</button>
         <span class="gif-grip" title="Arraste para mudar a ordem" aria-hidden="true">⠿</span>
         <button type="button" class="gif-frame-btn" data-act="right">›</button>
-      </div>`;
+      </div>
+      <label class="gif-frame-time" title="Tempo deste quadro, em segundos. Vazio usa o tempo geral.">
+        <input type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-act="time" data-ah-label="Tempo do quadro">
+        <span aria-hidden="true">s</span>
+      </label>`;
     const img = li.querySelector('img');
     img.src = frame.thumbUrl;
     img.alt = frame.name;
-    li.title = frame.name;
+    li.querySelector('.gif-frame-thumb').title = frame.name;
     return li;
+  }
+
+  // Mostra no cartão o tempo próprio do quadro (vazio = usa o geral).
+  function syncTime(frame) {
+    frame.el.querySelector('.gif-frame-time input').value = frame.delay == null ? '' : num(frame.delay / 1000, 2);
+  }
+
+  // Tempo dos quadros que vieram de um vídeo ou GIF. Com a lista vazia e um ritmo só, ele vira o
+  // tempo geral (o controle continua mandando em tudo); senão cada quadro guarda o seu.
+  function applyTiming(list, delays, wasEmpty) {
+    const kept = list.map((frame, i) => ({ frame, delay: delays[i] })).filter(({ frame }) => frames.includes(frame));
+    if (!kept.length) return;
+    const first = kept[0].delay;
+    const single = kept.every(({ delay }) => delay === first);
+    if (wasEmpty && single && kept.length === frames.length && first >= Number(delayInput.min) && first <= Number(delayInput.max)) {
+      delayInput.value = first;
+      window.updateAllRangeFills?.();
+    } else {
+      kept.forEach(({ frame, delay }) => { frame.delay = delay; syncTime(frame); });
+    }
+    refresh();
+  }
+
+  /* ---------- GIF pronto como entrada ---------- */
+
+  async function addGif(file, notes, stale) {
+    const room = MAX_FRAMES - frames.length, wasEmpty = !frames.length;
+    let supported = typeof ImageDecoder === 'function';
+    if (supported) { try { supported = await ImageDecoder.isTypeSupported('image/gif'); } catch { supported = false; } }
+    if (!supported) {
+      // Sem ImageDecoder o navegador só entrega o primeiro quadro do GIF.
+      const frame = await openImage(file);
+      if (stale()) { disposeFrame(frame); return; }
+      addFrame(frame);
+      notes.push('Este navegador não permite abrir GIF animado: só o primeiro quadro entrou. Para editar todos os quadros, use uma versão recente do Chrome ou do Edge.');
+      return;
+    }
+    const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: 'image/gif' });
+    const added = [], delays = [];
+    try {
+      await decoder.tracks.ready;
+      await decoder.completed;
+      const total = decoder.tracks.selectedTrack.frameCount;
+      const count = Math.min(total, room);
+      for (let i = 0; i < count; i++) {
+        if (stale()) return;
+        if (count > 1) setStatus(`Abrindo quadro ${i + 1} de ${count} do GIF…`);
+        const { image } = await decoder.decode({ frameIndex: i });
+        try {
+          const frame = await makeFrame(image, image.displayWidth, image.displayHeight, `${file.name} · quadro ${i + 1}`);
+          if (stale()) { disposeFrame(frame); return; }
+          // Duração em microssegundos; GIF sem tempo (ou abaixo de 20 ms) toca a 100 ms nos navegadores.
+          const ms = (image.duration || 0) / 1000;
+          delays.push(ms >= MIN_DELAY ? roundDelay(ms) : 100);
+          added.push(frame);
+          addFrame(frame);
+        } finally { image.close(); }
+      }
+      if (total > count) notes.push(`O GIF aberto tem ${total} quadros e só ${count === 1 ? 'o primeiro coube' : `os ${count} primeiros couberam`}: o limite é de ${MAX_FRAMES} quadros.`);
+    } finally {
+      decoder.close();
+      applyTiming(added, delays, wasEmpty);
+    }
+  }
+
+  /* ---------- vídeo: escolher o trecho e extrair os quadros ---------- */
+
+  // Carrega o vídeo até conhecer tamanho e duração; rejeita se o navegador não consegue tocá-lo.
+  async function openVideo(video, url) {
+    await new Promise((resolve, reject) => {
+      const ac = new AbortController();
+      const finish = (ok) => { clearTimeout(guard); ac.abort(); ok ? resolve() : reject(new Error('video')); };
+      const guard = setTimeout(() => finish(false), 15000);
+      // Vídeo com codec que o navegador não conhece pode abrir só o som: largura zero.
+      video.addEventListener('loadedmetadata', () => finish(video.videoWidth > 0 && video.videoHeight > 0), { signal: ac.signal });
+      video.addEventListener('error', () => finish(false), { signal: ac.signal });
+      video.muted = true; video.playsInline = true; video.preload = 'auto';
+      video.src = url;
+      video.load();
+    });
+    if (!Number.isFinite(video.duration)) {
+      // Gravações de tela em WebM chegam sem duração: ir para o fim faz o navegador descobri-la.
+      await new Promise((resolve) => {
+        const ac = new AbortController();
+        const done = () => { clearTimeout(guard); ac.abort(); resolve(); };
+        const guard = setTimeout(done, 4000);
+        video.addEventListener('durationchange', () => { if (Number.isFinite(video.duration)) done(); }, { signal: ac.signal });
+        video.currentTime = 1e7;
+      });
+      if (Number.isFinite(video.duration)) video.currentTime = 0;
+    }
+    if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error('video');
+  }
+
+  const clipFps = () => Number(checked('gifVideoFps'));
+
+  // O que será extraído com as escolhas atuais do painel.
+  function clipValues() {
+    const fps = clipFps(), start = Number(vStart.value), end = Number(vEnd.value);
+    const wanted = Math.max(1, Math.round((end - start) * fps));
+    const count = Math.min(wanted, clip.room);
+    return { fps, start, end, wanted, count };
+  }
+
+  // Mantém o trecho válido (fim depois do início, até 15 s) e atualiza textos e a prévia.
+  function updateClip(moved) {
+    if (!clip) return;
+    const max = Number(vEnd.max), min = Math.min(MIN_CLIP_SECONDS, max);
+    let start = Number(vStart.value), end = Number(vEnd.value);
+    if (moved === 'end') {
+      start = Math.max(0, Math.min(start, end - min), end - MAX_CLIP_SECONDS);
+      if (end - start < min) end = start + min;
+    } else {
+      end = Math.min(max, Math.max(end, start + min), start + MAX_CLIP_SECONDS);
+      if (end - start < min) start = Math.max(0, end - min);
+    }
+    vStart.value = start.toFixed(1); vEnd.value = end.toFixed(1);
+    window.updateAllRangeFills?.();
+    vStartVal.textContent = `${num(Number(vStart.value), 1)} s`;
+    vEndVal.textContent = `${num(Number(vEnd.value), 1)} s`;
+    const v = clipValues();
+    const reduced = v.wanted > v.count;
+    vHint.classList.toggle('warn', reduced);
+    vHint.textContent = reduced
+      ? `Só cabem ${v.count === 1 ? '1 quadro' : `${v.count} quadros`} (o limite é ${MAX_FRAMES}${frames.length ? ` e a lista já tem ${frames.length}` : ''}): o trecho será reduzido para ${num(v.count / v.fps, 1)} s, contados do início. Para manter o trecho todo, encurte-o ou use menos quadros por segundo.`
+      : `${v.count === 1 ? '1 quadro' : `${v.count} quadros`} · ${num(v.end - v.start, 1)} s de vídeo. O trecho pode ter até ${MAX_CLIP_SECONDS} s.`;
+    if (moved === 'start' || moved === 'end') {
+      // A prévia mostra o quadro do ponto que a pessoa está ajustando.
+      vEl.pause();
+      vEl.currentTime = moved === 'end' ? Math.max(0, end - 0.05) : start;
+    }
+  }
+
+  // Abre o painel e espera a escolha: devolve { fps, start, end, wanted, count } ou null (cancelado).
+  function askClip(file, duration, room) {
+    return new Promise((resolve) => {
+      clip = { duration, room, resolve };
+      const max = Math.max(0.1, Math.floor(duration * 10) / 10);
+      vStart.max = vEnd.max = max;
+      vStart.value = 0;
+      // Começa com um trecho que cabe inteiro no limite de quadros, para não abrir já com aviso.
+      vEnd.value = Math.min(max, MAX_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(1);
+      vMeta.textContent = `${file.name} · ${num(duration, 1)} s`;
+      setPanelLocked(false);
+      vPanel.hidden = false;
+      refresh();
+      updateClip();
+      setStatus();
+      vPanel.scrollIntoView?.({ block: 'nearest' });
+    });
+  }
+
+  function finishClip(value) {
+    const pending = clip;
+    if (!pending) return;
+    clip = null;
+    vEl.pause();
+    pending.resolve(value);
+  }
+
+  // Durante a extração só o Cancelar fica ativo.
+  function setPanelLocked(locked) {
+    [vStart, vEnd, vOk, vPlay, ...document.querySelectorAll('input[name="gifVideoFps"]')].forEach((el) => { el.disabled = locked; });
+    vOk.textContent = locked ? 'Extraindo quadros…' : 'Usar este trecho';
+  }
+
+  function closePanel() {
+    vEl.pause();
+    vEl.removeAttribute('src');
+    vEl.load();
+    vPanel.hidden = true;
+    setPanelLocked(false);
+    refresh();
+  }
+
+  vStart.addEventListener('input', () => updateClip('start'), { signal });
+  vEnd.addEventListener('input', () => updateClip('end'), { signal });
+  document.querySelectorAll('input[name="gifVideoFps"]').forEach((input) => input.addEventListener('change', () => updateClip('fps'), { signal }));
+  vOk.addEventListener('click', () => { if (clip) finishClip(clipValues()); }, { signal });
+  vCancel.addEventListener('click', () => {
+    if (clip) finishClip(null);
+    else if (extracting) extracting.cancelled = true;
+  }, { signal });
+  // "Ver trecho": toca do início ao fim escolhidos, para conferir antes de extrair.
+  vPlay.addEventListener('click', () => {
+    if (!clip) return;
+    if (!vEl.paused) { vEl.pause(); return; }
+    vEl.currentTime = Number(vStart.value);
+    vEl.play().catch(() => {});
+  }, { signal });
+  vEl.addEventListener('timeupdate', () => { if (clip && !vEl.paused && vEl.currentTime >= Number(vEnd.value)) vEl.pause(); }, { signal });
+  vEl.addEventListener('play', () => { vPlay.textContent = 'Parar'; }, { signal });
+  vEl.addEventListener('pause', () => { vPlay.textContent = 'Ver trecho'; }, { signal });
+
+  // Leva o vídeo até `time` e espera o quadro estar pronto para ser copiado. Com
+  // requestVideoFrameCallback, espera também o quadro ser apresentado (em alguns navegadores o
+  // `seeked` chega antes da imagem nova); sem ele, vale só o `seeked`.
+  // Devolve se o quadro foi confirmado pelo callback.
+  function seekTo(video, time, useCallback) {
+    return new Promise((resolve, reject) => {
+      const ac = new AbortController();
+      let seeked = false, presented = false, wait = 0;
+      const finish = (error) => { clearTimeout(wait); clearTimeout(guard); ac.abort(); error ? reject(error) : resolve(presented); };
+      const guard = setTimeout(() => finish(new Error('video')), 10000);
+      if (useCallback) video.requestVideoFrameCallback(() => { presented = true; if (seeked) finish(); });
+      const onSeeked = () => {
+        if (seeked) return;
+        seeked = true;
+        if (!useCallback || presented) finish();
+        // O callback pode não vir (vídeo fora da tela, quadro igual ao anterior): não espera para sempre.
+        else wait = setTimeout(() => finish(), 250);
+      };
+      video.addEventListener('seeked', onSeeked, { signal: ac.signal });
+      // Logo depois de abrir, o primeiro quadro pode chegar sem `seeked` (o vídeo já estava no ponto).
+      video.addEventListener('loadeddata', () => { if (!video.seeking) onSeeked(); }, { signal: ac.signal });
+      video.addEventListener('error', () => finish(new Error('video')), { signal: ac.signal });
+      if (Math.abs(video.currentTime - time) < 0.001 && !video.seeking && video.readyState >= 2) {
+        // Já está no ponto e com imagem: não haverá `seeked`.
+        presented = true; finish();
+        return;
+      }
+      video.currentTime = time;
+    });
+  }
+
+  // Extrai os quadros com um <video> fora da tela, um ponto do tempo por vez.
+  async function extractFrames(file, url, choice, stale, added) {
+    const video = document.createElement('video');
+    video.className = 'gif-offscreen';
+    video.setAttribute('aria-hidden', 'true');
+    video.tabIndex = -1;
+    stage.append(video);
+    try {
+      await openVideo(video, url);
+      let useCallback = typeof video.requestVideoFrameCallback === 'function', misses = 0;
+      const last = Math.max(0, video.duration - 0.01);
+      for (let i = 0; i < choice.count; i++) {
+        if (stale() || extracting.cancelled) return;
+        setStatus(`Extraindo quadro ${i + 1} de ${choice.count} do vídeo…`);
+        const time = Math.min(choice.start + i / choice.fps, last);
+        const confirmed = await seekTo(video, time, useCallback);
+        // Se o callback não veio duas vezes, este navegador não o dispara aqui: segue só com o `seeked`.
+        if (useCallback && !confirmed && ++misses >= 2) useCallback = false;
+        const frame = await makeFrame(video, video.videoWidth, video.videoHeight, `${file.name} · ${num(time, 1)} s`, { maxWidth: MAX_VIDEO_WIDTH, checkAlpha: false });
+        if (stale()) { disposeFrame(frame); return; }
+        added.push(frame);
+        addFrame(frame);
+      }
+    } finally {
+      video.removeAttribute('src');
+      video.load();
+      video.remove();
+    }
+  }
+
+  async function addVideo(file, infos, notes, stale) {
+    const room = MAX_FRAMES - frames.length, wasEmpty = !frames.length;
+    const url = URL.createObjectURL(file);
+    const added = [];
+    let choice = null;
+    try {
+      setStatus('Abrindo o vídeo…');
+      await openVideo(vEl, url);
+      if (stale()) return;
+      choice = await askClip(file, vEl.duration, room);
+      if (!choice || stale()) return;
+      extracting = { cancelled: false };
+      setPanelLocked(true);
+      await extractFrames(file, url, choice, stale, added);
+    } finally {
+      extracting = null;
+      clip = null;
+      closePanel();
+      URL.revokeObjectURL(url);
+      // Quadros já extraídos ficam, mesmo se a extração parou no meio, no ritmo do vídeo.
+      if (choice) applyTiming(added, added.map(() => roundDelay(1000 / choice.fps)), wasEmpty);
+    }
+    if (!added.length || stale()) return;
+    infos.push(`${added.length === 1 ? '1 quadro extraído' : `${added.length} quadros extraídos`} do vídeo, a ${choice.fps} quadros por segundo.`);
+    if (choice.wanted > choice.count && added.length === choice.count) {
+      notes.push(`O trecho foi reduzido para ${num(choice.count / choice.fps, 1)} s para caber no limite de ${MAX_FRAMES} quadros.`);
+    }
   }
 
   /* ---------- fila de quadros ---------- */
@@ -175,19 +529,25 @@ kompres.register('gif-maker', (signal, document) => {
       id: document.activeElement.closest('.gif-frame').dataset.id,
       act: document.activeElement.dataset.act,
     } : null;
+    const general = num(Number(delayInput.value) / 1000, 2);
     frames.forEach((frame, i) => {
       if (queue.children[i] !== frame.el) queue.insertBefore(frame.el, queue.children[i] || null);
       const n = i + 1, el = frame.el;
       el.querySelector('.gif-frame-num').textContent = n;
       el.classList.toggle('current', i === current);
+      el.classList.toggle('has-time', frame.delay != null);
       const [left, right] = el.querySelectorAll('.gif-frame-btn');
       const remove = el.querySelector('.gif-frame-remove');
+      const time = el.querySelector('.gif-frame-time input');
       left.setAttribute('aria-label', `Mover quadro ${n} para a esquerda`);
       right.setAttribute('aria-label', `Mover quadro ${n} para a direita`);
       remove.setAttribute('aria-label', `Remover quadro ${n}`);
+      time.setAttribute('aria-label', `Tempo do quadro ${n} em segundos (vazio usa o tempo geral)`);
+      time.placeholder = general; // mostra o tempo geral, que vale enquanto o campo estiver vazio
       left.disabled = busy || i === 0;
       right.disabled = busy || i === frames.length - 1;
       remove.disabled = busy;
+      time.disabled = busy;
     });
     // Mover um elemento no DOM tira o foco dele; devolve ao mesmo botão do mesmo quadro.
     if (focused && document.activeElement === document.body) {
@@ -213,8 +573,7 @@ kompres.register('gif-maker', (signal, document) => {
     // Quem removeu pelo teclado continua na fila: o foco vai para o quadro que ocupou o lugar.
     const hadFocus = frame.el.contains(document.activeElement);
     frame.el.remove();
-    frame.bitmap.close();
-    URL.revokeObjectURL(frame.thumbUrl);
+    disposeFrame(frame);
     current = frames.includes(shown) ? frames.indexOf(shown) : Math.min(index, frames.length - 1);
     current = Math.max(0, current);
     if (!frames.length) setStatus();
@@ -238,12 +597,33 @@ kompres.register('gif-maker', (signal, document) => {
     }
   }, { signal });
 
+  // Tempo próprio de um quadro, em segundos (aceita vírgula). Vazio ou inválido volta ao tempo geral.
+  queue.addEventListener('change', (event) => {
+    const input = event.target.closest('.gif-frame-time input');
+    if (!input) return;
+    const frame = frames.find((item) => String(item.id) === input.closest('.gif-frame').dataset.id);
+    if (!frame) return;
+    const seconds = parseFloat(input.value.replace(',', '.'));
+    frame.delay = Number.isFinite(seconds) && seconds > 0 ? roundDelay(seconds * 1000) : null;
+    syncTime(frame);
+    refresh();
+  }, { signal });
+  queue.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && event.target.closest('.gif-frame-time input')) event.target.blur();
+  }, { signal });
+
+  delayReset.addEventListener('click', () => {
+    frames.forEach((frame) => { frame.delay = null; syncTime(frame); });
+    refresh();
+    delayInput.focus();
+  }, { signal });
+
   /* Arrastar para reordenar (Pointer Events). Mouse e caneta arrastam pela miniatura;
      no toque só pela alça ⠿, para o dedo continuar rolando a página sobre as miniaturas. */
   let drag = null; // { pointerId, el, index, startX, startY, x, y, active, ghost, target, raf }
 
   queue.addEventListener('pointerdown', (event) => {
-    if (busy || drag || event.button !== 0 || event.target.closest('button')) return;
+    if (busy || drag || event.button !== 0 || event.target.closest('button, input')) return;
     const card = event.target.closest('.gif-frame');
     if (!card) return;
     const onGrip = !!event.target.closest('.gif-grip');
@@ -291,7 +671,7 @@ kompres.register('gif-maker', (signal, document) => {
     ghost.classList.remove('current');
     ghost.removeAttribute('data-id');
     ghost.setAttribute('aria-hidden', 'true');
-    ghost.querySelectorAll('button').forEach((button) => { button.tabIndex = -1; });
+    ghost.querySelectorAll('button, input').forEach((control) => { control.tabIndex = -1; });
     Object.assign(ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
     queue.parentElement.append(ghost);
     drag.ghost = ghost;
@@ -352,22 +732,45 @@ kompres.register('gif-maker', (signal, document) => {
 
   /* ---------- prévia animada ---------- */
 
+  // Mostra na prévia a transparência como o GIF vai guardar: cada pixel some ou fica inteiro.
+  function hardenAlpha(context, width, height) {
+    const image = context.getImageData(0, 0, width, height), data = image.data;
+    for (let a = 3; a < data.length; a += 4) data[a] = data[a] < 128 ? 0 : 255;
+    context.putImageData(image, 0, 0);
+  }
+
   function refresh() {
-    stage.hidden = !frames.length;
+    // O palco aparece com quadros na lista ou com o painel de trecho do vídeo aberto.
+    stage.hidden = !frames.length && vPanel.hidden;
+    body.hidden = !frames.length;
     if (current >= frames.length) current = 0;
     const { width, height } = outputSize();
     const s = settings();
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-    if (frames.length) drawFrame(ctx, frames[current], width, height, s.fit, s.bg);
+    if (frames.length) {
+      drawFrame(ctx, frames[current], width, height, s.fit, backdrop(s));
+      if (s.transparent) hardenAlpha(ctx, width, height);
+    }
+    canvas.classList.toggle('is-transparent', s.transparent);
     counter.textContent = frames.length ? `Quadro ${current + 1} de ${frames.length}` : '';
-    const loop = frames.length * s.delay / 1000;
+    const loop = frames.reduce((sum, frame) => sum + frameDelay(frame, s.delay), 0) / 1000;
     info.textContent = frames.length ? `${width} × ${height} px · ${num(loop, 2)} s por volta` : '';
     sizeHint.textContent = frames.length
       ? `Altura: ${height} px, pela proporção do primeiro quadro.`
       : 'A altura segue a proporção do primeiro quadro.';
     delayVal.textContent = `${s.delay} ms`;
-    delayHint.textContent = `${num(1000 / s.delay, 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`;
+    const own = frames.filter((frame) => frame.delay != null).length;
+    delayHint.textContent = `${num(1000 / s.delay, 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
+      + (own ? ` ${own === 1 ? '1 quadro tem' : `${own} quadros têm`} tempo próprio e não ${own === 1 ? 'segue' : 'seguem'} este controle.` : '');
+    delayReset.hidden = !own;
     bgHex.textContent = s.bg.toUpperCase();
+    // "Fundo transparente" só aparece quando algum quadro tem transparência.
+    const alpha = frames.some((frame) => frame.alpha);
+    bgModes.hidden = !alpha;
+    colorRow.hidden = s.transparent;
+    bgHint.textContent = s.transparent
+      ? 'O GIF só tem transparência de tudo ou nada: bordas suaves e sombras ficam serrilhadas, como na prévia. Se incomodar, volte para a cor sólida.'
+      : BG_HINT;
     if (frames.length < 2) playing = false;
     renderQueue();
     updatePlayer();
@@ -384,7 +787,7 @@ kompres.register('gif-maker', (signal, document) => {
   function schedule() {
     clearTimeout(timer);
     if (!playing || frames.length < 2) return;
-    timer = setTimeout(step, Number(delayInput.value));
+    timer = setTimeout(step, frameDelay(frames[current])); // cada quadro fica o seu tempo
   }
 
   function step() {
@@ -405,7 +808,7 @@ kompres.register('gif-maker', (signal, document) => {
   delayInput.addEventListener('input', refresh, { signal });
   bgInput.addEventListener('input', refresh, { signal });
   widthSelect.addEventListener('change', refresh, { signal });
-  document.querySelectorAll('input[name="gifFit"], input[name="gifRepeat"], input[name="gifColors"]')
+  document.querySelectorAll('input[name="gifFit"], input[name="gifRepeat"], input[name="gifColors"], input[name="gifBgMode"]')
     .forEach((input) => input.addEventListener('change', refresh, { signal }));
 
   /* ---------- criar o GIF ---------- */
@@ -451,14 +854,18 @@ kompres.register('gif-maker', (signal, document) => {
     const samples = new Uint8Array(Math.ceil(total / step) * list.length * 4);
     let o = 0;
     list.forEach((frame, i) => {
-      drawFrame(work, frame, width, height, s.fit, s.bg);
+      drawFrame(work, frame, width, height, s.fit, backdrop(s));
       const data = work.getImageData(0, 0, width, height).data;
       // Começa cada quadro num deslocamento diferente para não amostrar sempre as mesmas colunas.
-      for (let p = i % step; p < total; p += step, o += 4) {
+      for (let p = i % step; p < total; p += step) {
         const k = p * 4;
+        if (s.transparent && data[k + 3] < 128) continue; // pixel que vai sumir não gasta cor da paleta
         samples[o] = data[k]; samples[o + 1] = data[k + 1]; samples[o + 2] = data[k + 2]; samples[o + 3] = 255;
+        o += 4;
       }
     });
+    // Tudo transparente: a paleta ainda precisa de uma cor (os 4 bytes já estão zerados, só falta a opacidade).
+    if (!o) { samples[3] = 255; o = 4; }
     return samples.slice(0, o);
   }
 
@@ -466,6 +873,8 @@ kompres.register('gif-maker', (signal, document) => {
     if (busy || !frames.length) return;
     const job = ++jobId;
     const list = frames.slice(), s = settings(), { width, height } = outputSize();
+    // Tempo de cada quadro, fixado agora: mudar um campo durante a criação não bagunça o arquivo.
+    const delays = list.map((frame) => frameDelay(frame, s.delay));
     busy = true; refresh();
     const work = document.createElement('canvas');
     work.width = width; work.height = height;
@@ -475,7 +884,7 @@ kompres.register('gif-maker', (signal, document) => {
       await new Promise((resolve) => setTimeout(resolve)); // mostra o status antes do trabalho síncrono
       const samples = collectSamples(list, width, height, s, wctx);
       if (job !== jobId) return;
-      const start = { type: 'start', samples, colors: s.colors, repeat: s.repeat };
+      const start = { type: 'start', samples, colors: s.colors, repeat: s.repeat, transparent: s.transparent };
       encoder = null;
       try {
         encoder = workerEncoder();
@@ -490,9 +899,9 @@ kompres.register('gif-maker', (signal, document) => {
       for (let i = 0; i < list.length; i++) {
         if (job !== jobId) return;
         setStatus(`Criando GIF: quadro ${i + 1} de ${list.length}…`);
-        drawFrame(wctx, list[i], width, height, s.fit, s.bg);
+        drawFrame(wctx, list[i], width, height, s.fit, backdrop(s));
         const pixels = wctx.getImageData(0, 0, width, height).data;
-        await encoder.send({ type: 'frame', pixels, width, height, delay: s.delay }, [pixels.buffer]);
+        await encoder.send({ type: 'frame', pixels, width, height, delay: delays[i] }, [pixels.buffer]);
       }
       if (job !== jobId) return;
       const { bytes } = await encoder.send({ type: 'finish' });
@@ -529,10 +938,18 @@ kompres.register('gif-maker', (signal, document) => {
     busy = false;
   }
 
+  // Para o que estiver lendo arquivos: fecha o painel de trecho e interrompe a extração do vídeo.
+  function cancelLoading() {
+    epoch++;
+    if (extracting) extracting.cancelled = true;
+    finishClip(null);
+  }
+
   function clearAll() {
     cancelJob();
+    cancelLoading();
     endDrag();
-    frames.forEach((frame) => { frame.bitmap.close(); URL.revokeObjectURL(frame.thumbUrl); });
+    frames.forEach(disposeFrame);
     frames = [];
     queue.replaceChildren();
     current = 0; playing = true;
@@ -553,9 +970,11 @@ kompres.register('gif-maker', (signal, document) => {
 
   signal.addEventListener('abort', () => {
     cancelJob();
+    cancelLoading();
     clearTimeout(timer);
+    vEl.pause();
     if (drag) { cancelAnimationFrame(drag.raf); drag.ghost?.remove(); drag = null; }
-    frames.forEach((frame) => { frame.bitmap.close(); URL.revokeObjectURL(frame.thumbUrl); });
+    frames.forEach(disposeFrame);
     frames = [];
   });
 

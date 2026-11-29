@@ -30,6 +30,15 @@ const swatches = [
     <div class="tool-side" data-ah-label="Coluna de ajustes">
       <div class="controls page-inner controls-bg">
         <div class="control-group">
+          <label id="bgQualityLabel">Qualidade do recorte</label>
+          <div class="format-toggle" id="bgQuality" role="group" aria-labelledby="bgQualityLabel">
+            <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
+            <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Detalhado (beta)</button>
+          </div>
+          <small class="field-hint" id="bgQualityHint">Bom para a maioria das fotos e roda em qualquer aparelho.</small>
+        </div>
+
+        <div class="control-group">
           <label id="bgTypeLabel">Fundo novo</label>
           <div class="format-toggle bg-types" id="bgType" role="group" aria-labelledby="bgTypeLabel">
             <button type="button" class="fmt-btn active" data-type="none" aria-pressed="true">Transparente</button>
@@ -93,6 +102,7 @@ const swatches = [
     faqs={[
       { q: 'Como remover ou tirar o fundo de uma foto?', a: 'Selecione até 10 imagens PNG, JPG ou WebP e clique em Remover fundo. A inteligência artificial identifica o objeto principal e apaga o restante. Depois, baixe cada resultado em PNG ou todos de uma vez: separados, numa pasta ou em ZIP.' },
       { q: 'Como deixar uma imagem com fundo transparente?', a: 'Remova o fundo aqui e baixe o resultado: o arquivo sai em PNG sem fundo, com transparência, pronto para usar sobre qualquer cor. Funciona com fotos de pessoas, produtos, animais e logos.' },
+      { q: 'Qual a diferença entre Rápido e Detalhado?', a: 'Rápido analisa a imagem uma vez: resolve a maioria das fotos em segundos. Detalhado (em teste) analisa a imagem inteira e depois quatro recortes ampliados, o que pega melhor fios de cabelo, pelos de animais e objetos finos; demora cerca de cinco vezes mais, principalmente em aparelhos sem placa de vídeo compatível. Os dois usam o mesmo modelo de IA, então não há download extra. Nos dois, as bordas têm a cor corrigida para não levar um halo do fundo antigo.' },
       { q: 'Posso corrigir o recorte?', a: 'Sim. Clique em Ajustar recorte para abrir o editor: use Apagar para remover sobras do fundo e Restaurar para recuperar detalhes, como cabelo ou bordas. Dá para desfazer, dar zoom e conferir o resultado sobre fundo branco, preto ou verde.' },
       { q: 'Como trocar o fundo ou colocar fundo branco?', a: 'Em Fundo novo, escolha Cor, Degradê ou Imagem. Para fundo branco, toque no primeiro quadradinho de cor; para outro tom, use o seletor. No degradê você escolhe as duas cores e a direção, e em Imagem envia uma foto que preenche o quadro. Dá para trocar quantas vezes quiser depois de remover o fundo, sem processar de novo, e vale para todas as imagens da lista.' },
       { q: 'Em qual formato a imagem é salva?', a: 'Sem fundo novo, em PNG com fundo transparente, pronto para montagens, lojas virtuais, apresentações e redes sociais. Com cor, degradê ou imagem de fundo, você escolhe entre JPG (mais leve) e PNG. Para deixar o arquivo mais leve mantendo a transparência, use depois o <a href="/">compressor de imagens</a> com saída em WebP ou PNG.' },
@@ -118,5 +128,5 @@ const swatches = [
     </dialog>
   </Fragment>
 
-  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-1"></script>
+  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-3"></script>
 </Base>

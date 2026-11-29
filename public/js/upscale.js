@@ -13,7 +13,10 @@ kompres.register('upscale', (signal, document) => {
   const before = $('upBefore'), after = $('upAfter');
   const progress = $('upProgress'), progressBar = $('upProgressBar');
 
-  const MAX_SIDE = 1280, SCALE = 2;
+  // Ampliação: 2× (padrão) ou 4× (só no modo Foto real, com imagens de até 640 px no maior lado,
+  // para o resultado não passar de 2560 px). A imagem é recarregada quando a escala muda.
+  let SCALE = 2;
+  const maxSide = () => (SCALE === 4 ? 640 : 1280);
   // Modo de melhoria: "fast" (modelo leve) ou "real" (modelo maior, para fotos). Os dois entregam 2×.
   const MODEL_INFO = {
     fast: { size: 'cerca de 8 MB', hint: 'Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.' },
@@ -90,7 +93,7 @@ kompres.register('upscale', (signal, document) => {
     try {
       const ow = bitmap.width, oh = bitmap.height;
       if (ow * oh > 60e6) throw new Error('grande');
-      const fit = Math.min(1, MAX_SIDE / Math.max(ow, oh));
+      const fit = Math.min(1, maxSide() / Math.max(ow, oh));
       const width = Math.max(1, Math.round(ow * fit)), height = Math.max(1, Math.round(oh * fit));
       // A cópia reduzida já sai pronta; ela só é usada depois que o usuário aceitar.
       const source = fit < 1 ? resample(bitmap, width, height) : drawScaled(bitmap, canvas(width, height));
@@ -106,7 +109,7 @@ kompres.register('upscale', (signal, document) => {
       setStatus();
       stage.hidden = false;
       if (image.needsReduce) {
-        $('upNoticeText').textContent = `Esta imagem tem ${fmt(ow)} × ${fmt(oh)} px. A IA aceita até ${fmt(MAX_SIDE)} px no maior lado (o resultado sai com até ${fmt(MAX_SIDE * SCALE)} px). Reduza para ${fmt(width)} × ${fmt(height)} px antes de melhorar; a proporção é mantida.`;
+        $('upNoticeText').textContent = `Esta imagem tem ${fmt(ow)} × ${fmt(oh)} px. A IA aceita até ${fmt(maxSide())} px no maior lado (o resultado sai com até ${fmt(maxSide() * SCALE)} px). Reduza para ${fmt(width)} × ${fmt(height)} px antes de melhorar; a proporção é mantida.`;
         reduceBtn.textContent = `Reduzir para ${fmt(width)} × ${fmt(height)} px`;
         $('upNotice').hidden = false;
         // Enquanto não reduz, a prévia mostra a cópia reduzida (o original pode ser enorme).
@@ -166,11 +169,11 @@ kompres.register('upscale', (signal, document) => {
 
     const pixels = image.source.getContext('2d').getImageData(0, 0, image.width, image.height).data;
     if (!worker) {
-      worker = new Worker('/js/upscale-worker.js?v=2', { type: 'module' });
+      worker = new Worker('/js/upscale-worker.js?v=3', { type: 'module' });
       worker.onerror = () => { if (job) fail('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'); else stopWorker(); };
     }
     worker.onmessage = ({ data }) => onMessage(data);
-    worker.postMessage({ type: 'upscale', model: checked('upModel'), pixels: pixels.buffer, width: image.width, height: image.height }, [pixels.buffer]);
+    worker.postMessage({ type: 'upscale', model: checked('upModel'), scale: SCALE, pixels: pixels.buffer, width: image.width, height: image.height }, [pixels.buffer]);
   }
 
   function onMessage(data) {
@@ -263,16 +266,25 @@ kompres.register('upscale', (signal, document) => {
     update();
   });
 
-  // Trocar o modo descarta o resultado pronto: o botão volta a "Melhorar imagem".
-  document.querySelectorAll('input[name="upModel"]').forEach((input) => input.addEventListener('change', () => {
+  // Trocar o modo ou a ampliação descarta o resultado pronto. 4× só existe no Foto real: escolher
+  // 4× liga o Foto real, e voltar para o Rápido volta para 2×.
+  const pick = (name, value) => document.querySelectorAll(`input[name="${name}"]`).forEach((input) => { input.checked = input.value === value; });
+  function settingsChanged(source) {
+    if (source === 'scale' && checked('upScale') === '4') pick('upModel', 'real');
+    if (source === 'model' && checked('upModel') === 'fast') pick('upScale', '2');
     $('upModelHint').textContent = MODEL_INFO[checked('upModel')].hint;
-    if (job || saving || !done) return;
-    done = false;
-    setCompare(false);
-    $('upInfoTime').textContent = '—';
-    setStatus();
+    const scale = Number(checked('upScale'));
+    if (job || saving) return;
+    if (scale !== SCALE) {
+      SCALE = scale;
+      // O limite de tamanho depende da escala: reabre a mesma imagem com a regra nova.
+      if (image) { load(image.file); return; }
+    }
+    if (done) { done = false; setCompare(false); $('upInfoTime').textContent = '—'; setStatus(); }
     update();
-  }));
+  }
+  document.querySelectorAll('input[name="upModel"]').forEach((input) => input.addEventListener('change', () => settingsChanged('model')));
+  document.querySelectorAll('input[name="upScale"]').forEach((input) => input.addEventListener('change', () => settingsChanged('scale')));
 
   function setProgress(pct) {
     progress.hidden = false;
@@ -304,7 +316,7 @@ kompres.register('upscale', (signal, document) => {
       if (signal.aborted) return;
       const base = image.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'imagem';
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = `${base}-2x-kompres.${format}`; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove();
+      a.href = url; a.download = `${base}-${SCALE}x-kompres.${format}`; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setStatus(`Baixado: ${fmt(after.width)} × ${fmt(after.height)} px · ${formatBytes(blob.size)}.`);
     } catch {
@@ -419,7 +431,7 @@ kompres.register('upscale', (signal, document) => {
     changeBtn.disabled = !!job || saving;
     reduceBtn.disabled = !!job;
     fileInput.disabled = !!job || saving;
-    document.querySelectorAll('input[name="upModel"]').forEach((input) => { input.disabled = !!job || saving; });
+    document.querySelectorAll('input[name="upModel"], input[name="upScale"]').forEach((input) => { input.disabled = !!job || saving; });
     $('upInfoDims').textContent = image
       ? `${fmt(image.width)} × ${fmt(image.height)} → ${fmt(image.width * SCALE)} × ${fmt(image.height * SCALE)} px`
       : '—';

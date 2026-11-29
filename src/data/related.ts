@@ -186,6 +186,36 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('pdfCompress', 'Diminua o tamanho para enviar'),
     r('pdfFromImages', 'Tem o documento em foto? Transforme em PDF'),
   ],
+  profilePhoto: [
+    r('background', 'Tire o fundo antes de recortar em círculo'),
+    r('compress', 'Deixe a foto leve para enviar'),
+    r('editor', 'Ajuste cores e escreva na mesma imagem'),
+  ],
+  qrCode: [
+    r('textOnImage', 'Escreva uma chamada ao lado do código'),
+    r('pdfFromImages', 'Coloque o QR Code num PDF para imprimir'),
+    r('resize', 'Deixe na medida exata da arte'),
+  ],
+  splitImage: [
+    r('resize', 'Deixe a imagem na medida do carrossel antes de dividir'),
+    r('joinImages', 'Faça o caminho contrário: junte fotos numa só'),
+    r('compress', 'Diminua o peso das partes'),
+  ],
+  joinImages: [
+    r('splitImage', 'Divida uma imagem larga para o carrossel'),
+    r('textOnImage', 'Escreva um título sobre a montagem'),
+    r('compress', 'Deixe a montagem leve para enviar'),
+  ],
+  textOnImage: [
+    r('watermarkImage', "Precisa assinar várias fotos? Use a marca d'água"),
+    r('cropImage', 'Corte as sobras antes de escrever'),
+    r('editor', 'Recorte, ajuste e escreva na mesma tela'),
+  ],
+  editor: [
+    r('background', 'Recorte em lote com IA, até 10 imagens'),
+    r('compress', 'Deixe o resultado mais leve'),
+    r('upscaleImage', 'Dobre a resolução antes de editar'),
+  ],
   pdfToText: [
     r('pdfToImages', 'PDF escaneado? Converta as páginas em JPG'),
     r('pdfSplit', 'Salve só as páginas que importam'),

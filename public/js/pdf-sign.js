@@ -1,6 +1,7 @@
 /* Assinar PDF: a assinatura é criada no navegador (desenho, nome em letra cursiva ou
  * imagem), colocada sobre as páginas na prévia (arrastar, redimensionar, remover) e
- * gravada com pdf-lib como imagem PNG. Um PDF por vez; nada sai do navegador.
+ * gravada com pdf-lib como imagem PNG. Caixas de texto (nome, CPF, um X) entram como
+ * texto de verdade, em Helvetica. Um PDF por vez; nada sai do navegador.
  * `document` é restrito à página e `signal` aborta ao navegar para outra. */
 kompres.register('pdf-sign', (signal, document) => {
   const field = (id) => document.getElementById(id);
@@ -18,6 +19,10 @@ kompres.register('pdf-sign', (signal, document) => {
   const pageLabel = field('signPageLabel');
   const addBtn = field('signAdd');
   const allBtn = field('signAll');
+  const initialsBtn = field('signInitials');
+  const textBtn = field('signText');
+  const textSizeInput = field('signTextSize');
+  const textSizeValue = field('signTextSizeValue');
   const dateBox = field('signDate');
   const downloadBtn = field('signDownload');
   const clearBtn = field('signClear');
@@ -31,7 +36,7 @@ kompres.register('pdf-sign', (signal, document) => {
   const imageCanvas = field('signImageCanvas');
   const removeBgBox = field('signRemoveBg');
   const inkGroup = field('signInkGroup');
-  if (!fileInput || !stage || !pad || !layer) return;
+  if (!fileInput || !stage || !pad || !layer || !textBtn || !initialsBtn || !textSizeInput) return;
 
   const INKS = { black: '#16181d', blue: '#1b3fa6' };
   const ASSET_MAX = 1400;   // maior lado da imagem da assinatura gravada no PDF, em px
@@ -39,11 +44,24 @@ kompres.register('pdf-sign', (signal, document) => {
   const THUMB_PX = 96;      // lado maior das miniaturas, em px CSS
   const MIN_W = 0.04;       // largura mínima da assinatura, em fração da página
   const CAP_HEIGHT = 0.72;  // altura das maiúsculas da Helvetica em relação ao tamanho
+  const TEXT_MIN = 6;       // tamanho da letra das caixas de texto, em pontos
+  const TEXT_MAX = 72;
+  const LINE_HEIGHT = 1.2;  // entrelinha das caixas de texto (igual na prévia e no PDF)
+  const TEXT_FONT = 'Helvetica, Arial, sans-serif'; // a Arial tem as mesmas larguras da Helvetica
+  // O que a Helvetica padrão do PDF (WinAnsi) escreve além do Latin-1.
+  const WINANSI_EXTRA = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
 
   let source = null;        // { name, data, doc, count }
   let sizes = [];           // tamanho visual de cada página em pontos { W, H } (já com /Rotate)
   let current = 0;          // página mostrada (0-based)
-  let placements = [];      // { id, page, asset, x, y, w, group, el } — x, y, w em fração da página
+  // Assinatura: { id, kind: 'sign', page, asset, x, y, w, group, el } — x, y, w em fração da página.
+  // Texto: { id, kind: 'text', page, x, y, text, size (pontos), ink, el } — x, y do canto superior esquerdo.
+  let placements = [];
+  let textSize = 12;        // tamanho e cor das próximas caixas de texto
+  let textInk = 'black';
+  let clickTool = 'sign';   // o que o clique na página coloca: o último tipo adicionado
+  let editingAtDown = false; // havia um texto em edição quando o clique começou
+  let baselineRatio = 0;
   let selected = null;
   let seq = 0;
   let assets = [];          // assinaturas geradas: { canvas, ratio, url, color, png }
@@ -93,6 +111,35 @@ kompres.register('pdf-sign', (signal, document) => {
   }
   const isPdf = (file) => /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
   const isImage = (file) => /^image\/(png|jpeg)$/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
+
+  const isText = (p) => p.kind === 'text';
+  /** Texto como vai para o PDF: acentos compostos, sem tabulação nem espaço especial. */
+  function cleanText(text) {
+    return text.normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/\u00a0/g, ' ');
+  }
+  function inWinAnsi(ch) {
+    const cp = ch.codePointAt(0);
+    return (cp >= 0x20 && cp <= 0x7e) || (cp >= 0xa1 && cp <= 0xff) || WINANSI_EXTRA.includes(ch);
+  }
+  /** Emoji e símbolos fora do WinAnsi: a fonte padrão do PDF não tem esses desenhos. */
+  function hasUnsupported(text) {
+    for (const ch of cleanText(text)) if (ch !== '\n' && !inWinAnsi(ch)) return true;
+    return false;
+  }
+  /** Distância do topo da linha até a linha de base, em fração do tamanho da letra,
+   *  medida na fonte que o navegador usa na prévia (varia entre Windows, Mac e Android). */
+  function textBaseline() {
+    if (baselineRatio) return baselineRatio;
+    let ascent = 0.905, descent = 0.212; // Arial
+    try {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `100px ${TEXT_FONT}`;
+      const m = ctx.measureText('Hg');
+      if (m.fontBoundingBoxAscent > 0) { ascent = m.fontBoundingBoxAscent / 100; descent = m.fontBoundingBoxDescent / 100; }
+    } catch { /* usa as medidas da Arial */ }
+    baselineRatio = (LINE_HEIGHT - (ascent + descent)) / 2 + ascent;
+    return baselineRatio;
+  }
 
   /** Apara as bordas transparentes: a assinatura fica do tamanho do traço. */
   function trimCanvas(src, margin = 0) {
@@ -417,6 +464,7 @@ kompres.register('pdf-sign', (signal, document) => {
     return { left, top, w, h, size, gap };
   }
   function clampPlacement(p) {
+    if (isText(p)) return null; // o texto é medido na tela (layoutText)
     const { W, H } = pageSize(p.page);
     const g = geometry(p, W, H);
     p.x = g.left / W; p.y = g.top / H; p.w = g.w / W;
@@ -542,6 +590,7 @@ kompres.register('pdf-sign', (signal, document) => {
     if (next === current) return;
     current = next;
     if (selected && selected.page !== current) selected = null;
+    pruneEmptyTexts();
     renderPage();
   }
   prevBtn.addEventListener('click', () => goTo(current - 1), { signal });
@@ -628,6 +677,7 @@ kompres.register('pdf-sign', (signal, document) => {
   /* ── Assinaturas colocadas ── */
 
   function buildPlacementEl(p) {
+    if (isText(p)) return buildTextEl(p);
     const el = document.createElement('div');
     el.className = 'sign-place';
     el.tabIndex = 0;
@@ -643,6 +693,7 @@ kompres.register('pdf-sign', (signal, document) => {
     return el;
   }
   function positionEl(p) {
+    if (isText(p)) { layoutText(p); return; }
     const style = p.el.style;
     style.left = `${p.x * 100}%`;
     style.top = `${p.y * 100}%`;
@@ -667,12 +718,15 @@ kompres.register('pdf-sign', (signal, document) => {
       positionEl(p);
       return p.el;
     }));
+    // O texto só tem medida depois de entrar na página: ajusta de novo para caber.
+    visible.filter(isText).forEach(layoutText);
     markThumbBadges();
     updateButtons();
   }
   function select(p) {
     selected = p;
     placements.forEach((item) => item.el?.classList.toggle('selected', item === p));
+    if (p && isText(p)) syncTextControls(p);
     updateButtons();
   }
   const placementOf = (el) => placements.find((p) => p.el === el);
@@ -694,7 +748,9 @@ kompres.register('pdf-sign', (signal, document) => {
       x = 0.9 - w - n * 0.03;
       y = 0.8 - h / 2 - n * 0.05;
     }
-    const p = { id: ++seq, page, asset, x, y, w, group: null, el: null };
+    pruneEmptyTexts();
+    setClickTool('sign');
+    const p = { id: ++seq, kind: 'sign', page, asset, x, y, w, group: null, el: null };
     placements.push(p);
     selected = p;
     setStatus();
@@ -711,8 +767,8 @@ kompres.register('pdf-sign', (signal, document) => {
   /** Repete a assinatura escolhida em todas as páginas, na mesma posição relativa. */
   function applyToAll() {
     if (!source || busy) return;
-    const onPage = placements.filter((p) => p.page === current);
-    const base = selected && selected.page === current ? selected : onPage[onPage.length - 1];
+    const onPage = placements.filter((p) => p.page === current && !isText(p));
+    const base = selected && selected.page === current && !isText(selected) ? selected : onPage[onPage.length - 1];
     if (!base) { setStatus('Coloque a assinatura nesta página primeiro e depois aplique nas outras.', true); return; }
     base.group ||= base.id;
     for (let i = 0; i < source.count; i++) {
@@ -720,15 +776,190 @@ kompres.register('pdf-sign', (signal, document) => {
       // Aplicar de novo atualiza as cópias em vez de duplicar.
       const copy = placements.find((p) => p.page === i && p.group === base.group);
       if (copy) Object.assign(copy, { asset: base.asset, x: base.x, y: base.y, w: base.w });
-      else placements.push({ id: ++seq, page: i, asset: base.asset, x: base.x, y: base.y, w: base.w, group: base.group, el: null });
+      else placements.push({ id: ++seq, kind: 'sign', page: i, asset: base.asset, x: base.x, y: base.y, w: base.w, group: base.group, el: null });
       if (copy?.el) copy.el.querySelector('img').src = base.asset.url;
     }
     renderLayer();
     setStatus(`Assinatura aplicada nas ${source.count} páginas, na mesma posição.`);
   }
 
+  /** Rubrica: a assinatura pequena no canto inferior direito de todas as páginas, de uma vez. */
+  async function applyInitials() {
+    if (!source || busy) return;
+    const asset = await currentAsset();
+    if (!asset || !source || busy) return;
+    pruneEmptyTexts();
+    setClickTool('sign');
+    for (let i = 0; i < source.count; i++) {
+      const { W, H } = pageSize(i);
+      // No máximo 14% da largura e 4,5% da altura da página, a 4% das bordas.
+      const w = Math.min(0.14, (0.045 * H * asset.ratio) / W);
+      const h = (w * W) / asset.ratio / H;
+      const spot = { asset, x: 0.96 - w, y: 0.96 - h, w };
+      // Rubricar de novo atualiza as rubricas em vez de duplicar.
+      const copy = placements.find((p) => p.page === i && p.group === 'rubrica');
+      if (copy) {
+        Object.assign(copy, spot);
+        copy.el?.querySelector('img')?.setAttribute('src', asset.url);
+      } else placements.push({ id: ++seq, kind: 'sign', page: i, ...spot, group: 'rubrica', el: null });
+    }
+    renderLayer();
+    setStatus(source.count === 1
+      ? 'Rubrica colocada no canto inferior direito da página.'
+      : `Rubrica aplicada no canto inferior direito das ${source.count} páginas. Para mudar o lugar, arraste em uma página e clique em "Aplicar em todas as páginas".`);
+  }
+
+  /* ── Caixas de texto ── */
+
+  function setClickTool(tool) {
+    clickTool = tool;
+    layer.classList.toggle('text-tool', tool === 'text');
+  }
+  function buildTextEl(p) {
+    const el = document.createElement('div');
+    el.className = 'sign-place sign-text';
+    el.tabIndex = 0;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; Enter edita o texto; com o foco, as setas movem, + e − mudam o tamanho da letra e Delete remove.');
+    el.innerHTML = `
+      <div class="sign-text-edit" role="textbox" aria-multiline="true" aria-label="Texto da caixa" data-placeholder="Digite aqui" spellcheck="false"></div>
+      <button type="button" class="sign-remove" aria-label="Remover este texto">×</button>
+      <span class="sign-resize" aria-hidden="true"></span>`;
+    el.querySelector('.sign-text-edit').textContent = p.text;
+    p.el = el;
+    return el;
+  }
+  /** Tamanho, cor e posição do texto; mantém a caixa dentro da página. */
+  function layoutText(p) {
+    const el = p.el;
+    if (!el) return;
+    el.style.setProperty('--size', String(p.size));
+    el.style.color = INKS[p.ink];
+    el.classList.toggle('is-empty', !p.text);
+    el.classList.toggle('unsupported', hasUnsupported(p.text));
+    const lw = layer.clientWidth, lh = layer.clientHeight;
+    if (el.isConnected && lw && lh) {
+      p.x = clamp(p.x, 0, Math.max(0, 1 - el.offsetWidth / lw));
+      p.y = clamp(p.y, 0, Math.max(0, 1 - el.offsetHeight / lh));
+    }
+    el.style.left = `${p.x * 100}%`;
+    el.style.top = `${p.y * 100}%`;
+    el.classList.toggle('selected', p === selected);
+  }
+  function enterEdit(p) {
+    const edit = p.el?.querySelector('.sign-text-edit');
+    if (!edit || busy) return;
+    // Só texto puro; navegadores sem esse modo usam o editável comum (a colagem é tratada abaixo).
+    try { edit.contentEditable = 'plaintext-only'; } catch { /* valor não suportado */ }
+    if (edit.contentEditable !== 'plaintext-only') edit.contentEditable = 'true';
+    p.el.classList.add('editing');
+    edit.focus({ preventScroll: true });
+    const range = document.createRange();
+    range.selectNodeContents(edit);
+    range.collapse(false); // cursor no fim do texto
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  /** Caixas que ficaram vazias saem sozinhas (ao criar outra, trocar de página ou clicar fora). */
+  function pruneEmptyTexts() {
+    const empty = placements.filter((p) => isText(p) && !p.text.trim());
+    if (!empty.length) return;
+    empty.forEach((p) => p.el?.remove());
+    placements = placements.filter((p) => !empty.includes(p));
+    if (empty.includes(selected)) selected = null;
+    markThumbBadges();
+    updateButtons();
+  }
+  function addText(at = null) {
+    if (!source || busy) return;
+    pruneEmptyTexts();
+    setClickTool('text');
+    const page = current;
+    let x, y;
+    if (at) {
+      // O ponto clicado fica no meio da altura da primeira linha.
+      x = at.x;
+      y = at.y - (textSize * LINE_HEIGHT) / 2 / pageSize(page).H;
+    } else {
+      // Botão: perto do topo, deslocando a cada caixa para não empilhar.
+      const n = placements.filter((p) => p.page === page && isText(p)).length % 10;
+      x = 0.15 + n * 0.02;
+      y = 0.2 + n * 0.04;
+    }
+    const p = { id: ++seq, kind: 'text', page, x, y, text: '', size: textSize, ink: textInk, el: null };
+    placements.push(p);
+    selected = p;
+    setStatus();
+    renderLayer();
+    enterEdit(p);
+  }
+  function showTextSize() {
+    textSizeInput.value = String(textSize);
+    textSizeValue.textContent = String(Math.round(textSize));
+    window.updateRangeFill?.(textSizeInput); // a parte verde do controle acompanha
+  }
+  function syncTextControls(p) {
+    textSize = p.size;
+    textInk = p.ink;
+    showTextSize();
+    document.querySelectorAll('input[name="signTextInk"]').forEach((input) => { input.checked = input.value === textInk; });
+    syncToggle('signTextInk');
+  }
+  function setTextSize(p, size) {
+    p.size = clamp(Math.round(size * 2) / 2, TEXT_MIN, TEXT_MAX);
+    textSize = p.size;
+    showTextSize();
+    layoutText(p);
+  }
+  const selectedText = () => (selected && isText(selected) && selected.page === current ? selected : null);
+
+  textBtn.addEventListener('click', () => addText(), { signal });
+  textSizeInput.addEventListener('input', () => {
+    textSize = clamp(Number(textSizeInput.value) || 12, TEXT_MIN, TEXT_MAX);
+    textSizeValue.textContent = String(Math.round(textSize));
+    const p = selectedText();
+    if (p) { p.size = textSize; layoutText(p); }
+  }, { signal });
+  document.querySelectorAll('input[name="signTextInk"]').forEach((input) => input.addEventListener('change', () => {
+    if (!input.checked) return;
+    textInk = input.value;
+    syncToggle('signTextInk');
+    const p = selectedText();
+    if (p) { p.ink = textInk; layoutText(p); }
+  }, { signal }));
+
+  layer.addEventListener('input', (event) => {
+    const edit = event.target.closest?.('.sign-text-edit');
+    const p = edit && placementOf(edit.parentElement);
+    if (!p) return;
+    let text = edit.innerText.replace(/\r/g, '');
+    // O navegador mantém uma quebra de linha de apoio no fim do campo.
+    if (text.endsWith('\n')) text = text.slice(0, -1);
+    p.text = text;
+    if (!text) edit.textContent = ''; // sem restos invisíveis: a dica "Digite aqui" volta
+    layoutText(p);
+    if (hasUnsupported(text)) setStatus('Este texto tem emoji ou símbolos que a fonte do PDF não escreve. Eles ficam de fora do arquivo final; letras, números e acentos entram normalmente.', true);
+    else if (statusEl.classList.contains('error')) setStatus();
+    updateButtons();
+  }, { signal });
+  layer.addEventListener('focusout', (event) => {
+    const edit = event.target.closest?.('.sign-text-edit');
+    if (!edit) return;
+    edit.contentEditable = 'false';
+    edit.parentElement.classList.remove('editing');
+  }, { signal });
+  layer.addEventListener('paste', (event) => {
+    const edit = event.target.closest?.('.sign-text-edit');
+    if (!edit || edit.contentEditable === 'plaintext-only') return;
+    // Editável comum: cola só o texto, sem a formatação de onde ele veio.
+    event.preventDefault();
+    document.execCommand('insertText', false, event.clipboardData?.getData('text/plain') || '');
+  }, { signal });
+
   addBtn.addEventListener('click', () => addPlacement(), { signal });
   allBtn.addEventListener('click', applyToAll, { signal });
+  initialsBtn.addEventListener('click', applyInitials, { signal });
   dateBox.addEventListener('change', () => renderLayer(), { signal });
   field('signDateSample').textContent = `(${today()})`;
 
@@ -739,7 +970,13 @@ kompres.register('pdf-sign', (signal, document) => {
     if (remove) { const p = placementOf(remove.closest('.sign-place')); if (p) removePlacement(p); return; }
     if (event.target.closest('.sign-place')) return;
     const rect = layer.getBoundingClientRect();
-    addPlacement({ x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height });
+    const at = { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height };
+    const wasEditing = editingAtDown;
+    editingAtDown = false;
+    if (clickTool === 'text') { addText(at); return; }
+    // Clicar fora de um texto em edição só encerra a edição: não cria assinatura sem querer.
+    if (wasEditing) { pruneEmptyTexts(); return; }
+    addPlacement(at);
   }, { signal });
 
   layer.addEventListener('focusin', (event) => {
@@ -748,6 +985,12 @@ kompres.register('pdf-sign', (signal, document) => {
   }, { signal });
 
   layer.addEventListener('keydown', (event) => {
+    const edit = event.target.closest?.('.sign-text-edit');
+    if (edit) {
+      // Esc sai da edição e deixa a caixa pronta para mover com as setas.
+      if (event.key === 'Escape') { event.preventDefault(); edit.parentElement.focus({ preventScroll: true }); }
+      return;
+    }
     const el = event.target.closest?.('.sign-place');
     const p = el && event.target === el ? placementOf(el) : null;
     if (!p) return;
@@ -757,8 +1000,9 @@ kompres.register('pdf-sign', (signal, document) => {
       case 'ArrowRight': p.x += step; break;
       case 'ArrowUp': p.y -= step; break;
       case 'ArrowDown': p.y += step; break;
-      case '+': case '=': p.w *= 1.08; break;
-      case '-': case '_': p.w = Math.max(MIN_W, p.w / 1.08); break;
+      case '+': case '=': if (isText(p)) setTextSize(p, p.size + 1); else p.w *= 1.08; break;
+      case '-': case '_': if (isText(p)) setTextSize(p, p.size - 1); else p.w = Math.max(MIN_W, p.w / 1.08); break;
+      case 'Enter': if (isText(p)) { event.preventDefault(); enterEdit(p); } return;
       case 'Delete': case 'Backspace': removePlacement(p); addBtn.focus(); event.preventDefault(); return;
       default: return;
     }
@@ -769,18 +1013,22 @@ kompres.register('pdf-sign', (signal, document) => {
 
   /* ── Arrastar e redimensionar (Pointer Events: mouse, caneta e toque) ── */
 
-  let gesture = null; // { pointerId, p, kind, startX, startY, x0, y0, w0, rect }
+  let gesture = null; // { pointerId, p, kind, startX, startY, x0, y0, w0, rect, moved, size0, box }
 
   layer.addEventListener('pointerdown', (event) => {
+    editingAtDown = !!layer.querySelector('.sign-text.editing');
     const el = event.target.closest('.sign-place');
     if (!el || gesture || busy || event.target.closest('.sign-remove')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const p = placementOf(el);
     if (!p) return;
+    // Editando: o clique dentro do texto posiciona o cursor em vez de arrastar a caixa.
+    if (el.classList.contains('editing') && event.target.closest('.sign-text-edit')) { select(p); return; }
     event.preventDefault();
     select(p);
     el.focus({ preventScroll: true });
     gesture = {
+      moved: false, size0: p.size, box: el.getBoundingClientRect(),
       pointerId: event.pointerId, p, kind: event.target.closest('.sign-resize') ? 'resize' : 'move',
       startX: event.clientX, startY: event.clientY, x0: p.x, y0: p.y, w0: p.w, rect: layer.getBoundingClientRect(),
     };
@@ -793,6 +1041,19 @@ kompres.register('pdf-sign', (signal, document) => {
     const { p, rect } = gesture;
     const dx = (event.clientX - gesture.startX) / rect.width;
     const dy = (event.clientY - gesture.startY) / rect.height;
+    if (isText(p)) {
+      const px = event.clientX - gesture.startX, py = event.clientY - gesture.startY;
+      // Um toque sem arrastar abre a edição: só move depois de alguns pixels.
+      if (!gesture.moved) { if (Math.hypot(px, py) < 4) return; gesture.moved = true; }
+      if (gesture.kind === 'move') { p.x = gesture.x0 + dx; p.y = gesture.y0 + dy; layoutText(p); }
+      else {
+        // Alça do canto: aumenta ou diminui a letra na proporção do arrasto.
+        const { box } = gesture;
+        const factor = Math.max((box.width + px) / Math.max(1, box.width), (box.height + py) / Math.max(1, box.height));
+        setTextSize(p, gesture.size0 * factor);
+      }
+      return;
+    }
     if (gesture.kind === 'move') {
       p.x = gesture.x0 + dx;
       p.y = gesture.y0 + dy;
@@ -812,9 +1073,12 @@ kompres.register('pdf-sign', (signal, document) => {
 
   function endGesture(event) {
     if (!gesture || (event && event.pointerId !== gesture.pointerId)) return;
-    gesture.p.el?.classList.remove('dragging');
-    try { gesture.p.el?.releasePointerCapture(gesture.pointerId); } catch { /* já solto */ }
+    const { p, kind, moved } = gesture;
+    p.el?.classList.remove('dragging');
+    try { p.el?.releasePointerCapture(gesture.pointerId); } catch { /* já solto */ }
     gesture = null;
+    // Toque ou clique sem arrastar numa caixa de texto: começa a editar.
+    if (event?.type === 'pointerup' && isText(p) && kind === 'move' && !moved) enterEdit(p);
   }
   layer.addEventListener('pointerup', endGesture, { signal });
   layer.addEventListener('pointercancel', endGesture, { signal });
@@ -824,8 +1088,10 @@ kompres.register('pdf-sign', (signal, document) => {
   function updateButtons() {
     const ready = !!source && !busy;
     addBtn.disabled = !ready;
-    allBtn.disabled = !ready || source.count < 2 || !placements.some((p) => p.page === current);
-    downloadBtn.disabled = !ready || !placements.length;
+    allBtn.disabled = !ready || source.count < 2 || !placements.some((p) => p.page === current && !isText(p));
+    initialsBtn.disabled = !ready;
+    textBtn.disabled = !ready;
+    downloadBtn.disabled = !ready || !placements.some((p) => !isText(p) || p.text.trim());
     downloadBtn.textContent = busy ? 'Montando PDF…' : 'Baixar PDF assinado';
     clearBtn.disabled = (!source && !loading) || busy;
     fileInput.disabled = busy;
@@ -854,6 +1120,7 @@ kompres.register('pdf-sign', (signal, document) => {
     source = null;
     if (doc) { try { await doc.destroy(); } catch { /* já liberado */ } }
     placements = []; selected = null; sizes = []; current = 0; loading = false;
+    setClickTool('sign');
     revokeAll();
     layer.replaceChildren();
     thumbs.replaceChildren();
@@ -866,22 +1133,64 @@ kompres.register('pdf-sign', (signal, document) => {
 
   async function exportPdf() {
     if (!source || busy) return;
-    if (!placements.length) { setStatus('Coloque a assinatura em pelo menos uma página antes de baixar.', true); return; }
+    // A lista pode mudar durante as esperas abaixo; caixas de texto vazias não contam.
+    const items = placements.filter((p) => !isText(p) || p.text.trim());
+    if (!items.length) { setStatus('Coloque a assinatura ou um texto em pelo menos uma página antes de baixar.', true); return; }
     busy = true;
     endGesture();
+    if (layer.contains(document.activeElement)) document.activeElement.blur(); // encerra a edição de texto
     updateButtons();
     setStatus('Montando o PDF assinado…');
     try {
       const doc = await PDFLib.PDFDocument.load(source.data, { ignoreEncryption: false });
       const pages = doc.getPages();
       const withDate = dateBox.checked;
-      const font = withDate ? await doc.embedFont(PDFLib.StandardFonts.Helvetica) : null;
+      const font = withDate || items.some(isText) ? await doc.embedFont(PDFLib.StandardFonts.Helvetica) : null;
       const dateText = today();
       const embedded = new Map();
-      const items = placements.slice(); // a lista pode mudar durante as esperas abaixo
+      // A Helvetica padrão só escreve o conjunto WinAnsi: o que ela não tem (emoji) fica de fora
+      // com aviso, em vez de derrubar a montagem do PDF.
+      const encodable = new Map();
+      const canEncode = (ch) => {
+        if (!encodable.has(ch)) {
+          let ok = true;
+          try { font.encodeText(ch); } catch { ok = false; }
+          encodable.set(ch, ok);
+        }
+        return encodable.get(ch);
+      };
+      let signCount = 0, textCount = 0, dropped = false;
+      const usedPages = new Set();
       for (const p of items) {
         const page = pages[p.page];
         if (!page) continue;
+        if (isText(p)) {
+          const lines = cleanText(p.text).replace(/\s+$/, '').split('\n').map((line) => [...line].filter((ch) => {
+            if (canEncode(ch)) return true;
+            dropped = true;
+            return false;
+          }).join(''));
+          if (!lines.some((line) => line.trim())) continue;
+          const frame = pageFrame(page);
+          const { width: W, height: H } = frame;
+          const size = clamp(p.size, TEXT_MIN, TEXT_MAX);
+          const width = Math.max(...lines.map((line) => font.widthOfTextAtSize(line, size)));
+          // Mesma posição da prévia: canto superior esquerdo em fração da página, sem sair dela.
+          const left = clamp(p.x * W, 0, Math.max(0, W - width));
+          const top = clamp(p.y * H, 0, Math.max(0, H - lines.length * size * LINE_HEIGHT));
+          const color = PDFLib.rgb(...hexToRgb(INKS[p.ink]));
+          const rotate = PDFLib.degrees(frame.rotation);
+          lines.forEach((line, i) => {
+            if (!line.trim()) return;
+            const at = toPagePoint(frame, left, H - top - (i * LINE_HEIGHT + textBaseline()) * size);
+            page.drawText(line, { x: at.x, y: at.y, size, font, color, rotate });
+          });
+          textCount++;
+          usedPages.add(p.page);
+          continue;
+        }
+        signCount++;
+        usedPages.add(p.page);
         let image = embedded.get(p.asset);
         if (!image) {
           image = await doc.embedPng(await assetBytes(p.asset));
@@ -903,11 +1212,17 @@ kompres.register('pdf-sign', (signal, document) => {
           page.drawText(dateText, { x: at.x, y: at.y, size: g.size, font, color: PDFLib.rgb(...hexToRgb(p.asset.color)), rotate });
         }
       }
+      if (!signCount && !textCount) {
+        setStatus('O texto só tem emoji ou símbolos que a fonte do PDF não escreve. Troque por letras e números antes de baixar.', true);
+        return;
+      }
       const bytes = await doc.save({ useObjectStreams: true });
       if (signal.aborted || !source) return;
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-assinado-kompres.pdf`);
-      const pageCount = new Set(items.map((p) => p.page)).size;
-      setStatus(`PDF assinado pronto: ${plural(items.length, 'assinatura', 'assinaturas')} em ${plural(pageCount, 'página', 'páginas')}. O download começou.`);
+      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-${signCount ? 'assinado' : 'preenchido'}-kompres.pdf`);
+      const parts = [];
+      if (signCount) parts.push(plural(signCount, 'assinatura', 'assinaturas'));
+      if (textCount) parts.push(plural(textCount, 'texto', 'textos'));
+      setStatus(`PDF pronto: ${parts.join(' e ')} em ${plural(usedPages.size, 'página', 'páginas')}. O download começou.${dropped ? ' Emoji e símbolos que a fonte do PDF não escreve ficaram de fora.' : ''}`);
     } catch (err) {
       setStatus(/encrypt/i.test(err?.message || '')
         ? 'Este PDF está protegido por senha. Remova a senha antes de assinar.'
@@ -920,6 +1235,7 @@ kompres.register('pdf-sign', (signal, document) => {
 
   // Estado inicial: quadro de desenho visível e dimensionado.
   setMode('draw');
+  showTextSize();
   updateButtons();
 
   // Ao sair da página: cancela renderizações, libera o PDF, as imagens e os observadores.

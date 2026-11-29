@@ -11,7 +11,7 @@ import { PDF_LIBS } from '../../../data/libs';
   section="pdf"
   activeTool="pdfOrganize"
   tool="pdf-organize"
-  styles={['/css/pdf-organize.css?v=3']}
+  styles={['/css/pdf-organize.css?v=4']}
 >
   <Hero
     title="Organizar PDF"
@@ -25,13 +25,14 @@ import { PDF_LIBS } from '../../../data/libs';
       { q: 'Como mudar a ordem das páginas?', a: 'Adicione o PDF e arraste a miniatura de uma página para a nova posição: uma barra verde mostra onde ela vai entrar. No celular, arraste pela alça ⠿ no canto da miniatura ou use as setas ‹ e › de cada página. O botão Inverter ordem coloca a última página em primeiro, útil para documentos digitalizados ao contrário.' },
       { q: 'Dá para girar e excluir só algumas páginas?', a: 'Sim. Cada miniatura tem um botão de girar 90° (clique de novo para 180° e 270°) e um de excluir. A página excluída fica esmaecida e pode ser restaurada com um clique; ela só sai do arquivo quando você clica em Aplicar e baixar PDF. Para girar o documento inteiro de uma vez, use a ferramenta <a href="/pdf/girar/">Girar PDF</a>.' },
       { q: 'A qualidade do PDF muda?', a: 'Não. As páginas são copiadas para o novo arquivo exatamente como estão, com texto selecionável, links e imagens originais. A rotação é gravada como uma propriedade da página, sem converter nada em imagem. As miniaturas são só uma prévia e não entram no arquivo.' },
-      { q: 'Como volto ao original se me enganei?', a: 'Use Desfazer tudo: a ordem original volta, as rotações são zeradas e as páginas excluídas são restauradas. Nada é gravado antes de você baixar, então o arquivo no seu computador continua intacto.' },
-      { q: 'Posso juntar páginas de PDFs diferentes?', a: 'Esta ferramenta trabalha com um PDF por vez; soltar outro arquivo substitui o atual. Para combinar documentos, primeiro use <a href="/pdf/">Juntar PDFs</a> e depois organize as páginas do resultado aqui.' },
+      { q: 'Como volto atrás se me enganei?', a: 'Clique em <strong>Desfazer</strong> (ou aperte Ctrl+Z) para voltar um passo por vez: uma página movida, girada, excluída ou adicionada. <strong>Desfazer tudo</strong> volta ao arquivo como foi aberto, sem as páginas que você juntou depois; se clicar sem querer, o Desfazer traz tudo de volta. Nada é gravado antes de você baixar, então o arquivo no seu computador continua intacto.' },
+      { q: 'Posso juntar páginas de PDFs diferentes?', a: 'Sim. Com um PDF aberto, clique em <strong>Adicionar outro PDF</strong> (ou solte o arquivo na página): as páginas entram no fim da grade, com a indicação de qual PDF vieram, e podem ser arrastadas para o meio das outras. No arquivo final, cada página é copiada do seu PDF de origem, sem perder qualidade. Para só emendar arquivos inteiros, <a href="/pdf/">Juntar PDFs</a> é mais direto.' },
+      { q: 'Como inserir uma página em branco?', a: 'Clique em <strong>Página em branco</strong>: ela aparece no fim da grade e pode ser arrastada para qualquer posição. No PDF, ela sai do mesmo tamanho da página que vem logo antes (ou da seguinte, se for a primeira). Serve para separar capítulos ou acertar a impressão frente e verso.' },
       { q: 'O arquivo é enviado para algum servidor?', a: 'Não. A leitura, as miniaturas e a montagem do novo PDF acontecem no seu navegador. PDFs com centenas de páginas podem levar alguns segundos para mostrar todas as miniaturas, mas você já pode reorganizar enquanto elas carregam. PDFs protegidos por senha precisam ter a senha removida antes.' },
     ]}
   />
 
   {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
   <script slot="scripts" is:inline src="/js/pdf-tools.js?v=svg-1"></script>
-  <script slot="scripts" is:inline src="/js/pdf-organize.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/pdf-organize.js?v=juntar-1"></script>
 </Base>

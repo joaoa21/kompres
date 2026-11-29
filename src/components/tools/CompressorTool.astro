@@ -21,14 +21,15 @@ const {
   heading = 'Compressor e conversor de imagens',
   intro = 'Arraste suas imagens, escolha o formato e gere versões otimizadas em poucos cliques.',
 } = Astro.props;
-const formats = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG']] as const;
 // Página inicial (sem formato nem limite definidos pela página): uma barra acima da ferramenta
 // oferece "Personalizado" e os presets por destino. Cada preset preenche os ajustes da coluna lateral, que continuam à
 // vista; mexer neles volta para "Personalizado" (o padrão). Valores de cada uso em compressor.js.
 const showUses = !Astro.props.format && !target && !svg;
+// AVIF só na página inicial: o codificador é baixado sob demanda e é mais lento (compressor-worker.js).
+const formats: [string, string][] = [['webp', 'WebP'], ['png', 'PNG'], ['jpeg', 'JPEG'], ...(showUses ? [['avif', 'AVIF'] as [string, string]] : [])];
 // Páginas de conversão (a página define o formato): só enviar e escolher a saída. Sem modo nem
 // seletor de qualidade; a conversão usa 90%, que mantém a imagem praticamente igual.
-const converter = !!Astro.props.format;
+const converter = !!Astro.props.format && !target;
 const uses = [
   ['site', 'Site ou loja', 'WebP a 80%: a página carrega mais rápido'],
   ['whats', 'WhatsApp e redes', 'JPG a 75%: leve e abre em qualquer celular'],
@@ -89,6 +90,8 @@ const uses = [
           <button class:list={['fmt-btn', { active: fmt === format }]} type="button" data-fmt={fmt}>{label}</button>
         ))}
       </div>
+      {showUses && <small class="field-hint hidden" id="avif-hint">AVIF costuma gerar arquivos menores, mas demora mais para processar. Na primeira vez é preciso internet para baixar o codificador (cerca de 1 MB); as imagens continuam no seu aparelho.</small>}
+      <small class="field-hint">Localização (GPS) e outros dados da câmera são removidos do arquivo final. Só continuam se o original for mantido por já ser o menor.</small>
     </div>
 
     <div class:list={['control-group', { hidden: !svg }]} id="svg-group" data-always={svg ? 'true' : undefined}>
@@ -100,6 +103,7 @@ const uses = [
 
       <div class="action-bar page-inner">
     <button class="btn btn-primary" id="btn-compress" disabled>{converter ? "Converter tudo" : "Comprimir tudo"}</button>
+    <button class="btn btn-outline hidden" id="btn-cancel" type="button">Cancelar</button>
     <button class="btn btn-outline" id="btn-download-all" disabled>↓ Baixar ZIP</button>
     <button class="btn btn-outline" id="btn-clear" disabled>Limpar</button>
   </div>

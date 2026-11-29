@@ -1,28 +1,40 @@
 /* Organizar páginas de PDF: miniaturas de cada página para reordenar (arrastando ou
- * pelas setas), girar e excluir; o resultado é montado com pdf-lib. Um PDF por vez;
- * nada sai do navegador. `document` é restrito à página e `signal` aborta ao navegar. */
+ * pelas setas), girar e excluir; dá para juntar páginas de outros PDFs e páginas em
+ * branco, e desfazer passo a passo. O resultado é montado com pdf-lib, copiando cada
+ * página do seu arquivo de origem; nada sai do navegador. `document` é restrito à
+ * página e `signal` aborta ao navegar. */
 kompres.register('pdf-organize', (signal, document) => {
   const field = (id) => document.getElementById(id);
   const fileInput = field('orgFile');
+  const addInput = field('orgAddFile');
   const dropZone = field('orgDrop');
   const grid = field('orgGrid');
   const statusEl = field('orgStatus');
   const applyBtn = field('orgApply');
+  const addBtn = field('orgAdd');
+  const blankBtn = field('orgBlank');
+  const undoBtn = field('orgUndo');
   const reverseBtn = field('orgReverse');
   const resetBtn = field('orgReset');
   const clearBtn = field('orgClear');
   const fileInfo = field('orgFileInfo');
-  if (!fileInput || !grid) return;
+  if (!fileInput || !grid || !addBtn || !blankBtn || !undoBtn) return;
 
-  const THUMB_PX = 220; // lado maior da miniatura em px CSS; a tela decide a densidade
+  const THUMB_PX = 220;   // lado maior da miniatura em px CSS; a tela decide a densidade
+  const HISTORY_MAX = 100;
+  const A4 = [595.28, 841.89]; // página em branco sem vizinha, em pontos
 
-  let source = null;   // { name, data, doc, count }
-  let pages = [];      // ordem atual: [{ index (0-based original), turns, deleted }]
-  let cards = [];      // elemento do cartão por índice original
+  let sources = [];    // PDFs abertos: { no (1, 2, …), name, data, doc, count }
+  // Ordem atual. Cada página: { key, src (null na página em branco), index (0-based no
+  // arquivo de origem), blank, turns, deleted, ratio (largura / altura), card }.
+  let pages = [];
+  let initial = null;  // estado logo depois de abrir os primeiros arquivos ("Desfazer tudo")
+  let history = [];    // estados anteriores, um por ação ("Desfazer")
   let urls = [];       // blob URLs das miniaturas, revogadas ao limpar
-  let generation = 0;  // invalida renderizações de um PDF substituído
+  let seq = 0;         // chave crescente: a ordem de chegada das páginas
+  let generation = 0;  // invalida leituras e renderizações depois de Limpar
   let busy = false;    // montando o PDF final
-  let loading = false;
+  let loading = false; // lendo arquivos
 
   /* ── Utilidades ── */
 
@@ -32,6 +44,7 @@ kompres.register('pdf-organize', (signal, document) => {
     statusEl.classList.toggle('error', error);
   }
   function rotationOf(page) { return (((page.turns % 4) + 4) % 4) * 90; }
+  const isPdf = (file) => /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
   function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -39,68 +52,114 @@ kompres.register('pdf-organize', (signal, document) => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  async function releaseDoc() {
-    const doc = source?.doc;
+  async function releaseDoc(src) {
+    const doc = src?.doc;
     if (!doc) return;
-    source.doc = null;
+    src.doc = null;
     try { await doc.destroy(); } catch { /* já liberado */ }
   }
   function revokeUrls() { urls.forEach((url) => URL.revokeObjectURL(url)); urls = []; }
 
-  /* ── Entrada do arquivo ── */
+  /* ── Desfazer: cada ação guarda antes a ordem e o estado de cada página ── */
+
+  const snapshot = () => pages.map((page) => ({ page, turns: page.turns, deleted: page.deleted }));
+  function restore(state) {
+    pages = state.map((entry) => {
+      entry.page.turns = entry.turns;
+      entry.page.deleted = entry.deleted;
+      return entry.page;
+    });
+  }
+  function remember() {
+    history.push(snapshot());
+    if (history.length > HISTORY_MAX) history.shift();
+  }
+  function undo() {
+    if (!sources.length || busy || loading || !history.length) return;
+    endDrag();
+    restore(history.pop());
+    setStatus();
+    render();
+  }
+
+  /* ── Entrada dos arquivos ── */
 
   fileInput.addEventListener('change', (event) => {
     handleFiles([...event.target.files]);
     fileInput.value = '';
   }, { signal });
+  addInput?.addEventListener('change', (event) => {
+    handleFiles([...event.target.files]);
+    addInput.value = '';
+  }, { signal });
+  addBtn.addEventListener('click', () => (addInput || fileInput).click(), { signal });
   kompres.fileDrop({ signal, document, zone: dropZone, onFiles: handleFiles });
 
+  /** Abre os PDFs em ordem. Com um documento já aberto, as páginas entram no fim da grade. */
   async function handleFiles(files) {
     if (!files.length) return;
     if (busy) { setStatus('Aguarde terminar de montar o PDF atual.', true); return; }
-    if (files.length > 1) { setStatus('Selecione um PDF por vez.', true); return; }
-    const file = files[0];
-    if (!(/\.pdf$/i.test(file.name) || file.type === 'application/pdf')) { setStatus('Selecione apenas arquivos PDF.', true); return; }
+    if (loading) { setStatus('Aguarde terminar de ler o PDF.', true); return; }
+    const pdfs = files.filter(isPdf);
+    if (!pdfs.length) { setStatus('Selecione apenas arquivos PDF.', true); return; }
 
-    // Soltar outro PDF substitui o atual, mesmo durante a leitura.
-    await clear(false);
-    const gen = ++generation;
+    const gen = generation;
+    const adding = sources.length > 0;
+    const before = snapshot();
     loading = true;
     setStatus('Lendo o PDF…');
     updateButtons();
-    try {
-      const data = await file.arrayBuffer();
-      const doc = await KompresPDF.loadPdf(data);
-      if (gen !== generation || signal.aborted) { await doc.destroy(); return; }
-      source = { name: file.name, data, doc, count: doc.numPages };
-      pages = Array.from({ length: doc.numPages }, (_, index) => ({ index, turns: 0, deleted: false }));
-      buildCards();
-      field('orgFileName').textContent = file.name;
-      fileInfo.hidden = false;
-      loading = false;
-      setStatus();
-      render();
-      renderThumbs(doc, gen);
-    } catch (err) {
-      if (gen !== generation) return;
-      loading = false;
-      updateButtons();
-      setStatus(err?.name === 'PasswordException'
-        ? 'Este PDF está protegido por senha. Remova a senha antes de organizar.'
-        : 'Não foi possível ler este PDF. Verifique se o arquivo não está corrompido.', true);
+    let added = 0, locked = 0, broken = 0;
+    for (const file of pdfs) {
+      try {
+        const data = await file.arrayBuffer();
+        const doc = await KompresPDF.loadPdf(data);
+        if (gen !== generation || signal.aborted) { await doc.destroy(); return; }
+        const src = { no: sources.length + 1, name: file.name, data, doc, count: doc.numPages };
+        sources.push(src);
+        const fresh = Array.from({ length: doc.numPages }, (_, index) => newPage({ src, index }));
+        pages.push(...fresh);
+        added++;
+        render();
+        renderThumbs(src, fresh, gen);
+      } catch (err) {
+        if (gen !== generation || signal.aborted) return;
+        if (err?.name === 'PasswordException') locked++; else broken++;
+      }
     }
+    loading = false;
+    if (added) {
+      // Juntar outro PDF é um passo que dá para desfazer; o primeiro define o "original".
+      if (adding) { history.push(before); if (history.length > HISTORY_MAX) history.shift(); }
+      else { initial = snapshot(); history = []; }
+      fileInfo.hidden = false;
+    }
+    const problems = [];
+    if (locked) problems.push('Este PDF está protegido por senha. Remova a senha antes de organizar.');
+    if (broken) problems.push('Não foi possível ler este PDF. Verifique se o arquivo não está corrompido.');
+    if (files.length > pdfs.length) problems.push('Os arquivos que não são PDF ficaram de fora.');
+    setStatus(problems.join(' '), locked + broken > 0);
+    render();
+  }
+
+  function newPage(props) {
+    const page = { key: ++seq, src: null, index: 0, blank: false, turns: 0, deleted: false, ratio: 0, card: null, ...props };
+    page.card = buildCard(page);
+    return page;
   }
 
   /* ── Miniaturas (em sequência, sem travar a interface) ── */
 
-  async function renderThumbs(doc, gen) {
+  async function renderThumbs(src, list, gen) {
+    const doc = src.doc;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    for (let i = 0; i < doc.numPages; i++) {
+    for (const item of list) {
       if (gen !== generation || signal.aborted) return;
-      const card = cards[i];
+      const card = item.card;
       try {
-        const page = await doc.getPage(i + 1);
+        const page = await doc.getPage(item.index + 1);
         const base = page.getViewport({ scale: 1 });
+        item.ratio = base.width / base.height;
         const scale = (THUMB_PX * dpr) / Math.max(base.width, base.height);
         const viewport = page.getViewport({ scale });
         const canvas = document.createElement('canvas');
@@ -122,65 +181,99 @@ kompres.register('pdf-organize', (signal, document) => {
       }
     }
     // Com as miniaturas prontas, o pdf.js não é mais necessário: a montagem usa pdf-lib.
-    if (gen === generation) await releaseDoc();
+    if (gen === generation) await releaseDoc(src);
   }
 
   /* ── Cartões ── */
 
-  function buildCards() {
-    cards = pages.map((page) => {
-      const n = page.index + 1;
-      const card = document.createElement('div');
-      card.className = 'org-card';
-      card.setAttribute('role', 'listitem');
-      card.dataset.index = String(page.index);
-      card.innerHTML = `
-        <div class="org-thumb">
-          <img alt="Página ${n}" draggable="false">
-          <span class="org-handle" title="Arraste para reordenar" aria-hidden="true">⠿</span>
-          <span class="org-rot" hidden></span>
-        </div>
-        <div class="org-meta"><span class="org-num">Pág. ${n}</span></div>
-        <div class="org-btns">
-          <button type="button" class="org-btn" data-act="left" title="Mover para a esquerda" aria-label="Mover a página ${n} para a esquerda">‹</button>
-          <button type="button" class="org-btn" data-act="rotate" title="Girar 90°" aria-label="Girar a página ${n} em 90 graus">↻</button>
-          <button type="button" class="org-btn org-btn-x" data-act="delete" title="Excluir" aria-label="Excluir a página ${n}">×</button>
-          <button type="button" class="org-btn" data-act="right" title="Mover para a direita" aria-label="Mover a página ${n} para a direita">›</button>
-        </div>`;
-      return card;
-    });
+  function buildCard(page) {
+    const card = document.createElement('div');
+    card.className = 'org-card';
+    card.setAttribute('role', 'listitem');
+    card.dataset.key = String(page.key);
+    card.innerHTML = `
+      <div class="org-thumb">
+        <img alt="" draggable="false">
+        <span class="org-handle" title="Arraste para reordenar" aria-hidden="true">⠿</span>
+        <span class="org-rot" hidden></span>
+      </div>
+      <div class="org-meta"><span class="org-num"></span></div>
+      <div class="org-btns">
+        <button type="button" class="org-btn" data-act="left" title="Mover para a esquerda">‹</button>
+        <button type="button" class="org-btn" data-act="rotate" title="Girar 90°">↻</button>
+        <button type="button" class="org-btn org-btn-x" data-act="delete" title="Excluir">×</button>
+        <button type="button" class="org-btn" data-act="right" title="Mover para a direita">›</button>
+      </div>`;
+    if (page.blank) {
+      // Folha branca desenhada na hora, na proporção da página vizinha.
+      const w = 200, h = Math.round(200 / (page.ratio || A4[0] / A4[1]));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/></svg>`;
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      urls.push(url);
+      card.classList.add('org-blank', 'loaded');
+      card.querySelector('img').src = url;
+    }
+    return card;
+  }
+  const pageOf = (card) => pages.find((page) => page.card === card);
+
+  /** Nome da página nos rótulos: o PDF de origem só aparece quando há mais de um. */
+  function describe(page, many) {
+    if (page.blank) return { short: 'Em branco', long: 'a página em branco' };
+    const n = page.index + 1;
+    return many
+      ? { short: `PDF ${page.src.no} · pág. ${n}`, long: `a página ${n} do PDF ${page.src.no}` }
+      : { short: `Pág. ${n}`, long: `a página ${n}` };
   }
 
   /** Reflete `pages` na tela: ordem dos cartões, rotação, exclusão, resumo e botões. */
   function render() {
-    grid.replaceChildren(...pages.map((page) => cards[page.index]), indicator);
+    grid.replaceChildren(...pages.map((page) => page.card), indicator);
+    const many = new Set(pages.filter((page) => page.src).map((page) => page.src)).size > 1;
     pages.forEach((page, position) => {
-      const card = cards[page.index];
-      const n = page.index + 1;
+      const card = page.card;
+      const name = describe(page, many);
       const rotation = rotationOf(page);
       card.classList.toggle('deleted', page.deleted);
-      card.querySelector('img').style.transform = `rotate(${page.turns * 90}deg)`;
+      const img = card.querySelector('img');
+      img.alt = name.long.replace(/^a /, '').replace(/^p/, 'P');
+      img.style.transform = `rotate(${page.turns * 90}deg)`;
+      card.querySelector('.org-num').textContent = name.short;
       const badge = card.querySelector('.org-rot');
       badge.hidden = !rotation;
       badge.textContent = rotation ? `${rotation}°` : '';
-      card.querySelector('[data-act="left"]').disabled = busy || position === 0;
-      card.querySelector('[data-act="right"]').disabled = busy || position === pages.length - 1;
-      card.querySelector('[data-act="rotate"]').disabled = busy;
+      const left = card.querySelector('[data-act="left"]');
+      const right = card.querySelector('[data-act="right"]');
+      const rotate = card.querySelector('[data-act="rotate"]');
+      left.disabled = busy || position === 0;
+      right.disabled = busy || position === pages.length - 1;
+      rotate.disabled = busy;
+      left.setAttribute('aria-label', `Mover ${name.long} para a esquerda`);
+      right.setAttribute('aria-label', `Mover ${name.long} para a direita`);
+      rotate.setAttribute('aria-label', `Girar ${name.long} em 90 graus`);
       const del = card.querySelector('[data-act="delete"]');
       del.disabled = busy;
       del.textContent = page.deleted ? '↶' : '×';
       del.title = page.deleted ? 'Restaurar' : 'Excluir';
-      del.setAttribute('aria-label', page.deleted ? `Restaurar a página ${n}` : `Excluir a página ${n}`);
+      del.setAttribute('aria-label', `${page.deleted ? 'Restaurar' : 'Excluir'} ${name.long}`);
     });
     updateSummary();
     updateButtons();
   }
 
   function updateSummary() {
+    const used = sources.filter((src) => pages.some((page) => page.src === src));
+    const first = used[0] || sources[0];
+    field('orgFileName').textContent = first
+      ? first.name + (used.length > 1 ? ` + ${used.length - 1} ${used.length === 2 ? 'arquivo' : 'arquivos'}` : '')
+      : '';
     const deleted = pages.filter((page) => page.deleted).length;
     const rotated = pages.filter((page) => rotationOf(page)).length;
-    const reordered = pages.some((page, position) => page.index !== position);
+    const blank = pages.filter((page) => page.blank).length;
+    // Fora da ordem de chegada: alguma página veio parar antes de outra mais antiga.
+    const reordered = pages.some((page, position) => position > 0 && pages[position - 1].key > page.key);
     const parts = [`${pages.length} página${pages.length === 1 ? '' : 's'}`];
+    if (blank) parts.push(`${blank} em branco`);
     if (deleted) parts.push(`${deleted} excluída${deleted === 1 ? '' : 's'}`);
     if (rotated) parts.push(`${rotated} girada${rotated === 1 ? '' : 's'}`);
     if (reordered) parts.push('ordem alterada');
@@ -188,12 +281,16 @@ kompres.register('pdf-organize', (signal, document) => {
   }
 
   function updateButtons() {
-    const ready = !!source && !busy;
+    const ready = sources.length > 0 && !busy && !loading;
     applyBtn.disabled = !ready;
+    addBtn.disabled = !ready;
+    blankBtn.disabled = !ready;
+    undoBtn.disabled = !ready || !history.length;
     reverseBtn.disabled = !ready || pages.length < 2;
     resetBtn.disabled = !ready;
-    clearBtn.disabled = (!source && !loading) || busy;
+    clearBtn.disabled = (!sources.length && !loading) || busy;
     fileInput.disabled = busy;
+    if (addInput) addInput.disabled = busy;
     applyBtn.textContent = busy ? 'Montando PDF…' : 'Aplicar e baixar PDF';
   }
 
@@ -201,21 +298,20 @@ kompres.register('pdf-organize', (signal, document) => {
 
   grid.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-act]');
-    if (!button || busy) return;
-    const index = Number(button.closest('.org-card').dataset.index);
-    const position = pages.findIndex((page) => page.index === index);
+    if (!button || busy || loading) return; // durante a leitura, o histórico do desfazer fica parado
+    const page = pageOf(button.closest('.org-card'));
+    const position = pages.indexOf(page);
     if (position < 0) return;
-    const page = pages[position];
     const act = button.dataset.act;
-    if (act === 'rotate') page.turns++;
-    else if (act === 'delete') page.deleted = !page.deleted;
-    else if (act === 'left' && position > 0) movePage(position, position - 1);
-    else if (act === 'right' && position < pages.length - 1) movePage(position, position + 1);
+    if (act === 'rotate') { remember(); page.turns++; }
+    else if (act === 'delete') { remember(); page.deleted = !page.deleted; }
+    else if (act === 'left' && position > 0) { remember(); movePage(position, position - 1); }
+    else if (act === 'right' && position < pages.length - 1) { remember(); movePage(position, position + 1); }
     render();
     // O foco segue a página movida (o cartão foi reposicionado no DOM).
     if (act === 'left' || act === 'right') {
-      const same = cards[index].querySelector(`[data-act="${act}"]`);
-      (same.disabled ? cards[index].querySelector(`[data-act="${act === 'left' ? 'right' : 'left'}"]`) : same).focus();
+      const same = page.card.querySelector(`[data-act="${act}"]`);
+      (same.disabled ? page.card.querySelector(`[data-act="${act === 'left' ? 'right' : 'left'}"]`) : same).focus();
     }
   }, { signal });
 
@@ -226,22 +322,24 @@ kompres.register('pdf-organize', (signal, document) => {
 
   /* ── Arrastar para reordenar (Pointer Events: mouse e toque) ── */
 
-  let drag = null; // { pointerId, index, card, startX, startY, x, y, active, ghost, target, raf }
+  let drag = null; // { pointerId, page, card, startX, startY, x, y, active, ghost, target, raf }
   const indicator = document.createElement('div');
   indicator.className = 'org-indicator';
   indicator.hidden = true;
   grid.append(indicator);
 
   grid.addEventListener('pointerdown', (event) => {
-    if (busy || drag || event.button !== 0) return;
+    if (busy || loading || drag || event.button !== 0) return;
     const card = event.target.closest('.org-card');
     if (!card || event.target.closest('button')) return;
+    const page = pageOf(card);
+    if (!page) return;
     const onHandle = !!event.target.closest('.org-handle');
     // No toque só a alça inicia o arrasto (ela tem touch-action: none); o resto da
     // página continua rolando normalmente. Com mouse, a miniatura inteira serve.
     if (!onHandle && (event.pointerType !== 'mouse' || !event.target.closest('.org-thumb'))) return;
     event.preventDefault();
-    drag = { pointerId: event.pointerId, index: Number(card.dataset.index), card, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false, ghost: null, target: null, raf: 0 };
+    drag = { pointerId: event.pointerId, page, card, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false, ghost: null, target: null, raf: 0 };
     try { card.setPointerCapture(event.pointerId); } catch { /* sem captura: o window ainda recebe os eventos */ }
   }, { signal });
 
@@ -258,13 +356,13 @@ kompres.register('pdf-organize', (signal, document) => {
   }, { signal });
   window.addEventListener('pointerup', (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    const { active, target, index } = drag;
+    const { active, target, page } = drag;
     endDrag();
     if (active && target) {
-      const from = pages.findIndex((page) => page.index === index);
+      const from = pages.indexOf(page);
       let to = target.position + (target.before ? 0 : 1);
       if (to > from) to--;
-      if (to !== from) movePage(from, to);
+      if (from >= 0 && to !== from) { remember(); movePage(from, to); }
       render();
     }
   }, { signal });
@@ -281,7 +379,7 @@ kompres.register('pdf-organize', (signal, document) => {
     ghost.className = 'org-ghost';
     ghost.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`;
     const img = thumb.querySelector('img').cloneNode();
-    img.style.transform = `rotate(${pages.find((page) => page.index === drag.index).turns * 90}deg)`;
+    img.style.transform = `rotate(${drag.page.turns * 90}deg)`;
     ghost.append(img);
     document.body.append(ghost);
     drag.ghost = ghost;
@@ -308,7 +406,7 @@ kompres.register('pdf-organize', (signal, document) => {
 
   /** Decide onde a página entraria: antes ou depois do cartão mais próximo do ponteiro. */
   function updateTarget() {
-    const ordered = pages.map((page) => cards[page.index]);
+    const ordered = pages.map((page) => page.card);
     let target = null;
     const hit = document.elementFromPoint(drag.x, drag.y)?.closest?.('.org-card');
     if (hit && hit !== drag.card && grid.contains(hit)) {
@@ -352,22 +450,55 @@ kompres.register('pdf-organize', (signal, document) => {
 
   /* ── Ações gerais ── */
 
-  reverseBtn.addEventListener('click', () => { if (!source || busy) return; pages.reverse(); render(); }, { signal });
+  /** Página em branco no fim da grade, na proporção da última página; dá para arrastar depois. */
+  function addBlank() {
+    if (!sources.length || busy || loading) return;
+    const last = pages[pages.length - 1];
+    let ratio = last?.ratio || 0;
+    if (ratio && last.turns % 2) ratio = 1 / ratio; // vizinha girada de lado
+    remember();
+    const page = newPage({ blank: true, ratio });
+    pages.push(page);
+    setStatus('Página em branco adicionada no fim. Arraste para o lugar certo: no PDF ela sai do tamanho da página vizinha.');
+    render();
+    page.card.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  blankBtn.addEventListener('click', addBlank, { signal });
+  undoBtn.addEventListener('click', undo, { signal });
+  reverseBtn.addEventListener('click', () => {
+    if (!sources.length || busy || loading) return;
+    remember();
+    pages.reverse();
+    render();
+  }, { signal });
   resetBtn.addEventListener('click', () => {
-    if (!source || busy) return;
-    pages = Array.from({ length: source.count }, (_, index) => ({ index, turns: 0, deleted: false }));
+    if (!sources.length || busy || loading || !initial) return;
+    // Volta ao que foi aberto primeiro; o próprio "Desfazer tudo" pode ser desfeito.
+    remember();
+    restore(initial);
     setStatus();
     render();
   }, { signal });
   clearBtn.addEventListener('click', () => { if (!busy) clear(); }, { signal });
   applyBtn.addEventListener('click', apply, { signal });
 
+  // Ctrl+Z (ou Cmd+Z) desfaz o último passo, menos quando o foco está num campo de texto.
+  window.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (!sources.length || busy || loading || !history.length) return;
+    event.preventDefault();
+    undo();
+  }, { signal });
+
   async function clear(resetStatus = true) {
     generation++;
     endDrag();
-    await releaseDoc();
+    const open = sources;
+    sources = []; pages = []; history = []; initial = null; loading = false;
+    await Promise.all(open.map(releaseDoc));
     revokeUrls();
-    source = null; pages = []; cards = []; loading = false;
     grid.replaceChildren(indicator);
     fileInfo.hidden = true;
     field('orgFileName').textContent = '';
@@ -377,7 +508,7 @@ kompres.register('pdf-organize', (signal, document) => {
   }
 
   async function apply() {
-    if (!source || busy) return;
+    if (!sources.length || busy || loading) return;
     const kept = pages.filter((page) => !page.deleted);
     if (!kept.length) { setStatus('Todas as páginas foram excluídas. Restaure pelo menos uma antes de baixar.', true); return; }
     busy = true;
@@ -385,27 +516,51 @@ kompres.register('pdf-organize', (signal, document) => {
     setStatus('Montando o PDF…');
     render();
     try {
-      const original = await PDFLib.PDFDocument.load(source.data, { ignoreEncryption: false });
       const output = await PDFLib.PDFDocument.create();
-      const copied = await output.copyPages(original, kept.map((page) => page.index));
-      copied.forEach((page, i) => {
-        output.addPage(page);
-        const delta = rotationOf(kept[i]);
-        if (delta) page.setRotation(PDFLib.degrees((page.getRotation().angle + delta) % 360));
+      // Cada página é copiada do seu arquivo de origem (uma leitura por arquivo usado).
+      const copies = new Map();
+      for (const src of sources) {
+        const mine = kept.filter((page) => page.src === src);
+        if (!mine.length) continue;
+        const original = await PDFLib.PDFDocument.load(src.data, { ignoreEncryption: false });
+        const copied = await output.copyPages(original, mine.map((page) => page.index));
+        mine.forEach((page, i) => copies.set(page, copied[i]));
+      }
+      // Tamanho de cada página como o leitor mostra (com a rotação), para as páginas em branco.
+      const dims = kept.map((page) => {
+        const copy = copies.get(page);
+        if (!copy) return null;
+        const delta = rotationOf(page);
+        if (delta) copy.setRotation(PDFLib.degrees((copy.getRotation().angle + delta) % 360));
+        const box = copy.getCropBox();
+        const sideways = Math.round(copy.getRotation().angle / 90) % 2 !== 0;
+        return sideways ? [box.height, box.width] : [box.width, box.height];
+      });
+      const neighbour = (i) => {
+        for (let k = i - 1; k >= 0; k--) if (dims[k]) return dims[k];
+        for (let k = i + 1; k < dims.length; k++) if (dims[k]) return dims[k];
+        return A4;
+      };
+      kept.forEach((page, i) => {
+        if (page.blank) output.addPage(neighbour(i));
+        else output.addPage(copies.get(page));
       });
       const bytes = await output.save({ useObjectStreams: true });
-      if (signal.aborted) return;
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-organizado-kompres.pdf`);
+      if (signal.aborted || !sources.length) return;
+      const name = (sources.find((src) => kept.some((page) => page.src === src)) || sources[0]).name;
+      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(name)}-organizado-kompres.pdf`);
       const removed = pages.length - kept.length;
       setStatus(`PDF pronto com ${kept.length} página${kept.length === 1 ? '' : 's'}${removed ? ` (${removed} removida${removed === 1 ? '' : 's'})` : ''}. O download começou.`);
     } catch (err) {
       setStatus(/encrypt/i.test(err?.message || '') ? 'Este PDF está protegido por senha. Remova a senha antes de organizar.' : 'Não foi possível montar o PDF. Tente novamente com outro arquivo.', true);
     } finally {
       busy = false;
-      if (source) render(); else updateButtons();
+      if (sources.length) render(); else updateButtons();
     }
   }
 
-  // Ao sair da página: libera o documento, as miniaturas e um arrasto em andamento.
-  signal.addEventListener('abort', () => { generation++; endDrag(); releaseDoc(); revokeUrls(); });
+  updateButtons();
+
+  // Ao sair da página: libera os documentos, as miniaturas e um arrasto em andamento.
+  signal.addEventListener('abort', () => { generation++; endDrag(); sources.forEach(releaseDoc); revokeUrls(); });
 });

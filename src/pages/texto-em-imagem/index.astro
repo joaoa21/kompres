@@ -1,0 +1,191 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+
+// Fontes do site (já carregadas por @font-face) e três do sistema.
+const fonts = [
+  { value: 'inter', label: 'Inter' },
+  { value: 'syne', label: 'Syne' },
+  { value: 'instrument', label: 'Instrument Sans' },
+  { value: 'mono', label: 'DM Mono' },
+  { value: 'hand', label: 'Mrs Saint Delafield (letra de mão)' },
+  { value: 'arial', label: 'Arial' },
+  { value: 'georgia', label: 'Georgia' },
+  { value: 'impact', label: 'Impact' },
+];
+const aligns = [
+  { value: 'left', label: 'Esquerda', path: 'M4 6h16M4 12h10M4 18h13' },
+  { value: 'center', label: 'Centro', path: 'M4 6h16M7 12h10M5.5 18h13' },
+  { value: 'right', label: 'Direita', path: 'M4 6h16M10 12h10M7 18h13' },
+];
+const presets = [
+  { value: 'title', label: 'Título', hint: 'Grande, branco com contorno preto' },
+  { value: 'caption', label: 'Legenda', hint: 'Faixa escura com texto branco, embaixo' },
+  { value: 'meme', label: 'Meme', hint: 'Impact branco com contorno preto, em maiúsculas, em cima' },
+];
+---
+<Base page={pages.textOnImage} section="image" activeTool="textOnImage" tool="text-image" styles={['/css/text-image.css?v=1']}>
+  <Hero
+    title="Colocar texto em imagem."
+    highlight="Escreva na foto e arraste para onde quiser."
+    text="Escreva em fotos com a fonte, a cor e o contorno que preferir: título, legenda ou meme. Mova, gire e redimensione cada texto com o dedo ou o mouse. Tudo no navegador: a imagem não sai do seu aparelho."
+  />
+
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 ti-tool">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Escrever em foto</h2>
+        <p>Solte uma imagem, edite o texto de exemplo e baixe o resultado na resolução original.</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-ti" id="tiPanel">
+          <div class="control-group">
+            <label id="tiPresetLabel">Estilos prontos</label>
+            <div class="format-toggle" role="group" aria-labelledby="tiPresetLabel">
+              {presets.map((p) => (
+                <button type="button" class="fmt-btn ti-preset" data-preset={p.value} title={p.hint} disabled>{p.label}</button>
+              ))}
+            </div>
+            <small class="field-hint">Aplicam no texto selecionado. Depois, ajuste o que quiser abaixo.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="tiText">Texto</label>
+            <textarea id="tiText" rows="3" maxlength="600" spellcheck="false" autocomplete="off" placeholder="Escreva aqui" data-ah-mask disabled></textarea>
+            <small class="field-hint" id="tiSelHint">Envie uma imagem para começar.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="tiFont">Fonte</label>
+            <select id="tiFont" disabled>
+              {fonts.map((f) => <option value={f.value}>{f.label}</option>)}
+            </select>
+            <div class="format-toggle ti-toggles">
+              <label class="fmt-btn"><input type="checkbox" id="tiBold" disabled>Negrito</label>
+              <label class="fmt-btn"><input type="checkbox" id="tiUpper" disabled>Maiúsculas</label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="tiSize" class="range-head">Tamanho <span class="range-val" id="tiSizeVal">7%</span></label>
+            <input type="range" id="tiSize" data-ah-label="Tamanho" min="1" max="40" value="7" step="0.5" disabled>
+            <small class="field-hint">Altura da letra em relação à largura da imagem. A alça do canto do texto faz o mesmo.</small>
+          </div>
+
+          <div class="control-group">
+            <label id="tiAlignLabel">Alinhamento</label>
+            <div class="format-toggle ti-aligns" role="group" aria-labelledby="tiAlignLabel">
+              {aligns.map((a) => (
+                <label class="fmt-btn" title={a.label}>
+                  <input type="radio" name="tiAlign" value={a.value} checked={a.value === 'center'} disabled>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={a.path} /></svg>
+                  <span>{a.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="tiColor">Cor do texto</label>
+            <div class="ti-color-row">
+              <input type="color" id="tiColor" value="#ffffff" disabled>
+              <button type="button" class="ti-swatch" data-color="#ffffff" style="--c:#ffffff" aria-label="Texto branco" disabled></button>
+              <button type="button" class="ti-swatch" data-color="#000000" style="--c:#000000" aria-label="Texto preto" disabled></button>
+              <button type="button" class="ti-swatch" data-color="#ffd400" style="--c:#ffd400" aria-label="Texto amarelo" disabled></button>
+              <button type="button" class="ti-swatch" data-color="#e5322d" style="--c:#e5322d" aria-label="Texto vermelho" disabled></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="tiStroke" class="range-head">Contorno <span class="range-val" id="tiStrokeVal">sem</span></label>
+            <div class="ti-color-row">
+              <input type="color" id="tiStrokeColor" value="#000000" aria-label="Cor do contorno" disabled>
+              <input type="range" id="tiStroke" data-ah-label="Espessura do contorno" min="0" max="20" value="0" step="1" disabled>
+            </div>
+            <small class="field-hint">Espessura em relação ao tamanho da letra. Em zero, o texto fica sem contorno.</small>
+          </div>
+
+          <div class="control-group">
+            <label id="tiShadowLabel">Sombra</label>
+            <div class="format-toggle ti-toggles" role="group" aria-labelledby="tiShadowLabel">
+              <label class="fmt-btn"><input type="checkbox" id="tiShadow" disabled>Sombra atrás do texto</label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="tiBand" class="range-head">Faixa de fundo <span class="range-val" id="tiBandVal">sem</span></label>
+            <div class="ti-color-row">
+              <input type="color" id="tiBandColor" value="#000000" aria-label="Cor da faixa de fundo" disabled>
+              <input type="range" id="tiBand" data-ah-label="Opacidade da faixa" min="0" max="100" value="0" step="5" disabled>
+            </div>
+            <small class="field-hint">Um retângulo atrás do texto. O controle define a opacidade; em zero, não há faixa.</small>
+          </div>
+        </div>
+
+        <div class="action-bar page-inner ti-actions">
+          <button class="btn btn-primary" id="tiDownload" disabled>Baixar imagem</button>
+          <button class="btn btn-outline" type="button" data-act="add" disabled>Adicionar texto</button>
+          <button class="btn btn-outline" type="button" data-act="undo" disabled>Desfazer</button>
+          <button class="btn btn-outline" id="tiClear" disabled>Limpar</button>
+        </div>
+      </div>
+
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="tiStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="drop-zone page-inner" id="tiDrop">
+          <input type="file" id="tiFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para escrever por cima">
+          <span class="drop-icon">⬇</span>
+          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+        </div>
+
+        <!-- A prévia é um canvas desenhado com o mesmo código do arquivo final;
+             as caixas por cima (criadas pelo script) são só a parte que se toca e arrasta. -->
+        <div class="tool-stage page-inner ti-stage" id="tiStage" hidden>
+          <div class="ti-bar">
+            <strong class="ti-bar-name" id="tiName" data-ah-mask></strong>
+            <span id="tiDims"></span>
+            <div class="ti-bar-actions">
+              <button type="button" class="ti-icon-btn" data-act="add" aria-label="Adicionar texto" title="Adicionar texto">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
+              <button type="button" class="ti-icon-btn" data-act="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+              </button>
+              <button type="button" class="ti-icon-btn" data-act="delete" aria-label="Excluir o texto selecionado" title="Excluir o texto selecionado" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="ti-view">
+            <div class="ti-preview" id="tiPreview">
+              <canvas id="tiCanvas" width="1" height="1" role="img" aria-label="Prévia da imagem com os textos"></canvas>
+              <div class="ti-layer" id="tiLayer"></div>
+            </div>
+          </div>
+          <small class="field-hint ti-help">Toque em um texto para selecionar e arraste para mover. A alça do canto muda o tamanho e a de cima gira. Com o texto em foco: setas movem, Delete exclui e Ctrl+Z desfaz.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como colocar texto em imagem"
+    faqs={[
+      { q: 'Como colocar texto em uma foto?', a: 'Arraste a foto para a página, cole com Ctrl+V ou toque na área pontilhada para escolher um arquivo PNG, JPG ou WebP. Um texto de exemplo aparece no centro: troque as palavras no campo Texto, arraste a caixa para o lugar certo e ajuste fonte, tamanho e cor na coluna de ajustes. Para escrever em mais de um lugar, use <strong>Adicionar texto</strong>. Quando estiver pronto, toque em <strong>Baixar imagem</strong>. Se a foto tiver sobras nas bordas, passe antes pelo <a href="/recortar/">recortador de imagens</a>.' },
+      { q: 'Como fazer um meme com texto em cima e embaixo?', a: 'Selecione o texto e toque no estilo pronto <strong>Meme</strong>: ele vira Impact branco com contorno preto, em maiúsculas, no topo da imagem. Toque em Adicionar texto, aplique Meme de novo e arraste essa segunda caixa para a parte de baixo. Para quebrar a frase em duas linhas, use Enter no campo Texto. Em aparelhos sem a fonte Impact instalada (alguns celulares), o navegador usa uma fonte parecida.' },
+      { q: 'Como deixar o texto legível sobre uma foto clara ou escura?', a: 'Há três recursos, que podem ser combinados. O <strong>contorno</strong> desenha uma borda em volta das letras: branco com contorno preto aparece em praticamente qualquer fundo. A <strong>sombra</strong> separa o texto da foto de forma mais discreta, boa para títulos. A <strong>faixa de fundo</strong> coloca um retângulo atrás do texto, com a cor e a opacidade que você escolher: é a opção mais segura para legendas sobre fotos com muitos detalhes. O estilo pronto Legenda já vem com faixa escura e texto branco.' },
+      { q: 'Quais fontes posso usar?', a: 'Oito: Inter, Syne, Instrument Sans e DM Mono (as fontes do próprio site), Mrs Saint Delafield (letra de mão, boa para assinaturas e frases curtas) e três fontes comuns do sistema, Arial, Georgia e Impact. Todas aceitam acentos do português. Não dá para enviar um arquivo de fonte próprio.' },
+      { q: 'O texto fica na resolução original da imagem?', a: 'Sim. A prévia na tela é uma versão reduzida, mas a posição, o tamanho e o giro de cada texto são guardados em proporção à imagem. Na hora de baixar, o texto é desenhado de novo sobre a foto no tamanho original, com letras nítidas. O arquivo sai no mesmo formato de entrada: PNG e WebP mantêm a transparência e o JPG é salvo com qualidade 92%. Se ficar pesado para enviar, passe depois pelo <a href="/">compressor de imagens</a>.' },
+      { q: "Qual a diferença para a marca d'água?", a: "Aqui você monta uma imagem por vez, com vários textos, cada um com estilo, posição e giro próprios: serve para títulos, legendas, avisos e memes. A <a href=\"/marca-dagua/\">marca d'água em imagens</a> aplica o mesmo texto ou logo, meio transparente, em várias fotos de uma vez: serve para assinar ou proteger um lote. Para recortar, ajustar e escrever na mesma tela, há também o <a href=\"/editor/\">editor de imagens</a>." },
+      { q: 'A imagem é enviada para algum servidor?', a: 'Não. A foto é aberta e o texto é desenhado pelo seu próprio navegador. Nenhum arquivo e nenhuma palavra digitada saem do seu aparelho, e nada fica guardado depois que você fecha a página.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/text-image.js?v=1"></script>
+</Base>

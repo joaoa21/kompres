@@ -18,7 +18,9 @@ kompres.register('watermark', (signal, document) => {
   const logoInput = document.getElementById('wmLogo');
   const logoName = document.getElementById('wmLogoName');
   const positionButtons = [...document.querySelectorAll('[data-pos]')];
-  const ranges = { size: document.getElementById('wmSize'), opacity: document.getElementById('wmOpacity'), margin: document.getElementById('wmMargin') };
+  const fontGroup = document.getElementById('wmFontGroup');
+  const fontSelect = document.getElementById('wmFont');
+  const ranges = { size: document.getElementById('wmSize'), angle: document.getElementById('wmAngle'), opacity: document.getElementById('wmOpacity'), margin: document.getElementById('wmMargin') };
   const freeBox = document.getElementById('wmFree');
   const freeReset = document.getElementById('wmFreeReset');
 
@@ -38,6 +40,19 @@ kompres.register('watermark', (signal, document) => {
   const PREVIEW_MAX = 1600; // maior lado da prévia, em px (redesenhada a cada movimento)
   const SIZE_MIN = Number(ranges.size.min);
   const SIZE_MAX = Number(ranges.size.max);
+
+  // Fontes do texto: as do próprio site (@font-face no style.css e no image-edit.css) e a Georgia do
+  // sistema. O peso é o mais forte que cada arquivo tem; a letra de mão só existe em 400.
+  const FONTS = {
+    inter: { weight: 'bold', family: 'Inter', stack: 'Inter, system-ui, sans-serif' },
+    syne: { weight: 'bold', family: 'Syne', stack: 'Syne, system-ui, sans-serif' },
+    instrument: { weight: 'bold', family: 'Instrument Sans', stack: '"Instrument Sans", system-ui, sans-serif' },
+    mono: { weight: '500', family: 'DM Mono', stack: '"DM Mono", ui-monospace, monospace' },
+    hand: { weight: '400', family: 'Mrs Saint Delafield', stack: '"Mrs Saint Delafield", cursive' },
+    georgia: { weight: 'bold', family: '', stack: 'Georgia, "Times New Roman", serif' },
+  };
+  // O controle Ângulo guarda um valor para a marca única e outro para o mosaico (que nasce em -30°).
+  const angles = { single: 0, tile: -30 };
 
   let images = [];
   let logo = null; // { image: HTMLImageElement, url }
@@ -74,6 +89,9 @@ kompres.register('watermark', (signal, document) => {
 
   textInput.addEventListener('input', () => { refreshPreview(); debounceSettings(150); });
   logoInput.addEventListener('change', chooseLogo);
+  // Fonte: só refaz depois de carregada, para a prévia e os arquivos não saírem com a fonte substituta.
+  fontSelect.addEventListener('change', () => { loadFont(fontSelect.value).then(settingsChanged); });
+  ranges.angle.addEventListener('input', () => { angles[angleKey()] = Number(ranges.angle.value); });
 
   positionButtons.forEach((button) => button.addEventListener('click', () => setPreset(button.dataset.pos)));
   freeReset.addEventListener('click', () => setPreset(lastPreset));
@@ -95,6 +113,15 @@ kompres.register('watermark', (signal, document) => {
 
   const getType = () => document.querySelector('input[name="wmType"]:checked')?.value || 'text';
   const getColor = () => document.querySelector('input[name="wmColor"]:checked')?.value || 'white';
+  const getFont = () => (FONTS[fontSelect.value] ? fontSelect.value : 'inter');
+  const angleKey = () => (position === 'tile' ? 'tile' : 'single');
+
+  /** Espera a fonte do texto carregar (as do site vêm por @font-face, sob demanda). Nunca rejeita. */
+  function loadFont(key) {
+    const face = FONTS[key] || FONTS.inter;
+    if (!face.family || !document.fonts) return Promise.resolve();
+    return document.fonts.load(`${face.weight} 100px "${face.family}"`).then(() => {}, () => {});
+  }
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const percent = (fraction) => `${fraction * 100}%`;
 
@@ -105,13 +132,14 @@ kompres.register('watermark', (signal, document) => {
 
   function showRangeValue(range) {
     const output = document.getElementById(`${range.id}Val`);
-    if (output) output.textContent = `${range.value}%`;
+    if (output) output.textContent = `${range.value}${range.dataset.unit || '%'}`;
   }
 
-  // Texto mostra o campo de texto e a cor; logo mostra o seletor de arquivo.
+  // Texto mostra o campo de texto, a fonte e a cor; logo mostra o seletor de arquivo.
   function syncTypeGroups() {
     const isText = getType() === 'text';
     textGroup.classList.toggle('hidden', !isText);
+    fontGroup.classList.toggle('hidden', !isText);
     colorGroup.classList.toggle('hidden', !isText);
     logoGroup.classList.toggle('hidden', isText);
   }
@@ -129,6 +157,12 @@ kompres.register('watermark', (signal, document) => {
   function syncPositionUI() {
     positionButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.pos === position)));
     freeBox.hidden = position !== 'free';
+    // Entrar ou sair do mosaico troca o ângulo mostrado; o evento input refaz rótulo, preenchimento e prévia.
+    const wanted = String(angles[angleKey()]);
+    if (ranges.angle.value !== wanted) {
+      ranges.angle.value = wanted;
+      ranges.angle.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   }
 
   /** Passa para a posição livre com o centro da marca em (cx, cy), em pixels da prévia. */
@@ -347,6 +381,8 @@ kompres.register('watermark', (signal, document) => {
       text: textInput.value.trim(),
       logo: logo?.image || null,
       color: getColor(),
+      font: getFont(),
+      angle: (Number(ranges.angle.value) || 0) * Math.PI / 180, // radianos, positivo no sentido horário
       position,
       x: free.x, y: free.y,                        // centro na posição livre, em frações da imagem
       size: Number(ranges.size.value) / 100,       // fração da largura da imagem
@@ -370,8 +406,8 @@ kompres.register('watermark', (signal, document) => {
     context.drawImage(source, 0, 0);
     source.close?.();
 
-    // Garante a Inter carregada antes de medir; sem ela o canvas mediria com a fonte substituta.
-    if (settings.type === 'text') await document.fonts?.load('bold 100px Inter').catch(() => {});
+    // Garante a fonte carregada antes de medir; sem ela o canvas mediria com a fonte substituta.
+    if (settings.type === 'text') await loadFont(settings.font);
     drawMark(context, settings, width, height);
 
     const { blob, extension } = await encode(canvas, file.type);
@@ -382,18 +418,25 @@ kompres.register('watermark', (signal, document) => {
   /**
    * Desenha a marca na posição das configurações. Serve ao arquivo final e à prévia
    * (em escala menor): tudo é proporcional à largura, então as duas batem.
-   * Devolve a caixa da marca, ou null no mosaico.
+   * Devolve a caixa da marca (a que envolve a marca já girada), ou null no mosaico.
    */
   function drawMark(context, settings, width, height) {
     context.save();
     const mark = prepareMark(context, settings, width);
     context.globalAlpha = settings.opacity;
     let box = null;
-    if (settings.position === 'tile') drawTiled(context, mark, width, height);
+    if (settings.position === 'tile') drawTiled(context, mark, width, height, settings.angle);
     else {
-      const { x, y } = placeMark(settings, width, height, mark.width, mark.height);
-      mark.draw(x, y);
-      box = { x, y, width: mark.width, height: mark.height };
+      // Girada, a marca ocupa uma caixa reta maior: é ela que respeita a grade, a margem e as bordas.
+      const cos = Math.abs(Math.cos(settings.angle));
+      const sin = Math.abs(Math.sin(settings.angle));
+      const boxWidth = mark.width * cos + mark.height * sin;
+      const boxHeight = mark.width * sin + mark.height * cos;
+      const { x, y } = placeMark(settings, width, height, boxWidth, boxHeight);
+      context.translate(x + boxWidth / 2, y + boxHeight / 2);
+      context.rotate(settings.angle);
+      mark.draw(-mark.width / 2, -mark.height / 2);
+      box = { x, y, width: boxWidth, height: boxHeight, markWidth: mark.width };
     }
     context.restore();
     return box;
@@ -426,7 +469,8 @@ kompres.register('watermark', (signal, document) => {
     }
 
     // Texto: mede em 100px e escala a fonte até o texto ocupar a largura desejada.
-    const font = (px) => `bold ${px}px Inter, system-ui, sans-serif`;
+    const face = FONTS[settings.font] || FONTS.inter;
+    const font = (px) => `${face.weight} ${px}px ${face.stack}`;
     context.font = font(100);
     const measured = context.measureText(settings.text).width || 1;
     const px = Math.max(8, (targetWidth / measured) * 100);
@@ -462,14 +506,14 @@ kompres.register('watermark', (signal, document) => {
     return { x, y };
   }
 
-  /** Mosaico: repete a marca em diagonal (-30°) cobrindo a imagem inteira, com linhas alternadas. */
-  function drawTiled(context, mark, imageWidth, imageHeight) {
+  /** Mosaico: repete a marca inclinada no ângulo escolhido, cobrindo a imagem inteira, com linhas alternadas. */
+  function drawTiled(context, mark, imageWidth, imageHeight, angle) {
     const stepX = mark.width * 1.6;
     const stepY = mark.height * 3;
     const reach = Math.hypot(imageWidth, imageHeight) / 2;
     context.save();
     context.translate(imageWidth / 2, imageHeight / 2);
-    context.rotate(-Math.PI / 6);
+    context.rotate(angle);
     let row = 0;
     for (let y = -reach; y < reach; y += stepY, row++) {
       const offset = row % 2 ? stepX / 2 : 0;
@@ -626,14 +670,16 @@ kompres.register('watermark', (signal, document) => {
     const growX = (corner.includes('e') ? dx : -dx) * (col === 'c' ? 2 : 1);
     const growY = (corner.includes('s') ? dy : -dy) * (row === 'm' ? 2 : 1) * ratio;
     const grow = Math.abs(growX) >= Math.abs(growY) ? growX : growY;
-    const minWidth = (W * SIZE_MIN) / 100;
-    const maxWidth = Math.min((W * SIZE_MAX) / 100, W, H * ratio); // cabe na imagem
+    // Com ângulo, a caixa arrastada é maior que a marca: converte entre a largura da caixa e a da marca.
+    const perMark = box.width / (box.markWidth || box.width);
+    const minWidth = ((W * SIZE_MIN) / 100) * perMark;
+    const maxWidth = Math.min(((W * SIZE_MAX) / 100) * perMark, W, H * ratio); // cabe na imagem
     const width = clamp(box.width + grow, minWidth, Math.max(minWidth, maxWidth));
-    const size = clamp(Math.round((width / W) * 100), SIZE_MIN, SIZE_MAX);
+    const size = clamp(Math.round((width / perMark / W) * 100), SIZE_MIN, SIZE_MAX);
 
     if (position === 'free') {
       // Canto superior esquerdo parado; o centro guardado acompanha o novo tamanho.
-      const newWidth = (W * size) / 100;
+      const newWidth = ((W * size) / 100) * perMark;
       const newHeight = newWidth / ratio;
       setFreeCenter(box.x + newWidth / 2, box.y + newHeight / 2, newWidth, newHeight);
     }
@@ -762,8 +808,8 @@ kompres.register('watermark', (signal, document) => {
   syncTypeGroups();
   syncPositionUI();
   updateUI();
-  // A prévia mede o texto com a Inter, como o arquivo final: redesenha quando ela chegar.
-  document.fonts?.load('bold 100px Inter').then(refreshPreview, () => {});
+  // A prévia mede o texto com a fonte escolhida, como o arquivo final: redesenha quando ela chegar.
+  loadFont(getFont()).then(refreshPreview);
 
   // Botão de baixar logo abaixo da prévia: espelha o da coluna (texto e estado).
   const mainDownload = document.getElementById('downloadZipBtn');

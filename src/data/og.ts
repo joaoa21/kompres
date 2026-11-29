@@ -50,6 +50,12 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   pngToPdf: { headline: 'PNG para PDF', subline: 'Prints e imagens em um PDF, na ordem que quiser.', icon: 'images' },
   svgToPdf: { headline: 'SVG para PDF', subline: 'Logos e ilustrações em PDF, em alta resolução.', icon: 'images' },
   pdfSign: { headline: 'Assinar PDF', subline: 'Desenhe ou envie sua assinatura e posicione na página.', icon: 'pen' },
+  profilePhoto: { headline: 'Foto de perfil redonda', subline: 'Recorte circular para WhatsApp, Instagram e LinkedIn.', icon: 'userCircle' },
+  qrCode: { headline: 'Gerador de QR Code', subline: 'Link, texto, Wi-Fi ou WhatsApp, em PNG ou SVG, sem validade.', icon: 'qr' },
+  splitImage: { headline: 'Dividir imagem para carrossel', subline: 'Partes iguais para o carrossel do Instagram ou grade 3x3.', icon: 'columns' },
+  joinImages: { headline: 'Juntar imagens', subline: 'Duas ou mais fotos em uma: lado a lado, empilhadas ou em grade.', icon: 'layout' },
+  textOnImage: { headline: 'Texto em imagem', subline: 'Escreva sobre fotos com fonte, cor e contorno à sua escolha.', icon: 'type' },
+  editor: { headline: 'Editor de imagens (beta)', subline: 'Recorte, gire, ajuste, escreva e troque o fundo na mesma tela.', icon: 'sliders' },
   pdfToText: { headline: 'PDF para texto', subline: 'Copie ou baixe o texto do PDF em .txt.', icon: 'fileText' },
   pdfCrop: { headline: 'Recortar PDF', subline: 'Corte as margens de todas as páginas.', icon: 'crop' },
 };

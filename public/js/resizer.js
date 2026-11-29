@@ -52,6 +52,25 @@ kompres.register('resizer', (signal, document) => {
   });
   [percentSelect, exactFitSelect].forEach((select) => select.addEventListener('change', settingsChanged));
 
+  // Formato de saída: "Igual à imagem" mantém o formato de cada arquivo; a qualidade só vale para JPG e WebP.
+  const qualityGroup = document.getElementById('qualityGroup');
+  const qualityInput = document.getElementById('outQuality');
+  const qualityVal = document.getElementById('outQualityVal');
+  const getOutFormat = () => document.querySelector('input[name="outFormat"]:checked')?.value || 'same';
+  document.querySelectorAll('input[name="outFormat"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const format = getOutFormat();
+      qualityGroup.classList.toggle('hidden', format !== 'jpeg' && format !== 'webp');
+      updateActiveToggle('outFormat');
+      settingsChanged();
+    });
+  });
+  qualityInput.addEventListener('input', () => {
+    qualityVal.textContent = `${qualityInput.value}%`;
+    clearTimeout(settingsTimer); settingsTimer = setTimeout(settingsChanged, 350);
+  });
+  qualityInput.addEventListener('change', settingsChanged);
+
   // Presets da barra acima da ferramenta: medidas prontas por destino.
   const PRESETS = {
     square: { exact: [1080, 1080] }, portrait: { exact: [1080, 1350] }, story: { exact: [1080, 1920] },
@@ -274,12 +293,17 @@ kompres.register('resizer', (signal, document) => {
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
 
+    // Formato escolhido na lateral; "Igual à imagem" segue o arquivo de entrada com a qualidade de sempre (90%).
+    const outFormat = getOutFormat();
+    const mimeType = outFormat === 'same' ? (file.type || 'image/png') : `image/${outFormat}`;
+    const quality = outFormat === 'same' ? 0.9 : Math.min(100, Math.max(60, Number(qualityInput.value) || 90)) / 100;
+    const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType.split('/')[1];
+
     const context = canvas.getContext('2d');
+    // JPG não tem transparência: fundo branco antes de desenhar (senão as áreas vazias sairiam pretas).
+    if (mimeType === 'image/jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); }
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, dimensions.sx, dimensions.sy, dimensions.sw, dimensions.sh, 0, 0, dimensions.width, dimensions.height);
-
-    const mimeType = file.type || 'image/png';
-    const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType.split('/')[1];
 
     // PNG passa pelo otimizador sem perdas (png-client.js): o PNG do canvas é grande.
     const blob = mimeType === 'image/png'
@@ -287,7 +311,7 @@ kompres.register('resizer', (signal, document) => {
       : await new Promise((resolve, reject) => canvas.toBlob((result) => {
           if (!result || result.type !== mimeType) reject(new Error('Erro ao gerar imagem.'));
           else resolve(result);
-        }, mimeType, 0.9));
+        }, mimeType, quality));
 
     const baseName = file.name.replace(/\.[^/.]+$/, '');
     return { blob, fileName: `${baseName}-${dimensions.width}x${dimensions.height}-kompres.${extension}`, width: dimensions.width, height: dimensions.height };

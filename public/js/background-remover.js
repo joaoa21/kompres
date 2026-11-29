@@ -8,6 +8,7 @@ kompres.register('background', (signal, document) => {
   // o que se vê e se baixa é a composição (outBlob), refeita a cada mudança sem rodar a IA de novo.
   const bg = { type: 'none', color: '#ffffff', a: '#ffd7a8', b: '#ff8a5c', dir: 'vertical', image: null, format: 'jpeg' };
   let composeRun = 0, composeTimer;
+  let quality = 'fast';   // 'fast' ou 'detail' (ver background-worker.js)
   const fileInput = $('bgFiles'), run = $('bgRun'), download = $('bgDownload'), clear = $('bgClear');
   function status(message = '', error = false) { $('bgStatus').textContent = message; $('bgStatus').hidden = !message; $('bgStatus').classList.toggle('error', error); }
   function bytes(n) { return n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(2)} MB`; }
@@ -71,7 +72,7 @@ kompres.register('background', (signal, document) => {
   kompres.fileDrop({ signal, document, zone: $('bgDrop'), onFiles: files => { if (!busy) addFiles(files); } });
   function process(file) {
     return new Promise((resolve,reject) => {
-      worker ||= new Worker('/js/background-worker.js?v=1', { type:'module' });
+      worker ||= new Worker('/js/background-worker.js?v=2', { type:'module' });
       rejectJob = reject;
       worker.onmessage = ({data}) => {
         if (data.type === 'progress') { status(data.message); return; }
@@ -79,7 +80,7 @@ kompres.register('background', (signal, document) => {
         if (data.type === 'done') resolve(data); else reject(new Error(data.message));
       };
       worker.onerror = () => { worker.terminate(); worker = null; rejectJob = null; reject(new Error('Não foi possível iniciar a remoção. Verifique a conexão e tente novamente.')); };
-      worker.postMessage({type:'remove', file}); update();
+      worker.postMessage({type:'remove', file, quality}); update();
     });
   }
   run.onclick = async () => {
@@ -170,6 +171,24 @@ kompres.register('background', (signal, document) => {
       bg.image?.close(); bg.image = picture; $('bgImageName').textContent = file.name; status();
       backgroundChanged();
     } catch { status('Não foi possível abrir a imagem de fundo. Use PNG, JPG ou WebP.', true); }
+  };
+  // Trocar a qualidade descarta os recortes prontos: o botão volta a valer para todas as imagens.
+  $('bgQuality').onclick = event => {
+    const btn = event.target.closest('[data-quality]');
+    if (!btn || busy || btn.dataset.quality === quality) return;
+    quality = btn.dataset.quality;
+    $('bgQuality').querySelectorAll('.fmt-btn').forEach(item => { const on = item === btn; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+    $('bgQualityHint').textContent = quality === 'detail'
+      ? 'Analisa a imagem cinco vezes para pegar melhor cabelo, pelos e objetos finos. Demora mais, principalmente sem placa de vídeo.'
+      : 'Bom para a maioria das fotos e roda em qualquer aparelho.';
+    const redo = items.some(item => item.resultBlob);
+    items.forEach(item => {
+      if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+      item.resultBlob = item.maskBlob = item.resultUrl = item.outBlob = item.outUrl = null;
+    });
+    status(redo ? 'Qualidade alterada. Clique em Remover fundo para refazer o recorte.' : '');
+    render();
   };
   syncBackgroundControls();
   update();

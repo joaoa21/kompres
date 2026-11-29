@@ -11,7 +11,7 @@ import { PDF_LIBS } from '../../../data/libs';
   section="pdf"
   activeTool="pdfSign"
   tool="pdf-sign"
-  styles={['/css/pdf-sign.css?v=5']}
+  styles={['/css/pdf-sign.css?v=6']}
 >
   <Hero
     title="Assinar PDF"
@@ -24,14 +24,15 @@ import { PDF_LIBS } from '../../../data/libs';
     faqs={[
       { q: 'Como assinar um PDF?', a: 'Adicione o PDF arrastando para a página, colando com Ctrl+V ou clicando na área pontilhada. Na coluna de ajustes, crie a assinatura: <strong>Desenhar</strong> (com o mouse, a caneta ou o dedo), <strong>Digitar</strong> (seu nome em letra cursiva) ou <strong>Imagem</strong> (foto ou PNG da assinatura). Depois clique na página onde ela deve ficar, ou em Adicionar à página. Arraste para mover, use a alça do canto para mudar o tamanho e clique em Baixar PDF assinado.' },
       { q: 'A assinatura feita aqui tem validade jurídica?', a: 'O Kompres aplica uma <strong>assinatura visual</strong>: a imagem da sua assinatura é desenhada sobre a página. No Brasil, isso pode ser aceito como assinatura eletrônica simples quando as partes concordam com esse formato, mas não substitui a <strong>assinatura digital com certificado ICP-Brasil</strong>, que identifica o signatário por um certificado e protege o documento contra alterações. Contratos com cartório, órgãos públicos e alguns processos exigem o certificado; nesses casos use o assinador do gov.br ou um certificado digital. Na dúvida, confirme com quem vai receber o documento.' },
-      { q: 'Dá para assinar várias páginas de uma vez?', a: 'Sim. Coloque a assinatura numa página, ajuste a posição e o tamanho e clique em <strong>Aplicar em todas as páginas</strong>: ela é repetida na mesma posição relativa em todas as outras, como uma rubrica. Você também pode navegar pelas páginas com as setas ‹ › ou pelas miniaturas e colocar assinaturas diferentes em cada uma. Marque <strong>Adicionar data</strong> para incluir a data de hoje (dd/mm/aaaa) abaixo de cada assinatura.' },
+      { q: 'Como preencher nome, CPF e outros dados no PDF?', a: 'Clique em <strong>Adicionar texto</strong>: uma caixa aparece na página, pronta para digitar. Arraste a caixa até a linha ou o campo certo e escolha o tamanho da letra e a cor (preta ou azul). Depois do primeiro texto, basta clicar em outro ponto da página para criar a próxima caixa ali, o que agiliza formulários com nome, CPF, cidade e data. Para marcar uma opção, escreva um X e leve até o quadradinho. O texto entra no PDF como texto de verdade, nítido em qualquer zoom. Emoji e símbolos especiais não existem na fonte do PDF e ficam de fora, com aviso.' },
+      { q: 'Como rubricar todas as páginas?', a: 'Crie a assinatura e clique em <strong>Rubricar todas as páginas</strong>: ela entra em tamanho menor no canto inferior direito de cada página. Para mudar o lugar ou o tamanho, ajuste a rubrica em uma página e clique em <strong>Aplicar em todas as páginas</strong>, que repete a posição nas demais. Esse mesmo botão serve para repetir uma assinatura de tamanho normal em todas as páginas. Você também pode navegar pelas setas ‹ › ou pelas miniaturas e colocar assinaturas diferentes em cada página. Marque <strong>Adicionar data</strong> para incluir a data de hoje (dd/mm/aaaa) abaixo de cada assinatura.' },
       { q: 'Posso usar uma foto da minha assinatura?', a: 'Pode. Assine numa folha branca, fotografe com boa luz e recorte rente à assinatura (o <a href="/recortar/">recortador de imagens</a> ajuda). No modo Imagem, escolha o arquivo PNG ou JPG; a opção <strong>Remover fundo branco</strong> deixa o papel transparente para a assinatura ficar limpa sobre o documento. Um PNG que já tem fundo transparente é usado como está.' },
-      { q: 'Meu documento é enviado para algum servidor?', a: 'Não. O PDF, a assinatura e a montagem do arquivo final ficam no seu navegador; nada é enviado ao Kompres ou a terceiros. O texto e as imagens do documento original são mantidos, e a assinatura entra como uma imagem sobre a página. PDFs protegidos por senha precisam ter a senha removida antes.' },
+      { q: 'Meu documento é enviado para algum servidor?', a: 'Não. O PDF, a assinatura e a montagem do arquivo final ficam no seu navegador; nada é enviado ao Kompres ou a terceiros. O texto e as imagens do documento original são mantidos, e a assinatura entra como uma imagem sobre a página e as caixas de texto, como texto. PDFs protegidos por senha precisam ter a senha removida antes.' },
       { q: 'Quais outras ferramentas ajudam a preparar o documento?', a: 'Para juntar vários arquivos antes de assinar, use <a href="/pdf/">Juntar PDFs</a>. Para mudar a ordem, girar ou excluir páginas, use <a href="/pdf/organizar/">Organizar PDF</a>. Depois de assinado, você pode <a href="/pdf/comprimir/">comprimir o PDF</a> para enviar por e-mail ou WhatsApp.' },
     ]}
   />
 
   {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
   <script slot="scripts" is:inline src="/js/pdf-tools.js?v=svg-1"></script>
-  <script slot="scripts" is:inline src="/js/pdf-sign.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/pdf-sign.js?v=texto-1"></script>
 </Base>

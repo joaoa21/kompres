@@ -15,7 +15,9 @@ const MODELS = {
 // não tem vizinhos e sai pior, então só o miolo é aproveitado. 192 é múltiplo de 8 (a
 // janela de atenção do modelo) e todos os blocos têm o mesmo tamanho, o que evita
 // recompilar os shaders do WebGPU a cada bloco.
-const CORE = 160, PAD = 16, TILE = CORE + PAD * 2, SCALE = 2;
+const CORE = 160, PAD = 16, TILE = CORE + PAD * 2;
+// Escala entregue à página: 2× (padrão) ou 4× (só com o modelo que amplia 4×).
+let SCALE = 2;
 let lib, model, device, current = 'fast';
 const post = (message, transfer = []) => self.postMessage(message, transfer);
 
@@ -140,15 +142,16 @@ function bleed(rgba, width, height, passes = 8) {
   }
 }
 
-async function upscale({ pixels, width, height, model: wanted }) {
+async function upscale({ pixels, width, height, model: wanted, scale }) {
   const key = MODELS[wanted] ? wanted : 'fast';
+  SCALE = scale === 4 && MODELS[key].scale === 4 ? 4 : 2;
   // Trocou de modo: solta o modelo anterior antes de carregar o outro.
   if (model && current !== key) { try { await model.dispose?.(); } catch {} model = null; }
   if (!model) await loadModel(key);
   const rgba = new Uint8ClampedArray(pixels);
   bleed(rgba, width, height);
   const xs = spans(width), ys = spans(height), total = xs.length * ys.length;
-  post({ type: 'start', device, total });
+  post({ type: 'start', device, total, scale: SCALE });
   let done = 0;
   for (const y of ys) {
     for (const x of xs) {

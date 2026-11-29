@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+
+const types = [
+  { value: 'link', label: 'Link' }, { value: 'text', label: 'Texto' }, { value: 'wifi', label: 'Wi-Fi' },
+  { value: 'whatsapp', label: 'WhatsApp' }, { value: 'email', label: 'E-mail' },
+];
+const security = [
+  { value: 'WPA', label: 'WPA/WPA2' }, { value: 'WEP', label: 'WEP' }, { value: 'nopass', label: 'Sem senha' },
+];
+const levels = [
+  { value: 'L', label: 'Baixa' }, { value: 'M', label: 'Média' }, { value: 'Q', label: 'Alta' }, { value: 'H', label: 'Máxima' },
+];
+const sizes = [512, 1024, 2048];
+---
+<Base
+  page={pages.qrCode}
+  section="image"
+  activeTool="qrCode"
+  tool="qr-code"
+  styles={['/css/qr-code.css?v=1']}
+>
+  <Hero
+    title="Gerador de QR Code grátis"
+    highlight="que não expira."
+    text="Crie o código de um link, texto, Wi-Fi, WhatsApp ou e-mail e baixe em PNG ou SVG. O código é estático: a informação fica gravada no próprio desenho, não passa por servidor e não tem prazo de validade."
+  />
+
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 qr-tool">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Gerador de QR Code</h2>
+        <p>Escolha o tipo, preencha os campos e o código aparece na hora. Ajuste cores, tamanho e margem antes de baixar.</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-qr qr-content">
+          <div class="control-group">
+            <label>Tipo de código</label>
+            <div class="format-toggle" role="radiogroup" aria-label="Tipo de código">
+              {types.map((t, i) => (
+                <label class="fmt-btn"><input type="radio" name="qrType" value={t.value} checked={i === 0}>{t.label}</label>
+              ))}
+            </div>
+          </div>
+
+          <div class="control-group qr-fields" data-qr-fields="link">
+            <label for="qrLink">Endereço do link</label>
+            <input type="url" id="qrLink" inputmode="url" placeholder="https://seusite.com.br" autocomplete="off" spellcheck="false" autocapitalize="off">
+            <small class="field-hint">Site, cardápio, formulário, perfil ou qualquer página. Sem o https:// no começo, ele é colocado sozinho.</small>
+          </div>
+
+          <div class="control-group qr-fields" data-qr-fields="text" hidden>
+            <label for="qrText">Texto</label>
+            <textarea id="qrText" rows="5" placeholder="Escreva o texto que vai aparecer na tela de quem ler o código"></textarea>
+            <small class="field-hint" id="qrTextCount">Textos curtos geram códigos mais fáceis de ler.</small>
+          </div>
+
+          <div class="control-group qr-fields" data-qr-fields="wifi" hidden>
+            <label for="qrWifiName">Nome da rede</label>
+            <input type="text" id="qrWifiName" placeholder="Como aparece na lista de redes" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64">
+            <label for="qrWifiPass" id="qrWifiPassLabel">Senha</label>
+            <input type="text" id="qrWifiPass" placeholder="Senha do Wi-Fi" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128">
+            <label>Segurança</label>
+            <div class="format-toggle" role="radiogroup" aria-label="Segurança da rede">
+              {security.map((s, i) => (
+                <label class="fmt-btn"><input type="radio" name="qrWifiSec" value={s.value} checked={i === 0}>{s.label}</label>
+              ))}
+            </div>
+            <small class="field-hint">Maiúsculas e minúsculas contam. Quase todo roteador atual usa WPA/WPA2; na dúvida, deixe assim.</small>
+          </div>
+
+          <div class="control-group qr-fields" data-qr-fields="whatsapp" hidden>
+            <label for="qrWaNumber">Número com código do país e DDD</label>
+            <input type="tel" id="qrWaNumber" inputmode="tel" placeholder="55 11 91234 5678" autocomplete="off">
+            <small class="field-hint" id="qrWaHint">No Brasil, comece com 55. Espaços, traços e parênteses são ignorados.</small>
+            <label for="qrWaMessage">Mensagem pronta (opcional)</label>
+            <textarea id="qrWaMessage" rows="3" placeholder="Olá, vi o QR Code e quero saber mais"></textarea>
+          </div>
+
+          <div class="control-group qr-fields" data-qr-fields="email" hidden>
+            <label for="qrMailTo">E-mail de destino</label>
+            <input type="email" id="qrMailTo" inputmode="email" placeholder="contato@seusite.com.br" autocomplete="off" spellcheck="false" autocapitalize="off">
+            <label for="qrMailSubject">Assunto (opcional)</label>
+            <input type="text" id="qrMailSubject" autocomplete="off">
+            <label for="qrMailBody">Mensagem (opcional)</label>
+            <textarea id="qrMailBody" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="controls page-inner controls-qr qr-adjust">
+          <div class="control-group">
+            <label>Cores</label>
+            <div class="qr-colors">
+              <label class="qr-color" for="qrColorDark"><input type="color" id="qrColorDark" value="#000000"><span>Código <b id="qrColorDarkVal">#000000</b></span></label>
+              <label class="qr-color" for="qrColorLight"><input type="color" id="qrColorLight" value="#ffffff"><span>Fundo <b id="qrColorLightVal">#ffffff</b></span></label>
+            </div>
+            <small class="field-hint qr-warn" id="qrContrast" role="status" aria-live="polite" hidden></small>
+            <small class="field-hint">Código escuro em fundo claro é o que as câmeras leem melhor.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="qrSize">Tamanho da imagem, em pixels</label>
+            <input type="number" id="qrSize" min="128" max="4096" step="1" value="1024" inputmode="numeric">
+            <div class="format-toggle qr-sizes" role="group" aria-label="Atalhos de tamanho">
+              {sizes.map((s) => (
+                <button type="button" class:list={['fmt-btn', { active: s === 1024 }]} data-qr-size={s} aria-pressed={s === 1024 ? 'true' : 'false'}>{s}</button>
+              ))}
+            </div>
+            <small class="field-hint">Vale para o PNG, que sai quadrado. O SVG pode ser ampliado à vontade.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="qrMargin" class="qr-range-head">Margem <span class="qr-range-val" id="qrMarginVal">4 módulos</span></label>
+            <input type="range" id="qrMargin" data-ah-label="Margem" min="0" max="10" step="1" value="4">
+            <small class="field-hint">Faixa livre em volta do código, medida em quadradinhos. O recomendado é 4; sem margem, a leitura pode falhar.</small>
+          </div>
+
+          <div class="control-group">
+            <label>Correção de erro</label>
+            <div class="format-toggle" role="radiogroup" aria-label="Correção de erro">
+              {levels.map((l) => (
+                <label class="fmt-btn"><input type="radio" name="qrLevel" value={l.value} checked={l.value === 'M'}>{l.label}</label>
+              ))}
+            </div>
+            <small class="field-hint" id="qrLevelHint">Quanto mais alta, mais o código aguenta sujeira, risco ou dobra, mas fica mais denso, com quadradinhos menores.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="qrLogo">Logo no centro (opcional)</label>
+            <div class="qr-file">
+              <input type="file" id="qrLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Escolher imagem do logo">
+              <label class="qr-file-btn" for="qrLogo">Escolher imagem</label>
+              <span class="qr-file-name" id="qrLogoName" data-ah-mask>Nenhuma imagem</span>
+              <button type="button" class="qr-file-remove" id="qrLogoRemove" aria-label="Remover logo" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <small class="field-hint">O logo cobre uma parte do código, então a correção de erro sobe para Máxima. Teste a leitura antes de imprimir.</small>
+          </div>
+        </div>
+
+        <div class="action-bar page-inner">
+          <button class="btn btn-primary" id="qrDownloadPng" disabled>Baixar PNG</button>
+          <button class="btn btn-outline" id="qrDownloadSvg" disabled>Baixar SVG</button>
+          <button class="btn btn-outline" id="qrClear">Limpar</button>
+        </div>
+      </div>
+
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="qrStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="tool-stage page-inner qr-stage" id="qrStage">
+          <div class="qr-frame is-empty" id="qrFrame">
+            <div class="qr-code" id="qrPreview" role="img" aria-label="Exemplo de QR Code"></div>
+          </div>
+          <p class="qr-caption" id="qrCaption">Exemplo. Preencha os campos para gerar o seu código.</p>
+          <p class="qr-content-line" id="qrContentLine" data-ah-mask hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como criar um QR Code"
+    faqs={[
+      { q: 'O QR Code gerado aqui expira?', a: 'Não. O código é <strong>estático</strong>: o link, o texto ou os dados do Wi-Fi ficam gravados no próprio desenho, sem passar por um endereço intermediário do Kompres. Não há prazo de validade, limite de leituras nem cadastro. Ele só deixa de funcionar se o destino mudar, por exemplo se a página do link sair do ar ou a senha do Wi-Fi for trocada. Pelo mesmo motivo, não dá para editar um código já impresso: para mudar o conteúdo, é preciso gerar outro.' },
+      { q: 'Como criar um QR Code para o Wi-Fi?', a: 'Escolha o tipo Wi-Fi, digite o nome da rede exatamente como aparece na lista do celular (maiúsculas e minúsculas contam) e a senha. Em Segurança, deixe WPA/WPA2, que é o padrão dos roteadores atuais; use Sem senha para redes abertas. Ao apontar a câmera, o celular oferece entrar na rede sem digitar nada. Vale lembrar que a senha fica gravada no código: quem fotografar o QR Code consegue ler a senha.' },
+      { q: 'Como fazer um QR Code que abre uma conversa no WhatsApp?', a: 'Escolha o tipo WhatsApp e digite o número completo, com o código do país e o DDD. Para um número do Brasil, comece com 55, como em 55 11 91234 5678. Se quiser, escreva uma mensagem pronta: ela aparece já digitada para a pessoa enviar. O código leva para um link <em>wa.me</em>, o formato oficial do WhatsApp para abrir conversas.' },
+      { q: 'PNG ou SVG: qual usar para imprimir?', a: 'Para gráfica, adesivo, banner ou qualquer peça que vai ser ampliada, prefira o <strong>SVG</strong>: é um desenho vetorial e fica nítido em qualquer tamanho. O <strong>PNG</strong> serve bem para redes sociais, apresentações, documentos e impressão caseira; nesse caso, baixe em 1024 ou 2048 pixels para não ficar serrilhado. Para colocar o código numa arte, use o <a href="/texto-em-imagem/">texto em imagem</a> ou leve o PNG para um PDF em <a href="/pdf/jpg-para-pdf/">imagens para PDF</a>.' },
+      { q: 'Qual o tamanho mínimo para imprimir um QR Code?', a: 'Não existe um número oficial que sirva para todos os casos: depende da distância de leitura, da quantidade de informação e da câmera. Como orientação geral, para ler de perto (cartão, embalagem, cardápio de mesa) costuma funcionar algo em torno de 2 a 3 cm de lado; para ler de longe, o código precisa crescer junto, perto de um décimo da distância. Quanto mais conteúdo, menores os quadradinhos, então links curtos permitem imprimir menor. Mantenha a margem em volta e faça sempre um teste com o celular antes de mandar imprimir em quantidade.' },
+      { q: 'Por que QR Code com cores claras não lê?', a: 'A câmera encontra o código pela diferença entre os quadradinhos e o fundo. Com tons parecidos, como amarelo sobre branco ou cinza claro sobre bege, essa diferença some e a leitura falha, principalmente com pouca luz. Códigos invertidos, claros sobre fundo escuro, também não são lidos por vários aplicativos. Use uma cor escura no código e um fundo claro; a ferramenta avisa quando o contraste escolhido é baixo demais.' },
+      { q: 'Os dados que eu digito são enviados para algum servidor?', a: 'Não. O código é montado pelo seu próprio navegador: o link, a senha do Wi-Fi, o número de telefone e o logo não saem do seu aparelho e nada fica guardado depois que você fecha a página. O Kompres também não registra quem lê o código, já que a leitura vai direto ao destino. Por isso não há estatísticas de acesso.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/qr-code.js?v=1"></script>
+</Base>
