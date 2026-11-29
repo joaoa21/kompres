@@ -287,7 +287,14 @@ html.light .use-btn.active { border-color: #3d7000; color: #3d7000; }
   .hero-art { order: 2; width: min(520px, calc(100% - 32px)); margin: 32px auto 0; text-align: center; }
   /* A barra de usos vem depois da área de arrastar e rola de lado. */
   .tool-topbar { order: 1; flex-direction: column; align-items: stretch; gap: 8px; padding-block: 0 8px; border-bottom: 0; }
-  .use-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  /* A faixa esmaece na ponta direita para mostrar que rola; o respiro no fim deixa o último botão sair do esmaecido. */
+  .use-list {
+    width: 100%; min-width: 0; max-width: 100%;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; padding-right: 40px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  }
+  .use-list .tool-topbar-label { display: none; }
   .use-list::-webkit-scrollbar { display: none; }
   .use-btn { flex: none; min-height: 44px; }
   .use-sep { flex: none; }

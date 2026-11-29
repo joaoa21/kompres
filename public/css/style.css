@@ -1164,10 +1164,15 @@ html.light .cookie-btn.primary {
     font-size: 0.9rem;
   }
 
+  /* minmax(0, 1fr): a coluna não cresce além da tela por causa de botões largos. */
   .controls-compressor,
   .controls-resizer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Botões de modo quebram linha quando não cabem (ex.: Largura, Altura, Porcentagem, Exato). */
+  .format-toggle { flex-wrap: wrap; }
+  .format-toggle .fmt-btn { flex: 1 1 auto; }
 
   .tool-header h2 {
     font-size: 1.4rem;
@@ -1904,3 +1909,12 @@ html.light .support-status { color: #3d7000; }
 .done-support-btn:hover { background: transparent; color: var(--accent); }
 html.light .done-support-btn { background: #3d7000; border-color: #3d7000; color: #fff; }
 html.light .done-support-btn:hover { background: transparent; color: #3d7000; }
+
+/* ── Tema claro: o verde-limão some no fundo bege. Botões e marcas preenchidos usam o
+   verde-escuro da marca com texto branco (o tema escuro continua com o limão). ── */
+html.light .btn-primary { background: #3d7000; color: #fff; }
+html.light .btn-primary:hover { background: #4b8500; }
+html.light .btn-primary:disabled { background: var(--surface2); color: var(--muted); }
+html.light .progress-fill { background: #3d7000; }
+html.light .done-check { background: #3d7000; color: #fff; }
+html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; }
