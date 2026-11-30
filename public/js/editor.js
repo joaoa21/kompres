@@ -128,13 +128,14 @@ kompres.register('editor', (signal, document) => {
   function dropEntries(removed) {
     const live = new Set(hist.entries.map((entry) => entry.layer));
     for (const entry of removed) if (!live.has(entry.layer) && entry.layer.canvas) freeLayer(entry.layer);
-    sweepBgImages();
+    sweepBgImages(); sweepObjImages();
   }
-  // `texts`: lista (imutável) dos textos deste estado; sem ela, o passo novo herda a do estado atual.
-  function commit(layer, bg, texts = cur()?.texts || []) {
+  // `texts` e `objs`: listas (imutáveis) dos textos e das formas/imagens por cima deste estado;
+  // sem elas, o passo novo herda as do estado atual.
+  function commit(layer, bg, texts = cur()?.texts || [], objs = cur()?.objs || []) {
     if (aborted) { if (!hist.entries.some((entry) => entry.layer === layer)) freeLayer(layer); return; }
     const removed = hist.entries.splice(hist.index + 1); // um passo novo descarta o que dava para refazer
-    hist.entries.push({ layer, bg, texts });
+    hist.entries.push({ layer, bg, texts, objs });
     hist.index = hist.entries.length - 1;
     // Sempre sobra o estado atual e um passo para desfazer, mesmo em imagens enormes.
     while (hist.entries.length > 2 && (hist.entries.length > MAX_STEPS + 1 || historyBytes() > MAX_BYTES)) {
@@ -239,19 +240,23 @@ kompres.register('editor', (signal, document) => {
     paintBackground(x, active === 'background' && bgt.pending ? bgt.pending : entry.bg, outW, outH);
     const look = active === 'adjust' && !adjustNeutral() ? adjustParams() : active === 'filters' && filterOn() ? filterParams() : null;
     const subject = look ? adjustedPreview(source, look) : active === 'retouch' && rtOn() ? retouchPreview(source) : source;
-    // Os textos são uma camada viva: desenhados por cima a cada quadro, nunca gravados na camada.
+    // Textos, formas e imagens por cima são camadas vivas: desenhados a cada quadro, nunca gravados na camada.
     const texts = active === 'text' ? txt.boxes : entry.texts;
+    const objs = obActive() ? ob.items : entry.objs;
     if (angle) {
       // Endireitar gira imagem e textos juntos (ao aplicar, eles são fixados na imagem).
       x.save(); x.imageSmoothingQuality = 'high';
       x.translate(outW / 2, outH / 2); x.rotate(angle * Math.PI / 180);
       x.translate(-source.width / 2, -source.height / 2);
       x.drawImage(subject, 0, 0);
+      drawObjs(x, objs, source.width, source.height);
       drawTexts(x, texts, source.width, source.height);
       x.restore();
     } else {
       x.drawImage(subject, 0, 0);
       paintStroke(x, source.width / layer.w);
+      paintBlurMark(x, source.width / layer.w);
+      drawObjs(x, objs, outW, outH);
       drawTexts(x, texts, outW, outH);
     }
     layoutView();
@@ -333,10 +338,10 @@ kompres.register('editor', (signal, document) => {
     if (viewport.matches(':hover') || pan) { event.preventDefault(); spaceDown = true; viewport.classList.add('can-pan'); }
   }, { signal });
   document.addEventListener('keyup', (event) => { if (event.code === 'Space') { spaceDown = false; viewport.classList.remove('can-pan'); } }, { signal });
-  // Com zoom, o clique comum do mouse também arrasta, fora das caixas de recorte, texto e retoque
-  // (essas têm o seu próprio arrastar). No toque, o dedo já rola a área.
+  // Com zoom, o clique comum do mouse também arrasta, fora das caixas de recorte, texto, formas,
+  // retoque e desfoque (essas têm o seu próprio arrastar). No toque, o dedo já rola a área.
   const overflowing = () => viewport.scrollWidth > viewport.clientWidth + 1 || viewport.scrollHeight > viewport.clientHeight + 1;
-  const plainDrag = (event) => event.pointerType === 'mouse' && event.button === 0 && overflowing() && !event.target.closest('.ed-crop, .ed-text, .ed-spot, button');
+  const plainDrag = (event) => event.pointerType === 'mouse' && event.button === 0 && overflowing() && !event.target.closest('.ed-crop, .ed-text, .ed-obj, .ed-spot, button');
   viewport.addEventListener('pointerdown', (event) => {
     if (!cur()) return;
     const forced = event.button === 1 || (event.button === 0 && spaceDown);
@@ -471,7 +476,7 @@ kompres.register('editor', (signal, document) => {
     const out = makeCanvas(r.w, r.h);
     out.getContext('2d').drawImage(entry.layer.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
     setStatus();
-    commit(newLayer(out), entry.bg, cropTexts(entry.texts, entry.layer.w, entry.layer.h, r));
+    commit(newLayer(out), entry.bg, cropTexts(entry.texts, entry.layer.w, entry.layer.h, r), cropObjs(entry.objs, entry.layer.w, entry.layer.h, r));
   });
   tools.crop = {
     enter() { shade.hidden = cropBox.hidden = false; resetCrop(); },
@@ -496,7 +501,7 @@ kompres.register('editor', (signal, document) => {
     $('edStraightenVal').textContent = `${value > 0 ? '+' : ''}${String(value).replace('.', ',')}°`;
     guides.hidden = !value || active !== 'rotate';
     $('edStraightenApply').disabled = $('edStraightenCancel').disabled = !value;
-    $('edStraightenWarn').hidden = !cur()?.texts.length;
+    $('edStraightenWarn').hidden = !(cur()?.texts.length || cur()?.objs.length);
   }
   function resetStraighten() {
     rot.angle = 0; straighten.value = '0';
@@ -513,10 +518,12 @@ kompres.register('editor', (signal, document) => {
     x.translate(size.w / 2, size.h / 2); x.rotate(rot.angle * Math.PI / 180);
     x.translate(-source.width / 2, -source.height / 2);
     x.drawImage(source, 0, 0);
-    // Num ângulo livre os textos não têm como acompanhar o corte dos cantos: ficam fixados na imagem.
+    // Num ângulo livre os textos, formas e imagens por cima não têm como acompanhar o corte dos
+    // cantos: ficam fixados na imagem.
+    drawObjs(x, entry.objs, source.width, source.height);
     drawTexts(x, entry.texts, source.width, source.height);
     rot.angle = 0;
-    commit(newLayer(out), entry.bg, []);
+    commit(newLayer(out), entry.bg, [], []);
   });
   $('edPanel-rotate').addEventListener('click', (event) => {
     const kind = event.target.closest('[data-turn]')?.dataset.turn;
@@ -528,7 +535,7 @@ kompres.register('editor', (signal, document) => {
     else if (kind === 'flipH') { x.translate(out.width, 0); x.scale(-1, 1); x.drawImage(source, 0, 0); }
     else { x.translate(0, out.height); x.scale(1, -1); x.drawImage(source, 0, 0); }
     rot.angle = 0;
-    commit(newLayer(out), entry.bg, turnTexts(entry.texts, kind));
+    commit(newLayer(out), entry.bg, turnTexts(entry.texts, kind), turnObjs(entry.objs, kind));
   });
   tools.rotate = { enter: resetStraighten, leave: resetStraighten, sync: resetStraighten, flush: resetStraighten };
 
@@ -1179,7 +1186,7 @@ kompres.register('editor', (signal, document) => {
     georgia: { family: 'Georgia, "Times New Roman", serif', weight: 700 },
   };
   const TEXT_MAX = 0.6; // maior tamanho de letra, em fração do lado menor
-  const txt = { boxes: [], selectedId: null, drag: null, uid: 0, els: new Map() };
+  const txt = { boxes: [], selectedId: null, drag: null, uid: 0, els: new Map(), edit: null, tap: null };
   const measureCtx = document.createElement('canvas').getContext('2d');
   const fontOf = (box, px) => `${FONTS[box.font].weight} ${px}px ${FONTS[box.font].family}`;
   const selectedText = () => txt.boxes.find((box) => box.id === txt.selectedId) || null;
@@ -1249,7 +1256,7 @@ kompres.register('editor', (signal, document) => {
           el = document.createElement('div');
           el.className = 'ed-text'; el.tabIndex = 0; el.dataset.id = String(box.id);
           el.setAttribute('role', 'button'); el.setAttribute('data-ah-label', 'Caixa de texto');
-          el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; as setas também movem e Delete exclui.');
+          el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; as setas também movem, Enter edita o texto e Delete exclui.');
           el.innerHTML = '<span class="ed-text-grip ed-text-rotate" data-grip="rotate"></span><span class="ed-text-grip ed-text-scale" data-grip="size"></span>';
           textsLayer.append(el); txt.els.set(box.id, el);
         }
@@ -1257,6 +1264,13 @@ kompres.register('editor', (signal, document) => {
         el.style.width = `${m.w * scale}px`; el.style.height = `${m.h * scale}px`;
         el.style.transform = `translate(${(box.x * layer.w - m.w / 2) * scale}px, ${(box.y * layer.h - m.h / 2) * scale}px) rotate(${box.angle}deg)`;
         el.classList.toggle('selected', box.id === txt.selectedId);
+        if (txt.edit?.id === box.id) {
+          // O campo de digitar acompanha a letra do canvas: mesma fonte, tamanho e linhas.
+          const field = txt.edit.area, lines = (box.text || ' ').split('\n').length;
+          field.style.font = `${FONTS[box.font].weight} ${m.size * scale}px/1.2 ${FONTS[box.font].family}`;
+          field.style.paddingTop = `${Math.max(0, (m.h - lines * m.size * 1.2) / 2 * scale - 2)}px`;
+          field.style.caretColor = box.color;
+        }
         keep.add(box.id);
       }
     }
@@ -1270,7 +1284,7 @@ kompres.register('editor', (signal, document) => {
     const box = selectedText(), layer = cur()?.layer;
     $('edTextFields').hidden = !box;
     $('edTextHint').textContent = txt.boxes.length
-      ? (box ? 'Os textos continuam editáveis: volte aqui quando quiser para mudar ou excluir.' : 'Clique num texto da imagem para editar.')
+      ? (box ? 'Dois cliques (ou dois toques) no texto para digitar direto na imagem. Os textos continuam editáveis: volte aqui quando quiser.' : 'Clique num texto da imagem para editar.')
       : 'Adicione um texto e arraste para o lugar certo. Ele continua editável depois.';
     $('edTextRemove').disabled = !box;
     if (!box || !layer) return;
@@ -1331,15 +1345,62 @@ kompres.register('editor', (signal, document) => {
   $('edTextOutlineColor').addEventListener('input', () => editText((box) => { box.outlineColor = $('edTextOutlineColor').value; }));
   $('edTextOutlineColor').addEventListener('change', () => commitTexts());
 
+  /* Digitar direto na imagem: dois cliques (ou dois toques) numa caixa abrem um campo por cima
+   * dela. A letra continua sendo desenhada pelo canvas a cada tecla (o que se vê é o que sai);
+   * o campo fica com a letra invisível e só mostra o cursor e a seleção. */
+  function startInlineEdit(id) {
+    const box = txt.boxes.find((item) => item.id === id), el = txt.els.get(id);
+    if (!box || !el || busy || txt.edit) return;
+    const field = document.createElement('textarea');
+    field.className = 'ed-text-edit'; field.maxLength = 300; field.wrap = 'off'; field.spellcheck = false;
+    field.setAttribute('aria-label', 'Texto na imagem. Esc ou Ctrl+Enter para concluir.');
+    field.setAttribute('data-ah-mask', '');
+    field.value = box.text;
+    field.addEventListener('input', () => {
+      const now = txt.boxes.find((item) => item.id === id);
+      if (!now) return;
+      now.text = field.value; textChanged(); // o campo do painel acompanha (syncTextPanel)
+    }, { signal });
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || (event.key === 'Enter' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault(); event.stopPropagation();
+        endInlineEdit();
+        txt.els.get(id)?.focus({ preventScroll: true }); // o teclado segue na caixa (setas, Delete)
+      }
+    }, { signal });
+    field.addEventListener('blur', endInlineEdit, { signal }); // clicar fora conclui
+    el.append(field); el.classList.add('editing');
+    txt.edit = { id, area: field };
+    txt.selectedId = id;
+    textChanged();
+    field.focus({ preventScroll: true }); field.select();
+  }
+  function endInlineEdit() {
+    const edit = txt.edit;
+    if (!edit) return;
+    txt.edit = null; // antes de tirar o campo: a remoção pode disparar outro blur
+    edit.area.remove();
+    txt.els.get(edit.id)?.classList.remove('editing');
+    if (active !== 'text') return;
+    textChanged();
+    commitTexts();
+  }
+
   /* Arrastar, redimensionar e girar na imagem. Tamanho e giro são medidos a partir do centro
    * do texto, então valem do mesmo jeito com a caixa já girada. */
   const boxOf = (target) => txt.boxes.find((box) => String(box.id) === target.closest?.('.ed-text')?.dataset.id);
+  const inlineField = (target) => !!target.closest?.('.ed-text-edit');
   textsLayer.addEventListener('pointerdown', (event) => {
-    const box = boxOf(event.target);
+    if (inlineField(event.target)) return; // digitando na imagem: o clique só posiciona o cursor
+    let box = boxOf(event.target);
     if (!box || busy || txt.drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
     const el = txt.els.get(box.id), layer = dims(), area = wrap.getBoundingClientRect();
     el.focus({ preventScroll: true });
+    // Tirar o foco de um campo pode gravar o que estava pendente e refazer a cópia de trabalho:
+    // o arrasto precisa da caixa atual, não da antiga.
+    box = txt.boxes.find((item) => item.id === box.id);
+    if (!box) return;
     try { el.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
     const cx = area.left + box.x * layer.w * scale, cy = area.top + box.y * layer.h * scale;
     txt.drag = {
@@ -1371,14 +1432,20 @@ kompres.register('editor', (signal, document) => {
     const drag = txt.drag;
     if (!drag || (event && event.pointerId !== drag.id)) return;
     txt.drag = null;
-    if (drag.moved) commitTexts();
+    if (drag.moved) { txt.tap = null; commitTexts(); return; }
+    if (event?.type !== 'pointerup' || drag.kind !== 'move') return;
+    // Dois toques seguidos na mesma caixa, sem arrastar: digitar ali mesmo.
+    if (txt.tap && txt.tap.id === drag.box.id && event.timeStamp - txt.tap.time < 450) { txt.tap = null; startInlineEdit(drag.box.id); }
+    else txt.tap = { id: drag.box.id, time: event.timeStamp };
   };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => textsLayer.addEventListener(type, endTextDrag));
   textsLayer.addEventListener('focusin', (event) => { const box = boxOf(event.target); if (box && box.id !== txt.selectedId && !txt.drag) selectText(box); });
   const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   textsLayer.addEventListener('keydown', (event) => {
+    if (inlineField(event.target)) return; // as teclas são do campo de digitar
     const box = boxOf(event.target);
     if (!box || busy) return;
+    if (event.key === 'Enter' || event.key === 'F2') { event.preventDefault(); startInlineEdit(box.id); return; }
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeText(box); return; }
     const move = ARROWS[event.key];
     if (!move) return;
@@ -1388,7 +1455,7 @@ kompres.register('editor', (signal, document) => {
     box.x = clamp(box.x + move[0] * stepSize / layer.w, 0, 1); box.y = clamp(box.y + move[1] * stepSize / layer.h, 0, 1);
     layoutTexts(); requestRender();
   });
-  textsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key]) commitTexts(); });
+  textsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key] && !inlineField(event.target)) commitTexts(); });
   // Garante as fontes do site carregadas antes de medir e desenhar; sem isso o canvas usaria a substituta.
   function loadFonts() {
     if (!document.fonts?.load) return Promise.resolve();
@@ -1396,12 +1463,551 @@ kompres.register('editor', (signal, document) => {
   }
   tools.text = {
     enter() { loadTexts(); sizeTextRange(); textChanged(); loadFonts().then(() => { if (active === 'text' && !aborted) textChanged(); }); },
-    leave() { txt.boxes = []; txt.selectedId = null; txt.drag = null; layoutTexts(); },
+    leave() { txt.edit = null; txt.tap = null; txt.boxes = []; txt.selectedId = null; txt.drag = null; layoutTexts(); },
     sync() { loadTexts(); sizeTextRange(); textChanged(); },
     flush: commitTexts,
     layout: layoutTexts,
     pending: textsPending,
   };
+
+  /* ---------- Desfocar uma área (desfoque ou pixelado) ----------
+   * A pessoa marca um retângulo ou pinta com o pincel sobre o que quer esconder; ao soltar, o
+   * efeito é gravado na camada como um passo do histórico. Vale para a foto, não para os textos,
+   * formas e imagens colocados por cima. */
+
+  const blurArea = $('edBlurArea'), blurDot = $('edBlurDot'), blurAmount = $('edBlurAmount'), blurBrush = $('edBlurBrush');
+  const bl = { shape: 'rect', kind: 'blur', amount: 60, brush: 0, stroke: null };
+
+  // Pincelada cheia (para máscaras): um círculo no começo e o traço com pontas redondas.
+  function strokePath(x, points, radius) {
+    x.lineCap = x.lineJoin = 'round'; x.lineWidth = radius * 2;
+    x.beginPath(); x.arc(points[0][0], points[0][1], radius, 0, Math.PI * 2); x.fill();
+    x.beginPath(); points.forEach(([px, py], index) => { if (index) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke();
+  }
+  /* Versão desfocada da caixa `box`. A conta é feita numa cópia reduzida (rápida mesmo com raio
+   * grande) e com uma folga em volta. Onde a folga passa da borda da foto, a última fileira de
+   * pixels é repetida: sem isso a borda sairia meio transparente e deixaria o original aparecer. */
+  function blurEffect(src, W, H, box, radius) {
+    const pad = Math.ceil(radius * 3), f = Math.max(1, radius / 6);
+    const ex = box.x - pad, ey = box.y - pad, ew = box.w + 2 * pad, eh = box.h + 2 * pad;
+    const tiny = makeCanvas(Math.ceil(ew / f), Math.ceil(eh / f)), tx = tiny.getContext('2d');
+    const tw = tiny.width, th = tiny.height, kx = tw / ew, ky = th / eh;
+    const ix0 = Math.max(0, ex), iy0 = Math.max(0, ey), ix1 = Math.min(W, ex + ew), iy1 = Math.min(H, ey + eh);
+    const dx0 = (ix0 - ex) * kx, dy0 = (iy0 - ey) * ky, dx1 = (ix1 - ex) * kx, dy1 = (iy1 - ey) * ky;
+    tx.imageSmoothingQuality = 'high';
+    tx.drawImage(src, ix0, iy0, ix1 - ix0, iy1 - iy0, dx0, dy0, dx1 - dx0, dy1 - dy0);
+    const left = clamp(Math.ceil(dx0), 0, tw - 1), right = clamp(Math.floor(dx1), 1, tw);
+    if (left > 0) tx.drawImage(tiny, left, 0, 1, th, 0, 0, left, th);
+    if (right < tw) tx.drawImage(tiny, right - 1, 0, 1, th, right, 0, tw - right, th);
+    const top = clamp(Math.ceil(dy0), 0, th - 1), bottom = clamp(Math.floor(dy1), 1, th);
+    if (top > 0) tx.drawImage(tiny, 0, top, tw, 1, 0, 0, tw, top);
+    if (bottom < th) tx.drawImage(tiny, 0, bottom - 1, tw, 1, 0, bottom, tw, th - bottom);
+    const soft = blurred(tiny, radius / f);
+    freeCanvas(tiny);
+    const out = makeCanvas(box.w, box.h), x = out.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(soft, pad * kx, pad * ky, box.w * kx, box.h * ky, 0, 0, box.w, box.h);
+    freeCanvas(soft);
+    return out;
+  }
+  // Versão pixelada da caixa: reduz para `cols` × `rows` (a média de cada bloco) e amplia sem suavizar.
+  function pixelEffect(src, box, cols, rows) {
+    const region = makeCanvas(box.w, box.h), x = region.getContext('2d');
+    x.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+    const tiny = scaled(region, cols, rows);
+    x.clearRect(0, 0, box.w, box.h);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(tiny, 0, 0, box.w, box.h);
+    freeCanvas(tiny);
+    return region;
+  }
+  /* Devolve uma cópia da camada com a área marcada desfocada ou pixelada (ou null se a área é
+   * pequena demais). A intensidade é proporcional à foto, para dar o mesmo efeito em qualquer
+   * resolução. No pincel, a troca é feita com uma máscara: borda esfumada no desfoque, blocos
+   * inteiros no pixelado. */
+  function applyBlur(layer, stroke) {
+    const W = layer.w, H = layer.h, M = Math.min(W, H), k = bl.amount / 100, pixel = bl.kind === 'pixel';
+    const radius = Math.max(2, M * (0.003 + 0.03 * k)), block = Math.max(2, Math.round(M * (0.005 + 0.045 * k)));
+    // No pixelado, um pincel mais fino que o bloco não chegaria a marcar bloco nenhum.
+    const brush = stroke.shape === 'brush' ? (pixel ? Math.max(bl.brush, block * 0.6) : bl.brush) : 0;
+    const xs = stroke.points.map((p) => p[0]), ys = stroke.points.map((p) => p[1]);
+    let x0, y0, x1, y1;
+    if (brush) {
+      const reach = brush * (pixel ? 1 : 1.75) + 1; // no desfoque, a borda esfumada passa do traço
+      x0 = Math.min(...xs) - reach; y0 = Math.min(...ys) - reach; x1 = Math.max(...xs) + reach; y1 = Math.max(...ys) + reach;
+    } else {
+      x0 = Math.min(xs[0], stroke.to[0]); y0 = Math.min(ys[0], stroke.to[1]); x1 = Math.max(xs[0], stroke.to[0]); y1 = Math.max(ys[0], stroke.to[1]);
+    }
+    // Blocos sempre na mesma grade da foto: áreas vizinhas pixeladas se encaixam.
+    if (pixel) { x0 = Math.floor(x0 / block) * block; y0 = Math.floor(y0 / block) * block; x1 = Math.ceil(x1 / block) * block; y1 = Math.ceil(y1 / block) * block; }
+    x0 = clamp(Math.floor(x0), 0, W); y0 = clamp(Math.floor(y0), 0, H); x1 = clamp(Math.ceil(x1), 0, W); y1 = clamp(Math.ceil(y1), 0, H);
+    const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    if (box.w < 2 || box.h < 2) return null;
+    const cols = Math.max(1, Math.ceil(box.w / block)), rows = Math.max(1, Math.ceil(box.h / block));
+    const effect = pixel ? pixelEffect(layer.canvas, box, cols, rows) : blurEffect(layer.canvas, W, H, box, radius);
+    let mask = null;
+    if (brush) {
+      // Máscara pequena, esticada na hora de usar: no pixelado, um ponto por bloco.
+      const ms = Math.min(1, 1024 / Math.max(box.w, box.h));
+      const drawn = pixel ? makeCanvas(cols, rows) : makeCanvas(box.w * ms, box.h * ms);
+      const mx = drawn.getContext('2d', { willReadFrequently: true });
+      mx.scale(drawn.width / box.w, drawn.height / box.h); mx.translate(-box.x, -box.y);
+      mx.fillStyle = mx.strokeStyle = '#fff';
+      strokePath(mx, stroke.points, brush);
+      if (pixel) {
+        const image = mx.getImageData(0, 0, drawn.width, drawn.height);
+        for (let i = 3; i < image.data.length; i += 4) image.data[i] = image.data[i] > 60 ? 255 : 0;
+        mx.putImageData(image, 0, 0);
+        mask = drawn;
+      } else {
+        mask = blurred(drawn, Math.max(1, brush * 0.25 * drawn.width / box.w));
+        freeCanvas(drawn);
+      }
+    }
+    const out = copyCanvas(layer.canvas), ox = out.getContext('2d');
+    if (mask) {
+      // original × (1 − máscara) + efeito × máscara: apaga pela máscara e soma o efeito recortado por ela.
+      const ex = effect.getContext('2d');
+      ex.imageSmoothingEnabled = ox.imageSmoothingEnabled = !pixel;
+      ex.globalCompositeOperation = 'destination-in'; ex.drawImage(mask, 0, 0, box.w, box.h);
+      ox.globalCompositeOperation = 'destination-out'; ox.drawImage(mask, box.x, box.y, box.w, box.h);
+      ox.globalCompositeOperation = 'lighter';
+      freeCanvas(mask);
+    } else { ox.clearRect(box.x, box.y, box.w, box.h); }
+    ox.drawImage(effect, box.x, box.y);
+    freeCanvas(effect);
+    return out;
+  }
+  function moveBlurDot(event) {
+    if (bl.shape !== 'brush') { blurDot.hidden = true; return; }
+    const area = wrap.getBoundingClientRect(), size = bl.brush * 2 * scale;
+    blurDot.hidden = false;
+    blurDot.style.width = blurDot.style.height = `${size}px`;
+    blurDot.style.transform = `translate(${event.clientX - area.left - size / 2}px, ${event.clientY - area.top - size / 2}px)`;
+  }
+  blurArea.addEventListener('pointerdown', (event) => {
+    if (busy || bl.stroke || !cur() || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    event.preventDefault();
+    try { blurArea.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
+    const point = spotPoint(event);
+    bl.stroke = { id: event.pointerId, shape: bl.shape, points: [point], to: point, dead: false };
+    moveBlurDot(event); requestRender();
+  }, { signal });
+  blurArea.addEventListener('pointermove', (event) => {
+    moveBlurDot(event);
+    const stroke = bl.stroke;
+    if (!stroke || event.pointerId !== stroke.id) return;
+    if (pinch) stroke.dead = true; // virou pinça de zoom: a marcação não vale
+    const point = spotPoint(event);
+    if (stroke.shape === 'rect') { stroke.to = point; requestRender(); return; }
+    const last = stroke.points[stroke.points.length - 1];
+    if (Math.hypot(point[0] - last[0], point[1] - last[1]) < bl.brush / 4) return;
+    stroke.points.push(point); requestRender();
+  }, { signal });
+  blurArea.addEventListener('pointerup', (event) => {
+    const stroke = bl.stroke;
+    if (!stroke || event.pointerId !== stroke.id) return;
+    bl.stroke = null;
+    if (event.pointerType !== 'mouse') blurDot.hidden = true;
+    if (stroke.dead || pinch) { requestRender(); return; }
+    if (stroke.shape === 'rect' && (Math.abs(stroke.to[0] - stroke.points[0][0]) * scale < 4 || Math.abs(stroke.to[1] - stroke.points[0][1]) * scale < 4)) {
+      requestRender(); setStatus('Arraste sobre a imagem para marcar a área que quer esconder.');
+      return;
+    }
+    const entry = cur();
+    let out = null;
+    try { out = applyBlur(entry.layer, stroke); } catch { out = null; }
+    if (!out) { requestRender(); setStatus('Não foi possível aplicar o efeito nessa área. Tente marcar uma área menor.', true); return; }
+    setStatus();
+    const next = newLayer(out);
+    next.faces = entry.layer.faces; // mesma geometria: o Retoque não precisa procurar os rostos de novo
+    commit(next, entry.bg); // cada área marcada é um passo de desfazer
+  }, { signal });
+  const dropBlurStroke = () => { if (bl.stroke) { bl.stroke = null; requestRender(); } };
+  blurArea.addEventListener('pointercancel', dropBlurStroke, { signal });
+  blurArea.addEventListener('lostpointercapture', dropBlurStroke, { signal });
+  blurArea.addEventListener('pointerleave', () => { if (!bl.stroke) blurDot.hidden = true; }, { signal });
+  // Marcação em andamento, por cima da prévia (k: px da prévia por px da imagem).
+  function paintBlurMark(x, k) {
+    const stroke = bl.stroke;
+    if (!stroke || active !== 'blur') return;
+    x.save();
+    x.strokeStyle = x.fillStyle = 'rgba(184, 245, 90, .45)';
+    if (stroke.shape === 'rect') {
+      const [ax, ay] = stroke.points[0], [bx, by] = stroke.to;
+      const rx = Math.min(ax, bx) * k, ry = Math.min(ay, by) * k, rw = Math.abs(ax - bx) * k, rh = Math.abs(ay - by) * k;
+      x.fillRect(rx, ry, rw, rh);
+      x.strokeStyle = '#fff'; x.lineWidth = Math.max(1, k / scale); // cerca de 1 px na tela
+      x.strokeRect(rx, ry, rw, rh);
+    } else {
+      x.lineCap = x.lineJoin = 'round'; x.lineWidth = bl.brush * 2 * k;
+      x.beginPath();
+      if (stroke.points.length === 1) { x.arc(stroke.points[0][0] * k, stroke.points[0][1] * k, bl.brush * k, 0, Math.PI * 2); x.fill(); }
+      else { stroke.points.forEach(([px, py], index) => { if (index) x.lineTo(px * k, py * k); else x.moveTo(px * k, py * k); }); x.stroke(); }
+    }
+    x.restore();
+  }
+  function syncBlur() {
+    const layer = cur()?.layer;
+    if (!layer || active !== 'blur') return;
+    const side = Math.min(layer.w, layer.h);
+    setPressed($('edBlurShape'), 'shape', bl.shape);
+    setPressed($('edBlurKind'), 'kind', bl.kind);
+    blurAmount.value = String(bl.amount); $('edBlurAmountVal').textContent = `${bl.amount}%`;
+    blurBrush.max = String(Math.max(16, Math.round(side * 0.25)));
+    // Primeiro uso: pincel proporcional à foto.
+    bl.brush = clamp(bl.brush || Math.round(side * 0.05), 4, Number(blurBrush.max));
+    blurBrush.value = String(bl.brush); $('edBlurBrushVal').textContent = `${bl.brush} px`;
+    $('edBlurBrushGroup').hidden = bl.shape !== 'brush';
+    $('edBlurHint').textContent = bl.shape === 'rect'
+      ? 'Arraste sobre a imagem para marcar um retângulo em volta do rosto, da placa ou do dado. Ao soltar, o efeito é aplicado.'
+      : 'Pinte sobre o que quer esconder. Ao soltar, o efeito é aplicado. Dá para passar mais de uma vez.';
+    blurArea.hidden = false;
+    if (bl.shape !== 'brush') blurDot.hidden = true;
+    window.updateAllRangeFills?.();
+  }
+  $('edBlurShape').addEventListener('click', (event) => {
+    const shape = event.target.closest('[data-shape]')?.dataset.shape;
+    if (!shape || busy) return;
+    bl.shape = shape; bl.stroke = null; syncBlur(); requestRender();
+  }, { signal });
+  $('edBlurKind').addEventListener('click', (event) => {
+    const kind = event.target.closest('[data-kind]')?.dataset.kind;
+    if (!kind || busy) return;
+    bl.kind = kind; syncBlur();
+  }, { signal });
+  blurAmount.addEventListener('input', () => { bl.amount = Number(blurAmount.value) || 60; syncBlur(); }, { signal });
+  blurBrush.addEventListener('input', () => { bl.brush = Number(blurBrush.value) || 4; syncBlur(); }, { signal });
+  tools.blur = {
+    enter() { bl.stroke = null; syncBlur(); },
+    leave() { bl.stroke = null; blurArea.hidden = true; blurDot.hidden = true; },
+    sync() { bl.stroke = null; syncBlur(); },
+  };
+
+  /* ---------- Formas, setas e imagens por cima (camada viva, como os textos) ----------
+   * Cada objeto fica guardado junto do estado no histórico: centro em frações da imagem, largura,
+   * altura e espessura em frações do lado menor (não mudam ao girar 90° nem ao redimensionar) e
+   * ângulo em graus. Linha e seta são um comprimento (w) num ângulo. A imagem por cima guarda só
+   * o número da figura; o canvas dela fica em `obImages`. Tudo só é fundido na foto ao exportar
+   * (ou ao endireitar em ângulo livre). As abas Formas e Sobrepor usam o mesmo mecanismo: com uma
+   * delas aberta, `ob.items` é a cópia de trabalho e só os objetos daquela aba ganham caixa. */
+
+  const objsLayer = $('edObjs');
+  const OVERLAY_MAX = 2048;                // maior lado guardado de uma imagem por cima
+  const OBJ_MAX = 3;                       // maior largura ou altura, em vezes o lado menor
+  const STROKE_MAX = 0.08;                 // maior espessura do traço, em fração do lado menor
+  const ob = { items: [], selectedId: null, drag: null, uid: 0, els: new Map() };
+  const obImages = new Map();              // número da figura → canvas
+  let obImageUid = 0;
+  const isLine = (o) => o.kind === 'line' || o.kind === 'arrow';
+  const obGroup = (o) => (o.kind === 'image' ? 'overlay' : 'shapes');
+  const obActive = () => active === 'shapes' || active === 'overlay';
+  const selectedObj = () => ob.items.find((o) => o.id === ob.selectedId) || null;
+  const rotVec = (x, y, degrees) => { const r = degrees * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [x * c - y * s, x * s + y * c]; };
+
+  // O mesmo desenho serve à prévia e ao arquivo final.
+  function drawObj(x, o, W, H) {
+    const side = Math.min(W, H), w = o.w * side, h = o.h * side, line = o.width * side;
+    x.save();
+    x.translate(o.x * W, o.y * H); x.rotate(o.angle * Math.PI / 180);
+    if (o.kind === 'image') {
+      const image = obImages.get(o.img);
+      if (image) { x.globalAlpha = o.opacity; x.imageSmoothingQuality = 'high'; x.drawImage(image, -w / 2, -h / 2, w, h); }
+    } else if (isLine(o)) {
+      // Seta: o traço para dentro da ponta, que é um triângulo cheio.
+      const head = o.kind === 'arrow' ? Math.min(w * 0.6, Math.max(line * 4, side * 0.012)) : 0;
+      x.strokeStyle = x.fillStyle = o.color; x.lineWidth = line; x.lineCap = head ? 'butt' : 'round';
+      x.beginPath(); x.moveTo(-w / 2, 0); x.lineTo(w / 2 - head * 0.8, 0); x.stroke();
+      if (head) { x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2 - head, -head * 0.55); x.lineTo(w / 2 - head, head * 0.55); x.closePath(); x.fill(); }
+    } else {
+      x.beginPath();
+      if (o.kind === 'ellipse') x.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2); else x.rect(-w / 2, -h / 2, w, h);
+      if (o.fill) { x.fillStyle = o.fillColor; x.fill(); }
+      x.strokeStyle = o.color; x.lineWidth = line; x.lineJoin = 'miter'; x.stroke();
+    }
+    x.restore();
+  }
+  function drawObjs(x, objs, W, H) { for (const o of objs) drawObj(x, o, W, H); }
+
+  // Recorte: os objetos acompanham a imagem; some o que ficar inteiro fora da área recortada.
+  function cropObjs(objs, W, H, r) {
+    const side = Math.min(W, H), k = side / Math.min(r.w, r.h);
+    return objs.map((o) => {
+      const cx = o.x * W - r.x, cy = o.y * H - r.y, reach = Math.hypot(o.w, isLine(o) ? o.width : o.h) * side / 2;
+      if (cx + reach < 0 || cy + reach < 0 || cx - reach > r.w || cy - reach > r.h) return null;
+      return Object.freeze({ ...o, x: cx / r.w, y: cy / r.h, w: Math.min(OBJ_MAX, o.w * k), h: Math.min(OBJ_MAX, o.h * k), width: Math.min(STROKE_MAX, o.width * k) });
+    }).filter(Boolean);
+  }
+  // Giro de 90° e espelho. Formas são simétricas e a imagem por cima não é espelhada (como os
+  // textos): basta mudar posição e ângulo. Linha e seta têm direção, então o espelho a inverte.
+  function turnObjs(objs, kind) {
+    return objs.map((o) => Object.freeze(
+      kind === 'right' ? { ...o, x: 1 - o.y, y: o.x, angle: normAngle(o.angle + 90) }
+      : kind === 'left' ? { ...o, x: o.y, y: 1 - o.x, angle: normAngle(o.angle - 90) }
+      : kind === 'flipH' ? { ...o, x: 1 - o.x, angle: normAngle(isLine(o) ? 180 - o.angle : -o.angle) }
+      : { ...o, y: 1 - o.y, angle: normAngle(-o.angle) }));
+  }
+  // Fecha as imagens por cima que nenhum passo do histórico (nem a cópia de trabalho) usa mais.
+  function sweepObjImages() {
+    if (!obImages.size) return;
+    const live = new Set();
+    for (const entry of hist.entries) for (const o of entry.objs) if (o.img) live.add(o.img);
+    for (const o of ob.items) if (o.img) live.add(o.img);
+    for (const [id, image] of obImages) if (!live.has(id)) { freeCanvas(image); obImages.delete(id); }
+  }
+
+  /* Cópia de trabalho e histórico */
+  function loadObjs() {
+    ob.items = (cur()?.objs || []).map((o) => ({ ...o }));
+    const picked = selectedObj();
+    if (!picked || obGroup(picked) !== active) ob.selectedId = null;
+  }
+  const objSnapshot = () => ob.items.map((o) => Object.freeze({ ...o }));
+  const objsPending = () => obActive() && !!cur() && JSON.stringify(ob.items) !== JSON.stringify(cur().objs);
+  // Grava a lista atual como um passo (a camada é a mesma: não gasta memória).
+  function commitObjs() {
+    if (busy || !objsPending()) return;
+    const entry = cur();
+    commit(entry.layer, entry.bg, entry.texts, objSnapshot());
+  }
+
+  function layoutObjs() {
+    const layer = cur()?.layer, keep = new Set();
+    if (layer && obActive()) {
+      const side = Math.min(layer.w, layer.h);
+      for (const o of ob.items) {
+        if (obGroup(o) !== active) continue;
+        let el = ob.els.get(o.id);
+        if (!el) {
+          const name = o.kind === 'image' ? 'Imagem por cima' : { rect: 'Retângulo', ellipse: 'Elipse', line: 'Linha', arrow: 'Seta' }[o.kind];
+          el = document.createElement('div');
+          el.className = isLine(o) ? 'ed-obj ed-obj-line' : 'ed-obj'; el.tabIndex = 0; el.dataset.id = String(o.id);
+          el.setAttribute('role', 'button'); el.setAttribute('data-ah-label', name);
+          el.setAttribute('aria-label', `${name}. Arraste para mover; as setas do teclado também movem e Delete exclui.`);
+          // Linha e seta: uma alça em cada ponta. As outras: tamanho no canto e giro em cima, como no texto.
+          el.innerHTML = isLine(o)
+            ? '<span class="ed-text-grip ed-obj-end ed-obj-end-a" data-grip="a"></span><span class="ed-text-grip ed-obj-end ed-obj-end-b" data-grip="b"></span>'
+            : '<span class="ed-text-grip ed-text-rotate" data-grip="rotate"></span><span class="ed-text-grip ed-text-scale" data-grip="size"></span>';
+          objsLayer.append(el); ob.els.set(o.id, el);
+        }
+        // A caixa da linha tem pelo menos 28 px de altura na tela, para dar para pegar.
+        const w = o.w * side, h = isLine(o) ? Math.max(o.width * side, 28 / scale) : o.h * side;
+        el.style.width = `${w * scale}px`; el.style.height = `${h * scale}px`;
+        el.style.transform = `translate(${(o.x * layer.w - w / 2) * scale}px, ${(o.y * layer.h - h / 2) * scale}px) rotate(${o.angle}deg)`;
+        el.classList.toggle('selected', o.id === ob.selectedId);
+        keep.add(o.id);
+      }
+    }
+    for (const [id, el] of ob.els) if (!keep.has(id)) { el.remove(); ob.els.delete(id); }
+  }
+  function syncObjPanel() {
+    const o = selectedObj(), layer = cur()?.layer;
+    if (!layer || !obActive()) return;
+    const side = Math.min(layer.w, layer.h), any = ob.items.some((item) => obGroup(item) === active);
+    if (active === 'shapes') {
+      $('edShapeFields').hidden = !o; $('edShapeRemove').disabled = !o;
+      $('edShapeHint').textContent = !o
+        ? (any ? 'Clique numa forma da imagem para editar.' : 'Escolha uma forma: ela aparece no meio da imagem e continua editável depois.')
+        : isLine(o) ? 'Na imagem: arraste para mover e puxe as pontas para mudar o comprimento e a direção.'
+        : 'Na imagem: arraste para mover, puxe a alça do canto para mudar o tamanho (com Shift, mantém a proporção) e a de cima para girar.';
+      if (!o) return;
+      const range = $('edShapeWidth');
+      range.max = String(Math.max(8, Math.round(side * STROKE_MAX)));
+      const px = clamp(Math.round(o.width * side), 1, Number(range.max));
+      range.value = String(px); $('edShapeWidthVal').textContent = `${px} px`;
+      $('edShapeColor').value = o.color;
+      $('edShapeFillRow').hidden = isLine(o);
+      $('edShapeFill').checked = o.fill; $('edShapeFillColor').value = o.fillColor; $('edShapeFillColor').disabled = !o.fill;
+    } else {
+      $('edOverlayFields').hidden = !o; $('edOverlayRemove').disabled = !o;
+      $('edOverlayHint').textContent = !o
+        ? (any ? 'Clique numa imagem colocada por cima para editar.' : 'Envie um logo, uma figurinha ou outra foto: ela fica por cima da imagem e continua editável depois.')
+        : 'Na imagem: arraste para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.';
+      if (!o) return;
+      const percent = Math.round(o.opacity * 100);
+      $('edOverlayOpacity').value = String(percent); $('edOverlayOpacityVal').textContent = `${percent}%`;
+    }
+    window.updateAllRangeFills?.();
+  }
+  function objChanged() { layoutObjs(); syncObjPanel(); updateUI(); requestRender(); }
+  function selectObj(o) { ob.selectedId = o ? o.id : null; objChanged(); }
+  function addObj(props) {
+    // Cada objeto novo nasce um pouco deslocado do anterior, para não ficarem empilhados.
+    const count = ob.items.filter((item) => obGroup(item) === active).length % 6;
+    const o = {
+      id: ++ob.uid, kind: 'rect', x: clamp(0.5 + count * 0.04, 0.05, 0.95), y: clamp(0.5 + count * 0.04, 0.05, 0.95), w: 0.4, h: 0.28, angle: 0,
+      color: '#ff3b30', width: 0, fill: false, fillColor: '#ffffff', img: 0, opacity: 1, ...props,
+    };
+    ob.items.push(o);
+    ob.selectedId = o.id;
+    objChanged();
+    commitObjs();
+    ob.els.get(o.id)?.focus({ preventScroll: true }); // setas e Delete já valem para o objeto novo
+  }
+  function removeObj(o) {
+    if (!o || busy) return;
+    ob.items = ob.items.filter((item) => item !== o);
+    ob.selectedId = null;
+    objChanged();
+    commitObjs();
+  }
+  // Enquanto a pessoa mexe, só a prévia muda; ao soltar (evento change), entra no histórico.
+  const editObj = (change, done = false) => {
+    const o = selectedObj();
+    if (!o || busy) return;
+    change(o); objChanged();
+    if (done) commitObjs();
+  };
+
+  /* Painel das formas */
+  $('edShapeAdd').addEventListener('click', (event) => {
+    const kind = event.target.closest('[data-shape]')?.dataset.shape;
+    if (!kind || busy || !cur() || active !== 'shapes') return;
+    const shapes = ob.items.filter((item) => item.kind !== 'image'), last = selectedObj() || shapes[shapes.length - 1];
+    const side = Math.min(dims().w, dims().h), line = kind === 'line' || kind === 'arrow';
+    addObj({
+      kind, h: line ? 0 : 0.28, color: last?.color || '#ff3b30', fillColor: last?.fillColor || '#ffffff',
+      width: last?.width || clamp(0.012, Math.min(STROKE_MAX, 2 / side), STROKE_MAX),
+    });
+  }, { signal });
+  $('edShapeRemove').addEventListener('click', () => removeObj(selectedObj()), { signal });
+  $('edShapeColor').addEventListener('input', () => editObj((o) => { o.color = $('edShapeColor').value; }), { signal });
+  $('edShapeColor').addEventListener('change', () => commitObjs(), { signal });
+  $('edShapeWidth').addEventListener('input', () => editObj((o) => { o.width = clamp((Number($('edShapeWidth').value) || 1) / Math.min(dims().w, dims().h), 0, STROKE_MAX); }), { signal });
+  $('edShapeWidth').addEventListener('change', () => commitObjs(), { signal });
+  $('edShapeFill').addEventListener('change', () => editObj((o) => { o.fill = $('edShapeFill').checked; }, true), { signal });
+  $('edShapeFillColor').addEventListener('input', () => editObj((o) => { o.fillColor = $('edShapeFillColor').value; }), { signal });
+  $('edShapeFillColor').addEventListener('change', () => commitObjs(), { signal });
+
+  /* Painel da imagem por cima */
+  $('edOverlayPick').addEventListener('click', () => { if (!busy) $('edOverlayFile').click(); }, { signal });
+  $('edOverlayFile').addEventListener('change', async () => {
+    const picked = $('edOverlayFile').files[0]; $('edOverlayFile').value = '';
+    if (!picked || busy || !cur()) return;
+    try {
+      const bitmap = await createImageBitmap(picked, { imageOrientation: 'from-image' });
+      // Guardada reduzida: por cima da foto ela não precisa da resolução inteira.
+      const factor = Math.min(1, OVERLAY_MAX / Math.max(bitmap.width, bitmap.height));
+      const image = scaled(bitmap, bitmap.width * factor, bitmap.height * factor);
+      bitmap.close();
+      if (aborted || busy || active !== 'overlay') { freeCanvas(image); return; }
+      const img = ++obImageUid, ratio = image.width / image.height;
+      obImages.set(img, image);
+      setStatus();
+      // Começa com metade do lado menor da foto, na proporção da figura.
+      addObj({ kind: 'image', img, w: ratio >= 1 ? 0.5 : 0.5 * ratio, h: ratio >= 1 ? 0.5 / ratio : 0.5 });
+    } catch { setStatus('Não foi possível abrir essa imagem. Use PNG, JPG ou WebP.', true); }
+  }, { signal });
+  $('edOverlayRemove').addEventListener('click', () => removeObj(selectedObj()), { signal });
+  $('edOverlayOpacity').addEventListener('input', () => editObj((o) => { o.opacity = clamp((Number($('edOverlayOpacity').value) || 100) / 100, 0.05, 1); }), { signal });
+  $('edOverlayOpacity').addEventListener('change', () => commitObjs(), { signal });
+
+  /* Arrastar, redimensionar e girar na imagem. O tamanho é puxado pelo canto de baixo à direita
+   * com o canto oposto parado, já contando o giro da caixa; na linha e na seta, cada ponta é
+   * puxada com a outra parada. */
+  const objOf = (target) => ob.items.find((o) => String(o.id) === target.closest?.('.ed-obj')?.dataset.id);
+  const objPoint = (event) => { const area = wrap.getBoundingClientRect(); return [(event.clientX - area.left) / scale, (event.clientY - area.top) / scale]; };
+  objsLayer.addEventListener('pointerdown', (event) => {
+    let o = objOf(event.target);
+    if (!o || busy || ob.drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    event.preventDefault();
+    const el = ob.els.get(o.id);
+    el.focus({ preventScroll: true });
+    // Tirar o foco de um campo pode gravar o que estava pendente e refazer a cópia de trabalho.
+    o = ob.items.find((item) => item.id === o.id);
+    if (!o) return;
+    try { el.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
+    const layer = dims(), side = Math.min(layer.w, layer.h), p = objPoint(event);
+    const cx = o.x * layer.w, cy = o.y * layer.h, w = o.w * side, h = o.h * side;
+    const drag = {
+      id: event.pointerId, o, kind: event.target.closest('[data-grip]')?.dataset.grip || 'move', moved: false,
+      x: event.clientX, y: event.clientY, p, cx, cy, w, h, startX: o.x, startY: o.y, startAngle: o.angle,
+      anchor: null, off: null, turn: Math.atan2(p[1] - cy, p[0] - cx),
+    };
+    if (drag.kind === 'size') {
+      const [ax, ay] = rotVec(-w / 2, -h / 2, o.angle); // o canto oposto, que fica parado
+      drag.anchor = [cx + ax, cy + ay];
+      const [lx, ly] = rotVec(p[0] - drag.anchor[0], p[1] - drag.anchor[1], -o.angle);
+      drag.off = [lx - w, ly - h]; // distância entre o ponteiro e o canto de verdade
+    } else if (drag.kind === 'a' || drag.kind === 'b') {
+      const [ax, ay] = rotVec(drag.kind === 'a' ? w / 2 : -w / 2, 0, o.angle); // a ponta que fica parada
+      drag.anchor = [cx + ax, cy + ay];
+    }
+    ob.drag = drag;
+    if (ob.selectedId !== o.id) selectObj(o);
+  }, { signal });
+  objsLayer.addEventListener('pointermove', (event) => {
+    const drag = ob.drag;
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 3) return; // um toque sem arrastar só seleciona
+    drag.moved = true;
+    const layer = dims(), side = Math.min(layer.w, layer.h), o = drag.o, p = objPoint(event);
+    const min = Math.min(side * 0.5, 8), max = side * OBJ_MAX;
+    if (drag.kind === 'move') {
+      o.x = clamp(drag.startX + (p[0] - drag.p[0]) / layer.w, 0, 1); o.y = clamp(drag.startY + (p[1] - drag.p[1]) / layer.h, 0, 1);
+    } else if (drag.kind === 'size') {
+      let [lx, ly] = rotVec(p[0] - drag.anchor[0], p[1] - drag.anchor[1], -drag.startAngle);
+      lx -= drag.off[0]; ly -= drag.off[1];
+      let w, h;
+      if (o.kind === 'image' || event.shiftKey) {
+        // Imagem (sempre) e formas com Shift: a proporção é mantida.
+        const k = clamp(Math.max(lx / drag.w, ly / drag.h), min / Math.min(drag.w, drag.h), max / Math.max(drag.w, drag.h));
+        w = drag.w * k; h = drag.h * k;
+      } else { w = clamp(lx, min, max); h = clamp(ly, min, max); }
+      const [dx, dy] = rotVec(w / 2, h / 2, drag.startAngle);
+      o.w = w / side; o.h = h / side;
+      o.x = clamp((drag.anchor[0] + dx) / layer.w, 0, 1); o.y = clamp((drag.anchor[1] + dy) / layer.h, 0, 1);
+    } else if (drag.kind === 'rotate') {
+      let angle = normAngle(drag.startAngle + (Math.atan2(p[1] - drag.cy, p[0] - drag.cx) - drag.turn) * 180 / Math.PI);
+      const snap = Math.round(angle / 45) * 45; // gruda nos ângulos retos e diagonais
+      if (Math.abs(angle - snap) < 3) angle = normAngle(snap);
+      o.angle = angle;
+    } else {
+      // Ponta da linha: o vetor vai sempre do começo (a) para o fim (b).
+      const sign = drag.kind === 'b' ? 1 : -1;
+      const vx = (p[0] - drag.anchor[0]) * sign, vy = (p[1] - drag.anchor[1]) * sign;
+      const length = clamp(Math.hypot(vx, vy), min, max);
+      let angle = Math.atan2(vy, vx) * 180 / Math.PI;
+      const snap = Math.round(angle / 45) * 45;
+      if (Math.abs(angle - snap) < 3) angle = snap;
+      angle = normAngle(angle);
+      const [dx, dy] = rotVec(length / 2, 0, angle);
+      o.w = length / side; o.angle = angle;
+      o.x = clamp((drag.anchor[0] + sign * dx) / layer.w, 0, 1); o.y = clamp((drag.anchor[1] + sign * dy) / layer.h, 0, 1);
+    }
+    layoutObjs(); syncObjPanel(); requestRender();
+  }, { signal });
+  const endObjDrag = (event) => {
+    const drag = ob.drag;
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    ob.drag = null;
+    if (drag.moved) commitObjs();
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => objsLayer.addEventListener(type, endObjDrag, { signal }));
+  objsLayer.addEventListener('focusin', (event) => { const o = objOf(event.target); if (o && o.id !== ob.selectedId && !ob.drag) selectObj(o); }, { signal });
+  objsLayer.addEventListener('keydown', (event) => {
+    const o = objOf(event.target);
+    if (!o || busy) return;
+    if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeObj(o); return; }
+    const move = ARROWS[event.key];
+    if (!move) return;
+    event.preventDefault();
+    // Um toque anda cerca de 1 px da tela (10 com Shift), seja qual for o zoom.
+    const layer = dims(), stepSize = (event.shiftKey ? 10 : 1) / scale;
+    o.x = clamp(o.x + move[0] * stepSize / layer.w, 0, 1); o.y = clamp(o.y + move[1] * stepSize / layer.h, 0, 1);
+    layoutObjs(); requestRender();
+  }, { signal });
+  objsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key]) commitObjs(); }, { signal });
+  // As duas abas (Formas e Sobrepor) são a mesma ferramenta; `active` diz quais objetos ganham caixa.
+  const objTool = {
+    enter() { loadObjs(); objChanged(); },
+    leave() { ob.items = []; ob.selectedId = null; ob.drag = null; layoutObjs(); sweepObjImages(); },
+    sync() { loadObjs(); objChanged(); },
+    flush: commitObjs,
+    layout: layoutObjs,
+    pending: objsPending,
+  };
+  tools.shapes = objTool; tools.overlay = objTool;
 
   /* ---------- 6. Remover fundo (IA) ---------- */
 
@@ -1603,7 +2209,7 @@ kompres.register('editor', (signal, document) => {
     return new Promise((resolve, reject) => {
       const x = out.getContext('2d');
       const pixels = layer.canvas.getContext('2d').getImageData(0, 0, layer.w, layer.h).data;
-      up.worker ||= new Worker('/js/upscale-worker.js?v=3', { type: 'module' });
+      up.worker ||= new Worker('/js/upscale-worker.js?v=4', { type: 'module' });
       up.reject = reject;
       const say = (message) => { upStatus(message); busyText.textContent = message; };
       up.worker.onerror = () => reject(new Error('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'));
@@ -1687,12 +2293,13 @@ kompres.register('editor', (signal, document) => {
   // Fundo + camada num canvas só. Sem fundo (e fora do JPG) a própria camada serve, sem cópia.
   function composite(entry, format) {
     const layer = entry.layer;
-    if (!bgPaints(entry.bg) && !entry.texts.length && format !== 'jpg') return { canvas: layer.canvas, temp: false };
+    if (!bgPaints(entry.bg) && !entry.texts.length && !entry.objs.length && format !== 'jpg') return { canvas: layer.canvas, temp: false };
     const canvas = makeCanvas(layer.w, layer.h), x = canvas.getContext('2d');
     if (format === 'jpg') { x.fillStyle = '#fff'; x.fillRect(0, 0, layer.w, layer.h); } // JPEG não tem transparência
     paintBackground(x, entry.bg, layer.w, layer.h);
     x.drawImage(layer.canvas, 0, 0);
-    drawTexts(x, entry.texts, layer.w, layer.h); // é aqui, e só aqui, que os textos são fundidos
+    drawObjs(x, entry.objs, layer.w, layer.h);
+    drawTexts(x, entry.texts, layer.w, layer.h); // é aqui, e só aqui, que formas, imagens e textos são fundidos
     return { canvas, temp: true };
   }
   /* Codifica o estado atual. O resultado fica guardado: o tamanho mostrado no painel é o do

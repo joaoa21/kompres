@@ -1,6 +1,8 @@
 /* Melhorar imagem: super-resolução com o Swin2SR, fora da thread da interface. O resultado
- * sai sempre em 2×; o modo "Foto real" usa um modelo 4× e reduz pela metade, o que dá um 2×
- * mais limpo em fotos com ruído ou compressão.
+ * sai em 2× ou 4×; em 2×, o modo "Foto real" usa um modelo 4× e reduz pela metade, o que dá
+ * um 2× mais limpo em fotos com ruído ou compressão.
+ * O modelo carregado fica na memória do worker: a página manda as fotos da fila uma depois
+ * da outra para o mesmo worker, e só a primeira paga o carregamento.
  * A página manda os pixels (RGBA) e recebe de volta um bloco pronto por vez, que ela
  * mesma encaixa no resultado (e onde recoloca a transparência). Nenhuma imagem é enviada:
  * só o modelo é baixado do Hugging Face, uma vez, e fica no cache do navegador. */
@@ -142,7 +144,20 @@ function bleed(rgba, width, height, passes = 8) {
   }
 }
 
-async function upscale({ pixels, width, height, model: wanted, scale }) {
+// O bloco inteiro (miolo + contexto) é transparente? Então o miolo ampliado também é: o alfa
+// vem da ampliação comum, que não alcança pixels a 16 px de distância. Dá para pular a IA.
+function isEmpty(rgba, width, height, xs, ys) {
+  const x1 = Math.min(width, xs.start + xs.size), y1 = Math.min(height, ys.start + ys.size);
+  for (let y = ys.start; y < y1; y++) {
+    for (let x = xs.start, p = (y * width + x) * 4 + 3; x < x1; x++, p += 4) if (rgba[p]) return false;
+  }
+  return true;
+}
+
+// `skipEmpty`: a página avisa que recoloca a transparência por conta própria; só então os
+// blocos totalmente transparentes voltam vazios, sem passar pelo modelo (recortes e logos
+// com muito fundo vazio ficam prontos bem mais rápido).
+async function upscale({ pixels, width, height, model: wanted, scale, skipEmpty }) {
   const key = MODELS[wanted] ? wanted : 'fast';
   SCALE = scale === 4 && MODELS[key].scale === 4 ? 4 : 2;
   // Trocou de modo: solta o modelo anterior antes de carregar o outro.
@@ -156,7 +171,10 @@ async function upscale({ pixels, width, height, model: wanted, scale }) {
   for (const y of ys) {
     for (const x of xs) {
       let tile;
-      try { tile = await runTile(rgba, width, height, x, y); }
+      if (skipEmpty && isEmpty(rgba, width, height, x, y)) {
+        const tw = (x.core1 - x.core0) * SCALE, th = (y.core1 - y.core0) * SCALE;
+        tile = { pixels: new Uint8ClampedArray(tw * th * 4), width: tw, height: th };
+      } else try { tile = await runTile(rgba, width, height, x, y); }
       catch (err) {
         if (device !== 'webgpu') throw err;
         // A placa de vídeo falhou (memória, driver, fp16): continua no processador a
@@ -182,7 +200,9 @@ self.onmessage = async ({ data }) => {
   try { await upscale(data); }
   catch (err) {
     console.error(err);
-    post({ type: 'error', message: loading && !model
+    // `fatal`: o modelo nem carregou, então não adianta a página tentar as próximas fotos da fila.
+    const fatal = loading && !model;
+    post({ type: 'error', fatal, message: fatal
       ? 'Não foi possível carregar o modelo de IA. Verifique a conexão e tente novamente.'
       : 'Não foi possível melhorar a imagem. Tente novamente ou use uma imagem menor.' });
   } finally { working = false; }

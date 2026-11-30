@@ -16,6 +16,13 @@ const icons = {
   filters: '<circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/>',
   upscale: '<path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15v5"/><path d="M16.5 17.5h5"/>',
   retouch: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01"/><path d="M15 9.5h.01"/>',
+  blur: '<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>',
+  shapes: '<rect x="3" y="3" width="10" height="10" rx="1.5"/><circle cx="15.5" cy="15.5" r="5.5"/>',
+  overlay: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  shapeRect: '<rect x="4" y="6" width="16" height="12" rx="1.5"/>',
+  shapeEllipse: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>',
+  shapeLine: '<path d="M5 19 19 5"/>',
+  shapeArrow: '<path d="M5 19 19 5"/><path d="M10 5h9v9"/>',
   export: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
@@ -35,7 +42,10 @@ const tools = [
   { id: 'adjust', label: 'Ajustes', icon: icons.adjust },
   { id: 'filters', label: 'Filtros', icon: icons.filters },
   { id: 'retouch', label: 'Retoque', icon: icons.retouch },
+  { id: 'blur', label: 'Desfocar', icon: icons.blur },
   { id: 'text', label: 'Texto', icon: icons.text },
+  { id: 'shapes', label: 'Formas', icon: icons.shapes },
+  { id: 'overlay', label: 'Sobrepor', icon: icons.overlay },
   { id: 'remove', label: 'Remover fundo', icon: icons.remove },
   { id: 'background', label: 'Fundo', icon: icons.background },
   { id: 'upscale', label: 'Melhorar', icon: icons.upscale },
@@ -57,6 +67,10 @@ const fonts = [
   { value: 'inter', label: 'Inter' }, { value: 'syne', label: 'Syne' },
   { value: 'impact', label: 'Impact' }, { value: 'georgia', label: 'Georgia' },
 ];
+const shapes = [
+  { value: 'rect', label: 'Retângulo', icon: icons.shapeRect }, { value: 'ellipse', label: 'Elipse', icon: icons.shapeEllipse },
+  { value: 'line', label: 'Linha', icon: icons.shapeLine }, { value: 'arrow', label: 'Seta', icon: icons.shapeArrow },
+];
 const filters = [
   { value: 'none', label: 'Original' }, { value: 'bw', label: 'Preto e branco' }, { value: 'sepia', label: 'Sépia' },
   { value: 'vivid', label: 'Vívido' }, { value: 'cold', label: 'Frio' }, { value: 'warm', label: 'Quente' },
@@ -68,12 +82,12 @@ const filters = [
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=6']}
+  styles={['/css/editor.css?v=7']}
 >
   <Hero
     title="Editor de fotos online"
     highlight="grátis, tudo na mesma tela."
-    text="Recorte, gire, ajuste as cores, aplique filtros, retoque o rosto, escreva, troque o fundo e amplie a mesma foto com IA, sem pular de ferramenta em ferramenta. É uma versão beta, e nada é enviado: a imagem fica no seu aparelho."
+    text="Recorte, gire, ajuste as cores, aplique filtros, retoque o rosto, desfoque o que não deve aparecer, escreva, coloque setas e um logo, troque o fundo e amplie a mesma foto com IA, sem pular de ferramenta em ferramenta. É uma versão beta, e nada é enviado: a imagem fica no seu aparelho."
   />
 
   <section data-ah-label="Área da ferramenta" class="tool-section page2 editor-tool" id="edSection">
@@ -135,7 +149,7 @@ const filters = [
                 <input type="range" id="edStraighten" min="-15" max="15" step="0.5" value="0" data-ah-label="Endireitar">
                 <small class="field-hint">De -15° a +15°. As sobras nos cantos são cortadas.</small>
               </div>
-              <p class="ed-note ed-warn" id="edStraightenWarn" hidden>Ao endireitar, os textos serão fixados na imagem e deixam de ser editáveis. Girar 90° e espelhar mantêm os textos editáveis.</p>
+              <p class="ed-note ed-warn" id="edStraightenWarn" hidden>Ao endireitar, os textos, as formas e as imagens colocadas por cima serão fixados na foto e deixam de ser editáveis. Girar 90° e espelhar mantêm tudo editável.</p>
               <div class="ed-actions">
                 <button type="button" class="btn btn-primary" id="edStraightenApply" disabled>Aplicar</button>
                 <button type="button" class="btn btn-outline" id="edStraightenCancel" disabled>Cancelar</button>
@@ -199,7 +213,7 @@ const filters = [
                 <button type="button" class="btn btn-primary" id="edFilterApply" disabled>Aplicar filtro</button>
                 <button type="button" class="btn btn-outline" id="edFilterCancel" disabled>Cancelar</button>
               </div>
-              <p class="ed-note">O filtro vale para a imagem, não para os textos nem para o fundo novo. Depois de aplicado, dá para desfazer.</p>
+              <p class="ed-note">O filtro vale para a foto, não para os textos, as formas, as imagens por cima nem para o fundo novo. Depois de aplicado, dá para desfazer.</p>
             </div>
 
             <div class="ed-panel" id="edPanel-retouch" role="tabpanel" aria-labelledby="edTab-retouch" hidden>
@@ -232,6 +246,79 @@ const filters = [
                 </div>
               </div>
               <p class="ed-note">A detecção do rosto roda no seu aparelho: a foto não é enviada. O retoque é discreto e não muda os textos.</p>
+            </div>
+
+            <div class="ed-panel" id="edPanel-blur" role="tabpanel" aria-labelledby="edTab-blur" hidden>
+              <h3>Desfocar uma área</h3>
+              <div class="control-group">
+                <label id="edBlurShapeLabel">Como marcar</label>
+                <div class="format-toggle" id="edBlurShape" role="group" aria-labelledby="edBlurShapeLabel">
+                  <button type="button" class="fmt-btn active" data-shape="rect" aria-pressed="true">Retângulo</button>
+                  <button type="button" class="fmt-btn" data-shape="brush" aria-pressed="false">Pincel</button>
+                </div>
+                <small class="field-hint" id="edBlurHint">Arraste sobre a imagem para marcar a área.</small>
+              </div>
+              <div class="control-group">
+                <label id="edBlurKindLabel">Efeito</label>
+                <div class="format-toggle" id="edBlurKind" role="group" aria-labelledby="edBlurKindLabel">
+                  <button type="button" class="fmt-btn active" data-kind="blur" aria-pressed="true">Desfoque</button>
+                  <button type="button" class="fmt-btn" data-kind="pixel" aria-pressed="false">Pixelado</button>
+                </div>
+                <label for="edBlurAmount" data-ah-label="Intensidade do desfoque">Intensidade <output class="ed-value" id="edBlurAmountVal" for="edBlurAmount">60%</output></label>
+                <input type="range" id="edBlurAmount" min="5" max="100" step="1" value="60" data-ah-label="Intensidade do desfoque">
+              </div>
+              <div class="control-group" id="edBlurBrushGroup" hidden>
+                <label for="edBlurBrush" data-ah-label="Tamanho do pincel de desfoque">Tamanho do pincel <output class="ed-value" id="edBlurBrushVal" for="edBlurBrush"></output></label>
+                <input type="range" id="edBlurBrush" min="4" max="400" step="1" value="40" data-ah-label="Tamanho do pincel de desfoque">
+              </div>
+              <p class="ed-note">Cada área marcada entra no histórico e pode ser desfeita. O efeito vale para a foto, não para os textos, as formas e as imagens colocados por cima. Para esconder um dado de verdade, use intensidade alta: um desfoque fraco ainda deixa ler.</p>
+            </div>
+
+            <div class="ed-panel" id="edPanel-shapes" role="tabpanel" aria-labelledby="edTab-shapes" hidden>
+              <h3>Formas e setas</h3>
+              <div class="control-group">
+                <label id="edShapeAddLabel">Adicionar</label>
+                <div class="ed-icon-row" id="edShapeAdd" role="group" aria-labelledby="edShapeAddLabel">
+                  {shapes.map((s) => (
+                    <button type="button" class="ed-icon-btn" data-shape={s.value} aria-label={`Adicionar ${s.label.toLowerCase()}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.icon} /><span>{s.label}</span></button>
+                  ))}
+                </div>
+              </div>
+              <div class="ed-text-fields" id="edShapeFields" hidden>
+                <div class="control-group">
+                  <div class="ed-color-row">
+                    <label for="edShapeColor">Cor do traço</label>
+                    <input type="color" id="edShapeColor" value="#ff3b30">
+                  </div>
+                  <label for="edShapeWidth" data-ah-label="Espessura do traço">Espessura <output class="ed-value" id="edShapeWidthVal" for="edShapeWidth"></output></label>
+                  <input type="range" id="edShapeWidth" min="1" max="100" step="1" value="8" data-ah-label="Espessura do traço">
+                  <div class="ed-color-row" id="edShapeFillRow">
+                    <label class="ed-check"><input type="checkbox" id="edShapeFill"> Preenchimento</label>
+                    <input type="color" id="edShapeFillColor" value="#ffffff" aria-label="Cor do preenchimento" disabled>
+                  </div>
+                </div>
+              </div>
+              <div class="ed-actions">
+                <button type="button" class="btn btn-outline" id="edShapeRemove" disabled>Excluir forma</button>
+              </div>
+              <p class="ed-note" id="edShapeHint">Escolha uma forma: ela aparece no meio da imagem e continua editável depois.</p>
+            </div>
+
+            <div class="ed-panel" id="edPanel-overlay" role="tabpanel" aria-labelledby="edTab-overlay" hidden>
+              <h3>Imagem por cima</h3>
+              <input type="file" id="edOverlayFile" accept="image/png,image/jpeg,image/webp" class="ed-file" aria-label="Selecionar imagem para colocar por cima" tabindex="-1">
+              <div class="ed-actions">
+                <button type="button" class="btn btn-outline" id="edOverlayPick">Adicionar imagem</button>
+                <button type="button" class="btn btn-outline" id="edOverlayRemove" disabled>Excluir</button>
+              </div>
+              <div class="ed-text-fields" id="edOverlayFields" hidden>
+                <div class="control-group">
+                  <label for="edOverlayOpacity" data-ah-label="Opacidade da imagem por cima">Opacidade <output class="ed-value" id="edOverlayOpacityVal" for="edOverlayOpacity">100%</output></label>
+                  <input type="range" id="edOverlayOpacity" min="5" max="100" step="1" value="100" data-ah-label="Opacidade da imagem por cima">
+                </div>
+              </div>
+              <p class="ed-note" id="edOverlayHint">Envie um logo, uma figurinha ou outra foto: ela fica por cima da imagem e continua editável depois.</p>
+              <p class="ed-note">A imagem escolhida é aberta no seu aparelho, não é enviada. PNG e WebP mantêm o fundo transparente do logo.</p>
             </div>
 
             <div class="ed-panel" id="edPanel-upscale" role="tabpanel" aria-labelledby="edTab-upscale" hidden>
@@ -272,7 +359,7 @@ const filters = [
                 <div class="control-group">
                   <label for="edTextValue">Texto</label>
                   <textarea id="edTextValue" rows="2" maxlength="300" data-ah-mask></textarea>
-                  <small class="field-hint">Na imagem: arraste o texto para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.</small>
+                  <small class="field-hint">Na imagem: dois cliques (ou dois toques) no texto para digitar ali mesmo. Arraste para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.</small>
                 </div>
                 <div class="control-group">
                   <label id="edFontLabel">Fonte</label>
@@ -442,8 +529,10 @@ const filters = [
                 <div class="ed-crop" id="edCrop" tabindex="0" role="application" aria-label="Caixa de recorte. Arraste a caixa ou as alças. As setas movem 1 pixel, ou 10 com Shift." hidden>
                   {handles.map((h) => <div class="ed-handle" data-handle={h}></div>)}
                 </div>
+                <div class="ed-objs" id="edObjs"></div>
                 <div class="ed-texts" id="edTexts"></div>
                 <div class="ed-spot" id="edSpot" hidden><div class="ed-brush" id="edBrushDot" hidden></div></div>
+                <div class="ed-spot" id="edBlurArea" hidden><div class="ed-brush" id="edBlurDot" hidden></div></div>
               </div>
             </div>
           </div>
@@ -459,18 +548,21 @@ const filters = [
   <Guide
     title="Como editar fotos online no Kompres"
     faqs={[
-      { q: 'Como editar uma foto online de graça?', a: 'Abra a foto no editor (arraste, cole com Ctrl+V ou toque para escolher) e use as ferramentas ao lado: Recortar, Girar, Tamanho, Ajustes de brilho e cor, Filtros, Retoque, Texto, Remover fundo, Fundo novo e Melhorar com IA. Cada mudança aparece na hora e pode ser desfeita. No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar. É grátis, não pede cadastro, não coloca marca d\'água e a foto não sai do seu aparelho.' },
+      { q: 'Como editar uma foto online de graça?', a: 'Abra a foto no editor (arraste, cole com Ctrl+V ou toque para escolher) e use as ferramentas ao lado: Recortar, Girar, Tamanho, Ajustes de brilho e cor, Filtros, Retoque, Desfocar, Texto, Formas, Sobrepor (imagem por cima), Remover fundo, Fundo novo e Melhorar com IA. Cada mudança aparece na hora e pode ser desfeita. No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar. É grátis, não pede cadastro, não coloca marca d\'água e a foto não sai do seu aparelho.' },
       { q: 'O editor tem inteligência artificial?', a: 'Tem, em três pontos, e tudo roda no seu navegador: Remover fundo recorta a pessoa ou o objeto; Melhorar amplia a foto em 2x ou 4x e recupera a nitidez; e Retoque encontra o rosto para suavizar a pele e clarear os dentes. Os modelos são baixados uma vez e ficam no aparelho. O editor não gera imagens a partir de texto nem troca o rosto das pessoas.' },
-      { q: 'O que dá para fazer no editor?', a: 'Várias edições na mesma imagem, uma depois da outra: recortar (livre ou em 1:1, 4:5, 16:9, 9:16 e 3:4), girar, espelhar e endireitar, redimensionar em pixels ou porcentagem, ajustar brilho, contraste, saturação, temperatura e nitidez, aplicar filtros prontos (preto e branco, sépia, vívido, frio, quente, desbotado e alto contraste), retocar (suavizar a pele, clarear os dentes e tirar manchas), escrever textos, remover o fundo com IA, colocar um fundo novo (cor, degradê ou outra imagem) e ampliar a imagem com IA em 2× ou 4×. No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar.' },
+      { q: 'O que dá para fazer no editor?', a: 'Várias edições na mesma imagem, uma depois da outra: recortar (livre ou em 1:1, 4:5, 16:9, 9:16 e 3:4), girar, espelhar e endireitar, redimensionar em pixels ou porcentagem, ajustar brilho, contraste, saturação, temperatura e nitidez, aplicar filtros prontos (preto e branco, sépia, vívido, frio, quente, desbotado e alto contraste), retocar (suavizar a pele, clarear os dentes e tirar manchas), desfocar ou pixelar uma área, escrever textos, desenhar retângulos, elipses, linhas e setas, colocar outra imagem por cima (um logo, por exemplo), remover o fundo com IA, colocar um fundo novo (cor, degradê ou outra imagem) e ampliar a imagem com IA em 2× ou 4×. No fim, escolha JPG, PNG ou WebP em Exportar e clique em Baixar.' },
       { q: 'Dá para suavizar a pele e clarear os dentes?', a: 'Sim, na ferramenta Retoque. O editor localiza o rosto na foto e suaviza só a pele, deixando olhos, sobrancelhas, boca, cabelo e fundo como estão. Clarear dentes atua apenas nos dentes à mostra. Para uma espinha, mancha ou sinal, use o pincel de mancha, que funciona em qualquer imagem. Tudo acontece no seu aparelho: a foto não é enviada, e o que vem da internet é só o detector de rosto, baixado ao abrir o Retoque. O resultado é discreto, um acabamento e não uma transformação, e depende da luz e da nitidez da foto. Se nenhum rosto for encontrado, só o pincel fica disponível.' },
-      { q: 'Dá para mudar um texto depois de colocado?', a: 'Sim. Os textos ficam soltos sobre a imagem até a hora de baixar. Abra a ferramenta Texto, clique no texto que quer mudar e troque as palavras, a fonte, o tamanho, a cor ou o contorno, arraste para outro lugar, gire pela alça de cima ou exclua. Recortar, girar 90°, espelhar e redimensionar levam os textos junto. A exceção é o endireitar em ângulo livre: ele fixa os textos na imagem, e o editor avisa antes.' },
+      { q: 'Dá para mudar um texto depois de colocado?', a: 'Sim. Os textos ficam soltos sobre a imagem até a hora de baixar. Abra a ferramenta Texto e dê dois cliques (ou dois toques) no texto para digitar direto na imagem; Esc, Ctrl+Enter ou um clique fora concluem. No painel ao lado dá para trocar a fonte, o tamanho, a cor ou o contorno. Arraste o texto para outro lugar, gire pela alça de cima ou exclua. Recortar, girar 90°, espelhar e redimensionar levam os textos junto. A exceção é o endireitar em ângulo livre: ele fixa os textos na imagem, e o editor avisa antes.' },
+      { q: 'Como desfocar um rosto ou uma placa na foto?', a: 'Abra a foto no editor e escolha a ferramenta Desfocar. Marque o que quer esconder de um dos dois jeitos: arrastando um retângulo em volta do rosto, da placa do carro ou do dado pessoal, ou pintando por cima com o pincel. Escolha entre Desfoque (borrado suave) e Pixelado (quadradinhos) e ajuste a intensidade antes de marcar. O efeito é aplicado ao soltar o mouse ou o dedo, e cada área pode ser desfeita com Ctrl+Z. Para esconder um dado de verdade, use intensidade alta, porque um desfoque fraco ainda deixa ler. Tudo é feito no seu aparelho: a foto não é enviada.' },
+      { q: 'Como colocar setas, retângulos e círculos na imagem?', a: 'Na ferramenta Formas, escolha Retângulo, Elipse, Linha ou Seta. A forma aparece no meio da imagem: arraste para o lugar, puxe a alça do canto para mudar o tamanho (com Shift, a proporção é mantida) e a de cima para girar. Na linha e na seta, puxe as pontas para mudar o comprimento e a direção. No painel você escolhe a cor, a espessura do traço e, no retângulo e na elipse, um preenchimento. As formas continuam editáveis até a hora de baixar: volte à ferramenta, clique na forma e mude ou exclua.' },
+      { q: 'Como colocar um logo ou outra imagem por cima da foto?', a: 'Abra a ferramenta Sobrepor e clique em Adicionar imagem para escolher o logo, a figurinha ou a outra foto (PNG, JPG ou WebP). Ela aparece por cima da foto: arraste para o lugar, puxe a alça do canto para mudar o tamanho, gire pela alça de cima e ajuste a opacidade no painel, o que serve para fazer uma marca d\'água discreta. Um PNG ou WebP com fundo transparente mantém a transparência. A imagem por cima continua editável até você baixar, e nada é enviado: os dois arquivos ficam no seu aparelho.' },
       { q: 'É grátis? A imagem sai com marca d\'água?', a: 'É grátis, sem cadastro e sem marca d\'água. O arquivo baixado tem só a sua imagem com as edições que você fez, e o nome ganha o final <em>-editado</em> para não se confundir com o original.' },
       { q: 'As fotos são enviadas para algum servidor?', a: 'Não. A imagem é aberta e editada pelo seu próprio navegador e não sai do seu aparelho. Na remoção de fundo e em Melhorar, o que vem da internet é só o modelo de IA, baixado na primeira vez. A foto continua aí.' },
       { q: 'Qual é o limite de tamanho?', a: 'Arquivos PNG, JPG ou WebP de até 40 MB e 24 megapixels (por exemplo, 6000 × 4000 px). Acima disso, o editor oferece abrir uma versão reduzida. Em celulares com pouca memória o limite pode ser menor, e o editor avisa. A remoção de fundo analisa uma cópia de até 12 megapixels e aplica o recorte na imagem inteira. Melhorar com IA aceita até 1280 px no maior lado em 2× e 640 px em 4×. Se a imagem for maior, o editor oferece reduzir antes.' },
-      { q: 'Como desfazer uma edição?', a: 'Use os botões Desfazer e Refazer acima da imagem ou os atalhos Ctrl+Z e Ctrl+Shift+Z (ou Ctrl+Y). Vale também para as mudanças nos textos. O editor guarda até 15 passos. Em fotos muito grandes ele guarda menos, para não esgotar a memória do aparelho. Para comparar com a foto de partida, segure o botão Ver original.' },
+      { q: 'Como desfazer uma edição?', a: 'Use os botões Desfazer e Refazer acima da imagem ou os atalhos Ctrl+Z e Ctrl+Shift+Z (ou Ctrl+Y). Vale também para as mudanças nos textos, nas formas e nas imagens colocadas por cima. O editor guarda até 15 passos. Em fotos muito grandes ele guarda menos, para não esgotar a memória do aparelho. Para comparar com a foto de partida, segure o botão Ver original.' },
       { q: 'O que significa beta?', a: 'Que o editor é novo e ainda está sendo testado: pode ter falhas, e algumas coisas podem mudar. Se algo não funcionar, as ferramentas avulsas continuam disponíveis e fazem o mesmo trabalho, uma por vez: <a href="/recortar/">recortar imagem</a>, <a href="/remover-fundo/">remover fundo</a>, <a href="/resizer/">redimensionar imagem</a>, <a href="/texto-em-imagem/">texto em imagem</a> e <a href="/melhorar-imagem/">melhorar imagem com IA</a>.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/editor.js?v=5"></script>
+  <script slot="scripts" is:inline src="/js/editor.js?v=7"></script>
 </Base>

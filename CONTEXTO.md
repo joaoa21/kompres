@@ -119,3 +119,9 @@ Dois sistemas: Google Analytics (só com aceite no aviso de cookies, `privacy.js
 - Os quadros de composição usam `OffscreenCanvas` e `convertToBlob`: `canvas.toBlob` espera a página ficar ociosa e chegava a levar segundos.
 - `background-worker.js`, modo Detalhado: em fotos com 1400 px ou mais e WebGPU, há uma segunda rodada de até 16 recortes de 34% do lado, só onde há borda, com o resultado preso a uma faixa em volta da rodada anterior (`extreme`). A máscara chega a ~1700 px.
 - Testado e descartado: BEN2 (`onnx-community/BEN2-ONNX`, 219 MB) não roda no WebGPU (shader de LayerNorm inválido em fp16).
+
+## Rodada de 30/11/2026 (noite): editor, lote do Melhorar com IA e remover fundo
+
+- Editor: dois cliques numa caixa de texto editam o texto na própria imagem (`.ed-text-edit`); aba Desfocar (retângulo ou pincel, desfoque ou pixelado, aplicado ao soltar); abas Formas (retângulo, elipse, linha, seta) e Sobrepor (imagem por cima), as duas pelo mesmo mecanismo (`objTool`), como camada viva igual aos textos. O histórico guarda `objs` junto de `texts`.
+- Melhorar com IA: lote de até 10 fotos numa fila (cartões `.up-item` com `data-state`), botão próprio de baixar (`#upDownload`, com separadas, pasta ou ZIP); o worker fica vivo entre as fotos e pula blocos totalmente transparentes (`skipEmpty`). Multithread no WASM segue fora: exigiria COOP/COEP, recarga completa ao entrar na rota e testar cada recurso de terceiros.
+- Remover fundo: exemplo e ilustração próprios nas páginas de produto (`/exemplos/produto-exemplo.jpg`) e de logo (`/exemplos/logo-exemplo.jpg`, logo fictício); `Art.photo` em `gallery.ts` escolhe o par da ilustração. Degradês prontos (`.bg-ready`) e direção `radial`. Arrastar a miniatura reposiciona o recorte (`item.shift`) nos quadros Quadrado e 3x4. No celular, botões e resultado vêm antes dos ajustes.
