@@ -79,7 +79,7 @@ kompres.register('background', (signal, document) => {
   kompres.fileDrop({ signal, document, zone: $('bgDrop'), onFiles: files => { if (!busy) addFiles(files); } });
   function process(file) {
     return new Promise((resolve,reject) => {
-      worker ||= new Worker('/js/background-worker.js?v=3', { type:'module' });
+      worker ||= new Worker('/js/background-worker.js?v=4', { type:'module' });
       rejectJob = reject;
       worker.onmessage = ({data}) => {
         if (data.type === 'progress') { status(data.message); return; }
@@ -324,7 +324,7 @@ kompres.register('background', (signal, document) => {
     quality = btn.dataset.quality;
     $('bgQuality').querySelectorAll('.fmt-btn').forEach(item => { const on = item === btn; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
     $('bgQualityHint').textContent = quality === 'detail'
-      ? 'Analisa a imagem cinco vezes para pegar melhor cabelo, pelos e objetos finos. Demora mais, principalmente sem placa de vídeo.'
+      ? 'Analisa a imagem inteira e depois recortes ampliados das bordas, para pegar melhor cabelo, pelos e objetos finos. Demora mais, principalmente em fotos grandes ou sem placa de vídeo.'
       : 'Bom para a maioria das fotos e roda em qualquer aparelho.';
     const redo = items.some(item => item.resultBlob);
     items.forEach(item => {

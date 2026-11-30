@@ -126,28 +126,54 @@ self.onmessage = async event => {
   finally { working = false; }
 };
 
-    // Modo detalhado: refaz a máscara em quatro recortes ampliados e usa o resultado só perto
-    // das bordas da máscara inteira (longe delas, a passada inteira é mais confiável: um recorte
-    // sem contexto pode achar que um pedaço de fundo é o objeto).
+    // Modo detalhado: refaz a máscara em recortes ampliados e usa o resultado só perto das bordas
+    // da máscara inteira (longe delas, a passada inteira é mais confiável: um recorte sem
+    // contexto pode achar que um pedaço de fundo é o objeto).
+    //   1ª rodada: 2 × 2 recortes com 60% do lado (máscara com ~850 px no lado maior).
+    //   2ª rodada, só em fotos grandes e com placa de vídeo: até 4 × 4 recortes com 34% do lado,
+    //   apenas onde há borda. A máscara chega a ~1700 px, o dobro de detalhe em fotos de celular.
+    //   Cada resultado fino fica preso a uma faixa em volta da rodada anterior, que tem mais contexto.
     async function refineWithTiles(global, ic, w, h, infer) {
-      // Espaço de trabalho: o lado maior com ~850 px, de modo que cada recorte (60% do lado)
-      // corresponda aos 512 px que o modelo devolve.
-      const scale = Math.min(1, 853 / Math.max(w, h));
+      const side = Math.max(w, h), deep = device === 'webgpu' && side >= 1400;
+      const scale = Math.min(1, (deep ? 1706 : 853) / side);
       const mw = Math.max(8, Math.round(w * scale)), mh = Math.max(8, Math.round(h * scale)), n = mw * mh;
       const board = new OffscreenCanvas(mw, mh), bc = board.getContext('2d', { willReadFrequently: true });
       const small = new OffscreenCanvas(global.width, global.height);
       small.getContext('2d').putImageData(new ImageData(global.pixels, global.width, global.height), 0, 0);
       bc.imageSmoothingQuality = 'high'; bc.drawImage(small, 0, 0, mw, mh);
       const g = bc.getImageData(0, 0, mw, mh).data;
-      const whole = new Float32Array(n), local = new Float32Array(n), weight = new Float32Array(n);
-      for (let i = 0; i < n; i++) whole[i] = g[i * 4] / 255;
+      let current = new Float32Array(n);
+      for (let i = 0; i < n; i++) current[i] = g[i * 4] / 255;
 
-      const frac = 0.6;
-      const tw = Math.round(w * frac), th = Math.round(h * frac);
+      // Faixa de borda: onde a máscara inteira, desfocada, não é nem 0 nem 1.
+      const band = new Float32Array(n), tmp = new Float32Array(n);
+      boxMean(current, band, tmp, mw, mh, Math.max(3, Math.round(Math.max(mw, mh) / 40)));
+      for (let i = 0; i < n; i++) band[i] = Math.min(1, band[i] * (1 - band[i]) * 8);
+
+      // Recortes de uma rodada, em coordenadas da foto. Os que não tocam em borda são pulados.
+      const tilesOf = (frac, grid, skipEmpty) => {
+        const tw = Math.round(w * frac), th = Math.round(h * frac), list = [];
+        for (let gy = 0; gy < grid; gy++) for (let gx = 0; gx < grid; gx++) {
+          const tx = Math.round((w - tw) * gx / (grid - 1)), ty = Math.round((h - th) * gy / (grid - 1));
+          if (skipEmpty) {
+            const x0 = Math.round(tx * scale), y0 = Math.round(ty * scale), x1 = Math.min(mw, Math.round((tx + tw) * scale)), y1 = Math.min(mh, Math.round((ty + th) * scale));
+            let hits = 0;
+            for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) if (band[y * mw + x] > 0.2) hits++;
+            if (hits * 4 < (x1 - x0) * (y1 - y0) * 0.004) continue;
+          }
+          list.push({ tx, ty, tw, th });
+        }
+        return list;
+      };
+      const rounds = [tilesOf(0.6, 2, false)];
+      if (deep) rounds.push(tilesOf(0.34, 4, true));
+      const total = rounds.reduce((sum, list) => sum + list.length, 0);
       let count = 0;
-      for (const ty of [0, h - th]) {
-        for (const tx of [0, w - tw]) {
-          status(`Refinando os detalhes… ${++count} de 4`);
+
+      for (let round = 0; round < rounds.length; round++) {
+        const local = new Float32Array(n), weight = new Float32Array(n);
+        for (const { tx, ty, tw, th } of rounds[round]) {
+          status(`Refinando os detalhes… ${++count} de ${total}`);
           const part = await infer(ic.getImageData(tx, ty, tw, th).data, tw, th);
           const piece = new OffscreenCanvas(part.width, part.height);
           piece.getContext('2d').putImageData(new ImageData(part.pixels, part.width, part.height), 0, 0);
@@ -173,18 +199,43 @@ self.onmessage = async event => {
             }
           }
         }
+        // Da segunda rodada em diante, o detalhe novo só vale dentro de uma faixa em volta do que
+        // a rodada anterior decidiu: afina a borda, mas não cria nem apaga pedaços do objeto.
+        let lo = null, hi = null;
+        if (round > 0) {
+          const reach = Math.max(2, Math.round(Math.max(mw, mh) / 110));
+          lo = extreme(current, mw, mh, reach, Math.min); hi = extreme(current, mw, mh, reach, Math.max);
+        }
+        const merged = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          let fine = weight[i] > 1e-4 ? local[i] / weight[i] : current[i];
+          if (lo) fine = fine < lo[i] ? lo[i] : fine > hi[i] ? hi[i] : fine;
+          merged[i] = current[i] * (1 - band[i]) + fine * band[i];
+        }
+        current = merged;
       }
-      // Faixa de borda: onde a máscara inteira, desfocada, não é nem 0 nem 1.
-      const soft = new Float32Array(n), tmp = new Float32Array(n);
-      boxMean(whole, soft, tmp, mw, mh, Math.max(3, Math.round(Math.max(mw, mh) / 40)));
       const out = new Uint8ClampedArray(n * 4);
       for (let i = 0; i < n; i++) {
-        const band = Math.min(1, soft[i] * (1 - soft[i]) * 8);
-        const fine = weight[i] > 1e-4 ? local[i] / weight[i] : whole[i];
-        const a = Math.round((whole[i] * (1 - band) + fine * band) * 255);
+        const a = Math.round(current[i] * 255);
         out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = a; out[i * 4 + 3] = 255;
       }
       return { width: mw, height: mh, pixels: out };
+    }
+
+    // Menor (ou maior) valor numa janela quadrada de raio r: encolhe ou alarga a máscara.
+    function extreme(src, w, h, r, pick) {
+      const rows = new Float32Array(w * h), out = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let v = src[y * w + x];
+        for (let k = Math.max(0, x - r), end = Math.min(w - 1, x + r); k <= end; k++) v = pick(v, src[y * w + k]);
+        rows[y * w + x] = v;
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let v = rows[y * w + x];
+        for (let k = Math.max(0, y - r), end = Math.min(h - 1, y + r); k <= end; k++) v = pick(v, rows[k * w + x]);
+        out[y * w + x] = v;
+      }
+      return out;
     }
 
     // Devolve um ImageData com a cor estimada do objeto, opaco só na faixa de borda (onde a

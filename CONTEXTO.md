@@ -110,3 +110,12 @@ Remover fundo e PDF continuam com botão (de propósito: modelo de IA pesado; ju
 ## Analytics
 
 Dois sistemas: Google Analytics (só com aceite no aviso de cookies, `privacy.js`) e **Trackik** (projeto próprio do João, repositório `joaoa21/analytics-hub`, script `t.js` servido pela API no Railway). O Trackik conta navegações sem recarregar (intercepta `pushState`) e, desde o PR #6 do analytics-hub, grava o título certo nessas navegações. Áreas com nomes de arquivos usam `data-ah-mask` para não enviar texto. Nomes em "Mais clicados": o Trackik usa `data-ah-label`, texto de botões/links, `aria-label` e o `<label>` dos campos (joaoa21/trackik#22). No Kompres, as colunas (`Coluna de ajustes`, `Área de pré-visualização`), a seção (`Área da ferramenta`), as grades de resultado (`Cartão de resultado`), os botões dos cartões, os cartões de navegação e os controles deslizantes com valor no rótulo têm `data-ah-label`.
+
+## Remover fundo: rodada de 30/11/2026
+
+- Página montada por `src/layouts/BackgroundPage.astro` (a principal e as de uso pronto usam o mesmo layout; muda `preset` e os textos).
+- Páginas de uso pronto, abaixo de `/remover-fundo/` (breadcrumb com o removedor no meio): `trocar-fundo/` (preset `swap`), `foto-de-produto-fundo-branco/` (`product`), `foto-3x4/` (`doc`), `logo-fundo-transparente/` (`logo`). Chaves em `pages.ts`: `bgSwap`, `bgProduct`, `bgDoc`, `bgLogo`.
+- `public/js/background-remover.js`: estado em `bg` (fundo), `frame` (enquadramento: original, quadrado, 3x4, corte das sobras) e `fx` (sombra e contorno); `PRESETS` e `applyPreset`; `draw(item)` compõe tudo sobre o recorte transparente; `layout()` decide quadro, escala e posição a partir da caixa do recorte (`alphaBox`); folha 3x4 em `SHEETS`.
+- Os quadros de composição usam `OffscreenCanvas` e `convertToBlob`: `canvas.toBlob` espera a página ficar ociosa e chegava a levar segundos.
+- `background-worker.js`, modo Detalhado: em fotos com 1400 px ou mais e WebGPU, há uma segunda rodada de até 16 recortes de 34% do lado, só onde há borda, com o resultado preso a uma faixa em volta da rodada anterior (`extreme`). A máscara chega a ~1700 px.
+- Testado e descartado: BEN2 (`onnx-community/BEN2-ONNX`, 219 MB) não roda no WebGPU (shader de LayerNorm inválido em fp16).
