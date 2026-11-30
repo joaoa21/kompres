@@ -33,7 +33,7 @@ export const pages = {
   },
   resize: {
     path: '/resizer/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Redimensionar imagens online em lote grátis | Kompres',
     description: 'Redimensione PNG, JPG e WebP por largura, altura, porcentagem ou medida exata, como 1080 × 1080. Em lote, grátis e sem enviar as imagens.',
     name: 'Redimensionar imagens',
@@ -42,7 +42,7 @@ export const pages = {
   },
   background: {
     path: '/remover-fundo/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Remover fundo de imagem online grátis com IA | Kompres',
     description: 'Remova o fundo de fotos com IA e baixe em PNG transparente, ou troque por fundo branco, outra cor ou imagem. Grátis, no navegador e sem enviar arquivos.',
     name: 'Remover fundo de imagem',
@@ -78,7 +78,7 @@ export const pages = {
   },
   rotateImage: {
     path: '/girar/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Girar e espelhar imagens online grátis em lote | Kompres',
     description: 'Gire fotos em 90° ou 180° e espelhe na horizontal ou vertical, em lote e direto no navegador. Mantém o formato e a transparência. Grátis e sem upload.',
     name: 'Girar e espelhar imagens',
@@ -87,7 +87,7 @@ export const pages = {
   },
   cropImage: {
     path: '/recortar/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Recortar imagem online grátis: 1:1, 4:5 e 16:9 | Kompres',
     description: 'Recorte fotos livremente ou em proporções prontas para Instagram, YouTube e perfil. Direto no navegador, sem enviar a imagem. Baixe em PNG, JPG ou WebP.',
     name: 'Recortar imagem',
@@ -96,7 +96,7 @@ export const pages = {
   },
   watermarkImage: {
     path: '/marca-dagua/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: "Marca d'água em imagens online grátis e em lote | Kompres",
     description: "Adicione texto ou logo como marca d'água em várias fotos de uma vez. Escolha posição, tamanho e opacidade. Direto no navegador, grátis e sem upload.",
     name: "Marca d'água em imagem",
@@ -114,7 +114,7 @@ export const pages = {
   },
   upscaleImage: {
     path: '/melhorar-imagem/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Melhorar qualidade da foto com IA online grátis | Kompres',
     description: 'Melhore a qualidade da foto com IA: aumente a resolução em 2x ou 4x e recupere a nitidez de imagens pequenas ou borradas. Grátis e sem enviar a imagem.',
     name: 'Melhorar qualidade da foto com IA',
@@ -123,7 +123,7 @@ export const pages = {
   },
   blurImage: {
     path: '/desfocar/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Desfocar ou pixelar imagem online grátis | Kompres',
     description: 'Esconda rostos, placas e dados de prints: desfoque ou pixele só a área que escolher. Direto no navegador, grátis e sem enviar a imagem.',
     name: 'Desfocar imagem',
@@ -132,9 +132,9 @@ export const pages = {
   },
   heicToJpg: {
     path: '/converter/heic-para-jpg/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Converter HEIC para JPG ou PNG online grátis | Kompres',
-    description: 'Transforme fotos HEIC do iPhone em JPG ou PNG que abrem em qualquer lugar. Em lote, direto no navegador e sem enviar as fotos. Grátis.',
+    description: 'Transforme fotos HEIC do iPhone em JPG, PNG ou WebP que abrem em qualquer lugar. Em lote, direto no navegador e sem enviar as fotos. Grátis.',
     name: 'HEIC para JPG/PNG',
     appName: 'Kompres HEIC para JPG e PNG',
     group: 'image',
@@ -150,7 +150,7 @@ export const pages = {
   },
   gifMaker: {
     path: '/criar-gif/',
-    updated: '2026-11-05',
+    updated: '2026-11-30',
     title: 'Criar GIF com fotos e imagens online grátis | Kompres',
     description: 'Junte fotos em um GIF animado: escolha a ordem, a velocidade e o tamanho. Direto no navegador, grátis, sem marca d’água e sem upload.',
     name: 'Criar GIF',
@@ -204,7 +204,7 @@ export const pages = {
   },
   pdfMerge: {
     path: '/pdf/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Juntar PDF online grátis: una arquivos em um só | Kompres',
     description: 'Junte vários PDFs em um único arquivo, na ordem que quiser, direto no navegador. Grátis, sem cadastro e sem enviar documentos ao servidor.',
     name: 'Juntar PDF',
@@ -213,7 +213,7 @@ export const pages = {
   },
   pdfCompress: {
     path: '/pdf/comprimir/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Comprimir PDF online grátis: reduza o tamanho | Kompres',
     description: 'Reduza o tamanho de PDFs no navegador preservando o texto selecionável. Escolha resolução e qualidade. Grátis, sem cadastro e sem upload.',
     name: 'Comprimir PDF',
@@ -231,7 +231,7 @@ export const pages = {
   },
   pdfFromImages: {
     path: '/pdf/jpg-para-pdf/',
-    updated: '2026-11-28',
+    updated: '2026-11-30',
     title: 'Converter JPG para PDF online grátis | Kompres',
     description: 'Transforme imagens JPG e PNG em um PDF, na ordem que quiser. Escolha A4 ou o tamanho da imagem e a margem. Grátis e sem upload dos arquivos.',
     name: 'JPG para PDF',
@@ -240,7 +240,7 @@ export const pages = {
   },
   pdfSplit: {
     path: '/pdf/dividir/',
-    updated: '2026-09-24',
+    updated: '2026-11-30',
     title: 'Dividir PDF e extrair páginas online grátis | Kompres',
     description: 'Extraia páginas de um PDF ou divida o documento em um arquivo por página. Use intervalos como 1-3, 7. Grátis, no navegador e sem upload.',
     name: 'Dividir PDF',
@@ -267,7 +267,7 @@ export const pages = {
   },
   pdfToImages: {
     path: '/pdf/pdf-para-jpg/',
-    updated: '2026-09-24',
+    updated: '2026-11-30',
     title: 'Converter PDF para JPG ou PNG online grátis | Kompres',
     description: 'Transforme páginas de PDF em imagens JPG ou PNG em até 200 DPI. Escolha as páginas e baixe tudo em ZIP. Grátis e sem enviar o documento.',
     name: 'PDF para JPG',
@@ -294,7 +294,7 @@ export const pages = {
   },
   pdfOrganize: {
     path: '/pdf/organizar/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Organizar páginas de PDF online grátis | Kompres',
     description: 'Reordene, gire e exclua páginas de um PDF arrastando as miniaturas. Veja o resultado antes de baixar. Grátis, no navegador e sem upload do arquivo.',
     name: 'Organizar páginas de PDF',
@@ -312,7 +312,7 @@ export const pages = {
   },
   pngToPdf: {
     path: '/pdf/png-para-pdf/',
-    updated: '2026-11-28',
+    updated: '2026-11-30',
     title: 'Converter PNG para PDF online grátis | Kompres',
     description: 'Transforme imagens PNG, como prints e logos, em um PDF na ordem que quiser. Escolha A4 ou o tamanho da imagem. Grátis e sem upload.',
     name: 'PNG para PDF',
@@ -321,7 +321,7 @@ export const pages = {
   },
   svgToPdf: {
     path: '/pdf/svg-para-pdf/',
-    updated: '2026-11-28',
+    updated: '2026-11-30',
     title: 'Converter SVG para PDF online grátis | Kompres',
     description: 'Transforme arquivos SVG em PDF em alta resolução, um por página ou vários juntos, em A4 ou no tamanho do desenho. Grátis, no navegador e sem upload.',
     name: 'SVG para PDF',
@@ -330,7 +330,7 @@ export const pages = {
   },
   pdfSign: {
     path: '/pdf/assinar/',
-    updated: '2026-10-27',
+    updated: '2026-11-30',
     title: 'Assinar PDF online grátis: desenhe ou envie | Kompres',
     description: 'Desenhe sua assinatura ou envie uma imagem e posicione no PDF, em uma ou várias páginas. Grátis, direto no navegador e sem enviar o documento.',
     name: 'Assinar PDF',
@@ -348,7 +348,7 @@ export const pages = {
   },
   profilePhoto: {
     path: '/foto-de-perfil/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Foto redonda para perfil: recorte circular grátis | Kompres',
     description: 'Recorte sua foto em círculo para perfil do WhatsApp, Instagram e LinkedIn. Ajuste o enquadramento, escolha o tamanho e baixe em PNG, grátis e sem enviar a foto.',
     name: 'Foto de perfil redonda',
@@ -357,7 +357,7 @@ export const pages = {
   },
   qrCode: {
     path: '/gerar-qr-code/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Gerador de QR Code gratuito: link, Wi-Fi e WhatsApp | Kompres',
     description: 'Crie QR Code de link, texto, Wi-Fi, WhatsApp ou e-mail, com cores e tamanho à sua escolha. Baixe em PNG ou SVG, grátis, sem cadastro e sem prazo de validade.',
     name: 'Gerador de QR Code',
@@ -366,7 +366,7 @@ export const pages = {
   },
   splitImage: {
     path: '/dividir-imagem/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Dividir imagem em partes para carrossel do Instagram | Kompres',
     description: 'Divida uma imagem em 2, 3, 4 ou mais partes iguais para o carrossel do Instagram, ou em grade 3x3 para o feed. Veja a prévia e baixe tudo, sem enviar a foto.',
     name: 'Dividir imagem para carrossel',
@@ -375,7 +375,7 @@ export const pages = {
   },
   joinImages: {
     path: '/juntar-imagens/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Juntar fotos em uma só: lado a lado, online e grátis | Kompres',
     description: 'Junte duas ou mais fotos em uma só imagem: lado a lado, uma embaixo da outra ou em grade. Ajuste espaço e fundo e baixe em JPG ou PNG, sem enviar as fotos.',
     name: 'Juntar imagens',
@@ -384,7 +384,7 @@ export const pages = {
   },
   textOnImage: {
     path: '/texto-em-imagem/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Colocar texto em foto online grátis e sem cadastro | Kompres',
     description: 'Coloque texto em fotos online e grátis: escolha fonte, tamanho, cor e contorno, arraste para onde quiser e baixe. Direto no navegador, sem enviar a imagem.',
     name: 'Texto em imagem',
@@ -393,7 +393,7 @@ export const pages = {
   },
   editor: {
     path: '/editor/',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     title: 'Editor de fotos online grátis: recorte, filtros e IA | Kompres',
     description: 'Edite fotos online e grátis: recorte, ajuste cores, aplique filtros, escreva, tire o fundo, suavize a pele e melhore a qualidade com IA. Sem enviar a foto.',
     name: 'Editor de fotos',

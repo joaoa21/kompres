@@ -28,7 +28,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   svgToPng: { headline: 'SVG para PNG', subline: 'Na largura que você escolher, com fundo transparente.', icon: 'convert' },
   upscaleImage: { headline: 'Melhorar qualidade da foto com IA', subline: 'Aumente a resolução em 2x ou 4x e recupere a nitidez, sem enviar a foto.', icon: 'sparkles' },
   blurImage: { headline: 'Desfocar imagem', subline: 'Desfoque ou pixele rostos, placas e dados de prints.', icon: 'blur' },
-  heicToJpg: { headline: 'HEIC para JPG/PNG', subline: 'Fotos do iPhone em JPG ou PNG, em lote.', icon: 'phone' },
+  heicToJpg: { headline: 'HEIC para JPG/PNG', subline: 'Fotos do iPhone em JPG, PNG ou WebP, em lote.', icon: 'phone' },
   pngToIco: { headline: 'Favicon ICO', subline: 'Ícone de site em vários tamanhos, a partir de PNG ou SVG.', icon: 'appWindow' },
   gifMaker: { headline: 'Criar GIF', subline: 'Junte fotos em um GIF animado, com ordem e velocidade.', icon: 'film' },
   jpgToPng: { headline: 'JPG para PNG', subline: 'Converta em lote, sem perder qualidade a cada edição.', icon: 'convert' },
