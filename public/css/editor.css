@@ -1,7 +1,7 @@
 /* Editor de imagens (beta): trilho de ferramentas, painel da ferramenta e área da imagem.
    Só variáveis de tema; o destaque em texto e borda vira #3d7000 no tema claro. */
 .editor-tool { --ed-accent: var(--accent); padding-bottom: 28px; }
-html.light .editor-tool { --ed-accent: #3d7000; }
+html.light .editor-tool { --ed-accent: #346100; }
 
 .editor-tool svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .editor-tool button:focus-visible,
@@ -282,4 +282,16 @@ html.light .editor-tool { --ed-accent: #3d7000; }
   .ed-bar-btn svg + span { display: none; }
   .ed-bar-btn { padding: 0 .7rem; }
   .ed-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A seção já tem a sua margem: sem a segunda, a imagem ganha 40 px de largura. */
+  .editor-tool .tool-workspace .tool-stage,
+  .editor-tool .tool-workspace .ed-controls,
+  .editor-tool .tool-workspace .ed-offer,
+  .editor-tool .tool-workspace .tool-status,
+  .editor-tool .tool-workspace .action-bar { width: 100%; margin-inline: 0; }
+  /* Barra em duas linhas: ações em cima (trocar imagem à direita), zoom embaixo na largura toda. */
+  .ed-toolbar { justify-content: flex-start; }
+  .ed-toolbar-group { display: contents; }
+  #edNew { margin-left: auto; }
+  .ed-zoom { order: 2; flex: 1 1 100%; }
+  .ed-zoom .ed-bar-btn, .ed-zoom-val { flex: 1 1 0; min-width: 44px; }
 }
