@@ -325,7 +325,7 @@ kompres.register('editor', (signal, document) => {
     zoomTo(pinch.scale * touchGap(event.touches) / pinch.gap, midX, midY);
   }, { passive: false, capture: true, signal });
   ['touchend', 'touchcancel'].forEach((type) => viewport.addEventListener(type, (event) => { if (event.touches.length < 2) pinch = null; }, { capture: true, signal }));
-  // Arrastar a imagem pela área: segurando Espaço, ou com o botão do meio do mouse.
+  // Arrastar a imagem pela área: com o clique quando há zoom, segurando Espaço, ou com o botão do meio.
   let spaceDown = false, pan = null;
   const typing = (target) => !!target?.closest?.('input, textarea, select, [contenteditable]');
   document.addEventListener('keydown', (event) => {
@@ -333,14 +333,28 @@ kompres.register('editor', (signal, document) => {
     if (viewport.matches(':hover') || pan) { event.preventDefault(); spaceDown = true; viewport.classList.add('can-pan'); }
   }, { signal });
   document.addEventListener('keyup', (event) => { if (event.code === 'Space') { spaceDown = false; viewport.classList.remove('can-pan'); } }, { signal });
+  // Com zoom, o clique comum do mouse também arrasta, fora das caixas de recorte, texto e retoque
+  // (essas têm o seu próprio arrastar). No toque, o dedo já rola a área.
+  const overflowing = () => viewport.scrollWidth > viewport.clientWidth + 1 || viewport.scrollHeight > viewport.clientHeight + 1;
+  const plainDrag = (event) => event.pointerType === 'mouse' && event.button === 0 && overflowing() && !event.target.closest('.ed-crop, .ed-text, .ed-spot, button');
   viewport.addEventListener('pointerdown', (event) => {
-    if (!cur() || !(event.button === 1 || (event.button === 0 && spaceDown))) return;
+    if (!cur()) return;
+    const forced = event.button === 1 || (event.button === 0 && spaceDown);
+    if (!forced && !plainDrag(event)) return;
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, moved: forced };
+    if (!forced) return;
     event.preventDefault(); event.stopPropagation();
-    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
     viewport.setPointerCapture(event.pointerId); viewport.classList.add('panning');
   }, { capture: true, signal });
   viewport.addEventListener('pointermove', (event) => {
+    if (!pan) viewport.classList.toggle('can-drag', !!cur() && overflowing());
     if (!pan || event.pointerId !== pan.id) return;
+    if (!pan.moved) {
+      if (Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < 4) return;
+      pan.moved = true;
+      try { viewport.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
+      viewport.classList.add('panning');
+    }
     viewport.scrollLeft = pan.left - (event.clientX - pan.x); viewport.scrollTop = pan.top - (event.clientY - pan.y);
   }, { signal });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => viewport.addEventListener(type, () => { pan = null; viewport.classList.remove('panning'); }, { signal }));
