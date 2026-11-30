@@ -27,6 +27,16 @@ const presets = [
   ['sticker', 'Figurinha', 'Contorno branco e sombra, em PNG transparente'],
 ] as const;
 
+// Degradês prontos: [nome, primeira cor, segunda cor, direção].
+const ready = [
+  ['Estúdio claro', '#f7f7f7', '#c4c4c4', 'radial'], ['Estúdio escuro', '#565656', '#141414', 'radial'],
+  ['Areia', '#f8f0e3', '#d9c3a0', 'radial'], ['Céu', '#d5ecff', '#7fb8f0', 'vertical'],
+  ['Pôr do sol', '#ffd7a8', '#ff8a5c', 'vertical'], ['Menta', '#e0f7e7', '#8fd6a8', 'diagonal'],
+  ['Rosa', '#ffe2ed', '#f7a1c4', 'diagonal'], ['Lavanda', '#eae5ff', '#a99af0', 'vertical'],
+] as const;
+const preview = (a: string, b: string, dir: string) => dir === 'radial' ? `radial-gradient(circle at 50% 45%, ${a}, ${b})`
+  : `linear-gradient(${dir === 'horizontal' ? '90deg' : dir === 'diagonal' ? '135deg' : '180deg'}, ${a}, ${b})`;
+
 // Atalhos de cor do fundo novo (o seletor ao lado aceita qualquer outra).
 const swatches = [
   ['#ffffff', 'Branco'], ['#f2f2f2', 'Cinza claro'], ['#000000', 'Preto'],
@@ -38,7 +48,7 @@ const swatches = [
   section="image"
   activeTool="background"
   tool="background"
-  styles={['/css/background-remover.css?v=5']}
+  styles={['/css/background-remover.css?v=6']}
   noscriptNote={false}
 >
   <Hero title={hero.title} highlight={hero.highlight} text={hero.text} />
@@ -81,7 +91,13 @@ const swatches = [
         </div>
 
         <div class="control-group hidden" id="bgGradientGroup">
-          <label id="bgGradLabel">Cores do degradê</label>
+          <label id="bgReadyLabel">Fundos prontos</label>
+          <div class="bg-readies" role="group" aria-labelledby="bgReadyLabel">
+            {ready.map(([name, a, b, dir]) => (
+              <button type="button" class="bg-ready" data-a={a} data-b={b} data-dir={dir} style={`background:${preview(a, b, dir)}`} aria-label={name} title={name} aria-pressed="false"></button>
+            ))}
+          </div>
+          <label id="bgGradLabel" class="bg-grad-label">Ou escolha as cores</label>
           <div class="bg-gradient-row" role="group" aria-labelledby="bgGradLabel">
             <input type="color" id="bgGradA" value="#ffd7a8" aria-label="Primeira cor">
             <input type="color" id="bgGradB" value="#ff8a5c" aria-label="Segunda cor">
@@ -89,6 +105,7 @@ const swatches = [
               <option value="vertical" selected>De cima para baixo</option>
               <option value="horizontal">Da esquerda para a direita</option>
               <option value="diagonal">Na diagonal</option>
+              <option value="radial">Do centro para fora</option>
             </select>
           </div>
         </div>
@@ -206,5 +223,5 @@ const swatches = [
     </dialog>
   </Fragment>
 
-  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-5"></script>
+  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-6"></script>
 </Base>

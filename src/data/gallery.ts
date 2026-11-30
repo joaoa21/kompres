@@ -19,6 +19,8 @@ export interface Art {
   /** Rótulos da ilustração (formato ou tamanho de antes e depois). */
   from?: string;
   to?: string;
+  /** Par de fotos (antes e recorte) da ilustração de remover fundo; sem isso, o retrato. */
+  photo?: 'produto' | 'logo';
   /** Frase curta sob a ilustração no topo da página: o que a ferramenta faz, sem termos técnicos. */
   caption: string;
 }
@@ -33,9 +35,9 @@ export const artFor: Record<PageKey, Art> = {
   upscaleImage: a('upscale', 'A IA dobra a resolução e devolve a nitidez.'),
   background: a('background', 'A IA separa a pessoa ou o produto e apaga o resto.'),
   bgSwap: a('background', 'A IA recorta a pessoa e você escolhe o que fica atrás.'),
-  bgProduct: a('background', 'O produto sai centralizado sobre fundo branco.'),
+  bgProduct: { ...a('background', 'O produto sai centralizado sobre fundo branco.'), photo: 'produto' },
   bgDoc: a('background', 'Sai o fundo da foto e entra o branco, na proporção 3x4.'),
-  bgLogo: a('background', 'O fundo do logo some e fica só o desenho.'),
+  bgLogo: { ...a('background', 'O fundo do logo some e fica só o desenho.'), photo: 'logo' },
   cropImage: a('crop', 'Fica só a parte da imagem que você escolher.'),
   rotateImage: a('rotate', 'A foto que saiu deitada volta para a posição certa.'),
   blurImage: a('blur', 'Você marca a área e ela fica ilegível.'),
