@@ -6,13 +6,19 @@ kompres.register('background', (signal, document) => {
   let items = [], busy = false, uid = 0, worker, rejectJob, cancelled = false;
   // Fundo novo, igual para todas as imagens. O recorte transparente (resultBlob) fica guardado:
   // o que se vê e se baixa é a composição (outBlob), refeita a cada mudança sem rodar a IA de novo.
-  const bg = { type: 'none', color: '#ffffff', a: '#ffd7a8', b: '#ff8a5c', dir: 'vertical', image: null, format: 'jpeg' };
+  const bg = { type: 'none', color: '#ffffff', a: '#ffd7a8', b: '#ff8a5c', dir: 'vertical', image: null, imgZoom: 100, imgX: 50, imgY: 50, format: 'jpeg', quality: 92 };
+  // Enquadramento: 'original' mantém o quadro da foto; 'square' e 'doc' (3:4) centralizam o recorte num quadro novo.
+  const frame = { mode: 'original', trim: false, size: 1200, margin: 8, zoom: 100, shiftY: 0 };
+  // Acabamento. Suavidade, distância e espessura são porcentagens do maior lado do recorte,
+  // para o resultado ficar parecido em fotos de tamanhos diferentes.
+  const fx = { shadow: false, shadowOpacity: 35, shadowBlur: 4, shadowOffset: 3, outline: false, outlineWidth: 2, outlineColor: '#ffffff' };
+  const DOC_WIDTH = 900;   // foto 3x4 sai com 900 × 1200 px
   let composeRun = 0, composeTimer;
   let quality = 'fast';   // 'fast' ou 'detail' (ver background-worker.js)
   const fileInput = $('bgFiles'), run = $('bgRun'), download = $('bgDownload'), clear = $('bgClear');
   function status(message = '', error = false) { $('bgStatus').textContent = message; $('bgStatus').hidden = !message; $('bgStatus').classList.toggle('error', error); }
   function bytes(n) { return n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(2)} MB`; }
-  function filename(item) { return item.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0,140) + (item.outBlob ? `-fundo-novo.${item.outExt}` : '-sem-fundo.png'); }
+  function filename(item) { return item.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0,140) + (item.outBlob && hasBackground() ? `-fundo-novo.${item.outExt}` : '-sem-fundo.png'); }
   function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
   function canvasBlob(canvas) { return new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Não foi possível salvar a imagem.')), 'image/png')); }
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
@@ -20,7 +26,8 @@ kompres.register('background', (signal, document) => {
   function update() {
     run.disabled = busy || !items.some(i => !i.resultBlob); run.textContent = busy ? 'Processando…' : 'Remover fundo';
     const count = items.filter(i => i.resultBlob).length;
-    download.disabled = busy || !count; dl?.update(count); if (count <= 1) download.textContent = `↓ Baixar ${bg.type === 'none' || bg.format === 'png' ? 'PNG' : 'JPG'}`;
+    download.disabled = busy || !count; dl?.update(count); if (count <= 1) download.textContent = `↓ Baixar ${outputPng() ? 'PNG' : 'JPG'}`;
+    $('bgSheet').disabled = busy || !count;
     clear.disabled = busy || !items.length; fileInput.disabled = busy;
     $('bgCancel').hidden = !busy || !rejectJob;
     document.querySelectorAll('.bg-card button').forEach(button => button.disabled = busy);
@@ -37,7 +44,7 @@ kompres.register('background', (signal, document) => {
       thumb.append(img, remove);
       const body = document.createElement('div'); body.className = 'bg-card-body';
       const name = document.createElement('strong'); name.textContent = item.file.name;
-      const meta = document.createElement('small'); meta.textContent = item.error || `${item.width} × ${item.height} · ${bytes((item.outBlob || item.resultBlob)?.size || item.file.size)}`;
+      const meta = document.createElement('small'); meta.textContent = item.error || `${item.outSize ? item.outSize[0] : item.width} × ${item.outSize ? item.outSize[1] : item.height} · ${bytes((item.outBlob || item.resultBlob)?.size || item.file.size)}`;
       body.append(name, meta);
       if (item.resultBlob) {
         const actions = document.createElement('div'); actions.className = 'bg-card-actions';
@@ -89,7 +96,7 @@ kompres.register('background', (signal, document) => {
       for (const item of items.filter(i => !i.resultBlob)) {
         if (cancelled) break;
         item.error = ''; status(`Processando ${item.file.name}…`);
-        try { const result = await process(item.file); item.resultBlob = result.blob; item.maskBlob = result.maskBlob; item.resultUrl = URL.createObjectURL(result.blob); await compose(item); }
+        try { const result = await process(item.file); item.resultBlob = result.blob; item.maskBlob = result.maskBlob; item.box = null; item.resultUrl = URL.createObjectURL(result.blob); await compose(item); }
         catch (err) { if (cancelled) break; item.error = err.message; failures++; }
         render();
       }
@@ -109,12 +116,12 @@ kompres.register('background', (signal, document) => {
   download.onclick = downloadAll;
   dl = kompres.downloads.attach({ signal, button: download, onPick: () => downloadAll() });
 
-  /* Fundo novo: cor, degradê ou imagem atrás do recorte. */
+  /* Fundo novo, enquadramento e acabamento: tudo desenhado sobre o recorte transparente já pronto. */
   function paintBackground(x, w, h) {
     if (bg.type === 'image' && bg.image) {
-      // Preenche o quadro (como "cover"): o que sobra para os lados é cortado.
-      const scale = Math.max(w / bg.image.width, h / bg.image.height), dw = bg.image.width * scale, dh = bg.image.height * scale;
-      x.drawImage(bg.image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      // Preenche o quadro (como "cover"); o zoom e a posição escolhem a parte da imagem que aparece.
+      const scale = Math.max(w / bg.image.width, h / bg.image.height) * bg.imgZoom / 100, dw = bg.image.width * scale, dh = bg.image.height * scale;
+      x.drawImage(bg.image, (w - dw) * bg.imgX / 100, (h - dh) * bg.imgY / 100, dw, dh);
       return;
     }
     if (bg.type === 'gradient') {
@@ -125,19 +132,85 @@ kompres.register('background', (signal, document) => {
   }
   // Imagem de fundo escolhida mas ainda não enviada: segue transparente até ela chegar.
   const hasBackground = () => bg.type !== 'none' && (bg.type !== 'image' || !!bg.image);
+  const outputPng = () => !hasBackground() || bg.format === 'png';
+  // Sem nada disso ligado, o que se baixa é o próprio recorte transparente.
+  const needsCompose = () => hasBackground() || frame.mode !== 'original' || frame.trim || fx.shadow || fx.outline;
+  // Quadro fora da página quando o navegador tem: salvar dele não espera a página ficar ociosa.
+  const board = (w, h) => {
+    w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+    if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+  };
+  const encode = (canvas, type, quality, message) => canvas.convertToBlob
+    ? canvas.convertToBlob({ type, quality }).catch(() => { throw new Error(message); })
+    : new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error(message)), type, quality));
+  // Caixa em volta do que sobrou do recorte, medida numa cópia reduzida (a foto pode ter 12 MP).
+  function alphaBox(cut) {
+    const k = Math.min(1, 1024 / Math.max(cut.width, cut.height)), small = board(cut.width * k, cut.height * k);
+    const sx = small.getContext('2d', { willReadFrequently: true }); sx.drawImage(cut, 0, 0, small.width, small.height);
+    const data = sx.getImageData(0, 0, small.width, small.height).data;
+    let x0 = small.width, y0 = small.height, x1 = -1, y1 = -1;
+    for (let y = 0, i = 3; y < small.height; y++) for (let x = 0; x < small.width; x++, i += 4) {
+      if (data[i] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) return { x: 0, y: 0, w: cut.width, h: cut.height };
+    const left = Math.max(0, Math.floor(x0 / k) - 1), top = Math.max(0, Math.floor(y0 / k) - 1);
+    return { x: left, y: top, w: Math.min(cut.width, Math.ceil((x1 + 1) / k) + 1) - left, h: Math.min(cut.height, Math.ceil((y1 + 1) / k) + 1) - top };
+  }
+  // Onde o recorte entra no quadro final: tamanho do quadro, escala e posição.
+  function layout(cut, box) {
+    if (frame.mode === 'square') {
+      const side = frame.size, inner = side * (1 - 2 * frame.margin / 100), s = Math.min(inner / box.w, inner / box.h);
+      return { W: side, H: side, s, dx: (side - box.w * s) / 2 - box.x * s, dy: (side - box.h * s) / 2 - box.y * s };
+    }
+    if (frame.mode === 'doc') {
+      // Retrato: o recorte ocupa a largura (ou a altura, se for baixo), com uma folga acima da cabeça.
+      const W = DOC_WIDTH, H = W * 4 / 3, head = H * 0.07;
+      const s = Math.max(W * 0.94 / box.w, (H - head) / box.h) * frame.zoom / 100;
+      return { W, H, s, dx: (W - box.w * s) / 2 - box.x * s, dy: head - box.y * s + H * frame.shiftY / 100 };
+    }
+    if (frame.trim) {
+      const ref = Math.max(box.w, box.h);
+      const pad = Math.ceil((fx.outline ? ref * fx.outlineWidth / 100 : 0) + (fx.shadow ? ref * (fx.shadowBlur * 2 + fx.shadowOffset) / 100 : 0));
+      return { W: box.w + pad * 2, H: box.h + pad * 2, s: 1, dx: pad - box.x, dy: pad - box.y };
+    }
+    return { W: cut.width, H: cut.height, s: 1, dx: 0, dy: 0 };
+  }
+  // Contorno estilo figurinha: o recorte carimbado em volta de si mesmo e pintado de uma cor só.
+  function outlined(cut, place, width) {
+    const { W, H, s, dx, dy } = place, w = cut.width * s, h = cut.height * s;
+    const ring = board(W, H), rx = ring.getContext('2d');
+    const steps = Math.min(48, Math.max(16, Math.ceil(width * 1.5)));
+    for (const radius of [width, width / 2]) for (let i = 0; i < steps; i++) {
+      const angle = i / steps * Math.PI * 2;
+      rx.drawImage(cut, dx + Math.cos(angle) * radius, dy + Math.sin(angle) * radius, w, h);
+    }
+    rx.globalCompositeOperation = 'source-in'; rx.fillStyle = fx.outlineColor; rx.fillRect(0, 0, W, H);
+    rx.globalCompositeOperation = 'source-over'; rx.drawImage(cut, dx, dy, w, h);
+    return ring;
+  }
+  async function draw(item) {
+    const cut = await createImageBitmap(item.resultBlob);
+    try {
+      item.box ||= alphaBox(cut);
+      const place = layout(cut, item.box), ref = Math.max(item.box.w, item.box.h) * place.s;
+      const out = board(place.W, place.H), x = out.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      if (hasBackground()) paintBackground(x, out.width, out.height);
+      const subject = fx.outline ? outlined(cut, place, Math.max(1, ref * fx.outlineWidth / 100)) : null;
+      if (fx.shadow) { x.shadowColor = `rgba(0, 0, 0, ${fx.shadowOpacity / 100})`; x.shadowBlur = ref * fx.shadowBlur / 100; x.shadowOffsetY = ref * fx.shadowOffset / 100; }
+      if (subject) x.drawImage(subject, 0, 0); else x.drawImage(cut, place.dx, place.dy, cut.width * place.s, cut.height * place.s);
+      return out;
+    } finally { cut.close(); }
+  }
   async function compose(item) {
     // A miniatura ainda aponta para a composição anterior até o próximo desenho: libera depois.
     if (item.outUrl) { const stale = item.outUrl; setTimeout(() => URL.revokeObjectURL(stale), 3000); }
-    item.outBlob = item.outUrl = null;
-    if (!item.resultBlob || !hasBackground()) return;
-    const cut = await createImageBitmap(item.resultBlob);
-    const board = document.createElement('canvas'); board.width = cut.width; board.height = cut.height;
-    const x = board.getContext('2d');
-    paintBackground(x, board.width, board.height);
-    x.drawImage(cut, 0, 0); cut.close();
-    const png = bg.format === 'png';
-    const blob = await new Promise((resolve, reject) => board.toBlob(result => result ? resolve(result) : reject(new Error('Não foi possível aplicar o fundo.')), png ? 'image/png' : 'image/jpeg', 0.92));
-    item.outBlob = blob; item.outExt = png ? 'png' : 'jpg'; item.outUrl = URL.createObjectURL(blob);
+    item.outBlob = item.outUrl = null; item.outSize = null;
+    if (!item.resultBlob || !needsCompose()) return;
+    const out = await draw(item), png = outputPng();
+    const blob = await encode(out, png ? 'image/png' : 'image/jpeg', bg.quality / 100, 'Não foi possível aplicar o fundo.');
+    item.outBlob = blob; item.outExt = png ? 'png' : 'jpg'; item.outUrl = URL.createObjectURL(blob); item.outSize = [out.width, out.height];
   }
   async function recompose() {
     const turn = ++composeRun;
@@ -145,21 +218,47 @@ kompres.register('background', (signal, document) => {
     catch (err) { status(err.message, true); }
     if (turn === composeRun) render();
   }
+  const press = (root, key, value) => root.querySelectorAll('.fmt-btn').forEach(btn => { const on = btn.dataset[key] === String(value); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+  // Cada controle deslizante: [campo, onde o valor fica guardado, chave].
+  const RANGES = [
+    ['bgImgZoom', bg, 'imgZoom'], ['bgImgX', bg, 'imgX'], ['bgImgY', bg, 'imgY'], ['bgJpegQuality', bg, 'quality'],
+    ['bgMargin', frame, 'margin'], ['bgDocZoom', frame, 'zoom'], ['bgDocY', frame, 'shiftY'],
+    ['bgShadowOpacity', fx, 'shadowOpacity'], ['bgShadowBlur', fx, 'shadowBlur'], ['bgShadowOffset', fx, 'shadowOffset'], ['bgOutlineWidth', fx, 'outlineWidth'],
+  ];
+  const FRAME_HINTS = {
+    original: 'Mantém o tamanho e a posição da foto original.',
+    square: 'Centraliza o recorte num quadrado, com a margem que você escolher.',
+    doc: 'Proporção 3:4 (900 × 1200 px), com o rosto no alto do quadro.',
+  };
   function syncBackgroundControls() {
-    const press = (root, key, value) => root.querySelectorAll('.fmt-btn').forEach(btn => { const on = btn.dataset[key] === value; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+    const show = (id, on) => $(id).classList.toggle('hidden', !on);
     press($('bgType'), 'type', bg.type); press($('bgFormat'), 'format', bg.format);
-    $('bgColorGroup').classList.toggle('hidden', bg.type !== 'color');
-    $('bgGradientGroup').classList.toggle('hidden', bg.type !== 'gradient');
-    $('bgImageGroup').classList.toggle('hidden', bg.type !== 'image');
-    $('bgFormatGroup').classList.toggle('hidden', bg.type === 'none');
+    press($('bgFrame'), 'frame', frame.mode); press($('bgSize'), 'size', frame.size);
+    $('bgFx').querySelectorAll('.fmt-btn').forEach(btn => { const on = fx[btn.dataset.fx]; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+    show('bgColorGroup', bg.type === 'color'); show('bgGradientGroup', bg.type === 'gradient');
+    show('bgImageGroup', bg.type === 'image'); show('bgImageAdjust', !!bg.image);
+    show('bgFormatGroup', bg.type !== 'none'); show('bgJpegAdjust', bg.format === 'jpeg');
+    show('bgSquareAdjust', frame.mode === 'square'); show('bgDocAdjust', frame.mode === 'doc'); show('bgTrimRow', frame.mode === 'original');
+    show('bgSheetGroup', frame.mode === 'doc');
+    show('bgShadowAdjust', fx.shadow); show('bgOutlineAdjust', fx.outline);
+    $('bgFrameHint').textContent = FRAME_HINTS[frame.mode];
+    $('bgTrim').checked = frame.trim; $('bgColor').value = bg.color; $('bgOutlineColor').value = fx.outlineColor;
+    for (const [id, store, key] of RANGES) { $(id).value = store[key]; $(`${id}Val`).textContent = `${store[key]}%`; }
+    window.updateAllRangeFills?.();
     document.querySelectorAll('.bg-swatch').forEach(swatch => swatch.setAttribute('aria-pressed', String(swatch.dataset.color === bg.color)));
   }
-  // Arrastar o seletor de cor dispara muitos eventos: recompõe depois de uma pausa curta.
+  // Arrastar um controle dispara muitos eventos: recompõe depois de uma pausa curta.
   function backgroundChanged() { syncBackgroundControls(); update(); clearTimeout(composeTimer); composeTimer = setTimeout(recompose, 120); }
   $('bgType').onclick = event => { const btn = event.target.closest('[data-type]'); if (!btn) return; bg.type = btn.dataset.type; backgroundChanged(); };
   $('bgFormat').onclick = event => { const btn = event.target.closest('[data-format]'); if (!btn) return; bg.format = btn.dataset.format; backgroundChanged(); };
-  document.querySelectorAll('.bg-swatch').forEach(swatch => swatch.onclick = () => { bg.color = swatch.dataset.color; $('bgColor').value = bg.color; backgroundChanged(); });
+  $('bgFrame').onclick = event => { const btn = event.target.closest('[data-frame]'); if (!btn) return; frame.mode = btn.dataset.frame; backgroundChanged(); };
+  $('bgSize').onclick = event => { const btn = event.target.closest('[data-size]'); if (!btn) return; frame.size = Number(btn.dataset.size); backgroundChanged(); };
+  $('bgFx').onclick = event => { const btn = event.target.closest('[data-fx]'); if (!btn) return; fx[btn.dataset.fx] = !fx[btn.dataset.fx]; backgroundChanged(); };
+  $('bgTrim').onchange = () => { frame.trim = $('bgTrim').checked; backgroundChanged(); };
+  for (const [id, store, key] of RANGES) $(id).oninput = () => { store[key] = Number($(id).value); backgroundChanged(); };
+  document.querySelectorAll('.bg-swatch').forEach(swatch => swatch.onclick = () => { bg.color = swatch.dataset.color; backgroundChanged(); });
   $('bgColor').oninput = () => { bg.color = $('bgColor').value; backgroundChanged(); };
+  $('bgOutlineColor').oninput = () => { fx.outlineColor = $('bgOutlineColor').value; backgroundChanged(); };
   $('bgGradA').oninput = () => { bg.a = $('bgGradA').value; backgroundChanged(); };
   $('bgGradB').oninput = () => { bg.b = $('bgGradB').value; backgroundChanged(); };
   $('bgGradDir').onchange = () => { bg.dir = $('bgGradDir').value; backgroundChanged(); };
@@ -171,6 +270,52 @@ kompres.register('background', (signal, document) => {
       bg.image?.close(); bg.image = picture; $('bgImageName').textContent = file.name; status();
       backgroundChanged();
     } catch { status('Não foi possível abrir a imagem de fundo. Use PNG, JPG ou WebP.', true); }
+  };
+
+  /* Usos prontos (barra de presets): cada um parte do zero e liga só o que precisa. */
+  const PRESETS = {
+    product: { bg: { type: 'color', color: '#ffffff', format: 'jpeg' }, frame: { mode: 'square', size: 1200, margin: 8 } },
+    doc: { bg: { type: 'color', color: '#ffffff', format: 'jpeg' }, frame: { mode: 'doc' } },
+    logo: { frame: { trim: true } },
+    sticker: { frame: { trim: true }, fx: { outline: true, outlineWidth: 2, outlineColor: '#ffffff', shadow: true } },
+    swap: { bg: { type: 'color', color: '#ffffff', format: 'jpeg' } },
+  };
+  function applyPreset(name) {
+    const preset = PRESETS[name];
+    if (!preset) return;
+    Object.assign(bg, { type: 'none', format: 'jpeg', quality: 92 }, preset.bg);
+    Object.assign(frame, { mode: 'original', trim: false, size: 1200, margin: 8, zoom: 100, shiftY: 0 }, preset.frame);
+    Object.assign(fx, { shadow: false, shadowOpacity: 35, shadowBlur: 4, shadowOffset: 3, outline: false, outlineWidth: 2 }, preset.fx);
+    backgroundChanged();
+  }
+  const presetBar = $('use-group');
+  kompres.presetBar({ signal, bar: presetBar, controls: document.querySelector('.tool-side'), apply: applyPreset });
+  // Páginas de uso pronto (foto 3x4, produto...) já abrem com o preset delas marcado.
+  const startPreset = document.querySelector('.bg-tool')?.dataset.preset;
+  if (PRESETS[startPreset]) { const button = presetBar?.querySelector(`[data-use="${startPreset}"]`); if (button) button.click(); else applyPreset(startPreset); }
+
+  /* Folha para impressão: a primeira foto 3x4 repetida em 3 × 4 cm, a 300 DPI. */
+  const SHEETS = { '10x15': { w: 1772, h: 1181, cols: 4, rows: 2, name: '10x15' }, a4: { w: 2480, h: 3508, cols: 6, rows: 6, name: 'a4' } };
+  $('bgSheet').onclick = async () => {
+    const item = items.find(i => i.resultBlob);
+    if (busy || !item) return;
+    busy = true; update();
+    try {
+      const photo = await draw(item), paper = SHEETS[$('bgSheetSize').value] || SHEETS['10x15'];
+      const pw = 354, ph = 472;   // 3 × 4 cm a 300 DPI
+      const sheet = board(paper.w, paper.h), x = sheet.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, paper.w, paper.h); x.imageSmoothingQuality = 'high';
+      const gapX = (paper.w - paper.cols * pw) / (paper.cols + 1), gapY = (paper.h - paper.rows * ph) / (paper.rows + 1);
+      x.strokeStyle = '#c8c8c8'; x.lineWidth = 1;
+      for (let row = 0; row < paper.rows; row++) for (let col = 0; col < paper.cols; col++) {
+        const px = Math.round(gapX + col * (pw + gapX)), py = Math.round(gapY + row * (ph + gapY));
+        x.drawImage(photo, px, py, pw, ph);
+        x.strokeRect(px - .5, py - .5, pw + 1, ph + 1);   // linha fina para guiar a tesoura
+      }
+      const blob = await encode(sheet, 'image/jpeg', 0.95, 'Não foi possível montar a folha.');
+      saveBlob(blob, `fotos-3x4-folha-${paper.name}.jpg`); status();
+    } catch (err) { status(err.message, true); }
+    finally { busy = false; update(); }
   };
   // Trocar a qualidade descarta os recortes prontos: o botão volta a valer para todas as imagens.
   $('bgQuality').onclick = event => {
@@ -185,7 +330,7 @@ kompres.register('background', (signal, document) => {
     items.forEach(item => {
       if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
       if (item.outUrl) URL.revokeObjectURL(item.outUrl);
-      item.resultBlob = item.maskBlob = item.resultUrl = item.outBlob = item.outUrl = null;
+      item.resultBlob = item.maskBlob = item.resultUrl = item.outBlob = item.outUrl = item.box = null;
     });
     status(redo ? 'Qualidade alterada. Clique em Remover fundo para refazer o recorte.' : '');
     render();
@@ -265,7 +410,7 @@ kompres.register('background', (signal, document) => {
     if (!editing||saving) return; saving=true; endStroke(); const controls=[...dialog.querySelectorAll('button,input,select')]; controls.forEach(b=>b.disabled=true); $('editorStatus').textContent='Salvando ajustes…';
     try {
       showOriginal=false; composite(); const result=await canvasBlob(canvas), alpha=await canvasBlob(mask);
-      URL.revokeObjectURL(editing.resultUrl); editing.resultBlob=result; editing.maskBlob=alpha; editing.resultUrl=URL.createObjectURL(result); await compose(editing);
+      URL.revokeObjectURL(editing.resultUrl); editing.resultBlob=result; editing.maskBlob=alpha; editing.box=null; editing.resultUrl=URL.createObjectURL(result); await compose(editing);
       saving=false; closeEditor(); render();
       // The previous opener was replaced while rendering.
       const index=items.findIndex(i=>i.resultBlob===result); $('bgCards').children[index]?.querySelector('.bg-card-actions button')?.focus();

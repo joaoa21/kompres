@@ -13,6 +13,7 @@ const menuKeys: Menu[] = [
     key: 'image', label: 'Imagem',
     columns: [
       { title: 'Com IA', keys: ['background', 'upscaleImage', 'editor'] },
+      { title: 'Fundo da foto', keys: ['bgSwap', 'bgProduct', 'bgDoc', 'bgLogo'] },
       { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
       { title: 'Editar', keys: ['cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
@@ -36,7 +37,7 @@ if (missing.length) throw new Error(`menu.ts: sem lugar no menu para ${missing.j
 
 // Ícone do cartão da ferramenta, quando ela tem um; as páginas de conversão usam o das setas.
 const navItems = [...toolGroups.image, ...toolGroups.pdf];
-const iconOf = (key: PageKey) => navItems.find((item) => item.key === key)?.icon ?? icons.convert;
+const iconOf = (key: PageKey) => navItems.find((item) => item.key === key)?.icon ?? (key.startsWith('bg') ? icons.eraser : icons.convert);
 
 export const menus = menuKeys.map((menu) => ({
   ...menu,

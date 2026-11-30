@@ -1,0 +1,27 @@
+---
+import BackgroundPage from '../../../layouts/BackgroundPage.astro';
+import { pages } from '../../../data/pages';
+---
+<BackgroundPage
+  page={pages.bgDoc}
+  preset="doc"
+  hero={{
+    title: 'Foto 3x4 online',
+    highlight: 'com fundo branco.',
+    text: 'Tire a foto com o celular, envie aqui e a IA troca o fundo por branco e enquadra na proporção 3x4. Baixe a foto ou a folha pronta para imprimir, sem enviar nada a servidor.',
+  }}
+  heading="Fazer foto 3x4"
+  intro="Já vem com fundo branco e proporção 3:4. Ajuste o zoom e a altura do rosto e baixe a folha para imprimir."
+  guideTitle="Como fazer foto 3x4 no celular ou no computador"
+  faqs={[
+    { q: 'Como fazer uma foto 3x4 online grátis?', a: 'Envie uma foto de rosto e clique em Remover fundo. A IA recorta você, coloca o fundo branco e enquadra na proporção 3x4. Use Zoom e Altura do rosto para acertar o enquadramento e baixe a foto em JPG ou a folha para imprimir.' },
+    { q: 'Como tirar a foto 3x4 com o celular?', a: 'Peça para alguém fotografar você de frente, do peito para cima, com o celular na altura dos olhos. Fique num lugar bem iluminado, sem sombra no rosto, com expressão neutra e sem óculos escuros ou boné. O fundo não importa: ele é trocado por branco aqui.' },
+    { q: 'Como imprimir a foto 3x4 no tamanho certo?', a: 'Baixe a folha para impressão: 8 fotos numa folha 10 × 15 cm ou 36 fotos em A4, cada uma com 3 × 4 cm a 300 DPI. Na hora de imprimir, escolha tamanho real (100%), sem ajustar à página. Numa gráfica ou loja de revelação, peça a impressão 10x15 sem corte nem redimensionamento.' },
+    { q: 'Dá para usar outra cor de fundo?', a: 'Dá. Em Fundo novo, toque em cinza claro, azul ou abra o seletor para escolher qualquer cor. Alguns documentos pedem fundo branco e outros aceitam tons claros: confira a exigência antes.' },
+    { q: 'A foto serve para documentos oficiais?', a: 'Depende do órgão. Passaporte, carteira de identidade, CNH e vistos têm regras próprias de tamanho, fundo, enquadramento e data da foto, e alguns só aceitam foto tirada no local. Para currículo, crachá, carteirinha, matrícula e cadastros em geral, a foto feita aqui costuma servir. Confira sempre as regras de quem vai receber.' },
+    { q: 'Qual o tamanho da foto 3x4 em pixels?', a: 'A foto sai com 900 × 1200 pixels, que é a proporção 3:4 com sobra de qualidade para impressão. Em 3 × 4 cm a 300 DPI, o tamanho usado na folha, ela ocupa 354 × 472 pixels. Para outra medida, use o <a href="/resizer/">redimensionador</a>.' },
+    { q: 'O site pede a foto com até 100 KB. Como faço?', a: 'Baixe a foto 3x4 em JPG e, se ainda passar do limite, diminua a Qualidade do JPG ou use o <a href="/comprimir-imagem-para-100kb/">compressor com limite de tamanho</a>, que acha a melhor qualidade que cabe em 50 KB, 100 KB ou no valor pedido.' },
+    { q: 'O recorte pegou mal o cabelo. Dá para corrigir?', a: 'Dá. Clique em Ajustar recorte para abrir o editor: o pincel Restaurar devolve fios de cabelo e o Apagar tira sobras do fundo. Para cabelo solto ou cacheado, tente também a qualidade Detalhado antes de remover o fundo.' },
+    { q: 'Minha foto é enviada para algum servidor?', a: 'Não. O recorte, o fundo branco e a folha para impressão são feitos no seu navegador. A foto não sai do seu aparelho. Só o modelo de IA é baixado na primeira utilização.' },
+  ]}
+/>

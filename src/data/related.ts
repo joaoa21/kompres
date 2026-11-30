@@ -22,9 +22,29 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('upscaleImage', 'Precisa aumentar? Dobre a resolução com IA'),
   ],
   background: [
-    r('cropImage', 'Recorte o espaço vazio em volta do objeto'),
-    r('compress', 'Diminua o peso do PNG transparente'),
+    r('bgProduct', 'Foto de produto com fundo branco, pronta para a loja'),
+    r('bgDoc', 'Precisa de foto 3x4? Fundo branco e folha para imprimir'),
     r('upscaleImage', 'Foto pequena ou borrada? Melhore a qualidade com IA'),
+  ],
+  bgSwap: [
+    r('background', 'Só quer o PNG transparente? Use o removedor de fundo'),
+    r('bgDoc', 'Precisa de foto 3x4 com fundo branco?'),
+    r('compress', 'Deixe a foto final mais leve para enviar'),
+  ],
+  bgProduct: [
+    r('compress', 'Deixe as fotos leves para o anúncio carregar rápido'),
+    r('watermarkImage', 'Proteja as fotos com a marca da loja'),
+    r('bgLogo', 'Tire também o fundo do logo da loja'),
+  ],
+  bgDoc: [
+    r('compress100kb', 'O formulário pede até 100 KB? Comprima a foto'),
+    r('profilePhoto', 'Faça também a foto redonda de perfil'),
+    r('bgSwap', 'Quer outro fundo? Troque por cor, degradê ou imagem'),
+  ],
+  bgLogo: [
+    r('svgToPng', 'O logo está em SVG? Converta para PNG'),
+    r('pngToIco', 'Transforme o logo em favicon do site'),
+    r('watermarkImage', 'Use o logo como marca d’água nas fotos'),
   ],
   pngToJpg: [
     r('compress', 'Reduza o peso do JPG que você acabou de gerar'),

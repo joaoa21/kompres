@@ -62,3 +62,16 @@ html.light .bg-tool, html.light #bgEditor { --bg-accent: #3d7000; }
 .bg-gradient-row .kompres-select { flex: 1 1 100%; }
 .bg-image-pick { display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer; }
 #bgImageName { overflow-wrap: anywhere; }
+
+/* Ajustes que aparecem dentro de um grupo (margem, sombra, contorno, posição do fundo). */
+.bg-sub { display: grid; gap: .55rem; margin-top: .9rem; }
+.bg-sub.hidden, .bg-check.hidden { display: none; }
+.bg-sub .range-head { margin: .25rem 0 0; }
+.bg-sub .field-hint { margin-top: 0; }
+.control-group label.bg-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .5rem 0 0; cursor: pointer; text-transform: none; letter-spacing: 0; font: .85rem var(--font-text); color: var(--text); }
+.bg-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--bg-accent); cursor: pointer; }
+.bg-color-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.control-group .bg-color-line label { margin: 0; }
+#bgSheetGroup .btn { width: 100%; margin-top: .6rem; }
+
+.bg-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
