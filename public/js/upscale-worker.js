@@ -1,19 +1,29 @@
-/* Melhorar imagem: super-resolução 2× com o Swin2SR, fora da thread da interface.
+/* Melhorar imagem: super-resolução com o Swin2SR, fora da thread da interface. O resultado
+ * sai sempre em 2×; o modo "Foto real" usa um modelo 4× e reduz pela metade, o que dá um 2×
+ * mais limpo em fotos com ruído ou compressão.
  * A página manda os pixels (RGBA) e recebe de volta um bloco pronto por vez, que ela
  * mesma encaixa no resultado (e onde recoloca a transparência). Nenhuma imagem é enviada:
  * só o modelo é baixado do Hugging Face, uma vez, e fica no cache do navegador. */
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js';
-const MODEL = 'Xenova/swin2SR-lightweight-x2-64';
-const REVISION = '92a21aca5713f20faf9a87590cdfbdce2e34112c';
+// Modelos por modo (a página escolhe). `scale` é o quanto o modelo amplia por conta própria.
+const MODELS = {
+  fast: { id: 'Xenova/swin2SR-lightweight-x2-64', revision: '92a21aca5713f20faf9a87590cdfbdce2e34112c', scale: 2 },
+  // Treinado em fotos reais degradadas (ruído, JPG). Arquivo de ~50 MB, bem mais lento sem placa de vídeo.
+  real: { id: 'Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr', revision: 'd0e9926970c93e472ce2392373d72597fc849027', scale: 4 },
+};
 // Blocos de 192 px: miolo de 160 px + 16 px de contexto de cada lado. A borda de um bloco
 // não tem vizinhos e sai pior, então só o miolo é aproveitado. 192 é múltiplo de 8 (a
 // janela de atenção do modelo) e todos os blocos têm o mesmo tamanho, o que evita
 // recompilar os shaders do WebGPU a cada bloco.
-const CORE = 160, PAD = 16, TILE = CORE + PAD * 2, SCALE = 2;
-let lib, model, device;
+const CORE = 160, PAD = 16, TILE = CORE + PAD * 2;
+// Escala entregue à página: 2× (padrão) ou 4× (só com o modelo que amplia 4×).
+let SCALE = 2;
+let lib, model, device, current = 'fast';
 const post = (message, transfer = []) => self.postMessage(message, transfer);
 
-async function loadModel(force) {
+async function loadModel(key, force) {
+  current = key;
+  const { id, revision } = MODELS[key];
   post({ type: 'progress', phase: 'load' });
   lib ||= await import(LIB);
   lib.env.allowLocalModels = false;
@@ -29,8 +39,8 @@ async function loadModel(force) {
   // WASM também não baixa nada de novo, e o WebGPU não depende de shader-f16.
   for (const candidate of force ? [force] : gpuReady ? ['webgpu', 'wasm'] : ['wasm']) {
     try {
-      model = await lib.AutoModelForImageToImage.from_pretrained(MODEL, {
-        revision: REVISION, device: candidate, dtype: 'fp32',
+      model = await lib.AutoModelForImageToImage.from_pretrained(id, {
+        revision, device: candidate, dtype: 'fp32',
         progress_callback: event => {
           if (event.status === 'progress' && event.total && /\.onnx$/.test(event.file || '')) {
             post({ type: 'progress', phase: 'download', percent: Math.round(event.loaded / event.total * 100) });
@@ -73,17 +83,24 @@ async function runTile(rgba, width, height, xs, ys) {
     let result = output.reconstruction;
     if (result.type !== 'float32') result = result.to('float32');
     const outWidth = result.dims[3], outPlane = result.dims[2] * outWidth, data = result.data;
-    // Recorta só o miolo do bloco, já na escala 2×.
-    const ox = (xs.core0 - xs.start) * SCALE, oy = (ys.core0 - ys.start) * SCALE;
+    // Recorta só o miolo do bloco. O modelo 4× é reduzido aqui para 2× (média de 2 × 2 pixels).
+    const own = MODELS[current].scale, step = own / SCALE, area = step * step;
+    const ox = (xs.core0 - xs.start) * own, oy = (ys.core0 - ys.start) * own;
     const tw = (xs.core1 - xs.core0) * SCALE, th = (ys.core1 - ys.core0) * SCALE;
     const pixels = new Uint8ClampedArray(tw * th * 4);
     for (let y = 0; y < th; y++) {
       for (let x = 0; x < tw; x++) {
-        const s = (oy + y) * outWidth + ox + x, p = (y * tw + x) * 4;
-        const r = data[s], g = data[s + outPlane], b = data[s + outPlane * 2];
+        let r = 0, g = 0, b = 0;
+        for (let dy = 0; dy < step; dy++) {
+          for (let dx = 0; dx < step; dx++) {
+            const s = (oy + y * step + dy) * outWidth + ox + x * step + dx;
+            r += data[s]; g += data[s + outPlane]; b += data[s + outPlane * 2];
+          }
+        }
         // Falha numérica na placa de vídeo viraria preto sem aviso: melhor refazer no WASM.
         if (Number.isNaN(r + g + b)) throw new Error('Resultado inválido no bloco.');
-        pixels[p] = r * 255; pixels[p + 1] = g * 255; pixels[p + 2] = b * 255; pixels[p + 3] = 255;
+        const p = (y * tw + x) * 4;
+        pixels[p] = r / area * 255; pixels[p + 1] = g / area * 255; pixels[p + 2] = b / area * 255; pixels[p + 3] = 255;
       }
     }
     return { pixels, width: tw, height: th };
@@ -125,12 +142,16 @@ function bleed(rgba, width, height, passes = 8) {
   }
 }
 
-async function upscale({ pixels, width, height }) {
-  if (!model) await loadModel();
+async function upscale({ pixels, width, height, model: wanted, scale }) {
+  const key = MODELS[wanted] ? wanted : 'fast';
+  SCALE = scale === 4 && MODELS[key].scale === 4 ? 4 : 2;
+  // Trocou de modo: solta o modelo anterior antes de carregar o outro.
+  if (model && current !== key) { try { await model.dispose?.(); } catch {} model = null; }
+  if (!model) await loadModel(key);
   const rgba = new Uint8ClampedArray(pixels);
   bleed(rgba, width, height);
   const xs = spans(width), ys = spans(height), total = xs.length * ys.length;
-  post({ type: 'start', device, total });
+  post({ type: 'start', device, total, scale: SCALE });
   let done = 0;
   for (const y of ys) {
     for (const x of xs) {
@@ -142,7 +163,7 @@ async function upscale({ pixels, width, height }) {
         // partir deste bloco, sem perder os que já ficaram prontos.
         console.warn('WebGPU falhou; usando WASM.', err);
         try { await model.dispose?.(); } catch {}
-        model = null; await loadModel('wasm');
+        model = null; await loadModel(current, 'wasm');
         post({ type: 'device', device });
         tile = await runTile(rgba, width, height, x, y);
       }

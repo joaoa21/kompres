@@ -1,5 +1,5 @@
-/* Desfocar imagem: o usuário desenha retângulos sobre a foto e cada um recebe desfoque
- * ou pixelização. Montado a cada exibição da página (src/scripts/app.ts); `document` é
+/* Desfocar imagem: o usuário desenha áreas sobre a foto (ou pede para detectar os rostos)
+ * e cada uma recebe desfoque ou pixelização. Montado a cada exibição da página (src/scripts/app.ts); `document` é
  * restrito à página e `signal` é abortado ao navegar para outra ferramenta.
  * As áreas são guardadas em pixels da imagem original; a prévia é a mesma conta em escala. */
 kompres.register('blur', (signal, document) => {
@@ -9,6 +9,7 @@ kompres.register('blur', (signal, document) => {
   const list = $('blurList'), count = $('blurCount'), strengthInput = $('blurStrength'), strengthVal = $('blurStrengthVal');
   const undoBtn = $('blurUndo'), clearAreasBtn = $('blurClearAreas'), runBtn = $('blurRun'), clearBtn = $('blurClear');
   const changeBtn = $('blurChange'), statusLine = $('blurStatus');
+  const detectBtn = $('blurDetect'), detectLabel = $('blurDetectLabel'), faceStatus = $('blurFaceStatus'), noFilterNote = $('blurNoFilter');
 
   const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
   const HANDLES = ['nw', 'n', 'e', 'se', 's', 'sw', 'w']; // o canto ne é o botão ×
@@ -24,6 +25,9 @@ kompres.register('blur', (signal, document) => {
   let busy = false;
   let frameId = 0;
   let lastFrameWidth = 0;
+  let detecting = false; // procura de rostos em andamento
+  let nextBatch = 1;     // rostos achados juntos saem juntos no desfazer
+  let aborted = false;
 
   // Canvas de rascunho reaproveitados entre quadros (evita alocar a cada movimento).
   const scratch = { pad: document.createElement('canvas'), small: document.createElement('canvas') };
@@ -38,6 +42,8 @@ kompres.register('blur', (signal, document) => {
 
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  // Sem ctx.filter o borrão sai mais fraco: avisa e indica Pixelar, que não depende dele.
+  function syncFilterNote() { noFilterNote.hidden = hasFilter || checked('blurMode') !== 'blur'; }
   function setStatus(message = '', error = false) {
     statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
   }
@@ -84,6 +90,7 @@ kompres.register('blur', (signal, document) => {
   function dispose() {
     image?.bitmap.close();
     image = null; base = null; areas = []; selected = null; drag = null;
+    setFaceStatus();
     cancelAnimationFrame(frameId); frameId = 0;
     canvas.width = canvas.height = 1;
     releaseScratch();
@@ -308,7 +315,103 @@ kompres.register('blur', (signal, document) => {
   }
   function undo() {
     if (!areas.length || busy) return;
-    removeArea(areas[areas.length - 1].id);
+    const last = areas[areas.length - 1];
+    if (!last.batch) { removeArea(last.id); return; }
+    // Rostos detectados de uma vez: um desfazer tira todos os que sobraram daquela busca.
+    areas = areas.filter((area) => area.batch !== last.batch);
+    if (!findArea(selected)) selected = null;
+    syncAreas();
+  }
+
+  /* ---------- detecção de rostos ----------
+   * Primeiro a API do próprio navegador (FaceDetector); onde ela não existe ou falha,
+   * o detector do MediaPipe, baixado só no primeiro uso. Só a biblioteca e o modelo
+   * vêm da internet: a imagem é analisada aqui e não sai do aparelho. */
+  const FACE_LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  // Modelo BlazeFace (Apache 2.0, do MediaPipe), servido pelo próprio site: 230 KB, sem depender de outro domínio.
+  const FACE_MODEL = '/models/blaze_face_short_range.tflite';
+  const FACE_MAX_SIDE = 1600; // a busca não precisa da resolução cheia
+  // Guardado fora da página: voltar à ferramenta não baixa o detector de novo.
+  const faceCache = (window.kompresFaceCache ||= { detector: null });
+
+  function setFaceStatus(message = '', error = false) {
+    faceStatus.textContent = message; faceStatus.hidden = !message; faceStatus.classList.toggle('error', error);
+  }
+
+  function loadFaceDetector() {
+    if (!faceCache.detector) {
+      faceCache.detector = (async () => {
+        const vision = await import(`${FACE_LIB}/vision_bundle.mjs`);
+        const files = await vision.FilesetResolver.forVisionTasks(`${FACE_LIB}/wasm`);
+        return vision.FaceDetector.createFromOptions(files, {
+          baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: 'IMAGE', minDetectionConfidence: 0.5,
+        });
+      })().catch((error) => { faceCache.detector = null; throw error; }); // permite tentar de novo
+    }
+    return faceCache.detector;
+  }
+
+  /** Devolve as caixas dos rostos em px de `source`. Lança 'load' se o detector não baixar. */
+  async function findFaces(source) {
+    if ('FaceDetector' in window) {
+      try {
+        const native = new window.FaceDetector({ fastMode: false, maxDetectedFaces: 50 });
+        const found = await native.detect(source);
+        return found.map(({ boundingBox: b }) => ({ x: b.x, y: b.y, w: b.width, h: b.height }));
+      } catch { /* a API existe, mas não funciona neste sistema: segue para o MediaPipe */ }
+    }
+    if (!aborted) setFaceStatus('Procurando rostos… Baixando o detector, só na primeira vez.');
+    let detector;
+    try { detector = await loadFaceDetector(); } catch { throw new Error('load'); }
+    const result = detector.detect(source);
+    return (result?.detections || []).filter((d) => d.boundingBox)
+      .map(({ boundingBox: b }) => ({ x: b.originX, y: b.originY, w: b.width, h: b.height }));
+  }
+
+  async function detectFaces() {
+    if (!image || busy || detecting) return;
+    const current = image;
+    detecting = true; updateUI(); setFaceStatus('Procurando rostos…');
+    // Cópia reduzida feita já: o bitmap pode ser fechado se a pessoa trocar de imagem.
+    const factor = Math.min(1, FACE_MAX_SIDE / Math.max(image.width, image.height));
+    const probe = document.createElement('canvas');
+    probe.width = Math.max(1, Math.round(image.width * factor));
+    probe.height = Math.max(1, Math.round(image.height * factor));
+    const pctx = probe.getContext('2d');
+    // Fundo branco: transparência viraria preto para o detector.
+    pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, probe.width, probe.height);
+    pctx.drawImage(image.bitmap, 0, 0, probe.width, probe.height);
+    try {
+      const faces = await findFaces(probe);
+      if (aborted || image !== current) return; // saiu da página ou trocou de imagem
+      if (!faces.length) { setFaceStatus('Nenhum rosto encontrado; marque à mão.'); return; }
+      const batch = nextBatch++;
+      let added = 0;
+      for (const face of faces) {
+        const x = face.x / factor, y = face.y / factor, w = face.w / factor, h = face.h / factor;
+        const cx = x + w / 2, cy = y + h / 2;
+        // Buscar de novo não empilha outra área sobre um rosto já coberto.
+        if (areas.some((a) => cx >= a.x && cx <= a.x + a.w && cy >= a.y && cy <= a.y + a.h)) continue;
+        // O detector marca do queixo à testa: a oval sobra um pouco, mais para cima (cabelo).
+        const ow = w * 1.3, oh = h * 1.5;
+        areas.push({ id: nextId++, shape: 'oval', batch, ...fit({ x: cx - ow / 2, y: cy - oh * 0.54, w: ow, h: oh }) });
+        added++;
+      }
+      const found = faces.length === 1 ? '1 rosto encontrado' : `${faces.length} rostos encontrados`;
+      if (added) { selected = null; syncAreas(); }
+      setFaceStatus(added === faces.length ? `${found}. Confira e ajuste cada área se precisar.`
+        : added ? `${found}; ${added === 1 ? '1 área nova' : `${added} áreas novas`}, o restante já estava marcado.`
+        : `${found}, todos já marcados.`);
+    } catch (err) {
+      if (aborted || image !== current) return;
+      setFaceStatus(err?.message === 'load'
+        ? 'Não foi possível baixar o detector de rostos. Verifique a conexão e tente de novo, ou marque à mão.'
+        : 'Não foi possível procurar rostos nesta imagem. Marque à mão.', true);
+    } finally {
+      probe.width = probe.height = 1;
+      detecting = false;
+      if (!aborted) updateUI();
+    }
   }
 
   /** Redimensiona a partir de uma alça; `dx`/`dy` em px da imagem. A borda oposta fica parada. */
@@ -423,7 +526,7 @@ kompres.register('blur', (signal, document) => {
   document.querySelectorAll('input[name="blurMode"], input[name="blurFormat"], input[name="blurShape"]').forEach((radio) => {
     radio.addEventListener('change', () => {
       document.querySelectorAll(`input[name="${radio.name}"]`).forEach((input) => input.closest('.fmt-btn')?.classList.toggle('active', input.checked));
-      if (radio.name === 'blurMode') requestPaint();
+      if (radio.name === 'blurMode') { requestPaint(); syncFilterNote(); }
       if (radio.name === 'blurShape') {
         // Muda também a área selecionada, se houver.
         const area = areas.find((item) => item.id === selected);
@@ -445,6 +548,7 @@ kompres.register('blur', (signal, document) => {
   strengthInput.addEventListener('input', () => { strengthVal.textContent = `${strengthInput.value}%`; requestPaint(); });
 
   undoBtn.addEventListener('click', undo);
+  detectBtn.addEventListener('click', detectFaces);
   clearAreasBtn.addEventListener('click', () => { if (!busy) { areas = []; selected = null; syncAreas(); } });
   clearBtn.addEventListener('click', clearAll);
   runBtn.addEventListener('click', exportImage);
@@ -522,10 +626,14 @@ kompres.register('blur', (signal, document) => {
     clearBtn.disabled = busy || !has;
     changeBtn.disabled = busy;
     fileInput.disabled = busy;
+    detectBtn.disabled = busy || detecting || !has;
+    detectLabel.textContent = detecting ? 'Procurando…' : 'Detectar rostos';
   }
 
+  syncFilterNote();
   updateUI();
 
-  // Saiu da página: libera o bitmap, os canvas e o observador.
-  signal.addEventListener('abort', () => { observer.disconnect(); dispose(); });
+  // Saiu da página: libera o bitmap, os canvas e o observador. O detector de rostos
+  // fica carregado para a próxima visita.
+  signal.addEventListener('abort', () => { aborted = true; observer.disconnect(); dispose(); });
 });

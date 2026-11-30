@@ -6,7 +6,7 @@
   <div class="tool-header page-inner">
     <div>
       <h2>Organizar páginas do PDF</h2>
-      <p>Adicione um PDF, arraste as miniaturas para reordenar, gire ou exclua páginas e baixe o resultado.</p>
+      <p>Adicione um PDF, arraste as miniaturas para reordenar, gire ou exclua páginas, junte páginas de outro PDF ou em branco e baixe o resultado.</p>
     </div>
   </div>
 
@@ -19,16 +19,20 @@
 
       <div class="action-bar page-inner org-actions">
     <button class="btn btn-primary" id="orgApply" disabled>Aplicar e baixar PDF</button>
+    <button class="btn btn-outline" id="orgAdd" disabled>Adicionar outro PDF</button>
+    <button class="btn btn-outline" id="orgBlank" disabled>Página em branco</button>
+    <button class="btn btn-outline" id="orgUndo" disabled title="Desfazer o último passo (Ctrl+Z)">Desfazer</button>
     <button class="btn btn-outline" id="orgReverse" disabled>Inverter ordem</button>
     <button class="btn btn-outline" id="orgReset" disabled>Desfazer tudo</button>
     <button class="btn btn-outline" id="orgClear" disabled>Limpar</button>
+    <input type="file" id="orgAddFile" class="org-add-file" accept="application/pdf,.pdf" multiple hidden tabindex="-1" aria-label="Selecionar outro PDF para juntar">
   </div>
     </div>
     <div class="tool-main" data-ah-label="Área de pré-visualização">
       <div class="drop-zone page-inner" id="orgDrop">
-    <input type="file" id="orgFile" accept="application/pdf,.pdf" aria-label="Selecionar arquivo PDF">
+    <input type="file" id="orgFile" accept="application/pdf,.pdf" multiple aria-label="Selecionar arquivos PDF">
     <span class="drop-icon">⬇</span>
-    <p><strong>Arraste o PDF aqui</strong><br>ou clique para selecionar · um arquivo .pdf<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+    <p><strong>Arraste o PDF aqui</strong><br>ou clique para selecionar · arquivos .pdf<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
   </div>
 
   

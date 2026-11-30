@@ -1,4 +1,4 @@
-/* HEIC para JPG (ou PNG) em lote.
+/* HEIC para JPG, PNG ou WebP em lote.
  * Cada foto é decodificada uma vez: primeiro pelo próprio navegador (o Safari abre HEIC) e,
  * se ele não souber, pela biblioteca heic2any, baixada só quando chega o primeiro HEIC (~1 MB).
  * O resultado decodificado fica guardado, então mudar formato ou qualidade só recodifica.
@@ -45,10 +45,12 @@
     let libNotice = false; // "Preparando o conversor…" visível na linha de status
     let aborted = false;
 
-    const settings = () => ({
-      format: formatInputs.find((input) => input.checked)?.value === 'png' ? 'png' : 'jpg',
-      quality: Number(qualitySlider.value) / 100,
-    });
+    const FORMATS = ['jpg', 'png', 'webp'];
+    const settings = () => {
+      const choice = formatInputs.find((input) => input.checked)?.value;
+      // WebP usa a mesma qualidade do JPG; PNG é sem perdas.
+      return { format: FORMATS.includes(choice) ? choice : 'jpg', quality: Number(qualitySlider.value) / 100 };
+    };
 
     function setStatus(message = '', error = false) {
       statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
@@ -201,17 +203,21 @@
       context.drawImage(bitmap, 0, 0);
       bitmap.close?.();
 
+      const mime = format === 'webp' ? 'image/webp' : 'image/jpeg';
       let blob;
       try {
         blob = format === 'png'
           ? await kompres.pngFromCanvas(canvas, 1)
-          : await new Promise((resolve, reject) => canvas.toBlob((out) => (out ? resolve(out) : reject(new Error())), 'image/jpeg', quality));
+          : await new Promise((resolve, reject) => canvas.toBlob((out) => (out ? resolve(out) : reject(new Error())), mime, quality));
       } catch {
         // Costuma ser o limite de tamanho de canvas do navegador (iPhone com fotos de 48 MP).
         throw new Error('Imagem grande demais para este navegador.');
       } finally {
         canvas.width = 0; canvas.height = 0; // libera a memória do canvas na hora
       }
+      // Navegador que não gera WebP devolve PNG sem avisar: melhor dizer do que entregar
+      // um PNG com extensão .webp.
+      if (format === 'webp' && blob.type !== 'image/webp') throw new Error('Este navegador não gera WebP. Escolha JPG ou PNG.');
       const base = item.file.name.replace(/\.[^/.]+$/, '') || 'foto';
       return { blob, fileName: `${base}.${format}` };
     }

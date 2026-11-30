@@ -8,7 +8,7 @@ const { kind, from, to } = art;
 const load = eager ? 'eager' : 'lazy';
 const src = { retrato: '/img/exemplo/retrato.webp', recorte: '/img/exemplo/recorte.webp', cachorro: '/img/exemplo/cachorro.webp', praia: '/img/exemplo/praia.webp' };
 // Ilustrações montadas no centro, sobre o fundo verde claro (as demais cobrem o quadro com a foto).
-const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resize'].includes(kind);
+const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resize', 'circle', 'qr', 'collage'].includes(kind);
 const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>';
 ---
 <div class:list={['art', `art-${kind}`, { 'art-c': centered }]} aria-hidden="true">
@@ -89,5 +89,26 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
   {kind === 'sign' && <span class="art-pg art-l"><svg class="art-ink" viewBox="0 0 80 30" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"><path d="M3 22c8-18 12-18 12-6s6 8 10-2 6-8 8 2 8 6 12-4 8 2 10 6 12 2 20-4"/></svg></span>}
   {kind === 'number' && <span class="art-pg art-l"><b>1 de 12</b></span>}
   {kind === 'pdfWatermark' && <span class="art-pg art-l"><strong>CÓPIA</strong></span>}
+  {kind === 'circle' && <>
+    <img class="art-ghost" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">
+    <span class="art-sign">→</span>
+    <img class="art-round" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">
+  </>}
+  {kind === 'qr' && <span class="art-mini art-white art-qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" fill="#0c0c0d"><path d="M2 2h7v7H2zM3 3v5h5V3zM4 4h3v3H4zM20 2h7v7h-7zM21 3v5h5V3zM22 4h3v3h-3zM2 20h7v7H2zM3 21v5h5v-5zM4 22h3v3H4z" fill-rule="evenodd"/><path d="M11 2h2v2h-2zM14 3h1v3h-1zM16 2h2v1h-2zM11 6h1v2h-1zM13 7h3v1h-3zM17 5h1v4h-1zM2 11h2v1H2zM5 11h1v3H5zM7 12h3v1H7zM2 14h1v3H2zM4 15h2v2H4zM8 15h1v2H8zM11 11h3v3h-3zM15 11h1v2h-1zM17 12h3v1h-3zM21 11h2v2h-2zM24 11h3v1h-3zM25 13h2v3h-2zM11 16h2v1h-2zM14 15h3v3h-3zM18 15h2v1h-2zM21 15h3v2h-3zM11 19h1v3h-1zM13 20h3v1h-3zM17 19h2v2h-2zM20 19h3v1h-3zM24 18h3v2h-3zM11 24h3v3h-3zM15 22h1v3h-1zM17 23h3v1h-3zM21 22h2v2h-2zM24 22h3v1h-3zM18 25h2v2h-2zM22 25h1v2h-1zM24 25h3v2h-3z"/></svg></span>}
+  {kind === 'grid' && <>
+    <img class="art-f" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">
+    <span class="art-cut-line art-cut-1"></span><span class="art-cut-line art-cut-2"></span>
+    <span class="art-tag art-n1">1</span><span class="art-tag art-n2">2</span><span class="art-tag art-n3">3</span>
+  </>}
+  {kind === 'collage' && <span class="art-collage"><img src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420"><img src={src.praia} alt="" loading={load} decoding="async" width="560" height="420"></span>}
+  {kind === 'text' && <>
+    <img class="art-f" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">
+    <span class="art-caption">Seu texto aqui</span>
+  </>}
+  {kind === 'editor' && <>
+    <img class="art-f art-top" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">
+    <span class="art-rail"><i></i><i></i><i></i><i></i></span>
+    <span class="art-tag art-ok art-t">Beta</span>
+  </>}
   {kind === 'pdfCrop' && <span class="art-pg art-l"><span class="art-margin"></span></span>}
 </div>

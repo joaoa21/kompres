@@ -1,0 +1,178 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+
+// Ícones em traço: mostram a disposição das fotos em cada botão.
+const svg = (body: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+const layouts = [
+  { value: 'row', label: 'Lado a lado', icon: svg('<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/>') },
+  { value: 'column', label: 'Uma embaixo da outra', icon: svg('<rect x="5" y="3" width="14" height="8" rx="1.5"/><rect x="5" y="13" width="14" height="8" rx="1.5"/>') },
+  { value: 'grid', label: 'Grade', icon: svg('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>') },
+];
+const columns = [2, 3, 4, 5, 6];
+const fits = [
+  { value: 'fill', label: 'Preencher e cortar o centro' },
+  { value: 'fit', label: 'Caber sem cortar' },
+];
+const backgrounds = [
+  { value: '#ffffff', label: 'Branco' },
+  { value: '#000000', label: 'Preto' },
+  { value: 'transparent', label: 'Transparente' },
+];
+const widths = [
+  { value: '1080', label: '1080 px' },
+  { value: '1920', label: '1920 px' },
+  { value: '', label: 'Original' },
+];
+const formats = [
+  { value: 'jpeg', label: 'JPG' },
+  { value: 'png', label: 'PNG' },
+];
+---
+<Base page={pages.joinImages} section="image" activeTool="joinImages" tool="join-images" styles={['/css/join-images.css?v=1']}>
+  <Hero
+    title="Juntar imagens."
+    highlight="Duas ou mais fotos em uma só."
+    text="Para juntar duas fotos em uma, solte as imagens, escolha lado a lado, uma embaixo da outra ou em grade e ajuste o espaço e a cor do fundo. A prévia muda na hora e a montagem sai em JPG ou PNG. Tudo no navegador: as fotos não saem do seu aparelho."
+  />
+
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 join-tool">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Montagem de fotos</h2>
+        <p>Envie de 2 a 20 imagens. Elas entram na ordem da lista; mude a ordem pelas setas ou arrastando as miniaturas.</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-join">
+          <div class="control-group">
+            <label id="joinLayoutLabel">Disposição</label>
+            <div class="format-toggle join-layouts" role="group" aria-labelledby="joinLayoutLabel">
+              {layouts.map((l, i) => (
+                <label class="fmt-btn"><input type="radio" name="joinLayout" value={l.value} checked={i === 0}><span class="join-layout-icon" set:html={l.icon} />{l.label}</label>
+              ))}
+            </div>
+            <div class="join-cols" id="joinColsBox" hidden>
+              <span class="join-sub" id="joinColsLabel">Colunas da grade</span>
+              <div class="format-toggle join-cols-toggle" role="group" aria-labelledby="joinColsLabel">
+                {columns.map((c) => (
+                  <label class="fmt-btn"><input type="radio" name="joinCols" value={c} checked={c === 2} data-ah-label={`Grade com ${c} colunas`}>{c}</label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label id="joinFitLabel">Ajuste das fotos</label>
+            <div class="format-toggle join-fit" id="joinFitBox" role="group" aria-labelledby="joinFitLabel" hidden>
+              {fits.map((f, i) => (
+                <label class="fmt-btn"><input type="radio" name="joinFit" value={f.value} checked={i === 0}>{f.label}</label>
+              ))}
+            </div>
+            <small class="field-hint join-fit-hint" id="joinFitHint">Igualar a altura: todas as fotos ficam com a mesma altura, na proporção original e sem cortes.</small>
+          </div>
+
+          <div class="control-group">
+            <label for="joinGap" class="join-range-head">Espaço entre as fotos <span class="join-range-val" id="joinGapVal">0 px</span></label>
+            <input type="range" id="joinGap" data-ah-label="Espaço entre as fotos" min="0" max="80" step="1" value="0">
+            <label for="joinMargin" class="join-range-head join-range-next">Margem externa <span class="join-range-val" id="joinMarginVal">0 px</span></label>
+            <input type="range" id="joinMargin" data-ah-label="Margem externa" min="0" max="80" step="1" value="0">
+            <label for="joinRadius" class="join-range-head join-range-next">Cantos arredondados <span class="join-range-val" id="joinRadiusVal">Sem</span></label>
+            <input type="range" id="joinRadius" data-ah-label="Cantos arredondados" min="0" max="80" step="1" value="0">
+            <small class="field-hint">Os valores são em pixels da imagem final. O espaço, a margem e os cantos mostram a cor do fundo.</small>
+          </div>
+
+          <div class="control-group">
+            <label id="joinBgLabel">Cor do fundo</label>
+            <div class="format-toggle join-bg" role="group" aria-labelledby="joinBgLabel">
+              {backgrounds.map((b, i) => (
+                <button type="button" class:list={['fmt-btn', { active: i === 0 }]} data-bg={b.value} aria-pressed={i === 0 ? 'true' : 'false'}>{b.label}</button>
+              ))}
+            </div>
+            <div class="join-color-row">
+              <input type="color" id="joinBg" value="#ffffff" aria-label="Escolher outra cor de fundo">
+              <span class="join-color-hex" id="joinBgHex" aria-hidden="true">#FFFFFF</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="joinWidth">Largura máxima do resultado</label>
+            <div class="join-width-row">
+              <input type="number" id="joinWidth" min="200" max="16384" step="1" value="1920" placeholder="Original" inputmode="numeric">
+              <span class="join-unit" aria-hidden="true">px</span>
+            </div>
+            <div class="format-toggle join-widths" role="group" aria-label="Atalhos de largura">
+              {widths.map((w) => (
+                <button type="button" class:list={['fmt-btn', { active: w.value === '1920' }]} data-width={w.value} aria-pressed={w.value === '1920' ? 'true' : 'false'}>{w.label}</button>
+              ))}
+            </div>
+            <small class="field-hint" id="joinSizeHint">A altura acompanha. A montagem nunca é ampliada além do tamanho das fotos.</small>
+          </div>
+
+          <div class="control-group">
+            <label id="joinFormatLabel">Formato de saída</label>
+            <div class="format-toggle join-format" role="group" aria-labelledby="joinFormatLabel">
+              {formats.map((f, i) => (
+                <label class="fmt-btn"><input type="radio" name="joinFormat" value={f.value} checked={i === 0}>{f.label}</label>
+              ))}
+            </div>
+            <small class="field-hint">JPG (qualidade 92%) pesa menos e serve para fotos. PNG não perde nada e aceita fundo transparente.</small>
+          </div>
+        </div>
+
+        <div class="action-bar page-inner">
+          <button class="btn btn-primary" id="joinDownload" disabled>Baixar imagem</button>
+          <button class="btn btn-outline" id="joinClear" disabled>Limpar</button>
+        </div>
+      </div>
+
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="joinStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="drop-zone page-inner" id="joinDrop">
+          <input type="file" id="joinFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para juntar">
+          <span class="drop-icon">⬇</span>
+          <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+        </div>
+
+        <div class="tool-stage page-inner join-stage" id="joinStage" hidden>
+          <p class="join-info" id="joinInfo"></p>
+
+          <div class="join-preview" id="joinPreview">
+            <canvas id="joinCanvas" width="600" height="400" role="img" aria-label="Prévia da montagem"></canvas>
+          </div>
+
+          <div class="join-queue-head">
+            <h3>Fotos da montagem</h3>
+            <small>Use as setas para mudar a ordem ou arraste a miniatura (no celular, pela alça de seis pontos).</small>
+          </div>
+          <div class="join-queue-wrap">
+            <ol class="join-queue" id="joinQueue" data-ah-mask></ol>
+            <div class="join-drop-indicator" id="joinIndicator" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como juntar imagens em uma só"
+    faqs={[
+      { q: 'Como juntar duas fotos em uma?', a: 'Arraste as duas fotos para a página, cole com Ctrl+V ou clique na área pontilhada para escolher os arquivos (PNG, JPG ou WebP). Escolha a disposição: <strong>Lado a lado</strong>, <strong>Uma embaixo da outra</strong> ou <strong>Grade</strong>. A prévia mostra a montagem com os ajustes atuais. Quando estiver como você quer, clique em <strong>Baixar imagem</strong>: o arquivo sai como kompres-montagem.jpg ou .png.' },
+      { q: 'Como fazer um antes e depois lado a lado?', a: 'Envie primeiro a foto do antes e depois a do depois, e deixe a disposição em <strong>Lado a lado</strong>. A primeira da lista fica à esquerda; se entraram na ordem errada, troque pelas setas da miniatura. Um espaço de 10 a 20 px com fundo branco ajuda a separar as duas. Se as fotos tiverem enquadramentos muito diferentes, vale <a href="/recortar/">recortar as duas na mesma proporção</a> antes de juntar.' },
+      { q: 'Como juntar várias fotos em grade?', a: 'Escolha <strong>Grade</strong> e o número de colunas, de 2 a 6. As fotos preenchem a grade da esquerda para a direita, de cima para baixo, e a última linha fica centralizada quando sobra espaço. Todos os quadros têm o mesmo tamanho, na proporção da primeira foto da lista. Em <strong>Preencher e cortar o centro</strong> cada foto ocupa o quadro inteiro; em <strong>Caber sem cortar</strong> ela aparece inteira, com a cor do fundo nas sobras.' },
+      { q: 'As fotos têm tamanhos diferentes, e agora?', a: 'A ferramenta iguala sozinha. Lado a lado, todas ficam com a mesma altura; uma embaixo da outra, todas ficam com a mesma largura. Nos dois casos a proporção de cada foto é mantida e nada é cortado. Na grade, você escolhe entre cortar o centro ou mostrar a foto inteira. Para decidir exatamente o que aparece, <a href="/recortar/">recorte cada foto</a> antes, ou deixe todas no mesmo tamanho com o <a href="/resizer/">redimensionador</a>.' },
+      { q: 'Qual o limite de fotos e de tamanho?', a: 'São aceitas de 2 a 20 imagens por montagem. Em <strong>Largura máxima</strong> você escolhe 1080 px, 1920 px, outro valor ou Original, que usa o tamanho das próprias fotos; a altura acompanha. Navegadores não conseguem criar imagens gigantes, então a montagem é reduzida sozinha, com aviso, quando passa de 16.384 px em um lado ou de 60 megapixels (no iPhone e no iPad o limite é menor).' },
+      { q: 'Juntar as fotos faz perder qualidade?', a: 'Em <strong>Original</strong> as fotos não são reduzidas além do necessário para igualar altura ou largura, e a imagem final é montada a partir dos arquivos originais, não da prévia. Com uma largura máxima menor, as fotos são reduzidas para caber. O JPG sai com qualidade 92%, com perda que quase não se nota; o PNG não perde nada, mas pesa mais. Se o arquivo ficar pesado para enviar, passe a montagem pelo <a href="/">compressor de imagens</a>.' },
+      { q: 'Minhas fotos são enviadas para algum servidor?', a: 'Não. As imagens são abertas e montadas pelo seu próprio navegador e não saem do seu aparelho. Para o caminho contrário, use a ferramenta de <a href="/dividir-imagem/">dividir imagem</a>, que corta uma foto em partes. Se a ideia é reunir as fotos em um documento, uma por página, use <a href="/pdf/jpg-para-pdf/">JPG para PDF</a>.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/join-images.js?v=1"></script>
+</Base>

@@ -91,7 +91,7 @@
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
       // O retrato só onde a pessoa é o assunto (tirar o fundo, esconder o rosto); no resto, a praia.
-      if (['/remover-fundo/', '/desfocar/'].includes(pagePath())) return { pdf: false, urls: [SAMPLE_PHOTOS[0]], thumb: 'retrato' };
+      if (['/remover-fundo/', '/desfocar/', '/foto-de-perfil/', '/editor/'].includes(pagePath())) return { pdf: false, urls: [SAMPLE_PHOTOS[0]], thumb: 'retrato' };
       return { pdf: false, urls: [SAMPLE_PHOTOS[2]], thumb: 'praia' };
     }
     return null;
@@ -362,12 +362,13 @@
       mark(name);
       if (name !== 'custom') apply(name);
     }, { signal });
-    const custom = (event) => { if (event.isTrusted) mark('custom'); };
+    const outside = (event) => !!event.target.closest?.('[data-preset-ignore]');
+    const custom = (event) => { if (event.isTrusted && !outside(event)) mark('custom'); };
     controls?.addEventListener('change', custom, { signal });
     controls?.addEventListener('input', custom, { signal });
     // Botões de alternância e os seletores próprios do site não disparam change confiável.
     controls?.addEventListener('click', (event) => {
-      if (event.isTrusted && event.target.closest('.fmt-btn, .kompres-select-option')) mark('custom');
+      if (event.isTrusted && !outside(event) && event.target.closest('.fmt-btn, .kompres-select-option')) mark('custom');
     }, { signal });
   };
 

@@ -2,25 +2,51 @@
 (function (scope) {
   function parsePages(value, count) {
     const text = String(value).trim();
-    if (!Number.isInteger(count) || count < 1) throw new Error('Não foi possível contar as páginas.');
+    if (!Number.isInteger(count) || count < 1) throw fail('Não foi possível contar as páginas.');
     if (!text || /^todas$/i.test(text)) return Array.from({ length: count }, (_, i) => i);
     const result = [], seen = new Set();
     for (const token of text.split(',')) {
       const match = token.trim().match(/^(\d+)\s*(?:[-–]\s*(\d+))?$/);
-      if (!match) throw new Error('Informe páginas como 1-3, 7 ou deixe o campo vazio para todas.');
+      if (!match) throw fail('Informe páginas como 1-3, 7 ou deixe o campo vazio para todas.');
       const first = Number(match[1]), last = Number(match[2] || match[1]);
       if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last < first || last > count) {
-        throw new Error(`Use páginas de 1 a ${count}, com intervalos em ordem crescente.`);
+        throw fail(`Use páginas de 1 a ${count}, com intervalos em ordem crescente.`);
       }
       for (let page = first; page <= last; page++) if (!seen.has(page)) { seen.add(page); result.push(page - 1); }
     }
     return result;
   }
+  // Um grupo de páginas por trecho separado por vírgula ("1-3, 4-8" → dois grupos); vazio = um grupo com todas.
+  function parsePageGroups(value, count) {
+    const text = String(value).trim();
+    if (!text || /^todas$/i.test(text)) return [parsePages('', count)];
+    return text.split(',').map(token => {
+      if (!token.trim()) throw fail('Informe páginas como 1-3, 7 ou deixe o campo vazio para todas.');
+      return parsePages(token, count);
+    });
+  }
+
+  /* ── Mensagens de erro ──
+     Erros criados aqui (fail) já estão em português e vão direto para a tela. Os das bibliotecas
+     (pdf-lib, pdf.js) vêm em inglês: explainError reconhece os motivos comuns e devolve um texto claro. */
+  const PASSWORD_MSG = 'Este PDF é protegido por senha. Remova a proteção no programa que o criou e tente de novo.';
+  const MEMORY_MSG = 'O arquivo é grande demais para a memória deste aparelho. Feche outras abas ou divida o arquivo em partes e tente de novo.';
+  const CORRUPT_MSG = 'Este PDF parece estar corrompido ou incompleto. Abra o arquivo no programa que o criou, salve de novo e tente outra vez.';
+  function fail(message) { return Object.assign(new Error(message), { friendly: true }); }
+  // options.pdf = false: o arquivo não é PDF (imagens), então não cabe falar em senha nem em PDF corrompido.
+  function explainError(err, fallback = 'Não foi possível processar o arquivo.', options = {}) {
+    if (err?.friendly) return err.message;
+    const text = `${err?.name || ''} ${err?.message || ''}`;
+    if (options.pdf !== false && /encrypt|password/i.test(text)) return PASSWORD_MSG;
+    if (/out of memory|allocation failed|array buffer allocation|invalid (typed )?array length|invalid array buffer length|invalid string length/i.test(text)) return MEMORY_MSG;
+    if (options.pdf !== false && /InvalidPDF|MissingPDF|FormatError|parse|PDF header|invalid object|expected instance|xref|trailer|catalog/i.test(text)) return CORRUPT_MSG;
+    return fallback;
+  }
   function safeBase(name) {
     return String(name).replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'documento';
   }
   async function loadPdf(data) {
-    if (!scope.pdfjsLib) throw new Error('Não foi possível carregar o leitor de PDF. Recarregue a página.');
+    if (!scope.pdfjsLib) throw fail('Não foi possível carregar o leitor de PDF. Recarregue a página.');
     const task = scope.pdfjsLib.getDocument({ data: data.slice(0), isEvalSupported: false });
     try { return await task.promise; }
     catch (error) { await task.destroy(); throw error; }
@@ -28,7 +54,7 @@
   function toBlob(canvas, mime = 'image/png', quality = 1) {
     return new Promise((resolve, reject) => canvas.toBlob(blob => {
       if (blob && blob.type === mime) resolve(blob);
-      else reject(new Error('Não foi possível gerar a imagem. Tente uma resolução menor.'));
+      else reject(fail('Não foi possível gerar a imagem: ela é grande demais para a memória deste aparelho. Tente uma resolução menor.'));
     }, mime, quality));
   }
   const isSvg = file => file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
@@ -38,7 +64,7 @@
   async function svgCanvas(file, longSide) {
     const doc = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
     const svg = doc.documentElement;
-    if (svg.nodeName !== 'svg' || doc.querySelector('parsererror')) throw new Error('SVG inválido.');
+    if (svg.nodeName !== 'svg' || doc.querySelector('parsererror')) throw fail('SVG inválido.');
     const px = value => { const n = parseFloat(value); return /%/.test(value || '') || !(n > 0) ? null : n; };
     const viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
     const box = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0 ? { w: viewBox[2], h: viewBox[3] } : null;
@@ -67,7 +93,7 @@
     }
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
     try {
-      if (bitmap.width * bitmap.height > 40000000) throw new Error('Imagem muito grande. Reduza suas dimensões antes de adicionar.');
+      if (bitmap.width * bitmap.height > 40000000) throw fail('Imagem muito grande. Reduza suas dimensões antes de adicionar.');
       const canvas = document.createElement('canvas');
       const scale = Math.min(1, 168 / Math.max(bitmap.width, bitmap.height));
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -79,48 +105,121 @@
   async function imagesToPdf(items, options, progress = () => {}) {
     const doc = await PDFLib.PDFDocument.create();
     const margin = Number(options.marginMM) * 72 / 25.4;
-    if (!Number.isFinite(margin) || margin < 0 || margin > 40 * 72 / 25.4) throw new Error('Margem inválida.');
+    if (!Number.isFinite(margin) || margin < 0 || margin > 40 * 72 / 25.4) throw fail('Margem inválida.');
     for (let index = 0; index < items.length; index++) {
-      const item = items[index];
-      // SVG: rasterizado com 3508 px no lado maior (A4 a 300 dpi); a página usa o tamanho natural do SVG.
-      const svg = isSvg(item.file) ? await svgCanvas(item.file, 3508) : null;
-      const bitmap = svg ? { width: svg.width, height: svg.height, close() {} } : await createImageBitmap(item.file, { imageOrientation: 'from-image' });
-      const canvas = svg ? svg.canvas : document.createElement('canvas');
-      try {
-        if (!svg) {
-          canvas.width = bitmap.width; canvas.height = bitmap.height;
-          canvas.getContext('2d').drawImage(bitmap, 0, 0);
-        }
-        // Normalize EXIF orientation. PNG keeps alpha; JPEG uses high quality.
-        const jpeg = item.file.type === 'image/jpeg' || /\.jpe?g$/i.test(item.file.name);
-        const blob = await toBlob(canvas, jpeg ? 'image/jpeg' : 'image/png', .98);
-        const bytes = await blob.arrayBuffer();
-        const embedded = jpeg ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
-        let size;
-        if (options.pageSize === 'image') size = [bitmap.width * .75 + margin * 2, bitmap.height * .75 + margin * 2];
-        else if (options.pageSize === 'a4-landscape') size = [841.89, 595.28];
-        else size = [595.28, 841.89];
-        if (Math.max(...size) > 14400) throw new Error('A imagem é grande demais para esse tamanho de página. Escolha A4.');
-        const [width, height] = size;
-        const scale = Math.min((width - margin * 2) / embedded.width, (height - margin * 2) / embedded.height);
-        const drawWidth = embedded.width * scale, drawHeight = embedded.height * scale;
-        const page = doc.addPage(size);
-        page.drawImage(embedded, { x: (width - drawWidth) / 2, y: (height - drawHeight) / 2, width: drawWidth, height: drawHeight });
-      } finally { bitmap.close(); canvas.width = 0; canvas.height = 0; }
+      try { await addImagePage(doc, items[index], options, margin); }
+      catch (err) {
+        if (err?.friendly) throw err;
+        throw fail(`Imagem ${index + 1} da lista: ${explainError(err, 'não foi possível ler o arquivo. Ele pode estar corrompido.', { pdf: false })}`);
+      }
       progress(index + 1, items.length);
     }
     return new Blob([await doc.save()], { type: 'application/pdf' });
   }
-  async function extract(item, indices, split, progress = () => {}) {
+  // Tamanhos de página em pontos (1 pt = 1/72 pol). Ofício aqui é o de 216 × 356 mm (Legal).
+  const PAGE_SIZES = { a4: [595.28, 841.89], 'a4-landscape': [841.89, 595.28], letter: [612, 792], legal: [612, 1008] };
+  const isJpegFile = file => file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name);
+  const isWebpFile = file => file.type === 'image/webp' || /\.webp$/i.test(file.name);
+  // Orientação EXIF de um JPEG: 1 = normal (ou sem EXIF); 2 a 8 = girada ou espelhada; 0 = não deu para ler.
+  function jpegOrientation(b) {
+    try {
+      if (b[0] !== 0xff || b[1] !== 0xd8) return 0;
+      let i = 2;
+      while (i + 4 <= b.length) {
+        if (b[i] !== 0xff) return 0;
+        const marker = b[i + 1];
+        if (marker === 0xff) { i++; continue; } // bytes de preenchimento
+        if (marker === 0xda || marker === 0xd9) break; // começo dos dados da imagem: o cabeçalho acabou
+        if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; } // marcadores sem tamanho
+        const length = (b[i + 2] << 8) | b[i + 3];
+        if (length < 2) return 0;
+        // APP1 que começa com "Exif\0\0": dentro dele, um TIFF com a etiqueta 0x0112 (orientação).
+        if (marker === 0xe1 && b[i + 4] === 0x45 && b[i + 5] === 0x78 && b[i + 6] === 0x69 && b[i + 7] === 0x66 && b[i + 8] === 0 && b[i + 9] === 0) {
+          const start = i + 10, end = Math.min(b.length, i + 2 + length);
+          const view = new DataView(b.buffer, b.byteOffset + start, end - start);
+          const order = view.getUint16(0);
+          if (order !== 0x4949 && order !== 0x4d4d) return 0;
+          const little = order === 0x4949;
+          const ifd = view.getUint32(4, little);
+          const count = view.getUint16(ifd, little);
+          for (let n = 0; n < count; n++) {
+            const entry = ifd + 2 + n * 12;
+            if (view.getUint16(entry, little) === 0x0112) return view.getUint16(entry + 8, little) || 1;
+          }
+          return 1;
+        }
+        i += 2 + length;
+      }
+      return 1;
+    } catch { return 0; } // EXIF truncado ou fora do padrão: na dúvida, passa pelo canvas
+  }
+  // WebP com perdas e sem transparência (o caso das fotos)? Lê só o cabeçalho; na dúvida, responde que não.
+  function webpIsOpaquePhoto(b) {
+    const tag = offset => String.fromCharCode(b[offset], b[offset + 1], b[offset + 2], b[offset + 3]);
+    if (b.length < 34 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return false;
+    if (tag(12) === 'VP8 ') return true;
+    // Formato estendido: o bit 0x10 avisa que há transparência; o primeiro bloco depois dele diz se é com perdas.
+    return tag(12) === 'VP8X' && !(b[20] & 0x10) && tag(30) === 'VP8 ';
+  }
+  // Acrescenta ao PDF uma página com a imagem do item.
+  async function addImagePage(doc, item, options, margin) {
+    const file = item.file;
+    let embedded = null, natural = null; // natural: medidas em px que definem a página em "Tamanho da imagem"
+    // JPEG sem rotação EXIF: os bytes originais entram direto no PDF, sem recodificar (não perde qualidade nem incha).
+    if (isJpegFile(file)) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (jpegOrientation(bytes) === 1) {
+        try { embedded = await doc.embedJpg(bytes); natural = { width: embedded.width, height: embedded.height }; }
+        catch { embedded = null; } // JPEG fora do padrão: tenta pelo canvas
+      }
+    }
+    if (!embedded) {
+      // SVG: rasterizado com 3508 px no lado maior (A4 a 300 dpi); a página usa o tamanho natural do SVG.
+      const svg = isSvg(file) ? await svgCanvas(file, 3508) : null;
+      const bitmap = svg ? null : await createImageBitmap(file, { imageOrientation: 'from-image' }); // já aplica a orientação EXIF
+      const canvas = svg ? svg.canvas : document.createElement('canvas');
+      try {
+        natural = svg ? { width: svg.width, height: svg.height } : { width: bitmap.width, height: bitmap.height };
+        // Fotos (JPEG e WebP com perdas, sem transparência) saem em JPEG; o resto em PNG, sem perdas.
+        const photo = isJpegFile(file) || (isWebpFile(file) && webpIsOpaquePhoto(new Uint8Array(await file.slice(0, 40).arrayBuffer())));
+        if (!svg) {
+          canvas.width = bitmap.width; canvas.height = bitmap.height;
+          const ctx = canvas.getContext('2d');
+          if (photo) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+          ctx.drawImage(bitmap, 0, 0);
+        }
+        const blob = await toBlob(canvas, photo ? 'image/jpeg' : 'image/png', .92);
+        const bytes = await blob.arrayBuffer();
+        embedded = photo ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
+      } finally { bitmap?.close(); canvas.width = 0; canvas.height = 0; }
+    }
+    const size = options.pageSize === 'image'
+      ? [natural.width * .75 + margin * 2, natural.height * .75 + margin * 2]
+      : [...(PAGE_SIZES[options.pageSize] || PAGE_SIZES.a4)];
+    if (Math.max(...size) > 14400) throw fail('A imagem é grande demais para esse tamanho de página. Escolha A4.');
+    const [width, height] = size;
+    const scale = Math.min((width - margin * 2) / embedded.width, (height - margin * 2) / embedded.height);
+    const drawWidth = embedded.width * scale, drawHeight = embedded.height * scale;
+    const page = doc.addPage(size);
+    page.drawImage(embedded, { x: (width - drawWidth) / 2, y: (height - drawHeight) / 2, width: drawWidth, height: drawHeight });
+  }
+  // groups: uma lista de páginas (índices) por arquivo de saída. single = pedido de um PDF só.
+  async function extract(item, groups, single, progress = () => {}) {
     const source = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
-    const files = [];
-    const groups = split ? indices.map(index => [index]) : [indices];
+    const files = [], used = new Set();
+    const pad = index => String(index + 1).padStart(3, '0');
     for (let i = 0; i < groups.length; i++) {
+      const group = groups[i];
       const output = await PDFLib.PDFDocument.create();
-      const copied = await output.copyPages(source, groups[i]);
+      const copied = await output.copyPages(source, group);
       copied.forEach(page => output.addPage(page));
       const bytes = await output.save();
-      files.push({ name: `${safeBase(item.name)}-${split ? 'pagina-' + String(groups[i][0] + 1).padStart(3, '0') : 'paginas'}-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) });
+      const label = single ? 'paginas' : group.length === 1 ? `pagina-${pad(group[0])}` : `paginas-${pad(group[0])}-${pad(group[group.length - 1])}`;
+      // Intervalos repetidos dariam nomes iguais (e um arquivo cobriria o outro no ZIP): numera a partir do segundo.
+      let name = `${safeBase(item.name)}-${label}-kompres.pdf`;
+      for (let n = 2; used.has(name); n++) name = `${safeBase(item.name)}-${label}-${n}-kompres.pdf`;
+      used.add(name);
+      files.push({ name, blob: new Blob([bytes], { type: 'application/pdf' }) });
       progress(i + 1, groups.length);
     }
     return files;
@@ -133,7 +232,7 @@
         const page = await doc.getPage(indices[i] + 1);
         const viewport = page.getViewport({ scale: options.dpi / 72 });
         if (viewport.width * viewport.height > 24000000 || Math.max(viewport.width, viewport.height) > 8192) {
-          throw new Error('Página muito grande. Escolha uma resolução menor.');
+          throw fail('Página muito grande. Escolha uma resolução menor.');
         }
         const canvas = document.createElement('canvas');
         try {
@@ -173,7 +272,7 @@
       const matrix = horizontal ? [-1, 0, 0, 1, 2 * box.x + box.width, 0] : [1, 0, 0, -1, 0, 2 * box.y + box.height];
       const start = doc.context.register(doc.context.contentStream([PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(...matrix)]));
       const end = doc.context.register(doc.context.contentStream([PDFLib.popGraphicsState()]));
-      if (!page.node.wrapContentStreams(start, end)) throw new Error('Não foi possível espelhar este PDF.');
+      if (!page.node.wrapContentStreams(start, end)) throw fail('Não foi possível espelhar este PDF.');
     }
     const bytes = await doc.save({ useObjectStreams: true });
     return [{ name: `${safeBase(item.name)}-espelhado-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
@@ -182,7 +281,7 @@
     const source = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
     const remove = new Set(indices);
     const keep = source.getPageIndices().filter(index => !remove.has(index));
-    if (!keep.length) throw new Error('O PDF ficaria sem páginas. Deixe pelo menos uma.');
+    if (!keep.length) throw fail('O PDF ficaria sem páginas. Deixe pelo menos uma.');
     const output = await PDFLib.PDFDocument.create();
     (await output.copyPages(source, keep)).forEach(page => output.addPage(page));
     const bytes = await output.save({ useObjectStreams: true });
@@ -319,13 +418,13 @@
       const bytes = new Uint8Array(options.image || []);
       const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
       const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-      if (!png && !jpg) throw new Error("A marca d'água precisa ser uma imagem PNG ou JPG.");
+      if (!png && !jpg) throw fail("A marca d'água precisa ser uma imagem PNG ou JPG.");
       image = png ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
       aspect = image.height / image.width;
     } else {
       font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
       text = encodable(font, options.text).trim();
-      if (!text) throw new Error("Digite o texto da marca d'água.");
+      if (!text) throw fail("Digite o texto da marca d'água.");
       unitWidth = font.widthOfTextAtSize(text, 1);
       aspect = CAP_HEIGHT / unitWidth;
     }
@@ -353,7 +452,7 @@
   };
   async function numberPages(item, indices, options) {
     const start = Number(options.start);
-    if (!Number.isInteger(start) || start < 0 || start > 999999) throw new Error('O número inicial precisa ser um inteiro entre 0 e 999999.');
+    if (!Number.isInteger(start) || start < 0 || start > 999999) throw fail('O número inicial precisa ser um inteiro entre 0 e 999999.');
     const doc = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
     const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
     const size = [10, 12, 14].includes(Number(options.fontSize)) ? Number(options.fontSize) : 12;
@@ -380,10 +479,10 @@
     const cut = {};
     for (const side of ['top', 'right', 'bottom', 'left']) {
       const value = Number(margins?.[side]);
-      if (!Number.isFinite(value) || value < 0) throw new Error('As margens precisam ser números em milímetros, a partir de 0.');
+      if (!Number.isFinite(value) || value < 0) throw fail('As margens precisam ser números em milímetros, a partir de 0.');
       cut[side] = value * MM;
     }
-    if (!Object.values(cut).some(value => value > 0)) throw new Error('Informe pelo menos uma margem maior que zero.');
+    if (!Object.values(cut).some(value => value > 0)) throw fail('Informe pelo menos uma margem maior que zero.');
     const doc = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
     const pages = doc.getPages();
     for (const index of indices) {
@@ -396,7 +495,7 @@
         : { left: cut.left, bottom: cut.bottom, right: cut.right, top: cut.top };
       const box = page.getCropBox(); // parte da área visível (CropBox ou, sem ela, MediaBox)
       const width = box.width - sides.left - sides.right, height = box.height - sides.bottom - sides.top;
-      if (width < 20 * MM || height < 20 * MM) throw new Error(`A página ${index + 1} ficaria com menos de 20 mm de largura ou altura. Reduza as margens.`);
+      if (width < 20 * MM || height < 20 * MM) throw fail(`A página ${index + 1} ficaria com menos de 20 mm de largura ou altura. Reduza as margens.`);
       const x = box.x + sides.left, y = box.y + sides.bottom;
       // MediaBox e CropBox juntas: alguns leitores só respeitam uma delas.
       page.setMediaBox(x, y, width, height);
@@ -486,12 +585,12 @@
       }
     } finally { await doc.destroy(); }
     if (!pages.some(page => page.text)) {
-      throw new Error(indices.length < item.pages
+      throw fail(indices.length < item.pages
         ? 'As páginas escolhidas não têm texto; podem ser imagens escaneadas. Tente outras páginas.'
         : 'Este PDF parece ser uma imagem escaneada; não há texto para extrair.');
     }
     return joinPages(pages, !!options.separatePages);
   }
 
-  scope.KompresPDF = { parsePages, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, crop, layoutText, joinPages, extractText, mirror };
+  scope.KompresPDF = { parsePages, parsePageGroups, fail, explainError, PASSWORD_MSG, MEMORY_MSG, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, crop, layoutText, joinPages, extractText, mirror };
 })(window);

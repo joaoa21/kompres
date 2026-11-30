@@ -11,6 +11,7 @@ import { pages, type PageKey } from './pages';
 export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
+  | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
   | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop';
 
 export interface Art {
@@ -45,6 +46,12 @@ export const artFor: Record<PageKey, Art> = {
   svgToPng: a('svg', 'O desenho vetorial vira uma imagem comum, na largura que quiser.'),
   pngToIco: a('favicon', 'Sua imagem vira o ícone que aparece na aba do site.'),
   gifMaker: a('gif', 'Várias fotos em sequência viram uma animação.'),
+  profilePhoto: a('circle', 'A foto fica redonda, pronta para o perfil.'),
+  qrCode: a('qr', 'Um link ou texto vira um código para apontar a câmera.'),
+  splitImage: a('grid', 'Uma imagem larga vira as páginas do carrossel.'),
+  joinImages: a('collage', 'Duas ou mais fotos viram uma só.'),
+  textOnImage: a('text', 'Você escreve por cima da foto.'),
+  editor: a('editor', 'Recortar, ajustar, escrever e trocar o fundo, sem sair da tela.'),
   pdfMerge: a('merge', 'Vários arquivos viram um PDF só, na ordem que você escolher.'),
   pdfSplit: a('split', 'Você salva só as páginas que interessam.'),
   pdfRemove: a('remove', 'As páginas que sobram saem do arquivo.'),
@@ -77,15 +84,25 @@ export interface GalleryCard {
   label: string;
   description: string;
   art: Art;
+  /** Em teste: etiqueta BETA ao lado do nome. */
+  beta: boolean;
   /** Palavras que a pessoa pode digitar na busca (além do nome e da descrição). */
   search: string;
 }
 
 const card = (key: PageKey, label: string, description: string, keywords: string): GalleryCard =>
-  ({ key, href: pages[key].path, label, description, art: artFor[key], search: `${label} ${description} ${keywords}` });
+  ({ key, href: pages[key].path, label, description, art: artFor[key], beta: !!(pages[key] as { beta?: boolean }).beta, search: `${label} ${description} ${keywords}` });
 
 /** Seções pelo que a pessoa quer fazer, e não por tipo de arquivo. */
 export const gallery: { id: string; title: string; text: string; cards: GalleryCard[] }[] = [
+  {
+    id: 'ia', title: 'Com inteligência artificial', text: 'A IA roda no seu aparelho: a foto não é enviada.',
+    cards: [
+      card('background', 'Remover fundo', 'Recorte com IA e fundo novo', 'tirar fundo transparente sem fundo png recortar produto ia apagar trocar fundo branco'),
+      card('upscaleImage', 'Melhorar qualidade com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd 4k upscale melhorar foto'),
+      card('editor', 'Editor de fotos', 'Recorte, filtros, texto e retoque', 'editar foto ajustar brilho contraste filtro tudo junto clarear dentes suavizar pele mancha'),
+    ],
+  },
   {
     id: 'leve', title: 'Deixar o arquivo mais leve', text: 'Para enviar por WhatsApp, e-mail ou caber num formulário.',
     cards: [
@@ -98,12 +115,12 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
   {
     id: 'editar', title: 'Editar a foto', text: 'Arrume a imagem antes de publicar ou enviar.',
     cards: [
-      card('background', 'Remover fundo', 'A IA recorta a pessoa ou o produto', 'tirar fundo transparente sem fundo png recortar produto ia apagar'),
-      card('upscaleImage', 'Melhorar com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd upscale'),
       card('cropImage', 'Recortar', 'Corte as sobras ou use medidas prontas', 'cortar crop 3x4 quadrado perfil proporcao'),
       card('rotateImage', 'Girar e espelhar', 'Endireite a foto que saiu deitada', 'virar rotacionar inverter deitada de lado cabeca para baixo espelho'),
       card('blurImage', 'Desfocar', 'Esconda rostos, placas e dados pessoais', 'borrar pixelar censurar esconder rosto placa cpf documento tarja'),
       card('watermarkImage', "Marca d'água", 'Assine suas fotos com texto ou logo', 'logo assinatura nome copyright proteger foto'),
+      card('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para WhatsApp e redes', 'circulo circular redondo avatar perfil whatsapp instagram linkedin'),
+      card('textOnImage', 'Texto em imagem', 'Escreva por cima da foto', 'escrever frase legenda titulo meme letras'),
     ],
   },
   {
@@ -115,9 +132,17 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('svgToPng', 'SVG para PNG', 'Desenho vetorial vira imagem comum', 'converter vetor logo'),
       card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
       card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
+      card('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi vira código', 'qrcode qr codigo link wifi whatsapp pix cardapio'),
       card('pdfFromImages', 'Imagens para PDF', 'Fotos e documentos escaneados num PDF', 'jpg png foto para pdf converter transformar escanear documento'),
       card('pdfToImages', 'PDF para imagens', 'Cada página vira uma foto JPG ou PNG', 'converter pdf em jpg png foto transformar'),
       card('pdfToText', 'PDF para texto', 'Copie o texto de dentro do PDF', 'extrair copiar texto txt word'),
+    ],
+  },
+  {
+    id: 'montar', title: 'Montar e dividir', text: 'Para carrossel, antes e depois e montagens.',
+    cards: [
+      card('splitImage', 'Dividir para carrossel', 'Uma imagem vira várias partes iguais', 'cortar dividir partes carrossel instagram grade 3x3 panorama feed'),
+      card('joinImages', 'Juntar imagens', 'Lado a lado, empilhadas ou em grade', 'unir colar colagem montagem antes e depois lado a lado combinar'),
     ],
   },
   {

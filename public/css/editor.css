@@ -1,0 +1,285 @@
+/* Editor de imagens (beta): trilho de ferramentas, painel da ferramenta e área da imagem.
+   Só variáveis de tema; o destaque em texto e borda vira #3d7000 no tema claro. */
+.editor-tool { --ed-accent: var(--accent); padding-bottom: 28px; }
+html.light .editor-tool { --ed-accent: #3d7000; }
+
+.editor-tool svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.editor-tool button:focus-visible,
+.editor-tool input:focus-visible,
+.editor-tool textarea:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+
+.ed-beta {
+  display: inline-block; vertical-align: middle; margin-left: .5rem; padding: .22rem .6rem;
+  border: 1px solid var(--border-hover); border-radius: 999px;
+  font: 500 .72rem/1.2 var(--font-text); letter-spacing: 0; color: var(--muted);
+}
+
+/* ── Trilho de ferramentas ── */
+.ed-controls { display: flex; flex-direction: column; gap: .75rem; min-width: 0; margin-block: 1rem; }
+.ed-rail { display: flex; gap: .4rem; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.ed-rail::-webkit-scrollbar { display: none; }
+.ed-tool {
+  flex: none; min-width: 78px; min-height: 62px; padding: .45rem .5rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted);
+  font: 500 .72rem/1.15 var(--font-text); text-align: center; cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.ed-tool svg { width: 22px; height: 22px; }
+.ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); }
+.ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-tool:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ── Painel da ferramenta ── */
+.ed-panels { min-width: 0; }
+.ed-panel { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.ed-panel h3 { font: 600 1.02rem/1.3 var(--font-head); color: var(--text); }
+.ed-note { color: var(--muted); font-size: .8rem; line-height: 1.55; }
+.ed-empty { padding: 1rem; border: 1px dashed var(--border-hover); border-radius: 10px; }
+.editor-tool .control-group { padding: .85rem 1rem; }
+.editor-tool .control-group label + label,
+.editor-tool .control-group .ed-color-row + label { margin-top: .8rem; }
+.ed-value { float: right; color: var(--text); font: .78rem var(--font-mono); }
+.editor-tool input[type="range"] { margin-block: .55rem; }
+.ed-slider + .ed-slider { margin-top: .9rem; }
+.ed-slider .field-hint { margin-top: .2rem; }
+
+.editor-tool .ed-panel .format-toggle { flex-wrap: wrap; }
+.editor-tool .ed-panel .format-toggle .fmt-btn { flex: 1 1 calc(33.333% - .5rem); min-width: 0; min-height: 40px; white-space: nowrap; }
+.ed-font-syne { font-family: var(--font-head); }
+.ed-font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
+.ed-font-georgia { font-family: Georgia, 'Times New Roman', serif; }
+
+.ed-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.editor-tool .ed-actions .btn { flex: 1 1 auto; width: auto; min-height: 44px; padding: .65rem 1rem; }
+
+.ed-icon-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+.ed-icon-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 60px; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface2); color: var(--text); font: 500 .7rem/1.1 var(--font-text); cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.ed-icon-btn svg { width: 20px; height: 20px; }
+.ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); }
+
+.ed-size-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: .4rem; align-items: center; }
+.ed-lock {
+  width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface2); color: var(--muted); cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.ed-lock svg { width: 18px; height: 18px; }
+.ed-lock[aria-pressed="true"] { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+
+.editor-tool textarea {
+  width: 100%; min-height: 4.2rem; padding: .7rem .85rem; resize: vertical;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); color: var(--text);
+  font: .9rem/1.4 var(--font-text);
+}
+.editor-tool textarea:focus { border-color: var(--ed-accent); }
+
+.ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; }
+.editor-tool .ed-color-row label { margin: 0; }
+.editor-tool input[type="color"] {
+  flex: none; width: 56px; height: 38px; padding: 3px; border: 1px solid var(--border-hover); border-radius: 8px;
+  background: var(--surface2); cursor: pointer;
+}
+.editor-tool input[type="color"]:disabled { opacity: .4; cursor: not-allowed; }
+.editor-tool .control-group .ed-check { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
+.ed-check input { width: 18px; height: 18px; accent-color: var(--ed-accent); }
+
+/* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
+.ed-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.editor-tool #edBgPick { width: 100%; min-height: 44px; }
+
+.ed-progress {
+  padding: .7rem .85rem; border-left: 2px solid var(--ed-accent); border-radius: 0 8px 8px 0;
+  background: var(--surface); color: var(--text); font-size: .82rem; line-height: 1.5;
+}
+
+.ed-summary { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.ed-summary > div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; font-size: .82rem; }
+.ed-summary > div + div { border-top: 1px solid var(--border); }
+.ed-summary dt { color: var(--muted); }
+.ed-summary dd { margin: 0; color: var(--text); font-family: var(--font-mono); text-align: right; }
+
+/* ── Aviso de imagem grande demais ── */
+.ed-offer {
+  display: flex; flex-direction: column; gap: .8rem; margin-block: 0 1rem; padding: 1rem;
+  border: 1px solid var(--border-hover); border-radius: 12px; background: var(--surface);
+}
+.ed-offer p { color: var(--text); font-size: .88rem; line-height: 1.55; overflow-wrap: anywhere; }
+
+/* ── Área da imagem ── */
+.ed-stage { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.ed-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.ed-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ed-bar-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; padding: 0 .8rem;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--surface2); color: var(--text);
+  font: 500 .82rem var(--font-text); white-space: nowrap; cursor: pointer;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.ed-bar-btn svg { width: 18px; height: 18px; }
+.ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); }
+.ed-bar-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ed-bar-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-zoom { display: flex; }
+.ed-zoom { align-items: stretch; }
+.ed-zoom .ed-bar-btn { border-radius: 0; margin-left: -1px; }
+.ed-zoom .ed-bar-btn:first-child { border-radius: 9px 0 0 9px; margin-left: 0; }
+.ed-zoom .ed-bar-btn:last-child { border-radius: 0 9px 9px 0; }
+.ed-zoom-step { padding-inline: 10px; }
+.ed-zoom-step svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ed-zoom-val {
+  display: grid; place-items: center; min-width: 58px; margin-left: -1px; padding: 0 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: 500 .8rem var(--font-mono); font-variant-numeric: tabular-nums;
+}
+/* Segurando Espaço (ou com o botão do meio), a imagem é arrastada pela área. */
+.ed-viewport.panning, .ed-viewport.panning * { cursor: grabbing !important; }
+.ed-viewport.can-pan, .ed-viewport.can-pan * { cursor: grab !important; }
+.ed-zoom .ed-bar-btn.active { position: relative; z-index: 1; }
+
+.ed-frame { position: relative; min-width: 0; }
+/* Altura fixa: a imagem se ajusta a ela, e em 100% a área rola. */
+.ed-viewport {
+  display: flex; overflow: auto; height: clamp(360px, 66vh, 760px); padding: 16px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--tool-bg);
+}
+.ed-wrap { position: relative; flex: none; margin: auto; line-height: 0; }
+.ed-wrap canvas {
+  display: block; width: 100%; height: 100%;
+  /* Quadriculado: mostra onde a imagem é transparente. */
+  background-color: #fff;
+  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-size: 20px 20px;
+}
+.ed-overlay { position: absolute; inset: 0; pointer-events: none; }
+.ed-wrap.comparing .ed-overlay { visibility: hidden; }
+
+.ed-busy {
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: .7rem;
+  border-radius: 12px; background: rgba(0, 0, 0, .5); color: #fff; font-size: .9rem;
+}
+.ed-spinner {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+  animation: ed-spin .8s linear infinite;
+}
+@keyframes ed-spin { to { transform: rotate(360deg); } }
+
+.ed-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font: .76rem/1.5 var(--font-mono); color: var(--muted); }
+.ed-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+
+/* ── Recorte: sombra fora da seleção, caixa e alças ── */
+.ed-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.ed-crop {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none;
+  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+  cursor: move; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ed-crop:focus-visible { outline-width: 2px; }
+/* Terços: guias de composição dentro da seleção (e na imagem inteira ao endireitar). */
+.ed-crop::before, .ed-guides {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, .4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, .4) 1px, transparent 1px);
+  background-size: 33.3334% 100%, 100% 33.3334%;
+  background-position: -1px 0, 0 -1px;
+}
+.ed-guides { background-size: 16.6667% 100%, 100% 16.6667%; }
+/* Alças: área de toque de 32 px, quadrado visível de 12 px. */
+.ed-handle { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.ed-handle::after {
+  content: ''; width: 12px; height: 12px; border-radius: 3px;
+  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.ed-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.ed-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
+.ed-handle[data-handle="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+.ed-handle[data-handle="e"] { left: 100%; top: 50%; cursor: ew-resize; }
+.ed-handle[data-handle="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.ed-handle[data-handle="s"] { left: 50%; top: 100%; cursor: ns-resize; }
+.ed-handle[data-handle="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+.ed-handle[data-handle="w"] { left: 0; top: 50%; cursor: ew-resize; }
+.ed-handle[data-handle="n"]::after, .ed-handle[data-handle="s"]::after { width: 22px; height: 7px; }
+.ed-handle[data-handle="e"]::after, .ed-handle[data-handle="w"]::after { width: 7px; height: 22px; }
+
+/* ── Texto: a letra é desenhada no canvas; a caixa por cima só serve para arrastar ── */
+.ed-text {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move;
+  border: 1px dashed rgba(255, 255, 255, .85); border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.ed-text.selected { border: 2px solid var(--ed-accent); }
+.editor-tool .ed-text:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Alças do texto selecionado: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
+.ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
+.ed-text.selected .ed-text-grip { display: flex; }
+.ed-text-grip::after {
+  content: ''; width: 12px; height: 12px; border-radius: 3px;
+  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
+.ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
+.ed-text-rotate::after { border-radius: 50%; }
+.ed-text.selected::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+
+/* ── Retoque: área de pintura do pincel de mancha e o círculo que acompanha o ponteiro ── */
+.ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
+.ed-brush {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
+}
+.ed-progress.error { border-left-color: var(--danger); }
+
+/* ── Filtros prontos: miniaturas da própria imagem ── */
+.ed-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: .5rem; }
+.ed-filter {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; padding: .3rem .3rem .4rem;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted);
+  font: 500 .68rem/1.15 var(--font-text); text-align: center; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 7px; background: var(--surface2); }
+.ed-filter:hover { color: var(--text); border-color: var(--border-hover); }
+.ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-warn { padding: .6rem .8rem; border: 1px solid var(--border-hover); border-radius: 8px; color: var(--text); }
+
+/* ── Computador: trilho em coluna ao lado do painel ── */
+@media (min-width: 901px) {
+  .editor-tool .tool-workspace { grid-template-columns: clamp(360px, 30vw, 440px) minmax(0, 1fr); }
+  .editor-tool .tool-side .ed-controls { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; }
+  /* Com dez ferramentas o trilho pode passar da altura da janela: ele rola por dentro e fica preso no topo. */
+  .ed-rail {
+    flex-direction: column; overflow: hidden auto; scrollbar-width: thin; position: sticky; top: 0; max-height: calc(100vh - 2rem - 2px);
+    padding: .35rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  }
+  .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
+  .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
+}
+
+/* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
+@media (max-width: 900px) {
+  .editor-tool .tool-workspace .ed-offer { order: 0; margin-top: 1rem; }
+  .editor-tool .tool-workspace .tool-stage { order: 1; margin-top: 1rem; }
+  .editor-tool .tool-workspace .tool-status { order: 2; }
+  .editor-tool .tool-workspace .ed-controls { order: 3; }
+  .editor-tool .tool-workspace .action-bar { order: 4; margin-top: .5rem; }
+  /* Sem imagem não há o que ajustar: a página fica só com a área de arrastar. */
+  .editor-tool:not(.has-image) .ed-controls,
+  .editor-tool:not(.has-image) .ed-action-bar { display: none; }
+  .ed-viewport { height: min(54vh, 460px); min-height: 260px; padding: 12px; }
+  .ed-rail { margin-inline: -4px; padding-inline: 4px; }
+  .editor-tool .ed-panel .format-toggle .fmt-btn { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  /* Na barra de cima ficam só os ícones (os nomes seguem no aria-label). */
+  .ed-bar-btn svg + span { display: none; }
+  .ed-bar-btn { padding: 0 .7rem; }
+  .ed-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

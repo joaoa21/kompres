@@ -3,23 +3,30 @@
  * são codificados. Se o navegador não aceitar worker module, gif-maker.js importa este
  * mesmo arquivo na página e chama `handle` diretamente.
  * Protocolo (uma mensagem por vez, cada uma com uma resposta):
- *   start  { samples, colors, repeat } → paleta global calculada de amostras de todos os quadros
- *   frame  { pixels, width, height, delay } → quadro RGBA mapeado na paleta e gravado
+ *   start  { samples, colors, repeat, transparent } → paleta global calculada de amostras de todos os quadros
+ *   frame  { pixels, width, height, delay } → quadro RGBA mapeado na paleta e gravado; `delay` (ms) é o
+ *          tempo daquele quadro, então cada quadro pode ter uma duração diferente
  *   finish {} → { bytes } com o arquivo GIF */
 const GIFENC = 'https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js';
 
 let lib = null;
-let job = null; // { encoder, palette, repeat, depth, first }
+let job = null; // { encoder, palette, opaque, clear, repeat, depth, first }
 
 export async function handle(message) {
   if (message.type === 'start') {
     lib ||= await import(GIFENC);
     // Paleta única para todos os quadros: com uma paleta por quadro as cores
     // "pulam" de um quadro para o outro e a animação cintila.
-    const palette = lib.quantize(message.samples, message.colors);
+    // Fundo transparente: uma posição da paleta fica reservada para o "sem cor". Ela entra
+    // no fim e fora da busca de cor mais próxima, para nenhum pixel visível cair nela.
+    const transparent = !!message.transparent;
+    const opaque = lib.quantize(message.samples, transparent ? message.colors - 1 : message.colors);
+    const palette = transparent ? [...opaque, [0, 0, 0]] : opaque;
     job = {
       encoder: lib.GIFEncoder(),
       palette,
+      opaque,
+      clear: transparent ? palette.length - 1 : -1,
       repeat: message.repeat,
       depth: Math.max(2, Math.ceil(Math.log2(message.colors))),
       first: true,
@@ -28,13 +35,20 @@ export async function handle(message) {
   }
   if (!job) throw new Error('Codificador não iniciado.');
   if (message.type === 'frame') {
-    const index = lib.applyPalette(message.pixels, job.palette);
+    const index = lib.applyPalette(message.pixels, job.opaque);
+    if (job.clear >= 0) {
+      // O GIF só tem transparência de 1 bit: abaixo da metade da opacidade o pixel some.
+      const pixels = message.pixels;
+      for (let i = 0, a = 3; i < index.length; i++, a += 4) if (pixels[a] < 128) index[i] = job.clear;
+    }
     // A paleta vai só no primeiro quadro (tabela global); os demais a reaproveitam.
     job.encoder.writeFrame(index, message.width, message.height, {
       palette: job.first ? job.palette : null,
       delay: message.delay,
       repeat: job.repeat,
       colorDepth: job.depth,
+      // Com transparência, cada quadro apaga o anterior; sem isso os quadros se acumulam.
+      ...(job.clear >= 0 ? { transparent: true, transparentIndex: job.clear, dispose: 2 } : {}),
     });
     job.first = false;
     return { reply: { type: 'ok' } };

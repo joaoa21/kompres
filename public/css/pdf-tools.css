@@ -18,6 +18,20 @@ html.light .pdf-status.error { color: #ad2424; }
 @media (max-width: 900px) { #pdfControls, #pdfControls.merge { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { #pdfControls, #pdfControls.merge { grid-template-columns: minmax(0, 1fr); } }
 
+/* Juntar: campo "Páginas" em cada arquivo da lista (vazio = todas). */
+.pdf-row-pages { display: flex; flex-direction: column; gap: .25rem; flex: 0 0 9.5rem; min-width: 0; color: var(--muted); font-size: .7rem; }
+.pdf-row-pages input { width: 100%; min-width: 0; height: 2.75rem; box-sizing: border-box; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); color: var(--text); font: inherit; font-size: .8rem; transition: border-color .15s; }
+.pdf-row-pages input:hover:not(:disabled) { border-color: var(--border-hover); }
+.pdf-row-pages input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.light .pdf-row-pages input:focus-visible { outline-color: #3d7000; }
+.pdf-row-pages input[aria-invalid="true"] { border-color: var(--danger); }
+.pdf-row-pages input:disabled { opacity: .5; }
+@media (max-width: 768px) {
+  /* Linha própria, abaixo do nome; 16px evita o zoom automático do iPhone ao focar. */
+  .pdf-row-pages { flex: 1 1 100%; order: 6; }
+  .pdf-row-pages input { font-size: 16px; }
+}
+
 /* Marca d'água, numerar e recortar: o campo Páginas vai para o fim, depois das opções do modo. */
 #pdfControls:is([data-mode="watermark"], [data-mode="number"], [data-mode="crop"]) #pageRangeGroup { order: 99; }
 #pdfControls input[type="number"] { width: 100%; box-sizing: border-box; height: 2.9rem; }

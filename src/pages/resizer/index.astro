@@ -82,6 +82,24 @@ const presets = [
             </select>
             <small class="field-hint">Para medidas fixas, como 1080 × 1080 de redes sociais. Pode ampliar a imagem.</small>
           </div>
+
+          <div class="control-group" data-preset-ignore>
+            <label>Formato de saída</label>
+            <div class="format-toggle">
+              <label class="fmt-btn active"><input type="radio" name="outFormat" value="same" checked>Igual à imagem</label>
+              <label class="fmt-btn"><input type="radio" name="outFormat" value="jpeg">JPG</label>
+              <label class="fmt-btn"><input type="radio" name="outFormat" value="png">PNG</label>
+              <label class="fmt-btn"><input type="radio" name="outFormat" value="webp">WebP</label>
+            </div>
+            <small class="field-hint">JPG não tem transparência: áreas transparentes ficam com fundo branco.</small>
+          </div>
+
+          <div class="control-group hidden" id="qualityGroup" data-preset-ignore>
+            <label for="outQuality">Qualidade</label>
+            <div class="value" id="outQualityVal">90%</div>
+            <input type="range" id="outQuality" data-ah-label="Qualidade" min="60" max="100" value="90" step="1">
+            <small class="field-hint">Quanto menor, mais leve o arquivo e menos detalhe.</small>
+          </div>
         </div>
 
             <div class="action-bar page-inner">
@@ -133,9 +151,10 @@ const presets = [
       { q: 'Como reduzir uma imagem pela metade?', a: 'Escolha o modo Porcentagem e selecione 50%. Tanto a largura quanto a altura serão reduzidas pela metade, respeitando o mínimo de um pixel. Confira as dimensões antes de baixar.' },
       { q: 'Redimensionar diminui o tamanho em KB?', a: 'Reduzir as dimensões geralmente diminui o peso, mas o resultado também depende do formato e da codificação. Se você precisa de um limite específico em KB, use o <a href="/">compressor de imagens</a> após redimensionar.' },
       { q: 'É possível redimensionar várias imagens de uma vez?', a: 'Sim. Selecione vários arquivos, defina a largura ou porcentagem e clique em Redimensionar tudo. Você pode baixar os resultados individualmente ou em um arquivo ZIP.' },
-      { q: 'O fundo transparente é preservado?', a: 'PNG e WebP mantêm a transparência na saída. O redimensionamento usa os formatos compatíveis PNG, JPEG e WebP e acontece no navegador, sem enviar seus arquivos ao servidor.' },
+      { q: 'Dá para trocar o formato ao redimensionar?', a: 'Sim. Em Formato de saída, Igual à imagem mantém o formato de cada arquivo. Escolha JPG, PNG ou WebP para converter todas as imagens no mesmo passo: o nome do arquivo baixado já sai com a extensão nova. Em JPG e WebP aparece o controle de qualidade, de 60% a 100% (padrão 90%); o PNG não perde qualidade e passa por um otimizador para ficar mais leve. Se a ideia é só converter, sem mudar as medidas, use o <a href="/">compressor e conversor de imagens</a>.' },
+      { q: 'O fundo transparente é preservado?', a: 'PNG e WebP mantêm a transparência na saída. O JPG não tem transparência: ao escolher JPG para uma imagem com fundo transparente, as áreas vazias ficam brancas. O redimensionamento acontece no navegador, sem enviar seus arquivos ao servidor.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/resizer.js?v=preset-1"></script>
+  <script slot="scripts" is:inline src="/js/resizer.js?v=formato-1"></script>
 </Base>

@@ -1,0 +1,175 @@
+/* Texto em imagem: painel de estilo do texto e prévia com caixas arrastáveis.
+   Complementa style.css (variáveis de tema, .control-group, .fmt-btn, .btn, .tool-stage). */
+
+/* A letra de mão só era declarada na página de assinar PDF; aqui ela também é opção de fonte. */
+@font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
+
+.ti-tool { --ti-accent: var(--accent); }
+html.light .ti-tool { --ti-accent: #3d7000; }
+
+/* ── Painel ─────────────────────────────────────────────────────── */
+.controls-ti { grid-template-columns: repeat(3, 1fr); }
+.controls-ti .field-hint { display: block; margin-top: .6rem; }
+.controls-ti .format-toggle { flex-wrap: wrap; }
+.controls-ti .fmt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  box-sizing: border-box; min-height: 2.9rem;
+}
+.controls-ti .ti-toggles { margin-top: .6rem; }
+.controls-ti .control-group > .ti-toggles:first-of-type:nth-child(2) { margin-top: 0; }
+.controls-ti .fmt-btn:has(input:disabled), .controls-ti .ti-preset:disabled { opacity: .45; cursor: not-allowed; }
+.controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
+.ti-preset:hover:not(:disabled) { border-color: var(--ti-accent); color: var(--ti-accent); }
+
+/* Rótulo com o valor do controle deslizante à direita ("Tamanho ...... 7%"). */
+.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.control-group .range-head .range-val { font-family: var(--font-mono); font-size: .8rem; color: var(--ti-accent); }
+.controls-ti input[type="range"] { margin-block: .9rem .4rem; }
+.controls-ti input[type="range"]:disabled, .controls-ti textarea:disabled { opacity: .45; cursor: not-allowed; }
+
+/* style.css só estiliza number e select; o campo de texto segue o mesmo visual. */
+.controls-ti textarea {
+  display: block; box-sizing: border-box; width: 100%; min-height: 5.2rem; resize: vertical;
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: .7rem .9rem; font: inherit; font-size: .95rem; line-height: 1.4; outline: none;
+  transition: border-color .15s;
+}
+.controls-ti textarea:focus { border-color: var(--ti-accent); }
+
+/* Cor: seletor do navegador, com atalhos ou o controle deslizante ao lado. */
+.ti-color-row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.ti-color-row input[type="range"] { flex: 1 1 auto; min-width: 0; margin-block: 0; }
+.ti-color-row input[type="color"] {
+  flex: 0 0 auto; width: 3.2rem; height: 2.75rem; padding: 3px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
+  transition: border-color .15s;
+}
+.ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); }
+.ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
+.ti-color-row input[type="color"]:disabled, .ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
+.ti-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.ti-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.ti-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
+/* Atalhos de cor: círculo de 30 px dentro de uma área de toque de 44 px. */
+.ti-swatch {
+  flex: 0 0 auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.ti-swatch::before {
+  content: ''; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--c); border: 1px solid var(--border-hover);
+  transition: border-color .15s;
+}
+.ti-swatch:hover:not(:disabled)::before { border-color: var(--ti-accent); }
+
+/* ── Palco ──────────────────────────────────────────────────────── */
+.ti-stage[hidden] { display: none !important; }
+.ti-stage { margin-bottom: 1.25rem; min-width: 0; }
+.ti-bar {
+  display: flex; align-items: center; gap: .4rem .75rem; flex-wrap: wrap;
+  margin-bottom: .6rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+}
+.ti-bar-name { flex: 0 1 auto; min-width: 0; color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-bar-actions { display: flex; gap: .4rem; margin-left: auto; }
+.ti-icon-btn {
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface2); color: var(--text); cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.ti-icon-btn:hover:not(:disabled) { color: var(--ti-accent); border-color: var(--ti-accent); }
+.ti-icon-btn[data-act="delete"]:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+.ti-icon-btn:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
+.ti-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Folga ao redor da imagem para as alças que saem da borda. */
+.ti-view {
+  display: flex; justify-content: center; padding: 28px 20px 20px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  overflow: hidden; /* um texto arrastado até a borda não cria rolagem horizontal */
+}
+/* Tamanho pela proporção da imagem (--ar, posto pelo script): cabe na largura e em ~68% da altura da tela. */
+.ti-preview {
+  position: relative;
+  width: min(100%, calc(68vh * var(--ar, 1.5)));
+  aspect-ratio: var(--ar, 1.5);
+  background-color: #fff;
+  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-size: 20px 20px;
+}
+.ti-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Área de edição: arrastar com o dedo move o texto, não a página. */
+.ti-layer {
+  position: absolute; inset: 0;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+
+/* O texto é desenhado no canvas (igual ao arquivo final); esta caixa é só a parte que se toca. */
+.ti-box {
+  position: absolute; box-sizing: border-box;
+  min-width: 44px; min-height: 32px;
+  cursor: move; touch-action: none;
+  outline: 1px dashed transparent; outline-offset: 2px;
+}
+.ti-box:hover { outline-color: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.ti-box:focus-visible { outline: 2px solid var(--ti-accent); }
+.ti-box.dragging { cursor: grabbing; }
+
+/* Alças: área de toque de 32 px (44 px no celular) com um círculo menor dentro. Só no texto selecionado. */
+.ti-handle {
+  --hit: 32px;
+  position: absolute; width: var(--hit); height: var(--hit); padding: 0;
+  display: none; align-items: center; justify-content: center;
+  border: 0; background: none; color: #fff;
+  touch-action: none; z-index: 1;
+}
+.ti-box.selected .ti-handle { display: flex; }
+.ti-handle::after {
+  content: ''; box-sizing: border-box; width: 16px; height: 16px;
+  border: 2px solid #fff; border-radius: 50%;
+  background: var(--ti-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.ti-resize { right: calc(var(--hit) / -2 - 2px); bottom: calc(var(--hit) / -2 - 2px); cursor: nwse-resize; }
+/* Girar: acima do centro, ligada à caixa por um traço. */
+.ti-rotate { left: 50%; top: calc(var(--hit) * -1 - 10px); margin-left: calc(var(--hit) / -2); cursor: grab; }
+.ti-rotate::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 1.5px; height: calc(var(--hit) / 2 + 10px);
+  margin-left: -.75px; background: var(--ti-accent);
+}
+.ti-rotate::after { position: relative; }
+.ti-box.dragging .ti-rotate { cursor: grabbing; }
+/* Excluir: no canto de cima, à direita, com um X. */
+.ti-delete { right: calc(var(--hit) / -2 - 2px); top: calc(var(--hit) / -2 - 2px); cursor: pointer; }
+.ti-delete::after { position: absolute; width: 22px; height: 22px; background: #1c1c1e; border-color: #fff; }
+.ti-delete svg { position: relative; z-index: 1; width: 12px; height: 12px; }
+.ti-delete:hover::after, .ti-delete:focus-visible::after { background: var(--danger); }
+.ti-delete:focus-visible { outline: none; }
+
+.ti-help { display: block; margin: .8rem 0 0; }
+
+@media (min-width: 901px) {
+  /* O "+" verde fica no canto superior esquerdo do palco: a barra começa depois dele. */
+  .ti-bar { min-height: 52px; padding-left: 64px; margin-bottom: .75rem; }
+}
+@media (max-width: 1024px) {
+  .controls-ti { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  /* Celular: a prévia vem logo depois do "+", antes dos ajustes, para ver o texto enquanto edita. */
+  .tool-workspace .ti-stage { order: 0; }
+  .ti-actions { flex-wrap: wrap; }
+  .ti-actions .btn { flex: 1 1 calc(50% - .5rem); min-height: 2.9rem; }
+  .ti-actions .btn-primary { flex-basis: 100%; }
+}
+@media (max-width: 768px) {
+  .controls-ti { grid-template-columns: 1fr; }
+  .ti-view { padding: 30px 14px 22px; }
+  .ti-preview { width: min(100%, calc(60vh * var(--ar, 1.5))); }
+  .ti-handle { --hit: 44px; }
+  .ti-handle::after { width: 20px; height: 20px; }
+  .ti-delete::after { width: 26px; height: 26px; }
+  .ti-help { font-size: .72rem; }
+}

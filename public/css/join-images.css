@@ -1,0 +1,165 @@
+/* Juntar imagens (/juntar-imagens/): ajustes da montagem, prévia e lista de fotos reordenável.
+   Complementa style.css; usa só as variáveis de tema. */
+.join-tool { --join-accent: var(--accent); }
+html.light .join-tool { --join-accent: #3d7000; }
+
+/* ── Ajustes ─────────────────────────────────────────────────────── */
+.controls-join { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.controls-join .format-toggle { flex-wrap: wrap; }
+.controls-join .fmt-btn {
+  flex: 1 1 auto; min-width: 4.5rem; box-sizing: border-box; min-height: 2.75rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  text-align: center; line-height: 1.25; cursor: pointer;
+}
+.controls-join .fmt-btn:has(input:focus-visible),
+.controls-join button.fmt-btn:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 2px; }
+/* Opção travada (JPG com fundo transparente). */
+.controls-join .fmt-btn:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+
+.join-layout-icon { display: inline-flex; flex-shrink: 0; }
+.join-layout-icon svg { width: 1.25rem; height: 1.25rem; }
+
+.join-cols { margin-top: .85rem; }
+.join-sub { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .6rem; }
+.controls-join .join-cols-toggle .fmt-btn { flex: 1 1 0; min-width: 2.75rem; }
+
+/* Sem os botões (lado a lado e empilhado), a explicação não precisa do respiro de cima. */
+.join-fit[hidden] + .join-fit-hint { margin-top: 0; }
+
+/* Rótulo com o valor atual à direita ("Margem externa ...... 20 px"). */
+.control-group .join-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.control-group .join-range-head .join-range-val { font-family: var(--font-mono); font-size: .8rem; color: var(--join-accent); }
+.control-group .join-range-next { margin-top: 1.1rem; }
+/* Altura maior para o dedo acertar o controle no celular. */
+.controls-join input[type="range"] { margin-block: .9rem .4rem; }
+
+.join-color-row { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; }
+.join-color-row input[type="color"] {
+  width: 3.4rem; height: 2.75rem; padding: 3px; flex-shrink: 0;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
+  transition: border-color .15s;
+}
+.join-color-row input[type="color"]:hover { border-color: var(--border-hover); }
+.join-color-row input[type="color"]:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 2px; }
+.join-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.join-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.join-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.join-color-hex { font: .85rem var(--font-mono); color: var(--text); }
+
+.join-width-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+.join-width-row input[type="number"] { box-sizing: border-box; flex: 1; min-width: 0; height: 2.9rem; padding-block: 0; }
+.join-unit { font: .85rem var(--font-mono); color: var(--muted); flex-shrink: 0; }
+
+/* ── Palco ───────────────────────────────────────────────────────── */
+/* No celular os itens da ferramenta seguem `order` (style.css): o palco vai depois dos botões. */
+.tool-workspace .join-stage { order: 8; }
+.join-stage { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; min-width: 0; }
+.join-stage[hidden] { display: none; }
+
+.join-info { display: flex; align-items: center; min-height: 52px; margin: 0; font: .78rem/1.5 var(--font-mono); color: var(--text); }
+
+.join-preview {
+  display: flex; justify-content: center; align-items: center;
+  padding: 12px; border-radius: 12px; background: var(--surface2);
+}
+.join-preview canvas {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: min(64vh, 680px);
+  border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+}
+/* Fundo transparente: quadriculado atrás da prévia, como nos editores de imagem. */
+.join-preview.is-transparent canvas {
+  background: repeating-conic-gradient(rgba(128, 128, 128, .28) 0% 25%, transparent 0% 50%) 0 0 / 18px 18px;
+}
+
+.join-queue-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.join-queue-head h3 { font: 600 .95rem var(--font-head); color: var(--text); margin: 0; }
+.join-queue-head small { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+/* ── Lista de fotos ──────────────────────────────────────────────── */
+.join-queue-wrap { position: relative; }
+.join-queue {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .75rem;
+}
+.join-item {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: border-color .15s, opacity .15s;
+}
+.join-item:hover { border-color: var(--border-hover); }
+.join-item.dragging { opacity: .35; }
+.join-item-thumb {
+  position: relative; aspect-ratio: 1; padding: 6px; cursor: grab;
+  border-radius: 9px 9px 0 0; background: var(--surface2);
+}
+.join-queue.is-dragging, .join-queue.is-dragging .join-item-thumb { cursor: grabbing; }
+.join-item-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.join-item-num {
+  position: absolute; left: 6px; top: 6px; min-width: 1.5rem; padding: .1rem .35rem;
+  border-radius: 6px; background: rgba(0, 0, 0, .65); color: #fff;
+  font: .7rem/1.4 var(--font-mono); text-align: center;
+}
+
+/* Botões com 44 px para o toque. */
+.join-item-remove {
+  position: absolute; right: 4px; top: 4px; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0;
+  background: transparent; color: #fff; cursor: pointer;
+}
+/* O círculo visível é menor que a área de toque. */
+.join-item-remove svg {
+  width: 30px; height: 30px; padding: 7px; box-sizing: border-box; border-radius: 50%;
+  background: rgba(0, 0, 0, .65); transition: background-color .15s;
+}
+.join-item-remove:hover:not(:disabled) svg { background: var(--danger); }
+
+.join-item-tools { display: flex; align-items: center; justify-content: space-between; padding: 4px; gap: 2px; }
+.join-item-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 44px; height: 44px; padding: 0; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--text); cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.join-item-btn svg { width: 1.2rem; height: 1.2rem; }
+.join-item-btn:hover:not(:disabled) { border-color: var(--join-accent); color: var(--join-accent); }
+.join-item-btn:disabled, .join-item-remove:disabled { opacity: .3; cursor: not-allowed; }
+.join-item-btn:focus-visible, .join-item-remove:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 1px; }
+.join-grip {
+  flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center;
+  min-height: 44px; color: var(--muted); cursor: grab; touch-action: none; border-radius: 8px;
+  transition: color .15s, background-color .15s;
+}
+.join-grip svg { width: 1.1rem; height: 1.1rem; }
+.join-grip:hover { color: var(--text); background: var(--surface2); }
+
+/* Cópia que segue o ponteiro e barra que indica onde a foto vai entrar. */
+.join-ghost {
+  position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92; list-style: none;
+  border-color: var(--join-accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.join-drop-indicator { position: absolute; width: 3px; border-radius: 3px; background: var(--join-accent); pointer-events: none; }
+.join-drop-indicator[hidden] { display: none; }
+
+/* Gerando o arquivo: a lista fica travada até terminar. */
+.join-stage.is-busy .join-item-thumb, .join-stage.is-busy .join-grip { cursor: default; }
+
+/* ── Desktop: o "+" verde fica à direita, na linha das medidas da montagem ── */
+@media (min-width: 901px) {
+  .join-tool .tool-workspace:has(.tool-stage:not([hidden])) .tool-main > .drop-zone { align-self: flex-end; }
+  .join-info { padding-right: 64px; }
+  /* Coluna estreita: disposição e ajuste da grade em linhas inteiras, o resto divide a largura. */
+  .tool-side .controls-join .join-layouts .fmt-btn,
+  .tool-side .controls-join .join-fit .fmt-btn { flex: 1 1 100%; justify-content: flex-start; padding-inline: .85rem; }
+  .tool-side .controls-join .join-cols-toggle .fmt-btn,
+  .tool-side .controls-join .join-bg .fmt-btn,
+  .tool-side .controls-join .join-widths .fmt-btn { flex: 1 1 0; }
+}
+
+@media (max-width: 600px) {
+  .controls-join { grid-template-columns: minmax(0, 1fr); }
+  .join-queue { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: .5rem; }
+  .join-preview { padding: 8px; }
+  .join-preview canvas { max-height: 56vh; }
+}

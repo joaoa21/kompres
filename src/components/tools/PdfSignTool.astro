@@ -15,7 +15,7 @@ const inks = [
   <div class="tool-header page-inner">
     <div>
       <h2>Assinar PDF</h2>
-      <p>Crie sua assinatura, clique na página para colocá-la, ajuste a posição e o tamanho e baixe o PDF assinado.</p>
+      <p>Crie sua assinatura, clique na página para colocá-la, ajuste a posição e o tamanho e baixe o PDF assinado. Também dá para escrever nome, CPF e outros dados em caixas de texto.</p>
     </div>
   </div>
 
@@ -78,12 +78,33 @@ const inks = [
           <div class="sign-place-btns">
             <button type="button" class="btn btn-outline" id="signAdd" disabled>Adicionar à página</button>
             <button type="button" class="btn btn-outline" id="signAll" disabled>Aplicar em todas as páginas</button>
+            <button type="button" class="btn btn-outline" id="signInitials" disabled>Rubricar todas as páginas</button>
           </div>
           <label class="sign-check">
             <input type="checkbox" id="signDate">
             <span>Adicionar data <span class="sign-date-sample" id="signDateSample"></span></span>
           </label>
-          <small class="field-hint">Também dá para clicar na página para colocar a assinatura ali. Arraste para mover e use a alça do canto para mudar o tamanho.</small>
+          <small class="field-hint">Também dá para clicar na página para colocar a assinatura ali. Arraste para mover e use a alça do canto para mudar o tamanho. Rubricar coloca a assinatura pequena no canto inferior direito de todas as páginas.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Texto no PDF</label>
+          <div class="sign-place-btns">
+            <button type="button" class="btn btn-outline" id="signText" disabled>Adicionar texto</button>
+          </div>
+          <div class="sign-row">
+            <label class="sign-inline-label" for="signTextSize">Tamanho da letra <span id="signTextSizeValue">12</span></label>
+            <input type="range" id="signTextSize" min="6" max="48" step="1" value="12" data-ah-label="Tamanho da letra">
+          </div>
+          <div class="sign-ink">
+            <span class="sign-inline-label" id="signTextInkLabel">Cor</span>
+            <div class="format-toggle" role="group" aria-labelledby="signTextInkLabel">
+              {inks.map((ink, i) => (
+                <label class:list={['fmt-btn', 'sign-ink-btn', { active: i === 0 }]} data-ink={ink.value}><input type="radio" name="signTextInk" value={ink.value} checked={i === 0}><span class="sign-swatch" aria-hidden="true"></span>{ink.label}</label>
+              ))}
+            </div>
+          </div>
+          <small class="field-hint">Para nome, CPF, cidade ou um X num quadradinho. Depois de adicionar um texto, clicar na página cria outra caixa ali. Toque na caixa para escrever, arraste para mover e use a alça do canto para mudar o tamanho da letra.</small>
         </div>
 
         <p class="sign-notice">Assinatura visual. Não substitui assinatura digital com certificado (ICP-Brasil).</p>
@@ -116,7 +137,7 @@ const inks = [
         <div class="sign-view" id="signView">
           <div class="sign-page" id="signPage">
             <canvas id="signCanvas" aria-hidden="true"></canvas>
-            <div class="sign-layer" id="signLayer" role="group" aria-label="Página do PDF. Clique para colocar a assinatura."></div>
+            <div class="sign-layer" id="signLayer" role="group" aria-label="Página do PDF. Clique para colocar a assinatura ou um texto." data-ah-mask></div>
           </div>
         </div>
         <div class="sign-thumbs" id="signThumbs" role="group" aria-label="Miniaturas das páginas"></div>

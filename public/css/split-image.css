@@ -1,0 +1,103 @@
+/* Dividir imagem: prévia com a área usada, linhas de corte numeradas e miniaturas das partes. */
+.split-tool { --split-accent: var(--accent); padding-bottom: 28px; }
+html.light .split-tool { --split-accent: #3d7000; }
+
+/* ── Ajustes ── */
+.controls-split { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.controls-split .format-toggle { flex-wrap: wrap; }
+.controls-split .fmt-btn { flex: 1 1 auto; min-width: 3rem; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+.controls-split button.fmt-btn:focus-visible { outline: 2px solid var(--split-accent); outline-offset: 2px; }
+.controls-split .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--split-accent); outline-offset: 2px; }
+
+/* Bloco do modo escolhido (número de partes ou colunas × linhas), dentro do grupo "Modo". */
+.split-sub { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--border); }
+.split-shortcuts { margin-bottom: .6rem; }
+.split-sub .dimension-row { margin-bottom: 0; }
+
+/* Opção de largura fixa: caixa de marcar com rótulo em texto normal. */
+.control-group label.split-check {
+  display: flex; align-items: center; gap: .6rem; min-height: 44px;
+  margin: .6rem 0 0; color: var(--text); font-size: .85rem; cursor: pointer;
+}
+.split-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--split-accent); cursor: pointer; }
+
+/* ── Prévia ── */
+.split-stage { margin-bottom: 1.5rem; min-width: 0; }
+.split-meta {
+  display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
+  margin-bottom: .8rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+}
+.split-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+
+.split-canvas-wrap {
+  display: flex; justify-content: center; padding: 18px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface2);
+}
+.split-view {
+  position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 2px;
+}
+.split-view:focus-visible { outline: 2px solid var(--split-accent); outline-offset: 6px; }
+/* Só bloqueia a rolagem por toque quando há o que arrastar. */
+.split-view.movable { cursor: grab; touch-action: none; }
+.split-view.movable.dragging { cursor: grabbing; }
+.split-view canvas {
+  display: block; max-width: 100%;
+  background-color: #fff;
+  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-size: 20px 20px;
+}
+.split-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); pointer-events: none; }
+html.light .split-shade { background: rgba(0, 0, 0, .5); }
+
+/* Área usada: grade com uma célula por parte. */
+.split-frame {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; display: grid;
+  outline: 2px solid var(--split-accent); outline-offset: -1px;
+  pointer-events: none; will-change: transform;
+}
+/* Linha clara com sombra escura por dentro: aparece sobre qualquer foto. */
+.split-cell {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4);
+}
+.split-cell span, .split-badge {
+  position: absolute; left: 6px; top: 6px;
+  min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .72); color: #fff;
+  font: 600 .75rem/1 var(--font-mono);
+}
+/* Muitas partes: número menor para caber nas células pequenas. */
+.split-frame.dense .split-cell span { left: 2px; top: 2px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; font-size: .6rem; }
+
+.split-help { margin: .8rem 0 0; }
+
+/* ── Miniaturas das partes ── */
+.split-parts-title { margin: 1.6rem 0 .8rem; font: 600 .95rem/1.3 var(--font-text); color: var(--text); }
+.split-parts {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .9rem;
+  transition: opacity .2s ease;
+}
+.split-parts.stale { opacity: .45; }
+.split-card .card-thumb-wrap { background-color: var(--surface2); }
+.split-card .card-download { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; }
+
+@media (min-width: 901px) {
+  /* O "+" de trocar a imagem fica no canto de cima da coluna: a linha do nome abre espaço para ele. */
+  .split-meta { min-height: 52px; padding-left: 64px; margin-bottom: .6rem; }
+}
+@media (max-width: 1024px) {
+  .controls-split { grid-template-columns: 1fr 1fr; }
+  .controls-split .control-group:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 768px) {
+  .controls-split { grid-template-columns: 1fr; }
+  .controls-split .fmt-btn { min-height: 44px; }
+  .controls-split input[type="number"] { min-height: 44px; }
+  .split-canvas-wrap { padding: 12px 10px; }
+  .split-parts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .7rem; }
+  .split-help { font-size: .72rem; }
+  .split-cell span { left: 3px; top: 3px; min-width: 20px; height: 20px; padding: 0 4px; font-size: .68rem; }
+}

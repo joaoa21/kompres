@@ -3,7 +3,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import ToolsGallery from '../components/ToolsGallery.astro';
 import type { ToolKey } from '../data/tools';
 import { ogSlug, ogCards } from '../data/og';
-import { allPages } from '../data/pages';
+import { indexedPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import SupportDialog from '../components/SupportDialog.astro';
@@ -32,6 +32,7 @@ const {
 } = Astro.props;
 const title = page?.title ?? Astro.props.title ?? 'Kompres';
 const description = page?.description;
+const indexable = !!page && !page.noindex;
 
 const site = Astro.site!;
 const abs = (path: string) => new URL(path, site).href;
@@ -79,7 +80,7 @@ if (page) {
       },
       {
         '@type': 'ItemList', name: 'Ferramentas do Kompres',
-        itemListElement: allPages.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, url: abs(item.path) })),
+        itemListElement: indexedPages.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, url: abs(item.path) })),
       },
     );
   } else {
@@ -123,7 +124,7 @@ if (page) {
     <>
       <meta name="description" content={description}>
       <meta name="author" content="João Alberto">
-      <meta name="robots" content="index, follow, max-image-preview:large">
+      <meta name="robots" content={indexable ? "index, follow, max-image-preview:large" : "noindex"}>
       <link rel="canonical" href={url}>
     </>
   ) : <meta name="robots" content="noindex">}
@@ -138,7 +139,7 @@ if (page) {
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/style.css?v=ux-35">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/journey.css?v=4">
+  <link rel="stylesheet" href="/css/journey.css?v=7">
   <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
@@ -170,7 +171,7 @@ if (page) {
 
   <script is:inline src="https://analytics-hub-production-9abd.up.railway.app/t.js" data-key="pk_T-P-dYFljYL8Ss4QDtCCFmb3w0QSwIWP" defer></script>
 </head>
-<body data-tools={['theme', tool, 'selects'].filter(Boolean).join(' ')} data-page={page?.path} data-page-name={page?.name}>
+<body data-tools={['theme', tool, 'selects', 'colors'].filter(Boolean).join(' ')} data-page={page?.path} data-page-name={page?.name}>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <SiteHeader section={section} />
 
@@ -192,11 +193,12 @@ if (page) {
   <script is:inline src="/js/input.js?v=ux-2"></script>
   <script is:inline src="/js/png-client.js?v=ux-1"></script>
   <script is:inline src="/js/downloads.js?v=meta-1"></script>
-  <script is:inline src="/js/journey.js?v=3"></script>
+  <script is:inline src="/js/journey.js?v=5"></script>
   <slot name="scripts" />
   <script is:inline src="/js/privacy.js?v=3"></script>
   {apoioAtivo && <script is:inline src="/js/support.js?v=3"></script>}
   <script is:inline src="/js/selects.js?v=app-1"></script>
+  <script is:inline src="/js/colors.js?v=2"></script>
 
   <script>
     import { mountTools, unmountTools } from '../scripts/app';

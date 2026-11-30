@@ -15,7 +15,7 @@ const formats = [
   section="image"
   activeTool="blurImage"
   tool="blur"
-  styles={['/css/blur.css?v=2']}
+  styles={['/css/blur.css?v=3']}
 >
   <Hero
     title="Desfocar imagem"
@@ -41,6 +41,7 @@ const formats = [
                 <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurMode" value={m.value} checked={i === 0}>{m.label}</label>
               ))}
             </div>
+            <small class="field-hint blur-warn" id="blurNoFilter" role="status" hidden>Neste navegador o desfoque sai aproximado e mais fraco do que o normal. Para dado sensível, como documento, senha ou número de cartão, use Pixelar.</small>
           </div>
 
           <div class="control-group">
@@ -62,6 +63,12 @@ const formats = [
           <div class="control-group blur-areas-group">
             <label id="blurAreasLabel">Áreas <span class="blur-count" id="blurCount">0</span></label>
             <small class="field-hint blur-tip">Arraste sobre a imagem para marcar o que esconder: rostos, placas, nomes, dados de prints.</small>
+            <button type="button" class="btn btn-outline blur-detect" id="blurDetect" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9.5 10v.5M14.5 10v.5M9 14.5c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3"/></svg>
+              <span id="blurDetectLabel">Detectar rostos</span>
+            </button>
+            <small class="field-hint blur-face-status" id="blurFaceStatus" role="status" aria-live="polite" hidden></small>
+            <small class="field-hint">A busca acontece no seu aparelho. Confira o resultado: rostos pequenos, de perfil ou cobertos podem passar.</small>
             <ul class="blur-list" id="blurList" aria-labelledby="blurAreasLabel"></ul>
             <div class="blur-area-actions">
               <button type="button" class="btn btn-outline" id="blurUndo" disabled>Desfazer</button>
@@ -117,6 +124,7 @@ const formats = [
     title="Como desfocar parte de uma imagem online"
     faqs={[
       { q: 'Como desfocar um rosto ou uma placa numa foto?', a: 'Arraste a foto para a página, cole com Ctrl+V ou clique na área pontilhada para escolher um arquivo. Depois, arraste o dedo ou o mouse sobre o rosto ou a placa: um retângulo aparece e o desfoque é aplicado na hora. Marque quantas áreas quiser, ajuste cada uma pelas alças e clique em <strong>Baixar imagem</strong>.' },
+      { q: 'Dá para detectar os rostos automaticamente?', a: 'Sim. Com a foto aberta, clique em <strong>Detectar rostos</strong>: uma área oval, um pouco maior que o rosto, aparece sobre cada rosto encontrado. Cada uma pode ser movida, redimensionada ou excluída como as áreas feitas à mão, e <strong>Desfazer</strong> remove todas de uma vez. A busca roda no seu aparelho. Em alguns navegadores, um detector é baixado no primeiro uso, mas a foto não é enviada. Confira sempre o resultado antes de baixar: rostos pequenos, ao fundo, de perfil ou cobertos por máscara e óculos escuros podem não ser encontrados, e esses você marca arrastando.' },
       { q: 'Qual a diferença entre desfocar e pixelar?', a: '<strong>Desfocar</strong> borra a área de forma suave e fica mais discreto em fotos, bom para rostos e fundos. <strong>Pixelar</strong> troca a área por blocos grandes de cor, o visual clássico de censura, e deixa claro que algo foi escondido. Para textos sensíveis, como senhas, CPF ou números de cartão, use intensidade alta em qualquer um dos dois: com efeito fraco, letras grandes podem continuar legíveis. A intensidade acompanha o tamanho da imagem, então a prévia mostra exatamente o que vai para o arquivo.' },
       { q: 'Dá para desfazer o desfoque depois de baixar?', a: 'Não. No arquivo baixado, os pixels das áreas marcadas são substituídos pelo efeito, e não há como recuperar o conteúdo original a partir dele. É isso que garante a privacidade. O arquivo original continua intacto no seu dispositivo, então guarde-o se precisar. Antes de baixar, dá para corrigir à vontade: <strong>Desfazer</strong> remove a última área, o × remove uma área específica e <strong>Limpar áreas</strong> remove todas.' },
       { q: 'A imagem é enviada para algum servidor?', a: 'Não. A imagem é aberta e processada pelo seu próprio navegador e nunca sai do seu dispositivo, o que é importante justamente quando ela tem dados pessoais. Além disso, o arquivo gerado não leva os metadados EXIF da foto original, como a localização do GPS.' },
@@ -125,5 +133,5 @@ const formats = [
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/blur.js?v=meta-1"></script>
+  <script slot="scripts" is:inline src="/js/blur.js?v=rostos-1b"></script>
 </Base>

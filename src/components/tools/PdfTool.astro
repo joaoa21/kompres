@@ -67,7 +67,7 @@ const compressPresets = [
       <>
         <div class="control-group hidden" data-for="images">
           <label for="imagePageSize">Tamanho da página</label>
-          <select id="imagePageSize"><option value="a4">A4 · retrato</option><option value="a4-landscape">A4 · paisagem</option><option value="image">Tamanho da imagem</option></select>
+          <select id="imagePageSize"><option value="a4">A4 · retrato</option><option value="a4-landscape">A4 · paisagem</option><option value="letter">Carta · 216 × 279 mm</option><option value="legal">Ofício · 216 × 356 mm</option><option value="image">Tamanho da imagem</option></select>
         </div>
         <div class="control-group hidden" data-for="images">
           <label for="imageMargin">Margem</label>
@@ -204,10 +204,18 @@ const compressPresets = [
       </div>
     )}
     {mode === 'extract' && (
-      <div class="control-group hidden" data-for="extract">
-        <label for="extractOutput">Salvar como</label>
-        <select id="extractOutput"><option value="single">PDF único</option><option value="split">Um PDF por página</option></select>
-      </div>
+      <>
+        <div class="control-group hidden" data-for="extract">
+          <label for="extractOutput">Salvar como</label>
+          <select id="extractOutput"><option value="single">PDF único</option><option value="split">Um PDF por página</option><option value="every">Um PDF a cada N páginas</option><option value="ranges">Um PDF por intervalo</option></select>
+        </div>
+        {/* Só na opção "a cada N páginas" (o pdf.js mostra e esconde; sem data-for de propósito). */}
+        <div class="control-group hidden" id="extractEveryGroup">
+          <label for="extractEvery">Páginas por arquivo</label>
+          <input type="number" id="extractEvery" value="2" min="1" max="9999" step="1" inputmode="numeric" aria-describedby="extractEveryHint">
+          <small id="extractEveryHint" class="pdf-field-hint">O último arquivo fica com as páginas que sobrarem.</small>
+        </div>
+      </>
     )}
     {mode === 'export' && (
       <>
@@ -217,7 +225,9 @@ const compressPresets = [
         </div>
         <div class="control-group hidden" data-for="export">
           <label for="exportDpi">Resolução</label>
-          <select id="exportDpi"><option value="72">72 DPI</option><option value="150" selected>150 DPI</option><option value="200">200 DPI</option></select>
+          <select id="exportDpi"><option value="72">72 DPI</option><option value="150" selected>150 DPI</option><option value="200">200 DPI</option><option value="300">300 DPI · para imprimir</option></select>
+          {/* Só com 300 DPI escolhido (o pdf.js mostra e esconde). */}
+          <small id="exportDpiHint" class="pdf-field-hint hidden" role="status">Em 300 DPI as imagens ficam bem mais pesadas e a conversão demora mais, principalmente no celular.</small>
         </div>
         <div class="control-group hidden" id="exportQualityGroup" data-for="export">
           <label for="exportQuality">Qualidade JPG</label>

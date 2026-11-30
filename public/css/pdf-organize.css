@@ -14,6 +14,9 @@
 .org-summary { color: var(--muted); font-family: var(--font-mono); font-size: .75rem; }
 
 .org-actions { flex-wrap: wrap; margin-top: 1.6rem; }
+.org-add-file[hidden] { display: none; }
+/* Página em branco: a folha ganha uma borda para não sumir no tema claro. */
+.org-blank .org-thumb img { outline: 1px solid var(--border-hover); }
 
 .org-status { color: var(--muted); font-size: .85rem; line-height: 1.6; margin-block: 1rem; }
 .org-status.error { color: var(--danger); }

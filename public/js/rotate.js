@@ -1,6 +1,8 @@
 /* Girar e espelhar imagens em lote, com rotação acumulada por imagem (como no iLoveIMG).
  * Cada imagem guarda `angle` (0, 90, 180 ou 270) e `flipH`/`flipV`; os botões globais somam
  * em todas as imagens carregadas e os botões ↺ ↻ de cada miniatura mudam só aquela imagem.
+ * "Endireitar" é um ângulo livre (-45° a 45°) igual para todas, somado ao giro de cada uma;
+ * as sobras são cortadas para o resultado não ter cantos vazios.
  * A miniatura reflete a mudança na hora (CSS transform) e o arquivo é gerado com um pequeno
  * atraso (debounce), trocando a miniatura pelo resultado quando fica pronto.
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
@@ -14,6 +16,9 @@ kompres.register('rotate', (signal, document) => {
   const grid = document.getElementById('imageGrid');
   const statusLine = document.getElementById('rotate-status');
   const globalButtons = [...document.querySelectorAll('.rotate-actions [data-rotate]')];
+  const straightenInput = document.getElementById('straighten');
+  const straightenVal = document.getElementById('straightenVal');
+  const straightenReset = document.getElementById('straightenReset');
 
   const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
   const DEBOUNCE_MS = 250;
@@ -28,6 +33,9 @@ kompres.register('rotate', (signal, document) => {
   let busy = false;
   let rerun = false; // alguém pediu processamento enquanto um lote rodava
   let runTimer = null; // debounce entre o clique e o processamento real
+  // Começa no valor do controle (o navegador pode restaurá-lo ao voltar para a página).
+  let straighten = Math.min(45, Math.max(-45, Number(straightenInput.value) || 0)); // ângulo livre em graus (positivo: sentido horário), igual para todas as imagens
+  let slideTimer = null; // fim do arrasto do controle Endireitar
 
   function setStatus(message = '', error = false) {
     statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
@@ -38,7 +46,39 @@ kompres.register('rotate', (signal, document) => {
 
   // Botões globais: cada clique acumula em todas as imagens carregadas.
   globalButtons.forEach((button) => button.addEventListener('click', () => applyToAll(button.dataset.rotate)));
-  resetBtn.addEventListener('click', () => applyToAll('reset'));
+  resetBtn.addEventListener('click', () => { setStraighten(0); applyToAll('reset'); });
+
+  // Endireitar: a miniatura acompanha o controle na hora; os arquivos são refeitos depois da pausa.
+  straightenInput.addEventListener('input', () => {
+    // Sem a transição de .3s enquanto arrasta, senão a miniatura fica atrasada em relação ao dedo.
+    grid.classList.add('straightening');
+    clearTimeout(slideTimer);
+    slideTimer = setTimeout(() => grid.classList.remove('straightening'), 400);
+    const value = Number(straightenInput.value);
+    straighten = Number.isFinite(value) ? Math.min(45, Math.max(-45, value)) : 0;
+    showStraighten();
+    images.forEach(stateChanged);
+    updateUI();
+    scheduleRun();
+  });
+  straightenReset.addEventListener('click', () => setStraighten(0));
+
+  /** "2,5°" ou "-12°": vírgula decimal, como se escreve em português. */
+  function formatDegrees(value) {
+    return `${String(value).replace('.', ',')}°`;
+  }
+
+  function showStraighten() {
+    straightenVal.textContent = formatDegrees(straighten);
+    straightenReset.disabled = straighten === 0;
+  }
+
+  /** Muda o controle por código; o evento input refaz o preenchimento verde, as miniaturas e o lote. */
+  function setStraighten(value) {
+    if (straighten === value) return;
+    straightenInput.value = String(value);
+    straightenInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   downloadBtn.addEventListener('click', downloadAll);
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
   const dl = kompres.downloads.attach({ signal, button: downloadBtn, onPick: () => downloadAll() });
@@ -64,7 +104,8 @@ kompres.register('rotate', (signal, document) => {
           version: 0, processed: null, downloadUrl: null, failed: false, card: null,
         };
         bitmap.close?.();
-        markUnchanged(item);
+        // Com o Endireitar fora do zero, a imagem nova também precisa ser processada.
+        if (isUnchanged(item)) markUnchanged(item);
         images.push(item);
       } catch { failed.push(file.name); }
     }
@@ -88,11 +129,51 @@ kompres.register('rotate', (signal, document) => {
   }
 
   // ── Estado por imagem ─────────────────────────────────────────────
-  const isUnchanged = (item) => item.angle === 0 && !item.flipH && !item.flipV;
+  const isUnchanged = (item) => item.angle === 0 && !item.flipH && !item.flipV && straighten === 0;
 
   /** Dimensões de saída: quartos de volta trocam largura e altura. */
   function outputSize(width, height, angle) {
     return angle === 90 || angle === 270 ? { width: height, height: width } : { width, height };
+  }
+
+  /**
+   * Fração (0 a 1) do maior retângulo de mesma proporção que cabe, centralizado, dentro da
+   * imagem girada em `degrees`: os cantos do recorte encostam nas bordas da imagem girada.
+   */
+  function cropScale(width, height, degrees) {
+    const rad = (Math.abs(degrees) * Math.PI) / 180;
+    if (!rad) return 1;
+    const longOverShort = Math.max(width / height, height / width);
+    return 1 / (Math.cos(rad) + longOverShort * Math.sin(rad));
+  }
+
+  /** Medidas finais: quartos de volta e, com ângulo livre, o recorte que tira os cantos vazios. */
+  function finalSize(width, height, angle, tilt = straighten) {
+    const turned = outputSize(width, height, angle);
+    if (!tilt) return turned;
+    const scale = cropScale(turned.width, turned.height, tilt);
+    // Um pixel de folga: a borda girada é suavizada e deixaria um fio meio transparente no canto.
+    return { width: Math.max(1, Math.floor(turned.width * scale - 1)), height: Math.max(1, Math.floor(turned.height * scale - 1)) };
+  }
+
+  /**
+   * Máscara da miniatura para o recorte do ângulo livre. O recorte é um retângulo reto na tela
+   * (a imagem final, encaixada no quadrado da miniatura); o clip-path é medido no elemento antes
+   * do transform, então cada canto é levado de volta: desfaz o giro e depois a escala.
+   */
+  function cropClip(turned, degrees, scaleX, scaleY) {
+    const ratio = turned.width / turned.height;
+    const halfW = ratio >= 1 ? 0.5 : ratio / 2;
+    const halfH = ratio >= 1 ? 0.5 / ratio : 0.5;
+    const rad = (-degrees * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const points = [[-halfW, -halfH], [halfW, -halfH], [halfW, halfH], [-halfW, halfH]].map(([x, y]) => {
+      const localX = (x * cos - y * sin) / scaleX;
+      const localY = (x * sin + y * cos) / scaleY;
+      return `${(50 + localX * 100).toFixed(3)}% ${(50 + localY * 100).toFixed(3)}%`;
+    });
+    return `polygon(${points.join(', ')})`;
   }
 
   /** Estado zero não gera arquivo: o original é entregue como está. */
@@ -105,6 +186,7 @@ kompres.register('rotate', (signal, document) => {
   function stateLabel(item) {
     const parts = [];
     if (item.angle) parts.push(`${item.angle}°`);
+    if (straighten) parts.push(`endireitada ${formatDegrees(straighten)}`);
     if (item.flipH && item.flipV) parts.push('espelhada H+V');
     else if (item.flipH) parts.push('espelhada H');
     else if (item.flipV) parts.push('espelhada V');
@@ -211,13 +293,19 @@ kompres.register('rotate', (signal, document) => {
     // A miniatura é quadrada com object-fit: contain, então cabe em qualquer rotação.
     if (thumb.src !== item.previewUrl) thumb.src = item.previewUrl;
     thumb.classList.add('rotate-previewing');
-    thumb.style.transform = `rotate(${item.spin}deg) scaleX(${item.flipH ? -1 : 1}) scaleY(${item.flipV ? -1 : 1})`;
+    const turned = outputSize(item.width, item.height, item.angle);
+    // Com ângulo livre a miniatura é ampliada na mesma medida do recorte e mascarada no que sobra dele.
+    const zoom = 1 / cropScale(turned.width, turned.height, straighten);
+    const scaleX = (item.flipH ? -1 : 1) * zoom;
+    const scaleY = (item.flipV ? -1 : 1) * zoom;
+    thumb.style.transform = `rotate(${item.spin + straighten}deg) scale(${scaleX}, ${scaleY})`;
+    thumb.style.clipPath = straighten ? cropClip(turned, item.angle + straighten, scaleX, scaleY) : '';
 
     const state = card.querySelector('.rotate-state');
     state.textContent = stateLabel(item);
     state.classList.toggle('changed', changed);
 
-    const after = processed ? processed : outputSize(item.width, item.height, item.angle);
+    const after = processed ? processed : finalSize(item.width, item.height, item.angle);
     card.querySelector('.rotate-dims').textContent = changed
       ? `${item.width}×${item.height} → ${after.width}×${after.height}`
       : `${item.width}×${item.height}`;
@@ -276,8 +364,9 @@ kompres.register('rotate', (signal, document) => {
   /** Desenha a imagem a partir do estado (espelhos, depois rotação) e codifica no formato de entrada. */
   async function transform(item) {
     const { file, angle, flipH, flipV } = item;
+    const tilt = straighten; // lido uma vez: se o controle mudar no meio, a versão do item descarta este resultado
     const source = await decode(file);
-    const { width, height } = outputSize(source.width, source.height, angle);
+    const { width, height } = finalSize(source.width, source.height, angle, tilt);
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -288,15 +377,18 @@ kompres.register('rotate', (signal, document) => {
 
     // Origem no centro; o canvas aplica as transformações de trás para a frente, então a imagem é
     // espelhada primeiro e girada depois, igual à prévia em CSS.
+    // O ângulo livre reamostra os pixels: suavização de alta qualidade para não serrilhar.
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.translate(width / 2, height / 2);
-    context.rotate((angle * Math.PI) / 180);
+    context.rotate(((angle + tilt) * Math.PI) / 180);
     context.scale(flipH ? -1 : 1, flipV ? -1 : 1);
     context.drawImage(source, -source.width / 2, -source.height / 2);
     source.close?.();
 
     const { blob, extension } = await encode(canvas, file.type);
     const baseName = file.name.replace(/\.[^/.]+$/, '');
-    const suffix = angle ? 'girado' : 'espelhado';
+    const suffix = angle ? 'girado' : tilt ? 'endireitado' : 'espelhado';
     return { blob, fileName: `${baseName}-${suffix}-kompres.${extension}`, width, height };
   }
 
@@ -365,7 +457,9 @@ kompres.register('rotate', (signal, document) => {
     const hasImages = images.length > 0;
     const done = images.filter((item) => item.processed).length;
     globalButtons.forEach((button) => { button.disabled = !hasImages; });
-    resetBtn.disabled = !images.some((item) => !isUnchanged(item));
+    // Com o Endireitar fora do zero o botão vale mesmo sem imagens: ele também zera o controle.
+    resetBtn.disabled = straighten === 0 && !images.some((item) => !isUnchanged(item));
+    showStraighten();
     clearBtn.disabled = !hasImages;
     downloadBtn.disabled = busy || !done || pending().length > 0;
     dl.update(done);
@@ -386,6 +480,7 @@ kompres.register('rotate', (signal, document) => {
 
   // Saiu da página: cancela o processamento agendado e libera os object URLs.
   signal.addEventListener('abort', () => {
+    clearTimeout(slideTimer);
     clearTimeout(runTimer);
     runTimer = null;
     images.forEach(releaseItem);

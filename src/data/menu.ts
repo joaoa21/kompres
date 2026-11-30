@@ -12,10 +12,11 @@ const menuKeys: Menu[] = [
   {
     key: 'image', label: 'Imagem',
     columns: [
-      { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage'] },
-      { title: 'Editar', keys: ['background', 'cropImage', 'rotateImage', 'blurImage', 'watermarkImage'] },
+      { title: 'Com IA', keys: ['background', 'upscaleImage', 'editor'] },
+      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
+      { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
+      { title: 'Editar', keys: ['cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
       { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
-      { title: 'Criar', keys: ['gifMaker', 'pngToIco'] },
     ],
   },
   {
@@ -41,6 +42,6 @@ export const menus = menuKeys.map((menu) => ({
   ...menu,
   columns: menu.columns.map((column) => ({
     title: column.title,
-    items: column.keys.map((key) => ({ href: pages[key].path, label: pages[key].name, icon: iconOf(key) })),
+    items: column.keys.map((key) => ({ href: pages[key].path, label: pages[key].name, icon: iconOf(key), beta: !!(pages[key] as { beta?: boolean }).beta })),
   })),
 }));

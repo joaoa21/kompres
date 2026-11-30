@@ -60,6 +60,7 @@ html.light .sign-tool { --sign-accent: #3d7000; }
 }
 .sign-row { display: flex; align-items: center; gap: .7rem; margin-top: .75rem; }
 .sign-row input[type="range"] { flex: 1; min-width: 0; }
+#signTextSizeValue { color: var(--text); font-family: var(--font-mono); }
 .sign-mini-btn {
   flex-shrink: 0;
   padding: .45rem .75rem;
@@ -230,6 +231,31 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   white-space: nowrap;
   pointer-events: none;
 }
+/* ── Caixa de texto: Helvetica no tamanho (em pontos) que vai para o PDF ── */
+.sign-layer.text-tool { cursor: text; }
+.sign-text {
+  font: calc(var(--size, 12) * var(--pt) * 1px)/1.2 Helvetica, Arial, sans-serif;
+  outline-color: var(--border-hover); /* sempre com contorno: um texto curto some na página */
+}
+/* Faixa em volta do texto para pegar e arrastar sem entrar na edição. */
+.sign-text::before { content: ''; position: absolute; inset: -8px; }
+.sign-text-edit {
+  position: relative;
+  min-width: 1ch;
+  white-space: pre; /* sem quebra automática: a linha só muda com Enter, igual no PDF */
+  outline: none;
+  cursor: move;
+}
+.sign-text.editing .sign-text-edit {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sign-text.editing { outline: 1px solid var(--sign-accent); }
+.sign-text.is-empty .sign-text-edit::before { content: attr(data-placeholder); color: #9a9a96; }
+/* Emoji ou símbolo que a fonte do PDF não escreve. */
+.sign-text.unsupported, .sign-text.unsupported.editing { outline: 1px dashed var(--danger); }
+
 .sign-remove, .sign-resize { position: absolute; opacity: 0; transition: opacity .15s; }
 .sign-place:hover .sign-remove, .sign-place.selected .sign-remove, .sign-place:focus-within .sign-remove,
 .sign-place:hover .sign-resize, .sign-place.selected .sign-resize { opacity: 1; }
