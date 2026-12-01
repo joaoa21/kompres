@@ -125,3 +125,12 @@ Dois sistemas: Google Analytics (só com aceite no aviso de cookies, `privacy.js
 - Editor: dois cliques numa caixa de texto editam o texto na própria imagem (`.ed-text-edit`); aba Desfocar (retângulo ou pincel, desfoque ou pixelado, aplicado ao soltar); abas Formas (retângulo, elipse, linha, seta) e Sobrepor (imagem por cima), as duas pelo mesmo mecanismo (`objTool`), como camada viva igual aos textos. O histórico guarda `objs` junto de `texts`.
 - Melhorar com IA: lote de até 10 fotos numa fila (cartões `.up-item` com `data-state`), botão próprio de baixar (`#upDownload`, com separadas, pasta ou ZIP); o worker fica vivo entre as fotos e pula blocos totalmente transparentes (`skipEmpty`). Multithread no WASM segue fora: exigiria COOP/COEP, recarga completa ao entrar na rota e testar cada recurso de terceiros.
 - Remover fundo: exemplo e ilustração próprios nas páginas de produto (`/exemplos/produto-exemplo.jpg`) e de logo (`/exemplos/logo-exemplo.jpg`, logo fictício); `Art.photo` em `gallery.ts` escolhe o par da ilustração. Degradês prontos (`.bg-ready`) e direção `radial`. Arrastar a miniatura reposiciona o recorte (`item.shift`) nos quadros Quadrado e 3x4. No celular, botões e resultado vêm antes dos ajustes.
+
+## Editor: rodada de 01/12/2026
+
+- Trilho com 15 abas em seis grupos: Recortar, Girar, Tamanho | Ajustes, Filtros | Retoque, Desfocar | Texto, Desenho, Adesivos, Moldura | Fundo com IA, Fundo novo, Melhorar | Exportar.
+- Ajustes: 13 controles em três grupos que abrem e fecham (Luz, Cor, Efeitos); a cor é calculada em JavaScript numa passada só e, enquanto o controle é arrastado, a prévia usa uma cópia de até 1100 px. Dois cliques zeram um ajuste.
+- Filtros: 23, com curvas por canal, tons divididos, duotone, vinheta e granulado, e intensidade de 0 a 100%.
+- Fundo com IA (antes "Remover fundo"): além de remover, desfoca o fundo ou deixa o fundo em preto e branco; o recorte fica guardado na camada, então não chama a IA de novo.
+- Desenho (antes "Formas"): balão de fala, marcador numerado, pincel e marca-texto. Adesivos (antes "Sobrepor"): 48 emojis do sistema e imagem por cima. Qualquer objeto tem Duplicar, Para frente e Para trás. Os textos ficam sempre por cima.
+- Moldura (aba nova): borda, polaroid, cantos redondos e sombra, aplicadas direto (sem prévia), reposicionando textos e objetos.
