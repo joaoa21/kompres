@@ -1,0 +1,227 @@
+---
+/** Página do removedor de fundo. A principal (/remover-fundo/) e as de uso pronto
+ *  (/remover-fundo/foto-3x4/ etc.) usam a mesma ferramenta: muda o preset que já vem marcado
+ *  e os textos. Os valores de cada preset ficam em /js/background-remover.js (PRESETS). */
+import Base from './Base.astro';
+import Hero from '../components/Hero.astro';
+import Guide from '../components/Guide.astro';
+import PresetBar from '../components/PresetBar.astro';
+import type { PageInfo } from '../data/pages';
+
+interface Props {
+  page: PageInfo;
+  /** Preset que já vem aplicado ('custom' na página principal). */
+  preset?: 'custom' | 'product' | 'doc' | 'logo' | 'sticker' | 'swap';
+  hero: { title: string; highlight: string; text: string };
+  heading?: string;
+  intro?: string;
+  guideTitle: string;
+  faqs: { q: string; a: string }[];
+}
+const { page, preset = 'custom', hero, heading = 'Removedor de fundo', intro = 'Selecione suas imagens para começar.', guideTitle, faqs } = Astro.props;
+
+const presets = [
+  ['product', 'Produto para loja', 'Fundo branco, produto centralizado num quadrado de 1200 px, em JPG'],
+  ['doc', 'Foto 3x4', 'Fundo branco, proporção 3:4 e folha pronta para imprimir'],
+  ['logo', 'Logo transparente', 'PNG sem fundo, cortado rente ao desenho'],
+  ['sticker', 'Figurinha', 'Contorno branco e sombra, em PNG transparente'],
+] as const;
+
+// Degradês prontos: [nome, primeira cor, segunda cor, direção].
+const ready = [
+  ['Estúdio claro', '#f7f7f7', '#c4c4c4', 'radial'], ['Estúdio escuro', '#565656', '#141414', 'radial'],
+  ['Areia', '#f8f0e3', '#d9c3a0', 'radial'], ['Céu', '#d5ecff', '#7fb8f0', 'vertical'],
+  ['Pôr do sol', '#ffd7a8', '#ff8a5c', 'vertical'], ['Menta', '#e0f7e7', '#8fd6a8', 'diagonal'],
+  ['Rosa', '#ffe2ed', '#f7a1c4', 'diagonal'], ['Lavanda', '#eae5ff', '#a99af0', 'vertical'],
+] as const;
+const preview = (a: string, b: string, dir: string) => dir === 'radial' ? `radial-gradient(circle at 50% 45%, ${a}, ${b})`
+  : `linear-gradient(${dir === 'horizontal' ? '90deg' : dir === 'diagonal' ? '135deg' : '180deg'}, ${a}, ${b})`;
+
+// Atalhos de cor do fundo novo (o seletor ao lado aceita qualquer outra).
+const swatches = [
+  ['#ffffff', 'Branco'], ['#f2f2f2', 'Cinza claro'], ['#000000', 'Preto'],
+  ['#2563eb', 'Azul'], ['#16a34a', 'Verde'], ['#facc15', 'Amarelo'], ['#dc2626', 'Vermelho'],
+] as const;
+---
+<Base
+  page={page}
+  section="image"
+  activeTool="background"
+  tool="background"
+  styles={['/css/background-remover.css?v=6']}
+  noscriptNote={false}
+>
+  <Hero title={hero.title} highlight={hero.highlight} text={hero.text} />
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 bg-tool" data-preset={preset}>
+  <div class="tool-header page-inner"><div><h2>{heading}</h2><p>{intro}</p></div></div>
+
+  <PresetBar presets={presets} customHint="Você escolhe o fundo, o enquadramento e o acabamento" label="Usos prontos do removedor de fundo" />
+
+  <div class="tool-workspace page-inner">
+    <div class="tool-side" data-ah-label="Coluna de ajustes">
+      <div class="controls page-inner controls-bg">
+        <div class="control-group" data-preset-ignore>
+          <label id="bgQualityLabel">Qualidade do recorte</label>
+          <div class="format-toggle" id="bgQuality" role="group" aria-labelledby="bgQualityLabel">
+            <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
+            <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Detalhado<span class="beta-tag">Beta</span></button>
+          </div>
+          <small class="field-hint" id="bgQualityHint">Bom para a maioria das fotos e roda em qualquer aparelho.</small>
+        </div>
+
+        <div class="control-group">
+          <label id="bgTypeLabel">Fundo novo</label>
+          <div class="format-toggle bg-types" id="bgType" role="group" aria-labelledby="bgTypeLabel">
+            <button type="button" class="fmt-btn active" data-type="none" aria-pressed="true">Transparente</button>
+            <button type="button" class="fmt-btn" data-type="color" aria-pressed="false">Cor</button>
+            <button type="button" class="fmt-btn" data-type="gradient" aria-pressed="false">Degradê</button>
+            <button type="button" class="fmt-btn" data-type="image" aria-pressed="false">Imagem</button>
+          </div>
+          <small class="field-hint">Vale para todas as imagens. Dá para trocar depois de remover o fundo, sem processar de novo.</small>
+        </div>
+
+        <div class="control-group hidden" id="bgColorGroup">
+          <label for="bgColor">Cor do fundo</label>
+          <div class="bg-swatches">
+            {swatches.map(([color, name]) => (
+              <button type="button" class="bg-swatch" data-color={color} style={`--c:${color}`} aria-label={name} title={name}></button>
+            ))}
+            <input type="color" id="bgColor" value="#ffffff" aria-label="Outra cor" title="Outra cor">
+          </div>
+        </div>
+
+        <div class="control-group hidden" id="bgGradientGroup">
+          <label id="bgReadyLabel">Fundos prontos</label>
+          <div class="bg-readies" role="group" aria-labelledby="bgReadyLabel">
+            {ready.map(([name, a, b, dir]) => (
+              <button type="button" class="bg-ready" data-a={a} data-b={b} data-dir={dir} style={`background:${preview(a, b, dir)}`} aria-label={name} title={name} aria-pressed="false"></button>
+            ))}
+          </div>
+          <label id="bgGradLabel" class="bg-grad-label">Ou escolha as cores</label>
+          <div class="bg-gradient-row" role="group" aria-labelledby="bgGradLabel">
+            <input type="color" id="bgGradA" value="#ffd7a8" aria-label="Primeira cor">
+            <input type="color" id="bgGradB" value="#ff8a5c" aria-label="Segunda cor">
+            <select id="bgGradDir" aria-label="Direção do degradê">
+              <option value="vertical" selected>De cima para baixo</option>
+              <option value="horizontal">Da esquerda para a direita</option>
+              <option value="diagonal">Na diagonal</option>
+              <option value="radial">Do centro para fora</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group hidden" id="bgImageGroup">
+          <label for="bgImageFile">Imagem de fundo</label>
+          <label class="btn btn-outline bg-image-pick"><input type="file" id="bgImageFile" accept="image/png,image/jpeg,image/webp" hidden>Escolher imagem</label>
+          <small class="field-hint" id="bgImageName" data-ah-mask>Ela preenche o quadro e o excesso é cortado. Fica só no seu aparelho.</small>
+          <div class="bg-sub hidden" id="bgImageAdjust">
+            <label for="bgImgZoom" class="range-head">Zoom do fundo <span class="range-val" id="bgImgZoomVal">100%</span></label>
+            <input type="range" id="bgImgZoom" data-ah-label="Zoom do fundo" min="100" max="300" value="100" step="5">
+            <label for="bgImgX" class="range-head">Posição horizontal <span class="range-val" id="bgImgXVal">50%</span></label>
+            <input type="range" id="bgImgX" data-ah-label="Posição horizontal do fundo" min="0" max="100" value="50" step="1">
+            <label for="bgImgY" class="range-head">Posição vertical <span class="range-val" id="bgImgYVal">50%</span></label>
+            <input type="range" id="bgImgY" data-ah-label="Posição vertical do fundo" min="0" max="100" value="50" step="1">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label id="bgFrameLabel">Enquadramento</label>
+          <div class="format-toggle bg-frames" id="bgFrame" role="group" aria-labelledby="bgFrameLabel">
+            <button type="button" class="fmt-btn active" data-frame="original" aria-pressed="true">Original</button>
+            <button type="button" class="fmt-btn" data-frame="square" aria-pressed="false">Quadrado</button>
+            <button type="button" class="fmt-btn" data-frame="doc" aria-pressed="false">3x4</button>
+          </div>
+          <small class="field-hint" id="bgFrameHint">Mantém o tamanho e a posição da foto original.</small>
+          <label class="bg-check" id="bgTrimRow" for="bgTrim"><input type="checkbox" id="bgTrim"><span>Cortar as sobras transparentes</span></label>
+          <div class="bg-sub hidden" id="bgSquareAdjust">
+            <div class="format-toggle" id="bgSize" role="group" aria-label="Tamanho do quadrado">
+              <button type="button" class="fmt-btn" data-size="1000" aria-pressed="false">1000 px</button>
+              <button type="button" class="fmt-btn active" data-size="1200" aria-pressed="true">1200 px</button>
+              <button type="button" class="fmt-btn" data-size="1500" aria-pressed="false">1500 px</button>
+            </div>
+            <label for="bgMargin" class="range-head">Margem <span class="range-val" id="bgMarginVal">8%</span></label>
+            <input type="range" id="bgMargin" data-ah-label="Margem" min="0" max="25" value="8" step="1">
+          </div>
+          <div class="bg-sub hidden" id="bgDocAdjust">
+            <label for="bgDocZoom" class="range-head">Zoom <span class="range-val" id="bgDocZoomVal">100%</span></label>
+            <input type="range" id="bgDocZoom" data-ah-label="Zoom da foto 3x4" min="60" max="200" value="100" step="1">
+            <label for="bgDocY" class="range-head">Altura do rosto <span class="range-val" id="bgDocYVal">0%</span></label>
+            <input type="range" id="bgDocY" data-ah-label="Altura do rosto" min="-30" max="30" value="0" step="1">
+            <small class="field-hint">Deixe o rosto no centro, com um espaço pequeno acima da cabeça.</small>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label id="bgFxLabel">Acabamento</label>
+          <div class="format-toggle" id="bgFx" role="group" aria-labelledby="bgFxLabel">
+            <button type="button" class="fmt-btn" data-fx="shadow" aria-pressed="false">Sombra</button>
+            <button type="button" class="fmt-btn" data-fx="outline" aria-pressed="false">Contorno</button>
+          </div>
+          <div class="bg-sub hidden" id="bgShadowAdjust">
+            <label for="bgShadowOpacity" class="range-head">Força da sombra <span class="range-val" id="bgShadowOpacityVal">35%</span></label>
+            <input type="range" id="bgShadowOpacity" data-ah-label="Força da sombra" min="5" max="90" value="35" step="1">
+            <label for="bgShadowBlur" class="range-head">Suavidade <span class="range-val" id="bgShadowBlurVal">4%</span></label>
+            <input type="range" id="bgShadowBlur" data-ah-label="Suavidade da sombra" min="0" max="12" value="4" step="0.5">
+            <label for="bgShadowOffset" class="range-head">Distância <span class="range-val" id="bgShadowOffsetVal">3%</span></label>
+            <input type="range" id="bgShadowOffset" data-ah-label="Distância da sombra" min="0" max="12" value="3" step="0.5">
+          </div>
+          <div class="bg-sub hidden" id="bgOutlineAdjust">
+            <label for="bgOutlineWidth" class="range-head">Espessura do contorno <span class="range-val" id="bgOutlineWidthVal">2%</span></label>
+            <input type="range" id="bgOutlineWidth" data-ah-label="Espessura do contorno" min="0.5" max="6" value="2" step="0.5">
+            <div class="bg-color-line"><label for="bgOutlineColor">Cor do contorno</label><input type="color" id="bgOutlineColor" value="#ffffff"></div>
+          </div>
+        </div>
+
+        <div class="control-group hidden" id="bgFormatGroup">
+          <label id="bgFormatLabel">Formato de saída</label>
+          <div class="format-toggle" id="bgFormat" role="group" aria-labelledby="bgFormatLabel">
+            <button type="button" class="fmt-btn active" data-format="jpeg" aria-pressed="true">JPG</button>
+            <button type="button" class="fmt-btn" data-format="png" aria-pressed="false">PNG</button>
+          </div>
+          <small class="field-hint">JPG fica mais leve. PNG não perde nada, mas pesa mais.</small>
+          <div class="bg-sub" id="bgJpegAdjust">
+            <label for="bgJpegQuality" class="range-head">Qualidade do JPG <span class="range-val" id="bgJpegQualityVal">92%</span></label>
+            <input type="range" id="bgJpegQuality" data-ah-label="Qualidade do JPG" min="50" max="100" value="92" step="1">
+          </div>
+        </div>
+
+        <div class="control-group hidden" id="bgSheetGroup" data-preset-ignore>
+          <label for="bgSheetSize">Folha para impressão</label>
+          <select id="bgSheetSize" aria-label="Tamanho do papel">
+            <option value="10x15" selected>10 × 15 cm, 8 fotos</option>
+            <option value="a4">A4, 36 fotos</option>
+          </select>
+          <button type="button" class="btn btn-outline" id="bgSheet" disabled>↓ Baixar folha 3x4</button>
+          <small class="field-hint">Repete a primeira foto em 3 × 4 cm, a 300 DPI. Imprima em tamanho real, sem ajustar à página.</small>
+        </div>
+      </div>
+      <div class="action-bar page-inner"><button class="btn btn-primary" id="bgRun" disabled>Remover fundo</button><button class="btn btn-outline" id="bgDownload" disabled>↓ Baixar PNG</button><button class="btn btn-outline" id="bgClear" disabled>Limpar</button><button class="btn btn-outline" id="bgCancel" hidden>Cancelar</button></div>
+    </div>
+    <div class="tool-main" data-ah-label="Área de pré-visualização">
+      <div class="drop-zone page-inner" id="bgDrop"><input id="bgFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens"><span class="drop-icon">⬇</span><p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p></div>
+
+  <p class="bg-status page-inner" id="bgStatus" role="status" aria-live="polite" hidden></p>
+  <div class="bg-cards page-inner" id="bgCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
+    </div>
+  </div>
+</section>
+  <Guide title={guideTitle} faqs={faqs} />
+
+  <Fragment slot="after-main">
+    <dialog id="bgEditor" aria-labelledby="editorTitle">
+    <div class="editor-header"><h2 id="editorTitle">Ajustar recorte</h2><button type="button" class="btn btn-outline" id="editorClose">Cancelar</button></div>
+    <div class="editor-controls">
+    <div class="editor-modes" role="group" aria-label="Ferramenta"><button data-brush="erase" class="active" aria-pressed="true">Apagar</button><button data-brush="restore" aria-pressed="false">Restaurar</button><button data-brush="pan" aria-pressed="false">Mover</button></div>
+    <label>Pincel <input id="brushSize" type="range" min="2" max="160" value="30"><output id="brushValue">30 px</output></label>
+    <button id="editorUndo" disabled>Desfazer</button>
+    <label for="editorZoom">Zoom</label><select id="editorZoom"><option value="fit">Ajustar</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select>
+    <div class="editor-backgrounds" role="group" aria-label="Fundo da prévia"><button data-bg="check" aria-label="Fundo quadriculado" aria-pressed="true">▦</button><button data-bg="white" aria-label="Fundo branco" aria-pressed="false">Branco</button><button data-bg="black" aria-label="Fundo preto" aria-pressed="false">Preto</button><button data-bg="green" aria-label="Fundo verde" aria-pressed="false">Verde</button></div>
+    <button id="editorOriginal" aria-pressed="false">Ver original</button>
+    </div>
+    <div id="editorStage" class="editor-stage"><div id="editorSurface" data-background="check"><canvas id="editorCanvas" aria-label="Área de edição do recorte"></canvas><div id="brushCursor" hidden></div></div></div>
+    <div class="editor-footer"><span id="editorStatus" role="status">Apague o fundo que sobrou ou restaure detalhes.</span><button class="btn btn-primary" id="editorSave">Aplicar ajustes</button></div>
+    </dialog>
+  </Fragment>
+
+  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-6"></script>
+</Base>

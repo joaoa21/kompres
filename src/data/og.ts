@@ -18,6 +18,10 @@ export const ogSlug = (path: string) => path.replace(/^\/|\/$/g, '').replace(/\/
 const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   compress: { headline: 'Imagens e PDFs, direto no navegador', subline: 'Comprima, converta, recorte e edite. Grátis e sem enviar arquivos.', icon: 'shrink' },
   resize: { headline: 'Redimensionar imagens', subline: 'Por largura, altura, porcentagem ou medida exata, em lote.', icon: 'scaling' },
+  bgSwap: { headline: 'Trocar fundo de foto', subline: 'A IA recorta e você escolhe: branco, outra cor, degradê ou uma imagem sua.', icon: 'eraser' },
+  bgProduct: { headline: 'Foto de produto com fundo branco', subline: 'Centralizada e quadrada, pronta para o anúncio. Em lote e sem enviar arquivos.', icon: 'eraser' },
+  bgDoc: { headline: 'Foto 3x4 online', subline: 'Fundo branco com IA e folha 10x15 ou A4 pronta para imprimir.', icon: 'eraser' },
+  bgLogo: { headline: 'Logo com fundo transparente', subline: 'Tire o fundo do logo e baixe em PNG, cortado rente ao desenho.', icon: 'eraser' },
   background: { headline: 'Remover fundo', subline: 'Recorte com IA: PNG transparente ou fundo novo (branco, cor, degradê ou imagem).', icon: 'eraser' },
   rotateImage: { headline: 'Girar e espelhar imagens', subline: '90°, 180° ou espelho, em várias fotos de uma vez.', icon: 'flip' },
   cropImage: { headline: 'Recortar imagem', subline: 'Livre ou em 1:1, 4:5, 16:9 e outras proporções prontas.', icon: 'crop' },

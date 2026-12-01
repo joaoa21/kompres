@@ -110,3 +110,28 @@ Remover fundo e PDF continuam com botão (de propósito: modelo de IA pesado; ju
 ## Analytics
 
 Dois sistemas: Google Analytics (só com aceite no aviso de cookies, `privacy.js`) e **Trackik** (projeto próprio do João, repositório `joaoa21/analytics-hub`, script `t.js` servido pela API no Railway). O Trackik conta navegações sem recarregar (intercepta `pushState`) e, desde o PR #6 do analytics-hub, grava o título certo nessas navegações. Áreas com nomes de arquivos usam `data-ah-mask` para não enviar texto. Nomes em "Mais clicados": o Trackik usa `data-ah-label`, texto de botões/links, `aria-label` e o `<label>` dos campos (joaoa21/trackik#22). No Kompres, as colunas (`Coluna de ajustes`, `Área de pré-visualização`), a seção (`Área da ferramenta`), as grades de resultado (`Cartão de resultado`), os botões dos cartões, os cartões de navegação e os controles deslizantes com valor no rótulo têm `data-ah-label`.
+
+## Remover fundo: rodada de 30/11/2026
+
+- Página montada por `src/layouts/BackgroundPage.astro` (a principal e as de uso pronto usam o mesmo layout; muda `preset` e os textos).
+- Páginas de uso pronto, abaixo de `/remover-fundo/` (breadcrumb com o removedor no meio): `trocar-fundo/` (preset `swap`), `foto-de-produto-fundo-branco/` (`product`), `foto-3x4/` (`doc`), `logo-fundo-transparente/` (`logo`). Chaves em `pages.ts`: `bgSwap`, `bgProduct`, `bgDoc`, `bgLogo`.
+- `public/js/background-remover.js`: estado em `bg` (fundo), `frame` (enquadramento: original, quadrado, 3x4, corte das sobras) e `fx` (sombra e contorno); `PRESETS` e `applyPreset`; `draw(item)` compõe tudo sobre o recorte transparente; `layout()` decide quadro, escala e posição a partir da caixa do recorte (`alphaBox`); folha 3x4 em `SHEETS`.
+- Os quadros de composição usam `OffscreenCanvas` e `convertToBlob`: `canvas.toBlob` espera a página ficar ociosa e chegava a levar segundos.
+- `background-worker.js`, modo Detalhado: em fotos com 1400 px ou mais e WebGPU, há uma segunda rodada de até 16 recortes de 34% do lado, só onde há borda, com o resultado preso a uma faixa em volta da rodada anterior (`extreme`). A máscara chega a ~1700 px.
+- Testado e descartado: BEN2 (`onnx-community/BEN2-ONNX`, 219 MB) não roda no WebGPU (shader de LayerNorm inválido em fp16).
+
+## Rodada de 30/11/2026 (noite): editor, lote do Melhorar com IA e remover fundo
+
+- Editor: dois cliques numa caixa de texto editam o texto na própria imagem (`.ed-text-edit`); aba Desfocar (retângulo ou pincel, desfoque ou pixelado, aplicado ao soltar); abas Formas (retângulo, elipse, linha, seta) e Sobrepor (imagem por cima), as duas pelo mesmo mecanismo (`objTool`), como camada viva igual aos textos. O histórico guarda `objs` junto de `texts`.
+- Melhorar com IA: lote de até 10 fotos numa fila (cartões `.up-item` com `data-state`), botão próprio de baixar (`#upDownload`, com separadas, pasta ou ZIP); o worker fica vivo entre as fotos e pula blocos totalmente transparentes (`skipEmpty`). Multithread no WASM segue fora: exigiria COOP/COEP, recarga completa ao entrar na rota e testar cada recurso de terceiros.
+- Remover fundo: exemplo e ilustração próprios nas páginas de produto (`/exemplos/produto-exemplo.jpg`) e de logo (`/exemplos/logo-exemplo.jpg`, logo fictício); `Art.photo` em `gallery.ts` escolhe o par da ilustração. Degradês prontos (`.bg-ready`) e direção `radial`. Arrastar a miniatura reposiciona o recorte (`item.shift`) nos quadros Quadrado e 3x4. No celular, botões e resultado vêm antes dos ajustes.
+
+## Editor: rodada de 01/12/2026
+
+- Trilho com 15 abas em seis grupos: Recortar, Girar, Tamanho | Ajustes, Filtros | Retoque, Desfocar | Texto, Desenho, Adesivos, Moldura | Fundo com IA, Fundo novo, Melhorar | Exportar.
+- Ajustes: 13 controles em três grupos que abrem e fecham (Luz, Cor, Efeitos); a cor é calculada em JavaScript numa passada só e, enquanto o controle é arrastado, a prévia usa uma cópia de até 1100 px. Dois cliques zeram um ajuste.
+- Filtros: 23, com curvas por canal, tons divididos, duotone, vinheta e granulado, e intensidade de 0 a 100%.
+- Fundo com IA (antes "Remover fundo"): além de remover, desfoca o fundo ou deixa o fundo em preto e branco; o recorte fica guardado na camada, então não chama a IA de novo.
+- Desenho (antes "Formas"): balão de fala, marcador numerado, pincel e marca-texto. Adesivos (antes "Sobrepor"): 48 emojis do sistema e imagem por cima. Qualquer objeto tem Duplicar, Para frente e Para trás. Os textos ficam sempre por cima.
+- Moldura (aba nova): borda, polaroid, cantos redondos e sombra, aplicadas direto (sem prévia), reposicionando textos e objetos.
+- Editor (01/12, tarde): menu horizontal de grupos acima da ferramenta (`#edCats`: Enquadrar, Luz e cor, Retoque, Criar, Fundo e IA, Exportar); a coluna ao lado mostra só as ferramentas do grupo ativo (`showGroup`, abas com `data-group` e `hidden`). Painel de Ajustes no estilo Canva/Lightroom: valor digitável (`.ed-num`), trilha pintada a partir do zero (theme.js), botão Automático (`autoAdjust`, pelo histograma).

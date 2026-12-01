@@ -90,8 +90,11 @@
     }
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
+      // Páginas de uso pronto do removedor de fundo: o exemplo é do assunto da página.
+      if (pagePath() === '/remover-fundo/foto-de-produto-fundo-branco/') return { pdf: false, urls: ['/exemplos/produto-exemplo.jpg'], thumb: 'produto' };
+      if (pagePath() === '/remover-fundo/logo-fundo-transparente/') return { pdf: false, urls: ['/exemplos/logo-exemplo.jpg'], thumb: 'logo' };
       // O retrato só onde a pessoa é o assunto (tirar o fundo, esconder o rosto); no resto, a praia.
-      if (['/remover-fundo/', '/desfocar/', '/foto-de-perfil/', '/editor/'].includes(pagePath())) return { pdf: false, urls: [SAMPLE_PHOTOS[0]], thumb: 'retrato' };
+      if (pagePath().startsWith('/remover-fundo/') || ['/desfocar/', '/foto-de-perfil/', '/editor/'].includes(pagePath())) return { pdf: false, urls: [SAMPLE_PHOTOS[0]], thumb: 'retrato' };
       return { pdf: false, urls: [SAMPLE_PHOTOS[2]], thumb: 'praia' };
     }
     return null;

@@ -1,0 +1,27 @@
+---
+import BackgroundPage from '../../../layouts/BackgroundPage.astro';
+import { pages } from '../../../data/pages';
+---
+<BackgroundPage
+  page={pages.bgProduct}
+  preset="product"
+  hero={{
+    title: 'Foto de produto com fundo branco',
+    highlight: 'pronta para a loja.',
+    text: 'A IA tira o fundo, coloca branco puro, centraliza o produto num quadrado e salva em JPG. Faça até 10 fotos por vez, direto no navegador, sem enviar nenhuma.',
+  }}
+  heading="Fundo branco para foto de produto"
+  intro="Já vem com fundo branco, quadrado de 1200 px, margem de 8% e saída em JPG. Dá para mudar tudo."
+  guideTitle="Como deixar a foto do produto com fundo branco"
+  faqs={[
+    { q: 'Como deixar a foto de um produto com fundo branco?', a: 'Envie as fotos e clique em Remover fundo. A IA recorta o produto, e esta página já aplica o fundo branco puro (#FFFFFF), centraliza o produto num quadrado e salva em JPG. Confira o resultado e baixe uma por uma ou todas de uma vez.' },
+    { q: 'Qual tamanho usar para a foto do anúncio?', a: 'A página oferece quadrados de 1000, 1200 e 1500 pixels. 1200 px já vem marcado e atende à maioria das lojas virtuais e marketplaces. Como cada site tem a sua regra de tamanho mínimo e de peso, confira a exigência de onde você vai anunciar antes de escolher.' },
+    { q: 'Serve para Mercado Livre e Shopee?', a: 'Serve para preparar as fotos: fundo branco, produto centralizado e imagem quadrada são o formato mais pedido nesses sites. As regras mudam com o tempo e variam por categoria, então vale conferir a página de ajuda de cada marketplace antes de publicar.' },
+    { q: 'Como ajustar o espaço em volta do produto?', a: 'Use o controle Margem, de 0% a 25%. Com 0% o produto encosta na borda do quadrado; com 8%, que é o padrão, sobra uma folga pequena dos quatro lados. A margem é igual para todas as fotos da lista, o que deixa o catálogo com o mesmo enquadramento.' },
+    { q: 'Dá para fazer várias fotos de uma vez?', a: 'Dá. Selecione até 10 imagens e todas saem com o mesmo fundo, tamanho e margem. No fim, baixe separadas, numa pasta ou em um arquivo ZIP.' },
+    { q: 'Como tirar a foto para o recorte ficar bom?', a: 'Fotografe o produto inteiro, com boa luz e sobre um fundo liso de cor diferente da dele. Evite sombras fortes e objetos encostados. Se sobrar um pedaço do fundo, o botão Ajustar recorte abre um editor com pincel para apagar ou restaurar.' },
+    { q: 'Posso colocar uma sombra embaixo do produto?', a: 'Pode. Em Acabamento, ligue Sombra e ajuste a força, a suavidade e a distância. Uma sombra leve ajuda o produto a não parecer solto sobre o branco. Confira antes se o site onde você anuncia aceita sombra na foto principal.' },
+    { q: 'O arquivo fica leve?', a: 'Fica: a saída é JPG com qualidade de 92%, ajustável. Um quadrado de 1200 px costuma ficar entre 100 e 300 KB. Se o site pedir um limite menor, baixe a qualidade ou passe o arquivo no <a href="/comprimir-imagem-para-100kb/">compressor com limite de tamanho</a>.' },
+    { q: 'As fotos dos meus produtos são enviadas para algum servidor?', a: 'Não. O recorte e o fundo branco são feitos no seu navegador e as fotos não saem do seu aparelho. Só o modelo de IA é baixado na primeira vez. Para outros fundos, veja <a href="/remover-fundo/trocar-fundo/">trocar fundo de foto</a>.' },
+  ]}
+/>

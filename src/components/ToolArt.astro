@@ -5,6 +5,8 @@ import type { Art } from '../data/gallery';
 interface Props { art: Art; /** No topo da página: carrega junto com ela. */ eager?: boolean }
 const { art, eager = false } = Astro.props;
 const { kind, from, to } = art;
+// Remover fundo: o par antes/recorte muda nas páginas de produto e de logo.
+const pair = art.photo ? [`/img/exemplo/${art.photo}.webp`, `/img/exemplo/${art.photo}-recorte.webp`] : ['/img/exemplo/retrato.webp', '/img/exemplo/recorte.webp'];
 const load = eager ? 'eager' : 'lazy';
 const src = { retrato: '/img/exemplo/retrato.webp', recorte: '/img/exemplo/recorte.webp', cachorro: '/img/exemplo/cachorro.webp', praia: '/img/exemplo/praia.webp' };
 // Ilustrações montadas no centro, sobre o fundo verde claro (as demais cobrem o quadro com a foto).
@@ -27,8 +29,8 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
     <span class="art-line"></span><span class="art-tag art-a">Antes</span><span class="art-tag art-ok art-b">Depois</span>
   </>}
   {kind === 'background' && <>
-    <img class="art-f art-top" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">
-    <span class="art-half art-check"><img class="art-f art-top" src={src.recorte} alt="" loading={load} decoding="async" width="560" height="560"></span>
+    <img class:list={["art-f", { "art-top": !art.photo }]} src={pair[0]} alt="" loading={load} decoding="async" width="560" height="560">
+    <span class="art-half art-check"><img class:list={["art-f", { "art-top": !art.photo }]} src={pair[1]} alt="" loading={load} decoding="async" width="560" height="560"></span>
     <span class="art-line"></span><span class="art-tag art-a">Antes</span><span class="art-tag art-ok art-b">Depois</span>
   </>}
   {kind === 'crop' && <>

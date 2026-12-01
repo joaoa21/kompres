@@ -1,4 +1,4 @@
-/* Melhorar imagem com IA (public/js/upscale.js): comparação antes/depois e zoom 100%. */
+/* Melhorar imagem com IA (public/js/upscale.js): comparação antes/depois, zoom 100% e lista do lote. */
 .upscale-tool { --up-accent: var(--accent); }
 html.light .upscale-tool { --up-accent: #3d7000; }
 /* .field-hint e outros têm display próprio, que venceria o [hidden] do navegador. */
@@ -102,6 +102,61 @@ html.light .upscale-tool { --up-accent: #3d7000; }
 
 .up-help { margin-top: 0; text-align: center; }
 
+/* ---------- lote: lista de fotos (aparece com duas ou mais) ---------- */
+
+.up-batch { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.up-batch-head {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem 1rem; margin: 0;
+  color: var(--muted); font: .78rem/1.5 var(--font-mono);
+}
+.up-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: .5rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.up-item {
+  display: flex; align-items: center; min-width: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface2);
+  transition: border-color .15s ease;
+}
+/* A foto aberta no visor: contorno mais grosso, além da cor (não depende só dela). */
+.up-item.is-current { border-color: var(--up-accent); box-shadow: inset 0 0 0 1px var(--up-accent); }
+.up-item-main {
+  flex: 1 1 auto; min-width: 0; min-height: 64px;
+  display: flex; align-items: center; gap: .7rem; padding: .5rem .3rem .5rem .5rem;
+  border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.up-item-main:focus-visible { outline: 2px solid var(--up-accent); outline-offset: -2px; }
+.up-item-thumb {
+  flex: none; width: 48px; height: 48px; border-radius: 6px; object-fit: cover;
+  background: repeating-conic-gradient(var(--border) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+}
+.up-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.up-item-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text); font: 500 .8rem/1.4 var(--font-mono);
+}
+.up-item-state { color: var(--muted); font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
+.up-item[data-state="done"] .up-item-state { color: var(--up-accent); }
+.up-item[data-state="error"] .up-item-state { color: var(--danger); }
+html.light .up-item[data-state="error"] .up-item-state { color: #ad2424; }
+.up-item-bar { display: block; height: 3px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.up-item-bar span { display: block; width: 0; height: 100%; background: var(--up-accent); transition: width .25s ease; }
+
+.up-item-actions { flex: none; display: flex; align-items: center; gap: .25rem; padding-right: .4rem; }
+.up-item-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 .65rem;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text);
+  font: 600 .75rem var(--font-text); white-space: nowrap; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.up-item-save { border-color: var(--border); background: var(--surface); }
+.up-item-remove { padding: 0; color: var(--muted); }
+.up-item-remove svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.up-item-btn:hover:not(:disabled) { color: var(--up-accent); border-color: var(--up-accent); }
+.up-item-btn:focus-visible { outline: 2px solid var(--up-accent); outline-offset: 2px; }
+.up-item-btn:disabled { opacity: .45; cursor: not-allowed; }
+
 @media (min-width: 901px) {
   /* O "+" (área de arrastar compacta, order 7) fica no canto da linha do nome do arquivo. */
   .tool-workspace .up-stage { order: 8; margin-bottom: 0; }
@@ -115,7 +170,7 @@ html.light .upscale-tool { --up-accent: #3d7000; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .up-progress span { transition: none; }
+  .up-progress span, .up-item, .up-item-bar span, .up-item-btn { transition: none; }
 }
 
 /* ── Carregamento: imagem desfocada + círculo girando; comparação só no fim ── */

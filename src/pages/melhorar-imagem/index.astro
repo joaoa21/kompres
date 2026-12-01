@@ -11,7 +11,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
   section="image"
   activeTool="upscaleImage"
   tool="upscale"
-  styles={['/css/upscale.css?v=4']}
+  styles={['/css/upscale.css?v=5']}
   noscriptNote={false}
 >
   <Hero
@@ -24,7 +24,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     <div class="tool-header page-inner">
       <div>
         <h2>Ampliar imagem com IA</h2>
-        <p>Solte uma imagem, clique em Melhorar imagem e compare o antes e o depois antes de baixar.</p>
+        <p>Solte até 10 imagens, clique em Melhorar imagem e compare o antes e o depois antes de baixar.</p>
       </div>
     </div>
 
@@ -64,15 +64,17 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
             <dl class="up-info">
               <div><dt>Dimensões</dt><dd id="upInfoDims">—</dd></div>
               <div><dt>Tempo</dt><dd id="upInfoTime">—</dd></div>
+              <div id="upInfoBatchRow" hidden><dt>Fotos</dt><dd id="upInfoBatch">—</dd></div>
             </dl>
           </div>
         </div>
 
         <div class="action-bar page-inner">
           <button class="btn btn-primary" id="upRun" disabled>Melhorar imagem</button>
+          <button class="btn btn-outline" id="upDownload" disabled>↓ Baixar</button>
           <button class="btn btn-outline" id="upCancel" hidden>Cancelar</button>
           <button class="btn btn-outline" id="upClear" disabled>Limpar</button>
-          <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (8 MB no Rápido, 50 MB no Foto real). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos.</small>
+          <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (8 MB no Rápido, 50 MB no Foto real). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos por foto.</small>
         </div>
       </div>
 
@@ -80,9 +82,9 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
         <p class="tool-status page-inner" id="upStatus" role="status" aria-live="polite" hidden></p>
 
         <div class="drop-zone page-inner" id="upDrop">
-          <input type="file" id="upFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para melhorar">
+          <input type="file" id="upFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para melhorar">
           <span class="drop-icon">⬇</span>
-          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+          <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP · até 10 de uma vez<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
         </div>
 
         <div class="tool-stage page-inner up-stage" id="upStage" hidden>
@@ -91,7 +93,7 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
             <span id="upDims"></span>
             <span class="up-meta-actions">
               <button type="button" class="up-link" id="upZoom" aria-pressed="false">Ver em 100%</button>
-              <button type="button" class="up-link" id="upChange">Trocar imagem</button>
+              <button type="button" class="up-link" id="upAdd">Adicionar fotos</button>
             </span>
           </div>
 
@@ -121,6 +123,12 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
             </div>
           </div>
           <small class="field-hint up-help" id="upHelp">Arraste a linha (ou use as setas do teclado) para comparar: à esquerda, a ampliação comum; à direita, a IA.</small>
+
+          <!-- Lote: aparece com duas fotos ou mais. Os cartões são montados por public/js/upscale.js. -->
+          <div class="up-batch" id="upBatch" hidden>
+            <p class="up-batch-head"><span id="upListHead"></span><span>Clique numa foto para ver no visor</span></p>
+            <ul class="up-list" id="upList" aria-label="Fotos na fila" data-ah-mask data-ah-label="Lista de fotos"></ul>
+          </div>
         </div>
       </div>
     </div>
@@ -130,17 +138,19 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     title="Como melhorar a qualidade de uma foto com IA"
     faqs={[
       { q: 'Como melhorar a qualidade de uma foto?', a: 'Envie a foto (PNG, JPG ou WebP), escolha o tipo de melhoria e clique em Melhorar imagem. A inteligência artificial aumenta a resolução em 2x (ou 4x) e reconstrói bordas e texturas, em vez de só esticar os pixels. No fim, arraste a linha sobre a imagem para comparar o antes e o depois e baixe em PNG, JPG ou WebP. É grátis, não pede cadastro e a foto não é enviada a nenhum servidor: a IA roda no seu navegador.' },
+      { q: 'Dá para melhorar várias fotos de uma vez?', a: 'Sim. Arraste ou selecione até 10 imagens (PNG, JPG ou WebP) e clique em Melhorar: elas entram numa fila e são processadas uma depois da outra, com o mesmo tipo de melhoria e a mesma ampliação. Cada foto aparece na lista com o andamento e, quando fica pronta, com o tamanho final e um botão para baixar só ela; clicar numa foto abre a comparação entre antes e depois. Dá para adicionar ou remover fotos com a fila andando, e Cancelar interrompe a foto atual sem perder as que já ficaram prontas. Tudo acontece no navegador: nenhuma foto é enviada.' },
+      { q: 'Como baixar todas as fotos melhoradas de uma vez?', a: 'Com duas ou mais fotos prontas, o botão de baixar vira Baixar todas. Na setinha ao lado dele você escolhe a forma: um arquivo por imagem, todas numa pasta do computador (no Chrome e no Edge) ou um único arquivo ZIP. A escolha fica guardada para a próxima vez. Cada arquivo sai com o nome original e o sufixo <em>-2x-kompres</em> ou <em>-4x-kompres</em>, no formato escolhido em Formato de saída. Também dá para baixar uma foto de cada vez, no botão Baixar do cartão dela.' },
       { q: 'Dá para melhorar foto borrada, pixelada ou antiga?', a: 'Ajuda bastante em fotos pequenas, com serrilhado, ruído ou marcas de compressão (as que vêm de redes sociais, prints e celulares antigos): use o modo Foto real, treinado nesse tipo de imagem. O limite é o que a foto ainda guarda: um rosto tremido ou totalmente fora de foco não volta, porque a IA não inventa o detalhe que nunca foi registrado. O resultado é mais nitidez e mais pixels, não uma foto nova.' },
       { q: 'Como aumentar a resolução de uma imagem sem perder qualidade?', a: 'Ampliar do jeito comum só espalha os mesmos pixels e deixa a imagem borrada. Aqui a ampliação é feita por um modelo de super-resolução (Swin2SR), que estima o detalhe que falta: uma imagem de 800 × 600 px sai com 1600 × 1200 px em 2x, ou 3200 × 2400 px em 4x. Para imprimir ou usar em tela grande, isso costuma bastar. Se precisar de uma medida exata depois, ajuste no <a href="/resizer/">redimensionador</a>.' },
       { q: 'O que a inteligência artificial faz com a minha foto?', a: 'Ela dobra a largura e a altura da imagem (uma foto de 800 × 600 vira 1600 × 1200) e, em vez de só esticar os pixels, reconstrói bordas, texturas e contornos que a ampliação comum deixa borrados ou serrilhados. Funciona melhor em fotos pequenas, prints e imagens que ficaram borradas por terem sido reduzidas ou comprimidas. A IA não inventa detalhes que nunca estiveram na foto: um rosto fora de foco não ganha traços novos e um texto ilegível continua ilegível. Use a comparação <strong>Antes</strong> e <strong>Depois</strong> e o botão <strong>Ver em 100%</strong> para conferir a diferença.' },
-      { q: 'Qual a diferença entre Rápido e Foto real?', a: 'Os dois dobram a resolução. Rápido usa um modelo leve (8 MB), que vai bem em ilustrações, prints e fotos já limpas. Foto real (em teste) usa um modelo maior (50 MB), treinado em fotos com ruído e marcas de compressão: ele recupera mais detalhe em fotos de celular, antigas ou baixadas de redes sociais, mas demora mais, principalmente em aparelhos sem placa de vídeo compatível. Dá para rodar um, trocar o modo e comparar.' },
-      { q: 'Por que a primeira vez demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de IA (cerca de 8 MB) e o guarda no cache; nas próximas, ele já está no aparelho e o processamento começa logo. O tempo depois disso depende do computador: com uma placa de vídeo compatível com WebGPU, leva segundos; sem ela, a IA roda no processador e uma imagem grande pode levar alguns minutos. A barra mostra a porcentagem, e dá para cancelar a qualquer momento.' },
+      { q: 'Qual a diferença entre Rápido e Foto real?', a: 'Os dois dobram a resolução. Rápido usa um modelo leve (8 MB), que vai bem em ilustrações, prints e fotos já limpas. Foto real (em teste) usa um modelo maior (50 MB), treinado em fotos com ruído e marcas de compressão: ele recupera mais detalhe em fotos de celular, antigas ou baixadas de redes sociais, mas demora mais, principalmente em aparelhos sem placa de vídeo compatível. Dá para rodar um, trocar o modo e rodar de novo para comparar; ao trocar, os resultados prontos são descartados, então baixe antes o que quiser guardar.' },
+      { q: 'Por que a primeira vez demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de IA (cerca de 8 MB) e o guarda no cache; nas próximas, ele já está no aparelho e o processamento começa logo. O tempo depois disso depende do computador: com uma placa de vídeo compatível com WebGPU, leva segundos; sem ela, a IA roda no processador e uma imagem grande pode levar alguns minutos. Com várias fotos, o modelo é carregado uma vez só e serve para a fila inteira. A barra mostra a porcentagem e o tempo estimado, e dá para cancelar a qualquer momento.' },
       { q: 'Dá para ampliar 4x?', a: 'Sim, em teste: escolha 4x em Ampliação. Ele usa o modo Foto real e aceita imagens de até 640 px no maior lado (uma foto de 600 × 400 vira 2400 × 1600). Para imagens maiores, 2x costuma bastar e é bem mais rápido; se precisar de 4x numa foto grande, reduza antes no <a href="/resizer/">redimensionador</a> ou rode 2x duas vezes.' },
-      { q: 'Qual o tamanho máximo da imagem?', a: 'O maior lado pode ter até 1280 pixels, o que gera um resultado de até 2560 pixels. Se a imagem for maior, a ferramenta avisa e oferece reduzi-la para 1280 pixels antes de melhorar, mantendo a proporção. Fotos grandes de celular costumam já ter nitidez de sobra; nelas, a IA ajuda mais em um recorte ou depois de reduzir no <a href="/resizer/">redimensionador</a>.' },
-      { q: 'Em qual formato o resultado é salvo?', a: 'Em PNG, JPG ou WebP, à sua escolha em Formato de saída; a ferramenta já começa no formato da imagem enviada. PNG e WebP mantêm o fundo transparente, que é ampliado separadamente para as bordas ficarem suaves; no JPG, as áreas transparentes ficam brancas. O arquivo é baixado com o sufixo <em>-2x-kompres</em>. Uma imagem com o dobro de pixels pesa mais: para deixá-la leve, passe o resultado pelo <a href="/">compressor de imagens</a>.' },
+      { q: 'Qual o tamanho máximo da imagem?', a: 'O maior lado pode ter até 1280 pixels, o que gera um resultado de até 2560 pixels. Se a imagem for maior, a ferramenta avisa e oferece reduzi-la para 1280 pixels antes de melhorar, mantendo a proporção. Cada arquivo pode ter até 50 MB, e a lista aceita até 10 fotos por vez. Fotos grandes de celular costumam já ter nitidez de sobra; nelas, a IA ajuda mais em um recorte ou depois de reduzir no <a href="/resizer/">redimensionador</a>.' },
+      { q: 'Em qual formato o resultado é salvo?', a: 'Em PNG, JPG ou WebP, à sua escolha em Formato de saída; a ferramenta já começa no formato da imagem enviada. PNG e WebP mantêm o fundo transparente, que é ampliado separadamente para as bordas ficarem suaves; no JPG, as áreas transparentes ficam brancas. O arquivo é baixado com o sufixo <em>-2x-kompres</em> (ou <em>-4x-kompres</em>). Uma imagem com o dobro de pixels pesa mais: para deixá-la leve, passe o resultado pelo <a href="/">compressor de imagens</a>.' },
       { q: 'A foto é enviada para algum servidor?', a: 'Não. O modelo de IA é baixado para o seu navegador, e a imagem é processada ali mesmo, no seu aparelho. Nenhuma foto é enviada ao Kompres ou a terceiros, por isso a ferramenta serve também para documentos e imagens pessoais.' },
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/upscale.js?v=real-3"></script>
+  <script slot="scripts" is:inline src="/js/upscale.js?v=real-4"></script>
 </Base>

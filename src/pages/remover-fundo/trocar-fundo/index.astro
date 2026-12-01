@@ -1,0 +1,27 @@
+---
+import BackgroundPage from '../../../layouts/BackgroundPage.astro';
+import { pages } from '../../../data/pages';
+---
+<BackgroundPage
+  page={pages.bgSwap}
+  preset="swap"
+  hero={{
+    title: 'Trocar fundo de foto',
+    highlight: 'online, com IA.',
+    text: 'A inteligência artificial recorta a pessoa ou o objeto e você escolhe o que fica atrás: branco, outra cor, degradê ou uma imagem sua. Tudo no navegador, sem enviar a foto.',
+  }}
+  heading="Trocar o fundo da foto"
+  intro="O fundo branco já vem marcado. Troque por outra cor, degradê ou imagem quando quiser."
+  guideTitle="Como trocar o fundo de uma foto"
+  faqs={[
+    { q: 'Como trocar o fundo de uma foto online?', a: 'Envie a foto e clique em Remover fundo: a IA separa a pessoa ou o objeto do cenário. Em Fundo novo, escolha Cor, Degradê ou Imagem, e o resultado aparece na hora. Depois é só baixar em JPG ou PNG. A foto não sai do seu aparelho.' },
+    { q: 'Como colocar fundo branco na foto?', a: 'O fundo branco já vem selecionado nesta página. Envie a foto, clique em Remover fundo e baixe. Para outro tom, como cinza claro ou azul, toque em um dos quadradinhos de cor ou abra o seletor para escolher qualquer cor.' },
+    { q: 'Posso colocar outra imagem como fundo?', a: 'Sim. Em Fundo novo, escolha Imagem e envie a foto do cenário. Ela preenche o quadro inteiro, e os controles de zoom e posição ajustam a parte que aparece atrás do recorte. A imagem de fundo também fica só no seu aparelho.' },
+    { q: 'Dá para testar vários fundos sem refazer o recorte?', a: 'Dá. O recorte é feito uma vez só. Depois, trocar a cor, o degradê ou a imagem de fundo leva um instante, porque a IA não precisa rodar de novo. Vale para todas as fotos da lista ao mesmo tempo.' },
+    { q: 'O recorte ficou com sobras do fundo antigo. Como corrigir?', a: 'Clique em Ajustar recorte no cartão da foto. No editor, o pincel Apagar remove sobras e o Restaurar devolve partes cortadas a mais, como fios de cabelo. Para fotos com cabelo solto ou pelos, tente também a qualidade Detalhado.' },
+    { q: 'Posso colocar sombra ou contorno na pessoa recortada?', a: 'Sim. Em Acabamento, ligue Sombra para dar profundidade sobre o fundo novo e ajuste a força, a suavidade e a distância. Contorno desenha uma borda em volta do recorte, na cor e na espessura que você escolher.' },
+    { q: 'Em qual formato a foto com fundo novo é salva?', a: 'Em JPG, que é mais leve e aceito em qualquer lugar, com a qualidade ajustável. Se preferir, troque para PNG, que não perde nada mas pesa mais. Sem fundo novo, a foto sai em PNG transparente.' },
+    { q: 'Funciona no celular?', a: 'Funciona no navegador do celular, sem instalar aplicativo. Na primeira vez o navegador baixa o modelo de IA, então vale usar o Wi-Fi. As próximas remoções começam mais rápido.' },
+    { q: 'As fotos são enviadas para algum servidor?', a: 'Não. O recorte e a troca de fundo acontecem no seu navegador, e as imagens não são enviadas a nenhum servidor. Para baixar só o recorte sem fundo, use o <a href="/remover-fundo/">removedor de fundo</a>.' },
+  ]}
+/>

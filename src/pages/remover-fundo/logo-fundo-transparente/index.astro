@@ -1,0 +1,27 @@
+---
+import BackgroundPage from '../../../layouts/BackgroundPage.astro';
+import { pages } from '../../../data/pages';
+---
+<BackgroundPage
+  page={pages.bgLogo}
+  preset="logo"
+  hero={{
+    title: 'Logo sem fundo',
+    highlight: 'em PNG transparente.',
+    text: 'Tire o fundo branco ou colorido do logo com IA e baixe em PNG transparente, já cortado rente ao desenho. Serve para site, redes sociais, loja e documentos. Tudo no navegador.',
+  }}
+  heading="Deixar o logo com fundo transparente"
+  intro="Já vem com saída em PNG transparente e corte das sobras em volta do desenho."
+  guideTitle="Como tirar o fundo de um logo"
+  faqs={[
+    { q: 'Como deixar um logo sem fundo?', a: 'Envie o arquivo do logo e clique em Remover fundo. A IA apaga o fundo e mantém o desenho. Esta página já corta as sobras transparentes em volta e salva em PNG, que é o formato que guarda a transparência.' },
+    { q: 'Como se chama o logo sem fundo?', a: 'É o logo com fundo transparente, normalmente salvo em PNG. Em vez de um retângulo branco atrás do desenho, a área vazia fica sem cor nenhuma, e o logo pode ser colocado sobre qualquer fundo, foto ou cor sem aparecer a caixa branca.' },
+    { q: 'Por que o logo precisa estar em PNG?', a: 'Porque o JPG não guarda transparência: ao salvar em JPG, a área vazia volta a ser preenchida com uma cor. PNG e WebP mantêm o fundo transparente. Se você precisa do logo em WebP para o site, converta depois em <a href="/converter/png-para-webp/">PNG para WebP</a>.' },
+    { q: 'O que faz a opção Cortar as sobras transparentes?', a: 'Ela recorta a imagem rente ao desenho, tirando a área vazia que sobra em volta depois que o fundo sai. O arquivo fica menor e o logo ocupa o espaço todo quando você coloca num site, numa arte ou numa assinatura de e-mail.' },
+    { q: 'O logo tem letras finas e parte delas sumiu. Como resolver?', a: 'Clique em Ajustar recorte: o pincel Restaurar devolve as partes apagadas e o Apagar tira o que sobrou do fundo. Logos com traços muito finos ou com a mesma cor do fundo são os casos mais difíceis; a qualidade Detalhado costuma ajudar.' },
+    { q: 'Posso colocar o logo sobre outra cor para testar?', a: 'Pode. No editor de ajuste há prévias sobre branco, preto e verde para conferir as bordas. Para baixar o logo já com um fundo, escolha Cor, Degradê ou Imagem em Fundo novo.' },
+    { q: 'Como usar o logo sem fundo no Instagram ou no WhatsApp?', a: 'Baixe o PNG e coloque sobre a sua arte em qualquer editor. Nos Stories, dá para colar o PNG como adesivo. Para a foto de perfil, que não aceita transparência, escolha uma cor em Fundo novo e marque o enquadramento Quadrado.' },
+    { q: 'Dá para fazer o favicon do site com o logo transparente?', a: 'Dá. Depois de baixar o PNG, leve para o <a href="/converter/png-para-ico/">conversor de PNG para ICO</a>, que gera o favicon nos tamanhos usados pelos navegadores.' },
+    { q: 'O arquivo do meu logo é enviado para algum servidor?', a: 'Não. O recorte é feito no seu navegador e o arquivo não sai do seu aparelho. Só o modelo de IA é baixado na primeira utilização.' },
+  ]}
+/>

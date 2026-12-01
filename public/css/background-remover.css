@@ -62,3 +62,35 @@ html.light .bg-tool, html.light #bgEditor { --bg-accent: #3d7000; }
 .bg-gradient-row .kompres-select { flex: 1 1 100%; }
 .bg-image-pick { display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer; }
 #bgImageName { overflow-wrap: anywhere; }
+
+/* Ajustes que aparecem dentro de um grupo (margem, sombra, contorno, posição do fundo). */
+.bg-sub { display: grid; gap: .55rem; margin-top: .9rem; }
+.bg-sub.hidden, .bg-check.hidden { display: none; }
+.bg-sub .range-head { margin: .25rem 0 0; }
+.bg-sub .field-hint { margin-top: 0; }
+.control-group label.bg-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: .5rem 0 0; cursor: pointer; text-transform: none; letter-spacing: 0; font: .85rem var(--font-text); color: var(--text); }
+.bg-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--bg-accent); cursor: pointer; }
+.bg-color-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.control-group .bg-color-line label { margin: 0; }
+#bgSheetGroup .btn { width: 100%; margin-top: .6rem; }
+
+.bg-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+/* Degradês prontos e o arrastar da miniatura para reposicionar o recorte. */
+.bg-readies { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bg-ready { aspect-ratio: 4 / 3; min-height: 44px; border: 1px solid var(--border-hover); border-radius: 8px; cursor: pointer; }
+.bg-ready[aria-pressed="true"] { outline: 2px solid var(--bg-accent); outline-offset: 2px; }
+.bg-ready:focus-visible { outline: 2px solid var(--bg-accent); outline-offset: 2px; }
+.control-group label.bg-grad-label { margin-top: 1rem; }
+.bg-thumb { overflow: hidden; }
+.bg-thumb img.bg-movable { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.bg-thumb img.bg-movable.moving { cursor: grabbing; }
+
+/* Celular: com foto na lista, os botões e o resultado vêm antes dos ajustes, que agora são muitos.
+   Assim a pessoa vê a foto mudar logo acima do controle em que está mexendo. */
+@media (max-width: 900px) {
+  .bg-tool:has(.bg-cards > *) .tool-workspace .action-bar,
+  .bg-tool:has(.bg-cards > *) .tool-workspace .bg-status,
+  .bg-tool:has(.bg-cards > *) .tool-workspace .bg-cards { order: 0; }
+  .bg-tool:has(.bg-cards > *) .tool-workspace .bg-cards { margin-bottom: 20px; }
+}

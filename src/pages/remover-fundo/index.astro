@@ -1,133 +1,28 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Hero from '../../components/Hero.astro';
-import Guide from '../../components/Guide.astro';
+import BackgroundPage from '../../layouts/BackgroundPage.astro';
 import { pages } from '../../data/pages';
-
-// Atalhos de cor do fundo novo (o seletor ao lado aceita qualquer outra).
-const swatches = [
-  ['#ffffff', 'Branco'], ['#f2f2f2', 'Cinza claro'], ['#000000', 'Preto'],
-  ['#2563eb', 'Azul'], ['#16a34a', 'Verde'], ['#facc15', 'Amarelo'], ['#dc2626', 'Vermelho'],
-] as const;
 ---
-<Base
+<BackgroundPage
   page={pages.background}
-  section="image"
-  activeTool="background"
-  tool="background"
-  styles={['/css/background-remover.css?v=4']}
-  noscriptNote={false}
->
-  <Hero
-    title="Remover fundo de imagem"
-    highlight="grátis, com IA."
-    text="Tire o fundo de fotos e imagens com inteligência artificial direto no navegador, ajuste os detalhes e baixe em PNG transparente ou com um fundo novo: cor, degradê ou outra imagem."
-  />
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 bg-tool">
-  <div class="tool-header page-inner"><div><h2>Removedor de fundo</h2><p>Selecione suas imagens para começar.</p></div></div>
-
-  <div class="tool-workspace page-inner">
-    <div class="tool-side" data-ah-label="Coluna de ajustes">
-      <div class="controls page-inner controls-bg">
-        <div class="control-group">
-          <label id="bgQualityLabel">Qualidade do recorte</label>
-          <div class="format-toggle" id="bgQuality" role="group" aria-labelledby="bgQualityLabel">
-            <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
-            <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Detalhado<span class="beta-tag">Beta</span></button>
-          </div>
-          <small class="field-hint" id="bgQualityHint">Bom para a maioria das fotos e roda em qualquer aparelho.</small>
-        </div>
-
-        <div class="control-group">
-          <label id="bgTypeLabel">Fundo novo</label>
-          <div class="format-toggle bg-types" id="bgType" role="group" aria-labelledby="bgTypeLabel">
-            <button type="button" class="fmt-btn active" data-type="none" aria-pressed="true">Transparente</button>
-            <button type="button" class="fmt-btn" data-type="color" aria-pressed="false">Cor</button>
-            <button type="button" class="fmt-btn" data-type="gradient" aria-pressed="false">Degradê</button>
-            <button type="button" class="fmt-btn" data-type="image" aria-pressed="false">Imagem</button>
-          </div>
-          <small class="field-hint">Vale para todas as imagens. Dá para trocar depois de remover o fundo, sem processar de novo.</small>
-        </div>
-
-        <div class="control-group hidden" id="bgColorGroup">
-          <label for="bgColor">Cor do fundo</label>
-          <div class="bg-swatches">
-            {swatches.map(([color, name]) => (
-              <button type="button" class="bg-swatch" data-color={color} style={`--c:${color}`} aria-label={name} title={name}></button>
-            ))}
-            <input type="color" id="bgColor" value="#ffffff" aria-label="Outra cor" title="Outra cor">
-          </div>
-        </div>
-
-        <div class="control-group hidden" id="bgGradientGroup">
-          <label id="bgGradLabel">Cores do degradê</label>
-          <div class="bg-gradient-row" role="group" aria-labelledby="bgGradLabel">
-            <input type="color" id="bgGradA" value="#ffd7a8" aria-label="Primeira cor">
-            <input type="color" id="bgGradB" value="#ff8a5c" aria-label="Segunda cor">
-            <select id="bgGradDir" aria-label="Direção do degradê">
-              <option value="vertical" selected>De cima para baixo</option>
-              <option value="horizontal">Da esquerda para a direita</option>
-              <option value="diagonal">Na diagonal</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="control-group hidden" id="bgImageGroup">
-          <label for="bgImageFile">Imagem de fundo</label>
-          <label class="btn btn-outline bg-image-pick"><input type="file" id="bgImageFile" accept="image/png,image/jpeg,image/webp" hidden>Escolher imagem</label>
-          <small class="field-hint" id="bgImageName" data-ah-mask>Ela preenche o quadro e o excesso é cortado. Fica só no seu aparelho.</small>
-        </div>
-
-        <div class="control-group hidden" id="bgFormatGroup">
-          <label id="bgFormatLabel">Formato de saída</label>
-          <div class="format-toggle" id="bgFormat" role="group" aria-labelledby="bgFormatLabel">
-            <button type="button" class="fmt-btn active" data-format="jpeg" aria-pressed="true">JPG</button>
-            <button type="button" class="fmt-btn" data-format="png" aria-pressed="false">PNG</button>
-          </div>
-          <small class="field-hint">JPG fica mais leve. PNG não perde nada, mas pesa mais.</small>
-        </div>
-      </div>
-      <div class="action-bar page-inner"><button class="btn btn-primary" id="bgRun" disabled>Remover fundo</button><button class="btn btn-outline" id="bgDownload" disabled>↓ Baixar PNG</button><button class="btn btn-outline" id="bgClear" disabled>Limpar</button><button class="btn btn-outline" id="bgCancel" hidden>Cancelar</button></div>
-    </div>
-    <div class="tool-main" data-ah-label="Área de pré-visualização">
-      <div class="drop-zone page-inner" id="bgDrop"><input id="bgFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens"><span class="drop-icon">⬇</span><p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p></div>
-  
-  <p class="bg-status page-inner" id="bgStatus" role="status" aria-live="polite" hidden></p>
-  <div class="bg-cards page-inner" id="bgCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
-    </div>
-  </div>
-</section>
-  <Guide
-    title="Como remover ou tirar o fundo de uma imagem"
+  hero={{
+    title: 'Remover fundo de imagem',
+    highlight: 'grátis, com IA.',
+    text: 'Tire o fundo de fotos e imagens com inteligência artificial direto no navegador, ajuste os detalhes e baixe em PNG transparente ou com um fundo novo: cor, degradê ou outra imagem.',
+  }}
+  guideTitle="Como remover ou tirar o fundo de uma imagem"
     faqs={[
-      { q: 'Como trocar o fundo de uma foto?', a: 'Envie a foto e clique em Remover fundo: a inteligência artificial recorta a pessoa ou o objeto. Depois, em Fundo novo, escolha Cor (branco, preto ou qualquer outra), Degradê ou Imagem para colocar outro cenário atrás. Você pode trocar quantas vezes quiser sem processar de novo e baixar em JPG ou PNG. Tudo acontece no navegador, sem enviar a foto.' },
-      { q: 'Como remover ou tirar o fundo de uma foto?', a: 'Selecione até 10 imagens PNG, JPG ou WebP e clique em Remover fundo. A inteligência artificial identifica o objeto principal e apaga o restante. Depois, baixe cada resultado em PNG ou todos de uma vez: separados, numa pasta ou em ZIP.' },
-      { q: 'Como deixar uma imagem com fundo transparente?', a: 'Remova o fundo aqui e baixe o resultado: o arquivo sai em PNG sem fundo, com transparência, pronto para usar sobre qualquer cor. Funciona com fotos de pessoas, produtos, animais e logos.' },
-      { q: 'Qual a diferença entre Rápido e Detalhado?', a: 'Rápido analisa a imagem uma vez: resolve a maioria das fotos em segundos. Detalhado (em teste) analisa a imagem inteira e depois quatro recortes ampliados, o que pega melhor fios de cabelo, pelos de animais e objetos finos; demora cerca de cinco vezes mais, principalmente em aparelhos sem placa de vídeo compatível. Os dois usam o mesmo modelo de IA, então não há download extra. Nos dois, as bordas têm a cor corrigida para não levar um halo do fundo antigo.' },
-      { q: 'Posso corrigir o recorte?', a: 'Sim. Clique em Ajustar recorte para abrir o editor: use Apagar para remover sobras do fundo e Restaurar para recuperar detalhes, como cabelo ou bordas. Dá para desfazer, dar zoom e conferir o resultado sobre fundo branco, preto ou verde.' },
-      { q: 'Como trocar o fundo ou colocar fundo branco?', a: 'Em Fundo novo, escolha Cor, Degradê ou Imagem. Para fundo branco, toque no primeiro quadradinho de cor; para outro tom, use o seletor. No degradê você escolhe as duas cores e a direção, e em Imagem envia uma foto que preenche o quadro. Dá para trocar quantas vezes quiser depois de remover o fundo, sem processar de novo, e vale para todas as imagens da lista.' },
-      { q: 'Em qual formato a imagem é salva?', a: 'Sem fundo novo, em PNG com fundo transparente, pronto para montagens, lojas virtuais, apresentações e redes sociais. Com cor, degradê ou imagem de fundo, você escolhe entre JPG (mais leve) e PNG. Para deixar o arquivo mais leve mantendo a transparência, use depois o <a href="/">compressor de imagens</a> com saída em WebP ou PNG.' },
-      { q: 'Por que a primeira remoção demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de inteligência artificial que faz o recorte. Nas próximas, ele costuma ser reaproveitado e o processamento começa mais rápido. Computadores com placa de vídeo compatível também processam mais rápido.' },
-      { q: 'Existe limite de tamanho?', a: 'Cada imagem pode ter até 40 MB, 12 megapixels e 8192 pixels no maior lado. Para fotos maiores, reduza antes com o <a href="/resizer/">redimensionador de imagens</a>.' },
-      { q: 'As imagens são enviadas para algum servidor?', a: 'Não. O recorte é feito no seu navegador e as imagens não são enviadas a nenhum servidor. Apenas o modelo de IA é baixado na primeira utilização.' },
-    ]}
-  />
-
-  <Fragment slot="after-main">
-    <dialog id="bgEditor" aria-labelledby="editorTitle">
-    <div class="editor-header"><h2 id="editorTitle">Ajustar recorte</h2><button type="button" class="btn btn-outline" id="editorClose">Cancelar</button></div>
-    <div class="editor-controls">
-    <div class="editor-modes" role="group" aria-label="Ferramenta"><button data-brush="erase" class="active" aria-pressed="true">Apagar</button><button data-brush="restore" aria-pressed="false">Restaurar</button><button data-brush="pan" aria-pressed="false">Mover</button></div>
-    <label>Pincel <input id="brushSize" type="range" min="2" max="160" value="30"><output id="brushValue">30 px</output></label>
-    <button id="editorUndo" disabled>Desfazer</button>
-    <label for="editorZoom">Zoom</label><select id="editorZoom"><option value="fit">Ajustar</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select>
-    <div class="editor-backgrounds" role="group" aria-label="Fundo da prévia"><button data-bg="check" aria-label="Fundo quadriculado" aria-pressed="true">▦</button><button data-bg="white" aria-label="Fundo branco" aria-pressed="false">Branco</button><button data-bg="black" aria-label="Fundo preto" aria-pressed="false">Preto</button><button data-bg="green" aria-label="Fundo verde" aria-pressed="false">Verde</button></div>
-    <button id="editorOriginal" aria-pressed="false">Ver original</button>
-    </div>
-    <div id="editorStage" class="editor-stage"><div id="editorSurface" data-background="check"><canvas id="editorCanvas" aria-label="Área de edição do recorte"></canvas><div id="brushCursor" hidden></div></div></div>
-    <div class="editor-footer"><span id="editorStatus" role="status">Apague o fundo que sobrou ou restaure detalhes.</span><button class="btn btn-primary" id="editorSave">Aplicar ajustes</button></div>
-    </dialog>
-  </Fragment>
-
-  <script slot="scripts" is:inline src="/js/background-remover.js?v=fundo-4"></script>
-</Base>
+    { q: 'Como trocar o fundo de uma foto?', a: 'Envie a foto e clique em Remover fundo: a inteligência artificial recorta a pessoa ou o objeto. Depois, em Fundo novo, escolha Cor (branco, preto ou qualquer outra), Degradê ou Imagem para colocar outro cenário atrás. Você pode trocar quantas vezes quiser sem processar de novo e baixar em JPG ou PNG. Tudo acontece no navegador, sem enviar a foto. Veja também a página de <a href="/remover-fundo/trocar-fundo/">trocar fundo de foto</a>.' },
+    { q: 'Como remover ou tirar o fundo de uma foto?', a: 'Selecione até 10 imagens PNG, JPG ou WebP e clique em Remover fundo. A inteligência artificial identifica o objeto principal e apaga o restante. Depois, baixe cada resultado em PNG ou todos de uma vez: separados, numa pasta ou em ZIP.' },
+    { q: 'Como deixar uma imagem com fundo transparente?', a: 'Remova o fundo aqui e baixe o resultado: o arquivo sai em PNG sem fundo, com transparência, pronto para usar sobre qualquer cor. Funciona com fotos de pessoas, produtos, animais e logos.' },
+    { q: 'Qual a diferença entre Rápido e Detalhado?', a: 'Rápido analisa a imagem uma vez: resolve a maioria das fotos em segundos. Detalhado (em teste) analisa a imagem inteira e depois quatro recortes ampliados, o que pega melhor fios de cabelo, pelos de animais e objetos finos; demora cerca de cinco vezes mais. Em fotos grandes, como as de celular, e com placa de vídeo compatível, ele faz ainda uma segunda rodada de recortes menores só nas bordas, que dobra o detalhe da máscara e pode levar meio minuto. Os dois usam o mesmo modelo de IA, então não há download extra. Nos dois, as bordas têm a cor corrigida para não levar um halo do fundo antigo.' },
+    { q: 'Posso corrigir o recorte?', a: 'Sim. Clique em Ajustar recorte para abrir o editor: use Apagar para remover sobras do fundo e Restaurar para recuperar detalhes, como cabelo ou bordas. Dá para desfazer, dar zoom e conferir o resultado sobre fundo branco, preto ou verde.' },
+    { q: 'Como trocar o fundo ou colocar fundo branco?', a: 'Em Fundo novo, escolha Cor, Degradê ou Imagem. Para fundo branco, toque no primeiro quadradinho de cor; para outro tom, use o seletor. No degradê você escolhe as duas cores e a direção, e em Imagem envia uma foto que preenche o quadro. Dá para trocar quantas vezes quiser depois de remover o fundo, sem processar de novo, e vale para todas as imagens da lista.' },
+    { q: 'Dá para colocar sombra ou contorno no recorte?', a: 'Dá. Em Acabamento, Sombra projeta uma sombra suave atrás do recorte, com força, suavidade e distância ajustáveis. Contorno desenha uma borda em volta, na cor e na espessura que você escolher, como numa figurinha. Os dois funcionam com fundo transparente ou com fundo novo.' },
+    { q: 'Para que servem os presets acima da ferramenta?', a: 'Eles deixam tudo ajustado para um uso: <a href="/remover-fundo/foto-de-produto-fundo-branco/">foto de produto com fundo branco</a>, quadrada e centralizada; <a href="/remover-fundo/foto-3x4/">foto 3x4</a> com folha para imprimir; <a href="/remover-fundo/logo-fundo-transparente/">logo com fundo transparente</a>, cortado rente ao desenho; e figurinha, com contorno branco e sombra. Depois de escolher um, você ainda pode mudar qualquer ajuste.' },
+    { q: 'Como centralizar o recorte ou cortar as sobras?', a: 'Em Enquadramento, Quadrado centraliza o recorte num quadro de 1000, 1200 ou 1500 pixels com a margem que você definir, e 3x4 enquadra no formato de foto de documento. Mantendo Original, a opção Cortar as sobras transparentes recorta a imagem rente ao objeto.' },
+    { q: 'Em qual formato a imagem é salva?', a: 'Sem fundo novo, em PNG com fundo transparente, pronto para montagens, lojas virtuais, apresentações e redes sociais. Com cor, degradê ou imagem de fundo, você escolhe entre JPG (mais leve) e PNG. Para deixar o arquivo mais leve mantendo a transparência, use depois o <a href="/">compressor de imagens</a> com saída em WebP ou PNG.' },
+    { q: 'Por que a primeira remoção demora mais?', a: 'Na primeira vez, o navegador baixa o modelo de inteligência artificial que faz o recorte. Nas próximas, ele costuma ser reaproveitado e o processamento começa mais rápido. Computadores com placa de vídeo compatível também processam mais rápido.' },
+    { q: 'Existe limite de tamanho?', a: 'Cada imagem pode ter até 40 MB, 12 megapixels e 8192 pixels no maior lado. Para fotos maiores, reduza antes com o <a href="/resizer/">redimensionador de imagens</a>.' },
+    { q: 'As imagens são enviadas para algum servidor?', a: 'Não. O recorte é feito no seu navegador e as imagens não são enviadas a nenhum servidor. Apenas o modelo de IA é baixado na primeira utilização.' },
+  ]}
+/>

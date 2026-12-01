@@ -29,6 +29,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); }
 .ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
 .ed-tool:disabled { opacity: .45; cursor: not-allowed; }
+/* Linha fina entre os grupos de ferramentas (em pé na faixa do celular, deitada na coluna do computador). */
+.ed-rail-sep { flex: none; align-self: stretch; width: 1px; margin: .5rem .15rem; background: var(--border-hover); }
 
 /* ── Painel da ferramenta ── */
 .ed-panels { min-width: 0; }
@@ -38,10 +40,29 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-empty { padding: 1rem; border: 1px dashed var(--border-hover); border-radius: 10px; }
 .editor-tool .control-group { padding: .85rem 1rem; }
 .editor-tool .control-group label + label,
+.editor-tool .control-group .format-toggle + label,
 .editor-tool .control-group .ed-color-row + label { margin-top: .8rem; }
 .ed-value { float: right; color: var(--text); font: .78rem var(--font-mono); }
 .editor-tool input[type="range"] { margin-block: .55rem; }
 .ed-slider + .ed-slider { margin-top: .9rem; }
+.ed-slider label { cursor: pointer; user-select: none; -webkit-user-select: none; }
+/* Grupos de ajustes (Luz, Cor, Efeitos): abrem e fecham; o número conta os ajustes mexidos. */
+.editor-tool .ed-group { padding-block: 0; }
+.ed-group > summary {
+  display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; list-style: none;
+  color: var(--text); font: 600 .86rem/1.2 var(--font-text); user-select: none; -webkit-user-select: none;
+}
+.ed-group > summary::-webkit-details-marker { display: none; }
+.ed-group > summary::after {
+  content: ''; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+.ed-group[open] > summary::after { transform: rotate(45deg); }
+.ed-group[open] { padding-bottom: .85rem; }
+.ed-group-count {
+  min-width: 20px; padding: .1rem .35rem; border-radius: 999px; background: var(--accent-dim); color: var(--ed-accent);
+  font: 600 .7rem/1.3 var(--font-mono); text-align: center;
+}
 .ed-slider .field-hint { margin-top: .2rem; }
 
 .editor-tool .ed-panel .format-toggle { flex-wrap: wrap; }
@@ -62,6 +83,17 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-icon-btn svg { width: 20px; height: 20px; }
 .ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); }
+.ed-icon-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+/* Adesivos: grade de emojis do sistema. */
+.ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .3rem; }
+.ed-emoji {
+  min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: var(--surface2);
+  font: 1.35rem/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); }
+.editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.editor-tool .ed-panel .ed-grid-2 .fmt-btn { min-width: 0; min-height: 44px; }
 
 .ed-size-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: .4rem; align-items: center; }
 .ed-lock {
@@ -209,18 +241,18 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-handle[data-handle="n"]::after, .ed-handle[data-handle="s"]::after { width: 22px; height: 7px; }
 .ed-handle[data-handle="e"]::after, .ed-handle[data-handle="w"]::after { width: 7px; height: 22px; }
 
-/* ── Texto: a letra é desenhada no canvas; a caixa por cima só serve para arrastar ── */
-.ed-text {
+/* ── Texto, formas e imagens por cima: o desenho é do canvas; a caixa por cima só serve para arrastar ── */
+.ed-text, .ed-obj {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move;
   border: 1px dashed rgba(255, 255, 255, .85); border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.ed-text.selected { border: 2px solid var(--ed-accent); }
-.editor-tool .ed-text:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ed-text.selected, .ed-obj.selected { border: 2px solid var(--ed-accent); }
+.editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* Alças do texto selecionado: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
+/* Alças da caixa selecionada: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
 .ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
-.ed-text.selected .ed-text-grip { display: flex; }
+.ed-text.selected .ed-text-grip, .ed-obj.selected .ed-text-grip { display: flex; }
 .ed-text-grip::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
   background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
@@ -228,9 +260,25 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
 .ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
 .ed-text-rotate::after { border-radius: 50%; }
-.ed-text.selected::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+.ed-text.selected::before, .ed-obj.selected:not(.ed-obj-line)::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+/* Linha e seta: uma alça redonda em cada ponta, no lugar das de tamanho e giro. */
+.ed-obj-end { top: 50%; margin-top: -16px; cursor: crosshair; }
+.ed-obj-end::after { border-radius: 50%; }
+.ed-obj-end-a { left: -17px; }
+.ed-obj-end-b { right: -17px; }
 
-/* ── Retoque: área de pintura do pincel de mancha e o círculo que acompanha o ponteiro ── */
+/* Digitar na imagem: o campo cobre a caixa, mas a letra visível continua sendo a do canvas
+   (por isso a do campo é transparente); dele só aparecem o cursor e a seleção. */
+.ed-text.editing { border: 2px solid #fff; cursor: text; }
+.editor-tool .ed-text .ed-text-edit {
+  position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 0; outline: none; background: transparent; color: transparent;
+  resize: none; overflow: hidden; text-align: center; white-space: pre; cursor: text;
+  user-select: text; -webkit-user-select: text; touch-action: manipulation;
+}
+.editor-tool .ed-text .ed-text-edit::selection { background: rgba(90, 150, 255, .4); color: transparent; }
+
+/* ── Retoque e Desfocar: área de pintura e o círculo do pincel que acompanha o ponteiro ── */
 .ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
 .ed-brush {
   position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none;
@@ -255,13 +303,14 @@ html.light .editor-tool { --ed-accent: #346100; }
 @media (min-width: 901px) {
   .editor-tool .tool-workspace { grid-template-columns: clamp(360px, 30vw, 440px) minmax(0, 1fr); }
   .editor-tool .tool-side .ed-controls { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; }
-  /* Com dez ferramentas o trilho pode passar da altura da janela: ele rola por dentro e fica preso no topo. */
+  /* Com tantas ferramentas o trilho pode passar da altura da janela: ele rola por dentro e fica preso no topo. */
   .ed-rail {
     flex-direction: column; overflow: hidden auto; scrollbar-width: thin; position: sticky; top: 0; max-height: calc(100vh - 2rem - 2px);
     padding: .35rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
   }
   .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
   .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
+  .ed-rail-sep { width: auto; height: 1px; margin: .2rem .5rem; }
 }
 
 /* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
@@ -296,3 +345,74 @@ html.light .editor-tool { --ed-accent: #346100; }
   .ed-zoom { order: 2; flex: 1 1 100%; }
   .ed-zoom .ed-bar-btn, .ed-zoom-val { flex: 1 1 0; min-width: 44px; }
 }
+
+/* Fundo novo: quatro opções em grade 2 x 2 (numa linha só, "Transparente" não cabia). */
+#edBgType { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+#edBgType .fmt-btn { min-width: 0; min-height: 44px; }
+
+/* Ajustes no jeito do Canva: nome à esquerda, caixa com o valor à direita (dá para digitar) e o
+   controle na linha de baixo, na largura toda. Os grupos são títulos simples, sem caixa em volta. */
+.editor-tool .ed-group { padding: 0; border: 0; border-radius: 0; background: none; }
+.editor-tool .ed-group + .ed-group { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--border); }
+.ed-group > summary { padding-inline: 0; }
+.ed-group[open] { padding-bottom: .6rem; }
+.ed-group .ed-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: .5rem; }
+.ed-group .ed-slider + .ed-slider { margin-top: .85rem; }
+.ed-group .ed-slider label { margin: 0; color: var(--text); font: .85rem var(--font-text); text-transform: none; letter-spacing: 0; }
+.ed-group .ed-slider input[type="range"] { grid-column: 1 / -1; margin: 0; }
+.ed-num {
+  width: 3.4rem; height: 32px; padding: 0 .3rem; border: 1px solid var(--border-hover); border-radius: 7px;
+  background: var(--surface2); color: var(--text); font: .8rem var(--font-mono); text-align: center;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+/* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
+.ed-group input[type="range"]::-webkit-slider-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.ed-group input[type="range"]::-moz-range-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+/* Trilho: rola sem mostrar a barra (ela aparecia branca ao lado dos botões). */
+@media (min-width: 901px) {
+  .ed-rail { scrollbar-width: none; }
+  .ed-rail::-webkit-scrollbar { display: none; }
+  .ed-tool { min-height: 52px; }
+}
+
+/* Topo dos ajustes: Automático e Restaurar lado a lado. */
+.ed-adjust-top { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 .6rem; }
+.ed-adjust-top .btn { min-height: 44px; padding-inline: .5rem; }
+/* Temperatura e Matiz mostram na trilha para que lado vai cada cor (no lugar do texto de ajuda). */
+.ed-group input[type="range"].ed-track-temp { background: linear-gradient(to right, #4f8fe6, #cfd3d6 50%, #f1c232) !important; }
+.ed-group input[type="range"].ed-track-tint { background: linear-gradient(to right, #45b36b, #cfd3d6 50%, #d14fc4) !important; }
+
+/* Menu de cima (grupos de ferramentas), como a barra horizontal dos editores de imagem:
+   ele escolhe o grupo e a coluna ao lado fica só com as ferramentas daquele grupo. */
+.ed-cats { display: flex; gap: .35rem; margin-top: 1rem; padding: .3rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; scrollbar-width: none; }
+.ed-cats::-webkit-scrollbar { display: none; }
+.ed-cat {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1 0 auto; min-height: 44px; padding: 0 .9rem;
+  border: 1px solid transparent; border-radius: 9px; background: none; color: var(--muted); font: 500 .85rem var(--font-text); white-space: nowrap; cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+}
+.ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ed-cat:hover { color: var(--text); background: var(--surface2); }
+.ed-cat.active { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-cat:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }
+.ed-tool[hidden] { display: none; }
+@media (max-width: 900px) {
+  .ed-cats { order: 3; }
+  .editor-tool:not(.has-image) .ed-cats { display: none; }
+  .ed-cat { flex: 0 0 auto; }
+}
+
+/* Coluna de ferramentas: sem rolagem para os lados e com folga entre o conteúdo e as bordas. */
+@media (min-width: 901px) {
+  .editor-tool .tool-side { overflow-x: hidden; scrollbar-gutter: stable; padding-right: .5rem; }
+  /* O painel é um cartão, como o trilho ao lado: a mesma folga dos dois lados e a barra de rolagem por fora. */
+  .ed-panels { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .ed-panels .ed-panel > h3:first-child { margin-top: 0; }
+}
+.ed-panels { overflow-wrap: anywhere; }
+
+/* Caixa do valor com a mesma largura em todos os ajustes (o navegador dimensionava pelo mínimo e máximo). */
+.editor-tool .ed-group input.ed-num { box-sizing: border-box; width: 3.6rem; min-width: 3.6rem; max-width: 3.6rem; flex: none; }
