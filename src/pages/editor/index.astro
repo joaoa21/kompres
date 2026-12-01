@@ -64,6 +64,15 @@ const tools = [
   { id: 'upscale', label: 'Melhorar', icon: icons.upscale, group: 5 },
   { id: 'export', label: 'Exportar', icon: icons.export, group: 6 },
 ];
+// Menu de cima: cada grupo mostra só as suas ferramentas na coluna ao lado.
+const cats = [
+  { group: 1, label: 'Enquadrar', icon: icons.crop },
+  { group: 2, label: 'Luz e cor', icon: icons.adjust },
+  { group: 3, label: 'Retoque', icon: icons.retouch },
+  { group: 4, label: 'Criar', icon: icons.text },
+  { group: 5, label: 'Fundo e IA', icon: icons.remove },
+  { group: 6, label: 'Exportar', icon: icons.export },
+];
 const ratios = [
   { value: 'free', label: 'Livre' }, { value: '1:1', label: '1:1' }, { value: '4:5', label: '4:5' },
   { value: '16:9', label: '16:9' }, { value: '9:16', label: '9:16' }, { value: '3:4', label: '3:4' },
@@ -123,7 +132,7 @@ const filters = [
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=13']}
+  styles={['/css/editor.css?v=14']}
 >
   <Hero
     title="Editor de fotos online"
@@ -139,14 +148,22 @@ const filters = [
       </div>
     </div>
 
+    <div class="ed-cats page-inner" id="edCats" role="group" aria-label="Grupos de ferramentas" data-ah-label="Menu do editor">
+      {cats.map((c, i) => (
+        <button type="button" class:list={['ed-cat', { active: i === 0 }]} data-group={c.group} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
+          <span>{c.label}</span>
+        </button>
+      ))}
+    </div>
+
     <div class="tool-workspace page-inner">
       <div class="tool-side" data-ah-label="Coluna de ajustes">
         <div class="controls page-inner ed-controls" id="edControls">
           <div class="ed-rail" id="edRail" role="tablist" aria-label="Ferramentas do editor">
             {tools.map((t, i) => (
               <>
-                {i > 0 && t.group !== tools[i - 1].group && <span class="ed-rail-sep" aria-hidden="true"></span>}
-                <button type="button" class="ed-tool" role="tab" id={`edTab-${t.id}`} data-tool={t.id} aria-selected="false" aria-controls={`edPanel-${t.id}`} tabindex="-1" disabled>
+                <button type="button" class="ed-tool" role="tab" id={`edTab-${t.id}`} data-tool={t.id} data-group={t.group} hidden={t.group !== 1} aria-selected="false" aria-controls={`edPanel-${t.id}`} tabindex="-1" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
                   <span>{t.label}</span>
                 </button>
@@ -672,5 +689,5 @@ const filters = [
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/editor.js?v=11"></script>
+  <script slot="scripts" is:inline src="/js/editor.js?v=12"></script>
 </Base>

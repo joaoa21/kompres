@@ -383,3 +383,31 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* Temperatura e Matiz mostram na trilha para que lado vai cada cor (no lugar do texto de ajuda). */
 .ed-group input[type="range"].ed-track-temp { background: linear-gradient(to right, #4f8fe6, #cfd3d6 50%, #f1c232) !important; }
 .ed-group input[type="range"].ed-track-tint { background: linear-gradient(to right, #45b36b, #cfd3d6 50%, #d14fc4) !important; }
+
+/* Menu de cima (grupos de ferramentas), como a barra horizontal dos editores de imagem:
+   ele escolhe o grupo e a coluna ao lado fica só com as ferramentas daquele grupo. */
+.ed-cats { display: flex; gap: .35rem; margin-top: 1rem; padding: .3rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; scrollbar-width: none; }
+.ed-cats::-webkit-scrollbar { display: none; }
+.ed-cat {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1 0 auto; min-height: 44px; padding: 0 .9rem;
+  border: 1px solid transparent; border-radius: 9px; background: none; color: var(--muted); font: 500 .85rem var(--font-text); white-space: nowrap; cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+}
+.ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ed-cat:hover { color: var(--text); background: var(--surface2); }
+.ed-cat.active { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-cat:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }
+.ed-tool[hidden] { display: none; }
+@media (max-width: 900px) {
+  .ed-cats { order: 3; }
+  .editor-tool:not(.has-image) .ed-cats { display: none; }
+  .ed-cat { flex: 0 0 auto; }
+}
+
+/* Coluna de ferramentas: sem rolagem para os lados e com folga entre o conteúdo e as bordas. */
+@media (min-width: 901px) {
+  .editor-tool .tool-side { overflow-x: hidden; scrollbar-gutter: stable; padding-right: .5rem; }
+  .ed-panels { padding: .15rem .35rem .5rem .25rem; }
+}
+.ed-panels { overflow-wrap: anywhere; }

@@ -2889,11 +2889,26 @@ kompres.register('editor', (signal, document) => {
       $(`edPanel-${tab.dataset.tool}`).hidden = !on;
       if (on && small()) tab.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
+    showGroup(tabs.find((tab) => tab.dataset.tool === name)?.dataset.group);
     tools[name].enter?.();
     updateUI();
     render();
     window.updateAllRangeFills?.(); // controles que estavam ocultos não tinham largura para pintar
   }
+  // Menu de cima: a coluna ao lado mostra só as ferramentas do grupo escolhido.
+  const catBar = $('edCats'), cats = [...catBar.querySelectorAll('.ed-cat')];
+  function showGroup(group) {
+    if (!group) return;
+    for (const tab of tabs) tab.hidden = tab.dataset.group !== group;
+    for (const cat of cats) { const on = cat.dataset.group === group; cat.classList.toggle('active', on); cat.setAttribute('aria-pressed', String(on)); }
+  }
+  catBar.addEventListener('click', (event) => {
+    const group = event.target.closest('.ed-cat')?.dataset.group;
+    if (!group || busy || !cur()) return;
+    // Já está numa ferramenta do grupo: nada muda. Senão, abre a primeira dele.
+    if (tabs.find((tab) => tab.dataset.tool === active)?.dataset.group === group) return;
+    selectTool(tabs.find((tab) => tab.dataset.group === group).dataset.tool);
+  }, { signal });
   async function selectTool(name) {
     if (busy || !cur() || name === active || !tools[name]) return;
     await flush();
@@ -2904,10 +2919,10 @@ kompres.register('editor', (signal, document) => {
   // Setas andam pelas abas, como manda o padrão de tablist.
   rail.addEventListener('keydown', (event) => {
     const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    const index = tabs.indexOf(event.target.closest('[data-tool]'));
+    const shown = tabs.filter((tab) => !tab.hidden), index = shown.indexOf(event.target.closest('[data-tool]'));
     if (!dir || index < 0) return;
     event.preventDefault();
-    const next = tabs[(index + dir + tabs.length) % tabs.length];
+    const next = shown[(index + dir + shown.length) % shown.length];
     next.focus(); selectTool(next.dataset.tool);
   });
 
