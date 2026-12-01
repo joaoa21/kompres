@@ -110,7 +110,6 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('bgDoc', 'Foto 3x4', 'Fundo branco e folha para imprimir', 'foto 3x4 documento curriculo fundo branco imprimir folha 10x15 a4 celular'),
       card('bgLogo', 'Logo com fundo transparente', 'PNG sem fundo, rente ao desenho', 'logo sem fundo transparente png logotipo marca tirar fundo branco'),
       card('upscaleImage', 'Melhorar qualidade com IA', 'Foto pequena ou borrada fica nítida', 'aumentar qualidade resolucao nitidez borrada pixelada ampliar hd 4k upscale melhorar foto'),
-      card('editor', 'Editor de fotos', 'Recorte, filtros, texto e retoque', 'editar foto ajustar brilho contraste filtro tudo junto clarear dentes suavizar pele mancha'),
     ],
   },
   {
@@ -125,6 +124,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
   {
     id: 'editar', title: 'Editar a foto', text: 'Arrume a imagem antes de publicar ou enviar.',
     cards: [
+      card('editor', 'Editor de fotos', 'Recorte, filtros, texto e retoque', 'editar foto ajustar brilho contraste filtro tudo junto clarear dentes suavizar pele mancha'),
       card('cropImage', 'Recortar', 'Corte as sobras ou use medidas prontas', 'cortar crop 3x4 quadrado perfil proporcao'),
       card('rotateImage', 'Girar e espelhar', 'Endireite a foto que saiu deitada', 'virar rotacionar inverter deitada de lado cabeca para baixo espelho'),
       card('blurImage', 'Desfocar', 'Esconda rostos, placas e dados pessoais', 'borrar pixelar censurar esconder rosto placa cpf documento tarja'),

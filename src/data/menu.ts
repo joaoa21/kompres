@@ -12,11 +12,11 @@ const menuKeys: Menu[] = [
   {
     key: 'image', label: 'Imagem',
     columns: [
-      { title: 'Com IA', keys: ['background', 'upscaleImage', 'editor'] },
+      { title: 'Com IA', keys: ['background', 'upscaleImage'] },
       { title: 'Fundo da foto', keys: ['bgSwap', 'bgProduct', 'bgDoc', 'bgLogo'] },
       { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
-      { title: 'Editar', keys: ['cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
+      { title: 'Editar', keys: ['editor', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'textOnImage'] },
       { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
     ],
   },
