@@ -24,6 +24,20 @@ const compressPresets = [
   ['small', 'Menor possível', '96 DPI e qualidade 60%: bem leve, imagens mais simples'],
   ['print', 'Imprimir', '150 DPI e qualidade 90%: mantém a nitidez'],
 ] as const;
+// Imagens para PDF: tamanho da página e margem (valores em /js/pdf.js, IMAGE_PRESETS).
+const imagePresets = [
+  ['doc', 'Documento ou comprovante', 'A4 em pé ou deitado conforme a imagem, com margem de 10 mm'],
+  ['full', 'Folha inteira', 'A4 sem margem: a imagem ocupa o máximo da folha'],
+  ['exact', 'Ver na tela', 'Página do tamanho exato da imagem, sem bordas: bom para prints e artes'],
+  ['letter', 'Papel Carta', 'Carta (216 × 279 mm) com margem de 10 mm'],
+] as const;
+// PDF para imagens: formato, resolução e qualidade (valores em /js/pdf.js, EXPORT_PRESETS).
+const exportPresets = [
+  ['share', 'Enviar ou postar', 'JPG em 150 DPI: nítido na tela e leve para WhatsApp, e-mail e redes'],
+  ['light', 'Arquivo leve', 'JPG em 72 DPI: o menor tamanho, para conferir ou anexar com limite'],
+  ['text', 'Texto nítido', 'PNG em 200 DPI: letras e gráficos sem borrão, arquivo maior'],
+  ['print', 'Imprimir', 'JPG em 300 DPI e qualidade 95%: mais pesado e demorado'],
+] as const;
 ---
 
 <section data-ah-label="Área da ferramenta" class="tool-section page2">
@@ -35,6 +49,8 @@ const compressPresets = [
   </div>
 
   {mode === "compress" && !limit && <PresetBar presets={compressPresets} customHint="Você escolhe o limite, a resolução e a qualidade" label="Ajustes da compressão" />}
+  {mode === "images" && <PresetBar presets={imagePresets} customHint="Você escolhe o tamanho da página e a margem" label="Ajustes da página" />}
+  {mode === "export" && <PresetBar presets={exportPresets} customHint="Você escolhe o formato, a resolução e a qualidade" label="Ajustes das imagens" />}
 
   <div class="tool-workspace page-inner">
     <div class="tool-side" data-ah-label="Coluna de ajustes">
@@ -67,7 +83,8 @@ const compressPresets = [
       <>
         <div class="control-group hidden" data-for="images">
           <label for="imagePageSize">Tamanho da página</label>
-          <select id="imagePageSize"><option value="a4">A4 · retrato</option><option value="a4-landscape">A4 · paisagem</option><option value="letter">Carta · 216 × 279 mm</option><option value="legal">Ofício · 216 × 356 mm</option><option value="image">Tamanho da imagem</option></select>
+          <select id="imagePageSize" aria-describedby="imagePageSizeHint"><option value="a4-auto" selected>A4 · automático</option><option value="a4">A4 · retrato</option><option value="a4-landscape">A4 · paisagem</option><option value="letter">Carta · 216 × 279 mm</option><option value="legal">Ofício · 216 × 356 mm</option><option value="image">Tamanho da imagem</option></select>
+          <small id="imagePageSizeHint" class="pdf-field-hint">No automático, cada página fica em pé ou deitada conforme a imagem.</small>
         </div>
         <div class="control-group hidden" data-for="images">
           <label for="imageMargin">Margem</label>
@@ -76,7 +93,7 @@ const compressPresets = [
       </>
     )}
     {usesPageRange && (
-      <div class="control-group hidden" id="pageRangeGroup" data-for={mode}>
+      <div class="control-group hidden" id="pageRangeGroup" data-for={mode} data-preset-ignore>
         <label for="pageRange">Páginas</label>
         <input type="text" id="pageRange" placeholder="Todas ou 1-3, 7" autocomplete="off" spellcheck="false" aria-describedby="rangeHint">
         <small id="rangeHint" class="pdf-field-hint">Deixe vazio para todas as páginas.</small>
@@ -287,6 +304,13 @@ const compressPresets = [
     </div>
   </div>
 
+  {/* Juntar e Imagens para PDF: a ordem da lista é a ordem das páginas. O pdf.js mostra a partir de dois itens. */}
+  {(mode === 'merge' || mode === 'images') && (
+    <div class="pdf-list-tools page-inner" id="pdfListTools" hidden>
+      <p id="pdfListHint">O PDF segue a ordem desta lista. Mude com as setas ou arrastando.</p>
+      <button class="btn btn-outline" type="button" id="pdfSortBtn">Ordenar por nome</button>
+    </div>
+  )}
   <div class="pdf-list page-inner" id="pdfList" data-ah-mask data-ah-label="Lista de arquivos"></div>
   {/* PDF para texto: o texto extraído fica aqui, pronto para copiar ou baixar. */}
   {mode === 'text' && (

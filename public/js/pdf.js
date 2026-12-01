@@ -42,6 +42,13 @@ kompres.register('pdf', (signal, document) => {
   let items = banks[bankKey()];     // { id, name, size, pages, data, thumbUrl, status, outBlob, outSize }
   let busy = false;
   let uid = 0;
+  // Cancelar: enquanto uma ação roda, o botão principal vira "Cancelar" nos modos que trabalham
+  // em etapas (arquivo a arquivo ou página a página). A parada acontece entre uma etapa e outra.
+  const CANCELABLE = ['merge', 'compress', 'images', 'extract', 'export', 'text'];
+  let running = false, cancelRequested = false;
+  function checkCancel() { if (cancelRequested) throw Object.assign(new Error('Cancelado.'), { friendly: true, cancelled: true }); }
+  const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  const BIG_TOTAL = 150 * 1024 * 1024; // acima disso, avisa que pode demorar ou faltar memória
   const rasterizeInput = document.getElementById('allow-rasterize');
   // Limite de tamanho da compressão (0 = sem limite), em bytes como o resto do site (1 MB = 1.000.000).
   const limitSelect = document.getElementById('pdfLimit');
@@ -54,7 +61,36 @@ kompres.register('pdf', (signal, document) => {
     small: { limit: 0, dpi: 96, quality: 60 },
     print: { limit: 0, dpi: 150, quality: 90 },
   };
+  // Imagens para PDF: tamanho da página e margem.
+  const IMAGE_PRESETS = {
+    doc: { size: 'a4-auto', margin: '10' },
+    full: { size: 'a4-auto', margin: '0' },
+    exact: { size: 'image', margin: '0' },
+    letter: { size: 'letter', margin: '10' },
+  };
+  // PDF para imagens: formato, resolução e qualidade do JPG.
+  const EXPORT_PRESETS = {
+    share: { format: 'jpeg', dpi: '150', quality: 85 },
+    light: { format: 'jpeg', dpi: '72', quality: 75 },
+    text: { format: 'png', dpi: '200', quality: 90 },
+    print: { format: 'jpeg', dpi: '300', quality: 95 },
+  };
   kompres.presetBar({ signal, bar: document.getElementById('use-group'), controls: document.querySelector('.tool-side'), apply: (name) => {
+    if (busy) return;
+    if (mode === 'images' && IMAGE_PRESETS[name]) {
+      setSelect('imagePageSize', IMAGE_PRESETS[name].size);
+      setSelect('imageMargin', IMAGE_PRESETS[name].margin);
+      invalidateResults(); refresh();
+      return;
+    }
+    if (mode === 'export' && EXPORT_PRESETS[name]) {
+      setSelect('exportFormat', EXPORT_PRESETS[name].format);
+      setSelect('exportDpi', EXPORT_PRESETS[name].dpi);
+      field('exportQuality').value = EXPORT_PRESETS[name].quality;
+      // O mesmo aviso de quando a pessoa mexe no campo: atualiza rótulos, avisos e o estado dos resultados.
+      field('exportQuality').dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     const preset = PDF_PRESETS[name];
     if (!preset || !limitSelect) return;
     limitSelect.value = preset.limit; limitSelect.dispatchEvent(new Event('kompres:sync'));
@@ -455,7 +491,7 @@ kompres.register('pdf', (signal, document) => {
     }
     return null;
   }
-  function refresh() { renderList(); renderOutputs(); renderText(); updateStats(); updateButtons(); updateRangePlaceholder(); updatePreview(); }
+  function refresh() { renderList(); updateListTools(); renderOutputs(); renderText(); updateStats(); updateButtons(); updateRangePlaceholder(); updatePreview(); }
   function renderOutputs() {
     const root = field('pdfOutputs'); root.replaceChildren(); root.hidden = !outputs.length;
     outputs.forEach(output => {
@@ -546,17 +582,26 @@ kompres.register('pdf', (signal, document) => {
     const imageMode = mode === 'images';
     const single = bankKey() === 'single';
     if (busy) return;
-    if (single && files.length > 1) { setStatus('Selecione um PDF por vez.', true); return; }
     const isImage = file => /^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type) || /\.(png|jpe?g|webp|svg)$/i.test(file.name);
     const valid = files.filter(file => imageMode ? isImage(file) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
-    if (valid.length !== files.length) { setStatus(imageMode ? 'Selecione apenas imagens JPG, PNG, WebP ou SVG.' : 'Selecione apenas arquivos PDF.', true); return; }
+    // Arquivos de outro tipo ficam de fora, com aviso; os que servem entram (antes, um só errado barrava todos).
+    const ignored = files.length - valid.length;
+    if (!valid.length) {
+      setStatus(imageMode
+        ? 'Nenhum destes arquivos é uma imagem aceita. Use JPG, PNG, WebP ou SVG; foto HEIC do iPhone precisa ser convertida para JPG antes.'
+        : 'Nenhum destes arquivos é PDF. Escolha arquivos com final .pdf.', true);
+      return;
+    }
+    const notes = [];
+    if (ignored) notes.push(`${plural(ignored, 'arquivo ficou', 'arquivos ficaram')} de fora por não ${ignored === 1 ? 'ser' : 'serem'} ${imageMode ? 'imagem JPG, PNG, WebP ou SVG' : 'PDF'}.`);
+    if (single && valid.length > 1) { valid.length = 1; notes.push('Esta ferramenta trabalha com um PDF por vez: ficou o primeiro.'); }
     if (single) { items.length = 0; field('pageRange').value = ''; }
     invalidateResults(); busy = true;
     let problem = ''; // motivo do último arquivo que não pôde ser lido, para ficar à vista depois da leitura
     try {
-      for (const file of valid) {
+      for (const [n, file] of valid.entries()) {
         const item = { id: `pdf-${uid++}`, name: file.name, size: file.size, file, status: 'loading', pages: null };
-        items.push(item); setStatus('Lendo arquivos…'); refresh();
+        items.push(item); setStatus(valid.length > 1 ? `Lendo arquivo ${n + 1} de ${valid.length}…` : 'Lendo o arquivo…'); refresh();
         try {
           if (imageMode) { Object.assign(item, await KompresPDF.imageInfo(file)); item.pages = 1; }
           else {
@@ -574,7 +619,15 @@ kompres.register('pdf', (signal, document) => {
           problem = item.error;
         }
       }
-      setStatus(problem, !!problem);
+      if (problem) {
+        // Nos modos de vários arquivos, um item com erro trava o botão: diz como seguir.
+        setStatus(single ? problem : `${problem} Remova esse arquivo da lista (botão ×) para continuar.`, true);
+      } else {
+        const ready = items.filter(item => item.status === 'ready');
+        if (mode === 'merge' && ready.length === 1) notes.push('Adicione pelo menos mais um PDF para juntar.');
+        if (ready.reduce((sum, item) => sum + item.size, 0) > BIG_TOTAL) notes.push('Arquivos grandes: o processamento pode demorar e, no celular, pode faltar memória. Se falhar, use menos arquivos por vez.');
+        setStatus(notes.join(' '));
+      }
     } finally { busy = false; refresh(); }
     if (mode === 'text' && items[0]?.status === 'ready') runAction(); // extrai assim que o PDF chega
   }
@@ -659,7 +712,7 @@ kompres.register('pdf', (signal, document) => {
         ? 'lendo arquivo…'
         : item.status === 'error'
           ? item.error
-          : `${mode === 'images' ? `${item.width} × ${item.height} px` : `${item.pages} ${item.pages === 1 ? 'página' : 'páginas'}`} · ${formatBytes(item.size)}`;
+          : `${mode === 'images' ? `${item.width} × ${item.height} px` : `${item.pages} ${item.pages === 1 ? 'página' : 'páginas'}`} · ${formatBytes(item.size)}${mode === 'compress' && item.status === 'ready' && sizeLimit() && item.size <= sizeLimit() ? ' · já cabe no limite' : ''}`;
 
       const thumb = item.thumbUrl
         ? `<img class="pdf-thumb" src="${item.thumbUrl}" alt="">`
@@ -696,8 +749,8 @@ kompres.register('pdf', (signal, document) => {
         : '';
 
       const moveBtns = reorderable()
-        ? `<button class="row-btn" data-act="up" title="Mover para cima" ${index === 0 ? 'disabled' : ''}>↑</button>
-           <button class="row-btn" data-act="down" title="Mover para baixo" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>`
+        ? `<button class="row-btn" type="button" data-act="up" title="Mover para cima" aria-label="Mover para cima (posição ${index + 1} de ${items.length})" ${index === 0 ? 'disabled' : ''}>↑</button>
+           <button class="row-btn" type="button" data-act="down" title="Mover para baixo" aria-label="Mover para baixo (posição ${index + 1} de ${items.length})" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>`
         : '';
 
       // Juntar: campo opcional com as páginas deste arquivo que entram no PDF final (vazio = todas).
@@ -706,7 +759,7 @@ kompres.register('pdf', (signal, document) => {
         : '';
 
       const dlBtn = mode === 'compress' && item.status === 'done'
-        ? `<button class="row-btn row-btn-dl" data-act="download" title="Baixar este PDF">↓</button>`
+        ? `<button class="row-btn row-btn-dl" type="button" data-act="download" title="Baixar este PDF" aria-label="Baixar este PDF">↓</button>`
         : '';
 
       row.innerHTML = `
@@ -721,7 +774,7 @@ kompres.register('pdf', (signal, document) => {
         <div class="pdf-actions">
           ${moveBtns}
           ${dlBtn}
-          <button class="row-btn row-btn-x" data-act="remove" title="Remover">×</button>
+          <button class="row-btn row-btn-x" type="button" data-act="remove" title="Remover da lista" aria-label="Remover da lista">×</button>
         </div>
       `;
 
@@ -750,6 +803,20 @@ kompres.register('pdf', (signal, document) => {
 
       pdfList.appendChild(row);
     });
+  }
+
+  // Juntar e Imagens para PDF: põe a lista em ordem de nome (números em ordem natural: 2 antes de 10).
+  const listTools = field('pdfListTools');
+  field('pdfSortBtn')?.addEventListener('click', () => {
+    if (busy || items.length < 2) return;
+    items.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true, sensitivity: 'base' }));
+    invalidateResults(); refresh();
+    setStatus('Lista em ordem de nome. Confira a ordem antes de criar o PDF.');
+  }, { signal });
+  function updateListTools() {
+    if (!listTools) return;
+    listTools.hidden = items.length < 2;
+    field('pdfSortBtn').disabled = busy;
   }
 
   function rowAction(act, id) {
@@ -857,29 +924,52 @@ kompres.register('pdf', (signal, document) => {
     const ready = items.filter(item => item.status === 'ready' || item.status === 'done');
     document.querySelectorAll('#pdfControls input, #pdfControls select, #pdfControls button, #allow-rasterize, #fileInput, #cameraBtn, #cameraInput').forEach(el => el.disabled = busy);
     const labels = { merge: 'Juntar PDFs', compress: 'Comprimir tudo', images: 'Criar PDF', extract: 'Extrair páginas', remove: 'Remover páginas', rotate: field('rotateAngle')?.value.startsWith('flip-') ? 'Espelhar páginas' : 'Girar páginas', export: 'Converter páginas', watermark: "Aplicar marca d'água", number: 'Numerar páginas', crop: 'Recortar margens', text: 'Extrair texto' };
-    actionBtn.textContent = busy ? 'Processando…' : labels[mode];
-    actionBtn.disabled = busy || ready.length < (mode === 'merge' ? 2 : 1) || items.some(item => item.status === 'error');
+    // Durante a ação: "Cancelar" nos modos em etapas; nos de um passo só, o botão fica parado.
+    const cancelable = running && CANCELABLE.includes(mode);
+    actionBtn.textContent = running ? (cancelRequested ? 'Cancelando…' : cancelable ? 'Cancelar' : 'Processando…') : busy ? 'Aguarde…' : labels[mode];
+    actionBtn.disabled = running ? (!cancelable || cancelRequested) : busy || ready.length < (mode === 'merge' ? 2 : 1) || items.some(item => item.status === 'error');
     const files = downloadable();
-    downloadBtn.textContent = files.length > 1 ? '↓ Baixar ZIP' : mode === 'export' ? '↓ Baixar imagem' : '↓ Baixar PDF';
     downloadBtn.disabled = busy || !files.length;
+    // Vários arquivos: a setinha ao lado oferece separados, numa pasta ou em ZIP (kompres.downloads).
+    if (dl) dl.update(files.length);
+    if (files.length <= 1 || !dl) downloadBtn.textContent = files.length > 1 ? '↓ Baixar ZIP' : mode === 'export' ? '↓ Baixar imagem' : '↓ Baixar PDF';
+    else if (kompres.downloads.getMode() === 'separate') downloadBtn.textContent = mode === 'export' ? '↓ Baixar todas' : '↓ Baixar todos';
     clearBtn.disabled = busy || !items.length;
   }
   function downloadable() {
-    return mode === 'compress' ? items.filter(item => item.outBlob).map((item, index) => ({ name: `${index + 1}-${KompresPDF.safeBase(item.name)}-kompres.pdf`, blob: item.outBlob })) : outputs;
+    // Nomes repetidos são numerados na hora de salvar (kompres.downloads), sem prefixo no arquivo.
+    return mode === 'compress' ? items.filter(item => item.outBlob).map(item => ({ name: `${KompresPDF.safeBase(item.name)}-kompres.pdf`, blob: item.outBlob })) : outputs;
   }
-  actionBtn.addEventListener('click', runAction);
-  downloadBtn.addEventListener('click', async () => {
+  // No modo texto o botão fica oculto (o resultado tem os seus), então não ganha a setinha.
+  const dl = mode !== 'text' && kompres.downloads?.attach ? kompres.downloads.attach({ signal, button: downloadBtn, onPick: () => downloadAll() }) : null;
+  actionBtn.addEventListener('click', () => {
+    if (running) {
+      if (!CANCELABLE.includes(mode) || cancelRequested) return;
+      cancelRequested = true; updateButtons();
+      setStatus('Cancelando… a etapa em andamento termina antes de parar.');
+      return;
+    }
+    runAction();
+  });
+  async function downloadAll() {
     if (busy) return;
     const files = downloadable(); if (!files.length) return;
     if (files.length === 1) { triggerDownload(files[0].blob, files[0].name); return; }
-    busy = true; setStatus('Preparando ZIP…'); refresh();
+    const how = dl ? kompres.downloads.getMode() : 'zip';
+    const zipName = mode === 'compress' ? 'pdfs-comprimidos-kompres.zip' : `${KompresPDF.safeBase(items[0]?.name || 'arquivos')}-kompres.zip`;
+    busy = true; setStatus(how === 'zip' ? 'Preparando o ZIP…' : how === 'folder' ? 'Escolha a pasta onde salvar os arquivos…' : `Baixando ${files.length} arquivos…`); refresh();
     try {
-      const JSZip = await kompres.downloads.loadZip();
-      const zip = new JSZip(); files.forEach(file => zip.file(file.name, file.blob));
-      triggerDownload(await zip.generateAsync({ type: 'blob' }), 'kompres-arquivos.zip'); setStatus();
-    } catch { setStatus('Não foi possível criar o ZIP. Baixe os arquivos individualmente.', true); }
+      // Imagens já são comprimidas: o ZIP só empacota (mais rápido). PDFs ainda encolhem um pouco.
+      const result = await kompres.downloads.saveFiles(files, { zipName, mode: how, store: mode === 'export' });
+      setStatus(result === 'folder' ? `${files.length} arquivos salvos na pasta escolhida.`
+        : result === 'separate' ? `${files.length} arquivos baixados. Se o navegador perguntar, permita vários downloads deste site.` : '');
+    } catch (err) {
+      console.warn('Download em lote falhou:', err);
+      setStatus('Não foi possível baixar tudo de uma vez. Baixe os arquivos um a um na lista ou escolha outra forma na setinha ao lado do botão.', true);
+    }
     finally { busy = false; refresh(); }
-  });
+  }
+  downloadBtn.addEventListener('click', downloadAll);
   clearBtn.addEventListener('click', () => { if (busy) return; items.length = 0; invalidateResults(); refresh(); });
   async function runAction() {
     if (busy || actionBtn.disabled) return;
@@ -909,8 +999,12 @@ kompres.register('pdf', (signal, document) => {
         }
       }
     }
-    invalidateResults(); busy = true; refresh();
-    const progress = (current, total) => setStatus(`Processando ${current} de ${total}…`);
+    invalidateResults(); busy = true; running = true; cancelRequested = false; refresh();
+    // Progresso com a unidade de cada modo; é também o ponto onde o cancelamento é conferido.
+    const steps = { merge: 'Juntando arquivo', images: 'Montando página', extract: 'Criando arquivo', export: 'Convertendo página', text: 'Lendo página', compress: 'Comprimindo arquivo' };
+    const progress = (current, total) => { checkCancel(); setStatus(`${steps[mode] || 'Processando'} ${current} de ${total}…`); };
+    setStatus('Processando…');
+    let done = ''; // frase de conclusão, mostrada se nada falhar
     try {
       if (!window.PDFLib || !window.KompresPDF) throw Object.assign(new Error('Não foi possível carregar a ferramenta. Recarregue a página.'), { friendly: true });
       if (mode === 'merge') {
@@ -925,11 +1019,16 @@ kompres.register('pdf', (signal, document) => {
           }
           progress(i + 1, items.length);
         }
-        outputs = [{ name: 'kompres-unido.pdf', blob: new Blob([await out.save()], { type: 'application/pdf' }) }];
+        setStatus('Salvando o PDF unido…');
+        // O nome parte do primeiro arquivo da lista: fica mais fácil achar depois na pasta de downloads.
+        outputs = [{ name: `${KompresPDF.safeBase(items[0].name)}-unido-kompres.pdf`, blob: new Blob([await out.save()], { type: 'application/pdf' }) }];
+        done = `PDF pronto: ${plural(out.getPageCount(), 'página', 'páginas')} de ${items.length} arquivos, na ordem da lista.`;
       } else if (mode === 'images') {
-        outputs = [{ name: 'kompres-imagens.pdf', blob: await KompresPDF.imagesToPdf(items, { pageSize: field('imagePageSize').value, marginMM: field('imageMargin').value }, progress) }];
+        outputs = [{ name: `${KompresPDF.safeBase(items[0].name)}-kompres.pdf`, blob: await KompresPDF.imagesToPdf(items, { pageSize: field('imagePageSize').value, marginMM: field('imageMargin').value }, progress) }];
+        done = `PDF pronto com ${plural(items.length, 'página', 'páginas')}.`;
       } else if (mode === 'extract') {
         outputs = await KompresPDF.extract(items[0], extractGroups(indices), field('extractOutput').value === 'single', progress);
+        done = outputs.length > 1 ? `${outputs.length} PDFs prontos. Baixe um a um na lista ou todos de uma vez.` : `PDF pronto com ${plural(indices.length, 'página', 'páginas')}.`;
       } else if (mode === 'remove') {
         outputs = await KompresPDF.removePages(items[0], indices);
       } else if (mode === 'rotate') {
@@ -939,6 +1038,7 @@ kompres.register('pdf', (signal, document) => {
           : await KompresPDF.rotate(items[0], indices, Number(action));
       } else if (mode === 'export') {
         outputs = await KompresPDF.exportImages(items[0], indices, { format: field('exportFormat').value, dpi: Number(field('exportDpi').value), quality: Number(field('exportQuality').value) / 100 }, progress);
+        done = outputs.length > 1 ? `${outputs.length} imagens prontas. Baixe uma a uma na lista ou todas de uma vez.` : 'Imagem pronta para baixar.';
       } else if (mode === 'watermark') {
         // wmOptions: posição, tamanho, ângulo e, na posição Livre, o centro em frações (o mesmo da prévia).
         outputs = await KompresPDF.watermark(items[0], indices, { type: wmType, text: field('wmText').value, image: wmImage?.bytes, opacity: Number(field('wmOpacity').value), color: field('wmColor').value, ...wmOptions() });
@@ -950,12 +1050,15 @@ kompres.register('pdf', (signal, document) => {
         textResult = await KompresPDF.extractText(items[0], indices, { separatePages: field('textSeparate').checked }, progress);
       } else {
         for (let i = 0; i < items.length; i++) {
+          checkCancel();
           const item = items[i]; item.status = 'working'; refresh(); progress(i + 1, items.length);
+          compressLabel = items.length > 1 ? `Arquivo ${i + 1} de ${items.length}` : '';
           try {
             const result = await compressSmart(item, Number(dpiSelect.value), Number(qualityIn.value) / 100);
             item.outBlob = result.blob; item.outSize = result.blob.size; item.method = result.method; item.status = 'done';
             item.limit = sizeLimit(); item.limitLabel = limitSelect?.selectedOptions[0]?.textContent; item.rasterized = rasterizeInput.checked;
           } catch (err) {
+            if (err?.cancelled) throw err;
             console.warn('Compressão falhou:', err);
             item.status = 'error';
             item.error = explain(err, 'Não foi possível comprimir este PDF. Tente de novo ou use outro arquivo.');
@@ -964,15 +1067,23 @@ kompres.register('pdf', (signal, document) => {
       }
       // Um arquivo com problema: o motivo vai para o aviso; vários: cada linha da lista mostra o seu.
       const failed = items.filter(item => item.status === 'error');
-      setStatus(failed.length === 1 ? failed[0].error : failed.length ? 'Alguns arquivos não puderam ser processados. O motivo aparece em cada um.' : '', failed.length > 0);
+      if (!done && outputs.length === 1) done = 'PDF pronto para baixar.';
+      setStatus(failed.length === 1 ? failed[0].error : failed.length ? 'Alguns arquivos não puderam ser processados. O motivo aparece em cada um.' : done, failed.length > 0);
     } catch (err) {
-      console.warn('Ferramenta de PDF falhou:', err);
       outputs = []; textResult = null;
+      if (err?.cancelled) {
+        // Cancelado: nada pela metade fica para baixar. No comprimir, os arquivos já prontos continuam valendo.
+        items.forEach(item => { if (item.status === 'working') item.status = 'ready'; });
+        const kept = mode === 'compress' && items.some(item => item.status === 'done');
+        setStatus(kept ? 'Compressão cancelada. Os arquivos que já estavam prontos continuam disponíveis.' : 'Cancelado. Seus arquivos não foram alterados.');
+      } else {
+      console.warn('Ferramenta de PDF falhou:', err);
       setStatus(mode === 'images'
         ? explain(err, 'Não foi possível criar o PDF com estas imagens. Tente de novo com menos imagens.', { pdf: false })
         : explain(err, 'Não foi possível processar este PDF. Tente de novo ou use outro arquivo.'), true);
+      }
     }
-    finally { busy = false; refresh(); }
+    finally { busy = false; running = false; cancelRequested = false; refresh(); }
   }
 
   /*
@@ -994,6 +1105,9 @@ kompres.register('pdf', (signal, document) => {
     return `<small class="pdf-limit over">Ainda passa de ${item.limitLabel}. ${hint}</small>`;
   }
 
+  let compressLabel = ''; // "Arquivo 2 de 5" quando há vários; vazio com um arquivo só
+  // Etapa da compressão à vista: "Arquivo 2 de 5: recomprimindo imagem 3 de 20…".
+  const compressStage = text => setStatus(compressLabel ? `${compressLabel}: ${text}` : text.charAt(0).toUpperCase() + text.slice(1));
   async function compressSmart(item, dpi, quality) {
     const candidates = [];
     const limit = sizeLimit();
@@ -1015,6 +1129,7 @@ kompres.register('pdf', (signal, document) => {
       const blob = await recompressEmbeddedImages(item, dpi, quality);
       if (blob && blob.size < item.size) candidates.push({ blob, method: 'images' });
     } catch (err) {
+      if (err?.cancelled) throw err;
       console.warn('Recompressão de imagens embutidas falhou:', item.name, err);
     }
 
@@ -1097,7 +1212,9 @@ kompres.register('pdf', (signal, document) => {
     let processed = 0;
 
     for (const [ref, stream] of imageRefs) {
+      checkCancel();
       processed++;
+      compressStage(`recomprimindo imagem ${processed} de ${imageRefs.length}…`);
       const bar = progressBar();
       if (bar) bar.style.width = `${Math.round((processed / imageRefs.length) * 100)}%`;
 
@@ -1177,6 +1294,7 @@ kompres.register('pdf', (signal, document) => {
         ctx2.assign(ref, PDFLib.PDFRawStream.of(newDict, bytes));
         touched++;
       } catch (err) {
+        if (err?.cancelled) throw err;
         console.warn('Imagem embutida ignorada:', err);
       }
     }
@@ -1254,7 +1372,10 @@ kompres.register('pdf', (signal, document) => {
     const progress = () => document.getElementById(`prog-${item.id}`);
     const scale = dpi / 72;
 
+    try {
     for (let n = 1; n <= doc.numPages; n++) {
+      checkCancel();
+      compressStage(`compressão mais forte, página ${n} de ${doc.numPages} (${dpi} DPI)…`);
       const page = await doc.getPage(n);
       const vp1 = page.getViewport({ scale: 1 });        // dimensões em pontos
       const viewport = page.getViewport({ scale });      // render no DPI alvo
@@ -1285,8 +1406,8 @@ kompres.register('pdf', (signal, document) => {
       const bar = progress();
       if (bar) bar.style.width = `${Math.round((n / doc.numPages) * 100)}%`;
     }
+    } finally { await doc.destroy().catch(() => {}); } // também ao cancelar ou falhar: libera o leitor
 
-    await doc.destroy();
     const bytes = await out.save();
     return new Blob([bytes], { type: 'application/pdf' });
   }
