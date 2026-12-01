@@ -313,3 +313,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   .ed-zoom { order: 2; flex: 1 1 100%; }
   .ed-zoom .ed-bar-btn, .ed-zoom-val { flex: 1 1 0; min-width: 44px; }
 }
+
+/* Fundo novo: quatro opções em grade 2 x 2 (numa linha só, "Transparente" não cabia). */
+#edBgType { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+#edBgType .fmt-btn { min-width: 0; min-height: 44px; }
