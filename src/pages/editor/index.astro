@@ -84,9 +84,9 @@ const adjustGroups = [
     { id: 'edTemperature', key: 'temperature', label: 'Temperatura', min: -100, hint: 'Para a esquerda, mais frio (azulado). Para a direita, mais quente (amarelado).' },
     { id: 'edTint', key: 'tint', label: 'Matiz', min: -100, hint: 'Para a esquerda, mais verde. Para a direita, mais magenta.' },
   ] },
-  { title: 'Efeitos', open: false, sliders: [
+  { title: 'Efeitos', open: true, sliders: [
     { id: 'edSharpness', key: 'sharpness', label: 'Nitidez', min: 0 },
-    { id: 'edSoften', key: 'soften', label: 'Desfoque suave', min: 0, hint: 'O contrário da nitidez: deixa a foto inteira mais macia.' },
+    { id: 'edSoften', key: 'soften', label: 'Suavizar', min: 0, hint: 'O contrário da nitidez: deixa a foto inteira mais macia.' },
     { id: 'edVignette', key: 'vignette', label: 'Vinheta', min: -100, hint: 'Para a direita, escurece os cantos. Para a esquerda, clareia.' },
     { id: 'edGrain', key: 'grain', label: 'Granulado', min: 0 },
   ] },
@@ -123,7 +123,7 @@ const filters = [
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=11']}
+  styles={['/css/editor.css?v=12']}
 >
   <Hero
     title="Editor de fotos online"
@@ -228,10 +228,10 @@ const filters = [
                 <details class="control-group ed-sliders ed-group" open={group.open}>
                   <summary><span>{group.title}</span><span class="ed-group-count" hidden></span></summary>
                   {group.sliders.map((s) => (
-                    <div class="ed-slider">
+                    <div class="ed-slider" title={s.hint ?? undefined}>
                       <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label} <output class="ed-value" id={`${s.id}Val`} for={s.id}>0</output></label>
                       <input type="range" id={s.id} data-adjust={s.key} min={s.min} max="100" step="1" value="0" data-ah-label={s.label}>
-                      {s.hint && <small class="field-hint">{s.hint}</small>}
+                      {s.hint && <small class="field-hint sr-only">{s.hint}</small>}
                     </div>
                   ))}
                 </details>
