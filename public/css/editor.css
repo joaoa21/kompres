@@ -408,6 +408,11 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* Coluna de ferramentas: sem rolagem para os lados e com folga entre o conteúdo e as bordas. */
 @media (min-width: 901px) {
   .editor-tool .tool-side { overflow-x: hidden; scrollbar-gutter: stable; padding-right: .5rem; }
-  .ed-panels { padding: .15rem .35rem .5rem .25rem; }
+  /* O painel é um cartão, como o trilho ao lado: a mesma folga dos dois lados e a barra de rolagem por fora. */
+  .ed-panels { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .ed-panels .ed-panel > h3:first-child { margin-top: 0; }
 }
 .ed-panels { overflow-wrap: anywhere; }
+
+/* Caixa do valor com a mesma largura em todos os ajustes (o navegador dimensionava pelo mínimo e máximo). */
+.editor-tool .ed-group input.ed-num { box-sizing: border-box; width: 3.6rem; min-width: 3.6rem; max-width: 3.6rem; flex: none; }
