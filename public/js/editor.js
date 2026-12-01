@@ -809,7 +809,8 @@ kompres.register('editor', (signal, document) => {
     for (const input of adjustInputs) {
       const value = adj[input.dataset.adjust];
       input.value = String(value);
-      $(`${input.id}Val`).textContent = value > 0 && input.min !== '0' ? `+${value}` : String(value);
+      const box = $(`${input.id}Val`);
+      if (document.activeElement !== box) box.value = String(value);   // não atropela quem está digitando
     }
     // Cada grupo mostra quantos ajustes estão mexidos (ajuda a achar o que mudou num grupo fechado).
     for (const group of adjustGroups) {
@@ -826,11 +827,54 @@ kompres.register('editor', (signal, document) => {
     lookMoving();
     showAdjust(); updateUI(); requestRender();
   }));
+  // Caixa ao lado do nome: dá para digitar o valor exato.
+  document.querySelectorAll('[data-adjust-num]').forEach((box) => {
+    const range = adjustInputs.find((input) => input.dataset.adjust === box.dataset.adjustNum);
+    const take = () => {
+      if (busy || box.value === '' || box.value === '-') return;
+      adj[box.dataset.adjustNum] = Math.max(Number(range.min), Math.min(Number(range.max), Math.round(Number(box.value) || 0)));
+      lookMoving();
+      showAdjust(); updateUI(); requestRender();
+    };
+    box.addEventListener('input', take, { signal });
+    box.addEventListener('blur', () => { box.value = String(adj[box.dataset.adjustNum]); }, { signal });
+    box.addEventListener('keydown', (event) => { if (event.key === 'Enter') box.blur(); }, { signal });
+  });
   $('edAdjustReset').addEventListener('click', () => { if (!busy) { resetAdjust(); updateUI(); } });
+  // Automático: mede a luz e a cor numa cópia pequena da foto e sugere valores moderados.
+  // Não é IA; é a mesma conta que um fotógrafo faria olhando o histograma.
+  function autoAdjust() {
+    const source = cur()?.layer.canvas;
+    if (!source) return;
+    const k = Math.min(1, 256 / Math.max(source.width, source.height));
+    const small = document.createElement('canvas'); small.width = Math.max(1, Math.round(source.width * k)); small.height = Math.max(1, Math.round(source.height * k));
+    const sx = small.getContext('2d', { willReadFrequently: true }); sx.drawImage(source, 0, 0, small.width, small.height);
+    const data = sx.getImageData(0, 0, small.width, small.height).data, hist = new Uint32Array(256);
+    let count = 0, chroma = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;   // área transparente não conta
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      hist[Math.round(r * 0.299 + g * 0.587 + b * 0.114)]++; count++;
+      chroma += (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    }
+    if (!count) return;
+    const at = (fraction) => { let sum = 0; for (let v = 0; v < 256; v++) { sum += hist[v]; if (sum >= count * fraction) return v / 255; } return 1; };
+    const low = at(0.01), dark = at(0.25), mid = at(0.5), bright = at(0.95), high = at(0.99);
+    const clamp = (v, min, max) => Math.round(Math.max(min, Math.min(max, v)));
+    for (const key of Object.keys(adj)) adj[key] = 0;
+    adj.exposure = clamp((0.48 - mid) * 110, -35, 35);
+    adj.contrast = clamp((0.92 - (high - low)) * 90, 0, 30);
+    adj.shadows = clamp((0.22 - dark) * 160, 0, 35);
+    adj.highlights = clamp((0.88 - bright) * 220, -35, 0);
+    adj.vibrance = clamp((0.32 - chroma / count) * 90, 0, 25);
+    lookMoving();
+    showAdjust(); updateUI(); requestRender();
+  }
+  $('edAdjustAuto').addEventListener('click', () => { if (!busy) autoAdjust(); }, { signal });
   // Dois cliques no nome (ou no controle) de um ajuste voltam só ele ao zero.
   $('edPanel-adjust').addEventListener('dblclick', (event) => {
     const input = event.target.closest('.ed-slider')?.querySelector('[data-adjust]');
-    if (!input || busy || !event.target.closest('label, input')) return;
+    if (!input || busy || event.target.type === 'number' || !event.target.closest('label, input')) return;
     event.preventDefault();
     adj[input.dataset.adjust] = 0;
     showAdjust(); updateUI(); requestRender();

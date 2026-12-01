@@ -123,7 +123,7 @@ const filters = [
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=12']}
+  styles={['/css/editor.css?v=13']}
 >
   <Hero
     title="Editor de fotos online"
@@ -224,22 +224,24 @@ const filters = [
 
             <div class="ed-panel" id="edPanel-adjust" role="tabpanel" aria-labelledby="edTab-adjust" hidden>
               <h3>Ajustes</h3>
+              <div class="ed-actions ed-adjust-top">
+                <button type="button" class="btn btn-outline" id="edAdjustAuto" title="Corrige luz e cor sozinho, a partir da própria foto">Automático</button>
+                <button type="button" class="btn btn-outline" id="edAdjustReset" disabled>Restaurar</button>
+              </div>
               {adjustGroups.map((group) => (
                 <details class="control-group ed-sliders ed-group" open={group.open}>
                   <summary><span>{group.title}</span><span class="ed-group-count" hidden></span></summary>
                   {group.sliders.map((s) => (
                     <div class="ed-slider" title={s.hint ?? undefined}>
-                      <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label} <output class="ed-value" id={`${s.id}Val`} for={s.id}>0</output></label>
-                      <input type="range" id={s.id} data-adjust={s.key} min={s.min} max="100" step="1" value="0" data-ah-label={s.label}>
+                      <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label}</label>
+                      <input type="number" class="ed-num" id={`${s.id}Val`} data-adjust-num={s.key} min={s.min} max="100" step="1" value="0" inputmode="numeric" aria-label={`${s.label}: valor`}>
+                      <input type="range" id={s.id} class:list={{ 'ed-track-temp': s.key === 'temperature', 'ed-track-tint': s.key === 'tint' }} data-adjust={s.key} min={s.min} max="100" step="1" value="0" data-ah-label={s.label}>
                       {s.hint && <small class="field-hint sr-only">{s.hint}</small>}
                     </div>
                   ))}
                 </details>
               ))}
-              <div class="ed-actions">
-                <button type="button" class="btn btn-outline" id="edAdjustReset" disabled>Restaurar tudo</button>
-              </div>
-              <p class="ed-note">Dois cliques no nome de um ajuste voltam só ele ao zero. Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>
+              <p class="ed-note">Automático acerta luz e cor a partir da própria foto. Dois cliques no nome de um ajuste voltam só ele ao zero. Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>
             </div>
 
             <div class="ed-panel" id="edPanel-filters" role="tabpanel" aria-labelledby="edTab-filters" hidden>
@@ -670,5 +672,5 @@ const filters = [
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/editor.js?v=10"></script>
+  <script slot="scripts" is:inline src="/js/editor.js?v=11"></script>
 </Base>

@@ -350,19 +350,36 @@ html.light .editor-tool { --ed-accent: #346100; }
 #edBgType { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
 #edBgType .fmt-btn { min-width: 0; min-height: 44px; }
 
-/* Ajustes em linha: nome, controle e valor lado a lado, para os 13 caberem sem rolar muito.
-   A explicação de cada um fica na dica ao passar o mouse (e para leitores de tela). */
-.ed-group .ed-slider { display: grid; grid-template-columns: 4.9rem minmax(0, 1fr) 1.7rem; align-items: center; column-gap: .5rem; min-height: 36px; }
-.ed-group .ed-slider + .ed-slider { margin-top: .1rem; }
-.ed-group .ed-slider label { display: contents; }
-.ed-group .ed-slider input[type="range"] { order: 2; margin: 0; }
-.ed-group .ed-slider .ed-value { order: 3; float: none; text-align: right; }
-.editor-tool .ed-group + .ed-group { margin-top: .5rem; }
-.ed-group[open] { padding-bottom: .5rem; }
+/* Ajustes no jeito do Canva: nome à esquerda, caixa com o valor à direita (dá para digitar) e o
+   controle na linha de baixo, na largura toda. Os grupos são títulos simples, sem caixa em volta. */
+.editor-tool .ed-group { padding: 0; border: 0; border-radius: 0; background: none; }
+.editor-tool .ed-group + .ed-group { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--border); }
+.ed-group > summary { padding-inline: 0; }
+.ed-group[open] { padding-bottom: .6rem; }
+.ed-group .ed-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: .5rem; }
+.ed-group .ed-slider + .ed-slider { margin-top: .85rem; }
+.ed-group .ed-slider label { margin: 0; color: var(--text); font: .85rem var(--font-text); text-transform: none; letter-spacing: 0; }
+.ed-group .ed-slider input[type="range"] { grid-column: 1 / -1; margin: 0; }
+.ed-num {
+  width: 3.4rem; height: 32px; padding: 0 .3rem; border: 1px solid var(--border-hover); border-radius: 7px;
+  background: var(--surface2); color: var(--text); font: .8rem var(--font-mono); text-align: center;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+/* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
+.ed-group input[type="range"]::-webkit-slider-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.ed-group input[type="range"]::-moz-range-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 /* Trilho: rola sem mostrar a barra (ela aparecia branca ao lado dos botões). */
 @media (min-width: 901px) {
   .ed-rail { scrollbar-width: none; }
   .ed-rail::-webkit-scrollbar { display: none; }
   .ed-tool { min-height: 52px; }
 }
-@media (max-width: 900px) { .ed-group .ed-slider { min-height: 44px; } }
+
+/* Topo dos ajustes: Automático e Restaurar lado a lado. */
+.ed-adjust-top { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 .6rem; }
+.ed-adjust-top .btn { min-height: 44px; padding-inline: .5rem; }
+/* Temperatura e Matiz mostram na trilha para que lado vai cada cor (no lugar do texto de ajuda). */
+.ed-group input[type="range"].ed-track-temp { background: linear-gradient(to right, #4f8fe6, #cfd3d6 50%, #f1c232) !important; }
+.ed-group input[type="range"].ed-track-tint { background: linear-gradient(to right, #45b36b, #cfd3d6 50%, #d14fc4) !important; }

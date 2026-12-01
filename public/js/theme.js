@@ -26,6 +26,12 @@ function updateRangeFill(range) {
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const track = getComputedStyle(document.documentElement).getPropertyValue('--surface2').trim();
   const fill = document.documentElement.classList.contains('light') ? '#3d7000' : '#b8f55a';
+  // Controle que vai para os dois lados (de -100 a 100): pinta do zero até o valor, não da ponta.
+  if (min < 0 && max > 0) {
+    const zero = ((0 - min) / (max - min)) * 100, from = Math.min(zero, pct), to = Math.max(zero, pct);
+    range.style.background = `linear-gradient(to right, ${track} 0%, ${track} ${from}%, ${fill} ${from}%, ${fill} ${to}%, ${track} ${to}%, ${track} 100%)`;
+    return;
+  }
   range.style.background = `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, ${track} ${pct}%, ${track} 100%)`;
 }
 
