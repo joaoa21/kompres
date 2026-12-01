@@ -44,3 +44,16 @@
   for = "/exemplos/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Scripts e estilos do site: scripts/postbuild.mjs põe no endereço (?v=...) um código tirado do
+# conteúdo de cada arquivo, então um arquivo que muda ganha endereço novo. Por isso podem ficar
+# em cache por um ano sem risco de alguém receber uma versão antiga.
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
