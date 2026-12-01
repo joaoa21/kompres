@@ -42,7 +42,7 @@ export const pages = {
   },
   background: {
     path: '/remover-fundo/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Remover fundo de imagem online grátis com IA | Kompres',
     description: 'Remova o fundo de fotos com IA e baixe em PNG transparente, ou troque por fundo branco, outra cor ou imagem. Grátis, no navegador e sem enviar arquivos.',
     name: 'Remover fundo de imagem',
@@ -151,7 +151,7 @@ export const pages = {
   },
   upscaleImage: {
     path: '/melhorar-imagem/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Melhorar qualidade da foto com IA online grátis | Kompres',
     description: 'Melhore a qualidade da foto com IA: aumente a resolução em 2x ou 4x e recupere a nitidez de imagens pequenas ou borradas. Grátis e sem enviar a imagem.',
     name: 'Melhorar qualidade da foto com IA',
@@ -160,7 +160,7 @@ export const pages = {
   },
   blurImage: {
     path: '/desfocar/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Desfocar ou pixelar imagem online grátis | Kompres',
     description: 'Esconda rostos, placas e dados de prints: desfoque ou pixele só a área que escolher. Direto no navegador, grátis e sem enviar a imagem.',
     name: 'Desfocar imagem',
@@ -421,7 +421,7 @@ export const pages = {
   },
   textOnImage: {
     path: '/texto-em-imagem/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Colocar texto em foto online grátis e sem cadastro | Kompres',
     description: 'Coloque texto em fotos online e grátis: escolha fonte, tamanho, cor e contorno, arraste para onde quiser e baixe. Direto no navegador, sem enviar a imagem.',
     name: 'Texto em imagem',
@@ -430,7 +430,7 @@ export const pages = {
   },
   editor: {
     path: '/editor/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Editor de fotos online grátis: recorte, filtros e IA | Kompres',
     description: 'Edite fotos online e grátis: recorte, ajuste cores, aplique filtros, escreva, tire o fundo, suavize a pele e melhore a qualidade com IA. Sem enviar a foto.',
     name: 'Editor de fotos',
