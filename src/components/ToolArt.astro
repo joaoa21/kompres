@@ -10,7 +10,7 @@ const pair = art.photo ? [`/img/exemplo/${art.photo}.webp`, `/img/exemplo/${art.
 const load = eager ? 'eager' : 'lazy';
 const src = { retrato: '/img/exemplo/retrato.webp', recorte: '/img/exemplo/recorte.webp', cachorro: '/img/exemplo/cachorro.webp', praia: '/img/exemplo/praia.webp' };
 // Ilustrações montadas no centro, sobre o fundo verde claro (as demais cobrem o quadro com a foto).
-const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resize', 'circle', 'qr', 'collage'].includes(kind);
+const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resume', 'resize', 'circle', 'qr', 'collage'].includes(kind);
 const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>';
 ---
 <div class:list={['art', `art-${kind}`, { 'art-c': centered }]} aria-hidden="true">
@@ -112,5 +112,6 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
     <span class="art-rail"><i></i><i></i><i></i><i></i></span>
     <span class="art-tag art-ok art-t">Beta</span>
   </>}
-  {kind === 'pdfCrop' && <span class="art-pg art-l"><span class="art-margin"></span></span>}
+  {kind === 'resume' && <span class="art-pg art-l art-cv"><img src={src.retrato} alt="" loading={load} decoding="async" width="560" height="420"><i></i><i></i></span>}
+  {kind === 'pdfCrop' &&<span class="art-pg art-l"><span class="art-margin"></span></span>}
 </div>

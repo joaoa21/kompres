@@ -71,6 +71,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('background', 'Tire o fundo da imagem recortada'),
     r('compress', 'Diminua o peso antes de enviar'),
   ],
+  resumeBuilder: [
+    r('bgDoc', 'Foto com fundo branco para o currículo'),
+    r('upscaleImage', 'Foto pequena ou borrada? Melhore com IA'),
+    r('pdfMerge', 'Junte o currículo com certificados'),
+  ],
   fotoDatada: [
     r('compress100kb', 'O sistema pede um limite? Deixe a foto em 500 KB ou 1 MB'),
     r('cropImage', 'Centralize o rosto antes de pôr a data'),

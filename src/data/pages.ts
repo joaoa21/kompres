@@ -383,6 +383,15 @@ export const pages = {
     appName: 'Kompres Assinar PDF',
     group: 'pdf',
   },
+  resumeBuilder: {
+    path: '/criar-curriculo/',
+    updated: '2026-12-07',
+    title: 'Criar currículo grátis em PDF, sem cadastro | Kompres',
+    description: 'Preencha seus dados, veja a prévia e baixe o currículo em PDF, grátis e sem cadastro. Modelo de uma coluna, com foto opcional, que os sistemas de vagas conseguem ler.',
+    name: 'Criar currículo',
+    appName: 'Kompres Currículo',
+    group: 'pdf',
+  },
   pdfToText: {
     path: '/pdf/pdf-para-texto/',
     updated: '2026-10-26',

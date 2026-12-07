@@ -78,7 +78,13 @@ html.light .art-turn { stroke: #3d7000; }
 .art-side { transform: rotate(90deg); }
 .art-ink { position: absolute; left: 14%; bottom: 10%; width: 72%; }
 .art-pg strong { position: absolute; left: -20%; right: -20%; top: 44%; text-align: center; font: 700 clamp(8px, 4cqw, 15px)/1 var(--font-text); letter-spacing: .06em; color: rgba(217,54,54,.75); transform: rotate(-35deg); }
-.art-margin { position: absolute; inset: 12% 10%; border: 2px dashed #3d7000; background: rgba(184,245,90,.22); }
+/* Currículo: foto 3x4, nome e cargo no topo e linhas de texto abaixo. */
+.art-cv::before { inset: 40% 12% 8%; }
+.art-cv img { position: absolute; left: 12%; top: 8%; width: 24%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: 50% 25%; border-radius: 3px; }
+.art-cv i { position: absolute; left: 42%; height: 5%; border-radius: 2px; background: #1e3a5f; }
+.art-cv i:first-of-type { top: 12%; width: 44%; }
+.art-cv i + i { top: 21%; width: 30%; height: 3.5%; background: #3d7000; }
+.art-margin {position: absolute; inset: 12% 10%; border: 2px dashed #3d7000; background: rgba(184,245,90,.22); }
 
 /* Ferramentas novas: foto de perfil, QR Code, dividir, juntar, texto e editor. */
 .art-ghost, .art-round { flex: none; height: 62%; width: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 28%; }

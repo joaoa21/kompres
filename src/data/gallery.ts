@@ -12,7 +12,7 @@ export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
-  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop';
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume';
 
 export interface Art {
   kind: ArtKind;
@@ -71,7 +71,8 @@ export const artFor: Record<PageKey, Art> = {
   svgToPdf: a('imgToPdf', 'O desenho SVG vira uma página de PDF.', 'SVG'),
   pdfToImages: a('pdfToImg', 'Cada página do PDF vira uma imagem.', undefined, 'JPG'),
   pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
-  pdfSign: a('sign', 'Desenhe sua assinatura e coloque onde precisar.'),
+  resumeBuilder: a('resume', 'Seus dados viram um currículo em PDF, pronto para enviar.'),
+  pdfSign: a('sign','Desenhe sua assinatura e coloque onde precisar.'),
   pdfNumber: a('number', 'Cada página ganha o seu número.'),
   pdfWatermark: a('pdfWatermark', 'Um texto ou logo atravessa todas as páginas.'),
   pdfCrop: a('pdfCrop', 'As margens em branco somem das páginas.'),
@@ -164,6 +165,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pdfOrganize', 'Organizar páginas', 'Arraste para mudar a ordem', 'ordem reordenar mover paginas'),
       card('pdfRemove', 'Remover páginas', 'Tire o que não precisa ir junto', 'excluir apagar deletar tirar paginas'),
       card('pdfRotate', 'Girar PDF', 'Endireite páginas que vieram de lado', 'virar rotacionar deitado de lado'),
+      card('resumeBuilder', 'Criar currículo', 'Preencha e baixe pronto em PDF', 'curriculo cv modelo fazer montar emprego vaga primeiro emprego com foto simples pdf'),
       card('pdfSign', 'Assinar PDF', 'Desenhe a assinatura e coloque na página', 'assinatura assinar contrato documento rubrica'),
       card('pdfNumber', 'Numerar páginas', 'Coloque o número em cada página', 'numeracao numero pagina rodape'),
       card('pdfWatermark', "Marca d'água no PDF", 'Texto ou logo em todas as páginas', 'confidencial carimbo logo rascunho'),
