@@ -8,7 +8,6 @@ kompres.register('resume', (signal, document) => {
   const KEY = 'kompres-curriculo';
   const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const PDFJS_FONTS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/';
-  const COLORS = { marinho: '#1e3a5f', grafite: '#2f3337', azul: '#1d5fbf', verde: '#1f6b47', vinho: '#7b2335' };
   const FIELDS = ['name', 'headline', 'city', 'phone', 'email', 'link', 'summary', 'courses', 'skills', 'languages', 'extra'];
   const ITEM_FIELDS = { exp: ['role', 'company', 'period', 'desc'], edu: ['course', 'school', 'period'] };
   const ITEM_LABEL = { exp: 'Experiência', edu: 'Formação' };
@@ -50,6 +49,55 @@ kompres.register('resume', (signal, document) => {
   const photoInput = $('cvPhoto'), photoName = $('cvPhotoName'), photoRemove = $('cvPhotoRemove');
   const field = (name) => form.querySelector(`[data-cv="${name}"]`);
 
+  /* ---------- cor ---------- */
+
+  // Cores prontas (do HTML) e "Outra cor", livre. A cor é guardada pelo nome (prontas) ou em hex.
+  const colorRadios = [...document.querySelectorAll('input[name="cvColor"]')];
+  const COLORS = Object.fromEntries(colorRadios.filter((r) => r.dataset.hex).map((r) => [r.value, r.dataset.hex]));
+  const customInput = $('cvCustom'), customRow = $('cvCustomRow');
+  const colorChip = $('cvColorChip'), colorName = $('cvColorName'), colorHint = $('cvColorHint');
+  const HEX = /^#?([0-9a-f]{6})$/i;
+  const hexOf = (color) => COLORS[color] || (HEX.test(color || '') ? `#${HEX.exec(color)[1].toLowerCase()}` : COLORS.marinho);
+  // Contraste com o branco (WCAG): a cor aparece em texto sobre branco e atrás do nome em branco.
+  function luminance(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  }
+  // Escurece aos poucos uma cor clara demais até o texto ficar legível (contraste de 4,5:1).
+  function legible(hex) {
+    let n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const out = () => `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+    for (let i = 0; i < 40 && 1.05 / (luminance(out()) + 0.05) < 4.5; i++) { r = Math.round(r * 0.92); g = Math.round(g * 0.92); b = Math.round(b * 0.92); }
+    return out();
+  }
+  function readColor() {
+    const value = checked('cvColor') || 'marinho';
+    return value === 'custom' ? customInput.value : value;
+  }
+  function writeColor(color) {
+    const preset = COLORS[color] ? color : Object.keys(COLORS).find((key) => COLORS[key] === color);
+    if (preset) { check('cvColor', preset); return; }
+    if (HEX.test(color || '')) { customInput.value = hexOf(color); customInput._kcSync?.(); check('cvColor', 'custom'); return; }
+    check('cvColor', 'marinho');
+  }
+  function colorUi() {
+    const radio = document.querySelector('input[name="cvColor"]:checked');
+    const custom = radio?.value === 'custom';
+    const hex = hexOf(readColor()), used = legible(hex);
+    customRow.hidden = !custom;
+    colorName.textContent = custom ? 'Outra cor' : radio?.dataset.name || '';
+    colorChip.style.background = used;
+    colorHint.hidden = used === hex;
+  }
+  // "Outra cor" abre o seletor de cor do site (colors.js: paleta, recentes, quadro de tom, código e
+  // conta-gotas), que troca o <input type="color"> por um botão ao lado dele.
+  on(document.querySelector('.cv-color-custom'), 'click', (event) => {
+    if (event.target.matches('input')) return; // o clique no rótulo chega de novo no rádio
+    setTimeout(() => { colorUi(); customRow.querySelector('.kc-chip')?.click(); }, 0);
+  });
+  on(customInput, 'input', () => { check('cvColor', 'custom'); colorUi(); });
+
   let photo = null;       // { data: JPEG em data URL, name }
   let samplePhoto;        // foto do exemplo (undefined: não carregada; null: indisponível)
   let timer = 0, token = 0, lastWidth = 0;
@@ -76,7 +124,7 @@ kompres.register('resume', (signal, document) => {
   const filledItem = (item) => Object.values(item).some((value) => value.trim());
 
   function readState() {
-    const s = { model: checked('cvModel') || 'classico', color: checked('cvColor') || 'marinho' };
+    const s = { model: checked('cvModel') || 'classico', color: readColor() };
     for (const name of FIELDS) s[name] = field(name).value;
     for (const kind of Object.keys(lists)) s[kind] = [...lists[kind].children].map((node) => readItem(node, ITEM_FIELDS[kind]));
     s.photo = photo?.data || null;
@@ -85,7 +133,7 @@ kompres.register('resume', (signal, document) => {
   }
   function writeState(s) {
     check('cvModel', s.model || 'classico');
-    check('cvColor', s.color || 'marinho');
+    writeColor(s.color || 'marinho');
     for (const name of FIELDS) field(name).value = s[name] || '';
     for (const kind of Object.keys(lists)) {
       lists[kind].replaceChildren();
@@ -93,6 +141,7 @@ kompres.register('resume', (signal, document) => {
       (items.length ? items : [{}]).forEach((item) => addItem(kind, item));
     }
     setPhoto(s.photo ? { data: s.photo, name: s.photoName || 'Foto' } : null);
+    colorUi();
   }
   const hasContent = (s) => FIELDS.some((name) => s[name].trim()) || s.exp.some(filledItem) || s.edu.some(filledItem) || !!s.photo;
 
@@ -184,7 +233,7 @@ kompres.register('resume', (signal, document) => {
 
     const INK = rgbOf('#1a1a1a'), SOFT = rgbOf('#474747'), MUTED = rgbOf('#6b6b6b'), RULE = rgbOf('#d4d4d4');
     const WHITE = PDFLib.rgb(1, 1, 1);
-    const accentHex = COLORS[s.color] || COLORS.marinho;
+    const accentHex = legible(hexOf(s.color));
     const accent = rgbOf(accentHex);
     const modern = s.model === 'moderno';
 
@@ -382,6 +431,7 @@ kompres.register('resume', (signal, document) => {
     save(s);
     const filled = hasContent(s);
     const named = !!s.name.trim();
+    markTabs(s);
     downloadBtn.disabled = !(filled && named) || !libsReady();
     caption.hidden = filled && named;
     caption.textContent = filled ? 'Falta o nome: ele é o título do currículo.' : 'Exemplo. Comece pelo nome para montar o seu.';
@@ -430,6 +480,63 @@ kompres.register('resume', (signal, document) => {
     }
   }
 
+  /* ---------- menu de cima ---------- */
+
+  // Cada parte do currículo abre sozinha na coluna ao lado, como os grupos do editor de fotos.
+  const tabs = [...document.querySelectorAll('.cv-tab')];
+  const panels = Object.fromEntries(tabs.map((tab) => [tab.dataset.tab, $(`cvPanel-${tab.dataset.tab}`)]));
+  const side = form.closest('.tool-side');
+  const narrow = () => window.matchMedia('(max-width: 900px)').matches;
+  function openTab(id, { focusTab = false, reveal = false } = {}) {
+    for (const tab of tabs) {
+      const active = tab.dataset.tab === id;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[tab.dataset.tab].hidden = !active;
+      if (active) {
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (focusTab) tab.focus();
+      }
+    }
+    if (side) side.scrollTop = 0;
+    // No celular a coluna não rola sozinha: volta para o menu, para a parte nova começar no topo.
+    if (reveal && narrow()) tabs[0].parentElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  tabs.forEach((tab, i) => {
+    on(tab, 'click', () => openTab(tab.dataset.tab));
+    on(tab, 'keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      openTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, { focusTab: true });
+    });
+    const next = tabs[i + 1];
+    if (!next) return;
+    const button = page.createElement('button');
+    button.type = 'button';
+    button.className = 'cv-next';
+    button.dataset.ahLabel = `Currículo: ir para ${next.dataset.tab}`;
+    button.innerHTML = `Próximo: ${next.querySelector('span').textContent}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`;
+    on(button, 'click', () => {
+      openTab(next.dataset.tab, { reveal: true });
+      panels[next.dataset.tab].querySelector('input:not([type="file"]):not([type="radio"]), textarea')?.focus({ preventScroll: true });
+    });
+    panels[tab.dataset.tab].append(button);
+  });
+  // Marquinha nas partes que já têm alguma coisa preenchida.
+  const DADOS = ['name', 'headline', 'city', 'phone', 'email', 'link'], MAIS = ['courses', 'skills', 'languages', 'extra'];
+  function markTabs(s) {
+    const filled = {
+      dados: DADOS.some((name) => s[name].trim()) || !!s.photo,
+      resumo: !!s.summary.trim(),
+      exp: s.exp.some(filledItem),
+      edu: s.edu.some(filledItem),
+      mais: MAIS.some((name) => s[name].trim()),
+    };
+    for (const tab of tabs) tab.classList.toggle('is-filled', !!filled[tab.dataset.tab]);
+  }
+
   /* ---------- ações ---------- */
 
   const slug = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -454,15 +561,16 @@ kompres.register('resume', (signal, document) => {
 
   on(sampleBtn, 'click', () => {
     if (hasContent(readState()) && !window.confirm('Trocar o que você digitou pelo exemplo?')) return;
-    writeState({ ...SAMPLE, model: checked('cvModel'), color: checked('cvColor') });
+    writeState({ ...SAMPLE, model: checked('cvModel'), color: readColor() });
     schedule(0);
   });
   on(clearBtn, 'click', () => {
     if (hasContent(readState()) && !window.confirm('Apagar todos os campos do currículo? Isso não pode ser desfeito.')) return;
-    writeState({ model: checked('cvModel'), color: checked('cvColor') });
+    writeState({ model: checked('cvModel'), color: readColor() });
     try { localStorage.removeItem(KEY); } catch { /* sem acesso ao armazenamento */ }
     status('');
     schedule(0);
+    openTab('dados');
     field('name').focus();
   });
 
@@ -491,7 +599,7 @@ kompres.register('resume', (signal, document) => {
     });
   }
   on(form, 'input', (event) => { if (event.target !== photoInput) schedule(); });
-  on(form, 'change', (event) => { if (event.target.type === 'radio') schedule(0); });
+  on(form, 'change', (event) => { if (event.target.type === 'radio') { colorUi(); schedule(0); } });
 
   // A prévia acompanha a largura da coluna (girar o celular, redimensionar a janela).
   let resizeTimer = 0;
@@ -501,5 +609,6 @@ kompres.register('resume', (signal, document) => {
   });
 
   writeState(load() || {});
+  colorUi();
   schedule(0);
 });
