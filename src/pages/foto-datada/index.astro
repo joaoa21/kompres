@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+import WatermarkTool from '../../components/tools/WatermarkTool.astro';
+---
+<Base page={pages.fotoDatada} section="image" activeTool="watermarkImage" tool="watermark" styles={['/css/image-edit.css?v=8']}>
+  <Hero
+    title="Foto datada"
+    highlight="com a data na própria foto."
+    text="O edital pede foto com data visível? Tire a foto e solte aqui: a data de hoje já vem pronta, no canto que você escolher. Tudo no navegador, sem enviar a foto."
+  />
+
+  <WatermarkTool
+    heading="Data na foto"
+    intro="A data de hoje já vem no texto. Escolha a cor, o canto e o tamanho, confira na prévia e baixe."
+    today
+    textHint="Use a data em que a foto foi tirada, no formato que o edital pedir (ex.: 07/12/2026)."
+    position="br"
+    size={30}
+    opacity={100}
+  />
+
+  <Guide
+    title="Como fazer uma foto datada para concurso"
+    faqs={[
+      { q: 'O que é foto datada?', a: 'É uma foto com a data em que foi tirada escrita na própria imagem. Alguns editais pedem esse tipo de foto, por exemplo na etapa de heteroidentificação das cotas, para comprovar que ela é recente. Leia o seu edital: ele diz o prazo, o enquadramento (rosto ou corpo inteiro), o fundo e o formato do arquivo.' },
+      { q: 'Como colocar a data na foto?', a: 'Tire a foto e solte o arquivo na área de envio. A data de hoje já aparece no campo de texto, no canto inferior direito. Ajuste a cor (preto em fundo claro, branco em fundo escuro), o tamanho e a posição, confira na prévia e baixe.' },
+      { q: 'Posso usar uma foto antiga com a data de hoje?', a: 'Não. A data precisa ser a do dia em que a foto foi tirada: o edital pede uma foto recente, e uma data que não corresponde à foto pode levar à eliminação. Tire a foto no dia e use a data daquele dia. Se a foto é de outro dia, troque o texto pela data certa.' },
+      { q: 'Como fazer foto datada no iPhone ou no Android?', a: 'A câmera do celular não escreve a data na imagem. Tire a foto normalmente, abra esta página no navegador do celular, toque na área de envio e escolha a foto da galeria: a data de hoje já vem pronta. Fotos do iPhone em HEIC podem ser convertidas antes em <a href="/converter/heic-para-jpg/">HEIC para JPG</a>.' },
+      { q: 'Qual cor, tamanho e posição usar?', a: 'O importante é a data ficar legível sem cobrir o rosto. O canto inferior direito costuma funcionar bem; com opacidade em 100% e tamanho em torno de 30%, a data aparece com clareza. Em fundo claro, use preto; em fundo escuro, branco. Se o edital disser onde a data deve ficar, siga o edital.' },
+      { q: 'A foto precisa caber num limite de tamanho?', a: 'Se o sistema da inscrição pedir um limite, como 500 KB ou 1 MB, depois de baixar a foto datada use a página de <a href="/comprimir-imagem-para-100kb/">comprimir imagem por tamanho</a>. Para centralizar o rosto antes, use o <a href="/recortar/">recorte</a>.' },
+      { q: 'A minha foto é enviada para algum servidor?', a: 'Não. A data é aplicada no seu navegador e a foto não sai do seu dispositivo. O Kompres não tem vínculo com nenhuma banca de concurso.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/watermark.js?v=data-1"></script>
+</Base>
