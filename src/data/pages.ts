@@ -463,7 +463,7 @@ export const pages = {
     updated: '2026-12-07',
     title: 'Converter PNG para SVG: vetorizar imagem grátis | Kompres',
     description: 'Transforme PNG e JPG em SVG vetorial com o Vetorik, ferramenta parceira do Kompres: formas limpas, grátis, sem cadastro e sem enviar a imagem.',
-    name: 'PNG para SVG (vetorizar)',
+    name: 'PNG para SVG',
     appName: 'Vetorik',
     group: 'image',
     partner: { name: 'Vetorik', url: 'https://vetorik.com.br/' },
