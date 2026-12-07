@@ -101,6 +101,7 @@ kompres.register('resume', (signal, document) => {
   let photo = null;       // { data: JPEG em data URL, name }
   let samplePhoto;        // foto do exemplo (undefined: não carregada; null: indisponível)
   let timer = 0, token = 0, lastWidth = 0;
+  let notice = '';        // aviso que fica até a pessoa mexer no formulário (foto trazida de outra página)
 
   /* ---------- formulário ---------- */
 
@@ -200,7 +201,7 @@ kompres.register('resume', (signal, document) => {
         : 'Não foi possível abrir essa imagem. Tente uma foto em JPG ou PNG.', true);
     } finally { URL.revokeObjectURL(url); }
   });
-  on(photoRemove, 'click', () => { setPhoto(null); schedule(0); photoInput.focus(); });
+  on(photoRemove, 'click', () => { notice = ''; setPhoto(null); schedule(0); photoInput.focus(); });
 
   /* ---------- PDF ---------- */
 
@@ -447,7 +448,7 @@ kompres.register('resume', (signal, document) => {
       if (my !== token) return;
       pageCount.hidden = !filled;
       pageCount.textContent = result.pages === 1 ? '1 página' : `${result.pages} páginas`;
-      status(filled && result.dropped ? 'Alguns símbolos, como emoji, não existem na fonte do PDF e ficaram de fora.' : '');
+      status(filled && result.dropped ? 'Alguns símbolos, como emoji, não existem na fonte do PDF e ficaram de fora.' : notice);
     } catch (error) {
       console.error(error);
       if (my === token) status('Não foi possível montar a prévia. Recarregue a página e tente de novo.', true);
@@ -568,6 +569,7 @@ kompres.register('resume', (signal, document) => {
     if (hasContent(readState()) && !window.confirm('Apagar todos os campos do currículo? Isso não pode ser desfeito.')) return;
     writeState({ model: checked('cvModel'), color: readColor() });
     try { localStorage.removeItem(KEY); } catch { /* sem acesso ao armazenamento */ }
+    notice = '';
     status('');
     schedule(0);
     openTab('dados');
@@ -598,7 +600,7 @@ kompres.register('resume', (signal, document) => {
       schedule(0);
     });
   }
-  on(form, 'input', (event) => { if (event.target !== photoInput) schedule(); });
+  on(form, 'input', (event) => { if (event.target !== photoInput) { notice = ''; schedule(); } });
   on(form, 'change', (event) => { if (event.target.type === 'radio') { colorUi(); schedule(0); } });
 
   // A prévia acompanha a largura da coluna (girar o celular, redimensionar a janela).
@@ -611,4 +613,15 @@ kompres.register('resume', (signal, document) => {
   writeState(load() || {});
   colorUi();
   schedule(0);
+
+  // Foto trazida pelo botão "Usar no currículo" (foto do Lattes ou foto 3x4).
+  const brought = kompres.downloads?.takeResumePhoto?.();
+  if (brought) {
+    photoFromSource(brought.data).then((data) => {
+      setPhoto({ data, name: brought.from ? `${brought.from} (trazida)` : 'Foto trazida' });
+      openTab('dados');
+      notice = `A foto ${brought.from ? `que você preparou em ${brought.from} ` : ''}já está no currículo. Agora preencha os seus dados.`;
+      schedule(0);
+    }).catch(() => status('Não foi possível trazer a foto. Escolha o arquivo em Foto.', true));
+  }
 });

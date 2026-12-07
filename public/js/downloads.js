@@ -31,6 +31,32 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
+  /* "Usar no currículo" (foto do Lattes, foto 3x4): guarda a foto pronta, reduzida a no máximo
+   * 900 px de largura em JPEG, só neste navegador, e abre o Criar currículo, que a coloca no lugar
+   * da foto e apaga a cópia guardada. Nada é enviado. */
+  const RESUME_PHOTO_KEY = 'kompres-foto-curriculo';
+  async function toResume(blob, from) {
+    const bitmap = await createImageBitmap(blob);
+    const scale = Math.min(1, 900 / bitmap.width);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // PNG sem fundo: o currículo usa fundo branco
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    localStorage.setItem(RESUME_PHOTO_KEY, JSON.stringify({ data: canvas.toDataURL('image/jpeg', 0.9), from }));
+    window.location.assign('/criar-curriculo/');
+  }
+  function takeResumePhoto() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RESUME_PHOTO_KEY) || 'null');
+      localStorage.removeItem(RESUME_PHOTO_KEY);
+      return saved?.data?.startsWith('data:image/') ? saved : null;
+    } catch { return null; }
+  }
+
   // Nomes repetidos ganham " (2)", " (3)"...: nada é sobrescrito na pasta nem no ZIP.
   function uniqueNames(files) {
     const used = new Set();
@@ -186,5 +212,5 @@
     };
   }
 
-  kompres.downloads = { getMode, setMode, saveFiles, label, busyLabel, attach, loadZip };
+  kompres.downloads = { getMode, setMode, saveFiles, label, busyLabel, attach, loadZip, toResume, takeResumePhoto };
 })();
