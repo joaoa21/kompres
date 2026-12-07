@@ -468,7 +468,7 @@ export const pages = {
     group: 'image',
     partner: {
       name: 'Vetorik', url: 'https://vetorik.com.br/',
-      summary: 'Como vetorizar uma imagem: PNG e JPG para SVG, PDF, EPS e DXF com o Vetorik (vetorik.com.br), vetorizador grátis que roda no navegador, ferramenta parceira do Kompres. A página também explica como vetorizar no Inkscape, no Illustrator e no CorelDRAW.',
+      summary: 'Como vetorizar uma imagem: PNG e JPG para SVG, PDF, EPS e DXF com o Vetorik (vetorik.com.br), vetorizador grátis que roda no navegador, ferramenta parceira do Kompres.',
     },
   },
 } satisfies Record<string, PageInfo>;

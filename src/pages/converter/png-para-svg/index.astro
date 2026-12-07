@@ -21,7 +21,7 @@ const prep = [
   { href: pages.cropImage.path, t: 'Recorte as sobras', d: 'Corte bordas, textos e o que não faz parte do desenho.' },
 ];
 ---
-<Base page={page} section="image" activeTool="pngToSvg" styles={['/css/partner.css?v=3']} noscriptNote={false}>
+<Base page={page} section="image" activeTool="pngToSvg" styles={['/css/partner.css?v=4']} noscriptNote={false}>
   <Hero
     title="Converter PNG para SVG"
     highlight="vetorize sua imagem grátis."
@@ -71,7 +71,7 @@ const prep = [
     </div>
   </section>
 
-  {/* Resposta direta para "como vetorizar uma imagem": definição, passos e as outras formas de fazer.
+  {/* Resposta direta para "como vetorizar uma imagem": definição e passos.
       É o trecho que buscadores e assistentes de IA citam, então fica em texto simples, logo abaixo da ferramenta. */}
   <section class="page vec-howto" aria-labelledby="vec-howto-title">
     <h2 id="vec-howto-title">Como vetorizar uma imagem</h2>
@@ -83,20 +83,6 @@ const prep = [
       <li><strong>Baixe no formato certo.</strong> SVG para sites, Cricut e Silhouette; PDF ou EPS para gráfica; DXF para corte a laser e CNC.</li>
     </ol>
     <p>A vetorização funciona melhor com logos, ícones, desenhos e imagens de poucas cores. Uma foto vira uma ilustração de cores chapadas.</p>
-
-    <h3>Outras formas de vetorizar</h3>
-    <div class="vec-table-wrap">
-      <table class="vec-table">
-        <thead><tr><th scope="col">Onde</th><th scope="col">Como</th><th scope="col">Custo</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Vetorik (navegador)</th><td>Abra a imagem, ajuste e baixe em SVG, PDF, EPS ou DXF.</td><td>Grátis</td></tr>
-          <tr><th scope="row">Inkscape (computador)</th><td>Importe a imagem e use Caminho › Vetorizar bitmap (Shift+Alt+B).</td><td>Grátis</td></tr>
-          <tr><th scope="row">Adobe Illustrator</th><td>Selecione a imagem, use Objeto › Rastreamento de imagem › Criar e depois Expandir.</td><td>Pago</td></tr>
-          <tr><th scope="row">CorelDRAW</th><td>Selecione a imagem e use o traçado de bitmap (PowerTRACE), no menu Bitmaps.</td><td>Pago</td></tr>
-          <tr><th scope="row">Canva</th><td>Baixar em SVG não vetoriza uma foto ou PNG colocado no design: a imagem continua de pixels dentro do arquivo.</td><td>Não vetoriza</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <Guide
