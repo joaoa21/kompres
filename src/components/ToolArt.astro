@@ -60,6 +60,10 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
     <span class="art-sign">→</span>
     <span class="art-mini art-check"><svg viewBox="0 0 60 60" fill="#0c0c0d"><path d="M10 44C14 16 46 16 50 44Z"/></svg><b class="art-ok">PNG</b></span>
   </>}
+  {kind === 'vector' && <>
+    <img class="art-f" src="/img/exemplo/vetorizar.png" alt="" loading={load} decoding="async" width="960" height="720">
+    <span class="art-tag">{from ?? 'PNG'}</span><span class="art-tag art-ok art-b">{to ?? 'SVG'}</span>
+  </>}
   {kind === 'favicon' && <span class="art-tab"><i>K</i><span>Meu site</span><em>×</em></span>}
   {kind === 'gif' && <>
     <img class="art-fan art-fan1" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">

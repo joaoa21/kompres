@@ -30,6 +30,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   pngToJpg: { headline: 'PNG para JPG', subline: 'Converta em lote, com ajuste de qualidade.', icon: 'convert' },
   webpToJpg: { headline: 'WebP para JPG', subline: 'JPG compatível com qualquer programa, em lote.', icon: 'convert' },
   webpToPng: { headline: 'WebP para PNG', subline: 'Mantém a transparência. Em lote e sem upload.', icon: 'convert' },
+  pngToSvg: { headline: 'PNG para SVG', subline: 'Vetorize logos e desenhos com o Vetorik, ferramenta parceira do Kompres.', icon: 'penTool' },
   svgToPng: { headline: 'SVG para PNG', subline: 'Na largura que você escolher, com fundo transparente.', icon: 'convert' },
   upscaleImage: { headline: 'Melhorar qualidade da foto com IA', subline: 'Aumente a resolução em 2x ou 4x e recupere a nitidez, sem enviar a foto.', icon: 'sparkles' },
   blurImage: { headline: 'Desfocar imagem', subline: 'Desfoque ou pixele rostos, placas e dados de prints.', icon: 'blur' },

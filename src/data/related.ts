@@ -44,7 +44,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   bgLogo: [
     r('svgToPng', 'O logo está em SVG? Converta para PNG'),
     r('pngToIco', 'Transforme o logo em favicon do site'),
-    r('watermarkImage', 'Use o logo como marca d’água nas fotos'),
+    r('pngToSvg', 'Precisa do logo em vetor? Converta para SVG'),
   ],
   pngToJpg: [
     r('compress', 'Reduza o peso do JPG que você acabou de gerar'),
@@ -86,9 +86,14 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('resize', 'Padronize o tamanho de todas as fotos'),
     r('pdfWatermark', "Marca d'água em PDF também"),
   ],
+  pngToSvg: [
+    r('bgLogo', 'Tire o fundo do logo antes de vetorizar'),
+    r('upscaleImage', 'Logo pequeno ou borrado? Melhore antes'),
+    r('svgToPng', 'Já tem o SVG? Gere um PNG no tamanho que quiser'),
+  ],
   svgToPng: [
     r('compress', 'Diminua o peso do PNG sem perder a transparência'),
-    r('pngToIco', 'Transforme o PNG em favicon ICO'),
+    r('pngToSvg', 'O caminho inverso: vetorize um PNG em SVG'),
     r('svgToPdf', 'Precisa de PDF? Converta o SVG direto para PDF'),
   ],
   upscaleImage: [

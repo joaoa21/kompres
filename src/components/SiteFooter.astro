@@ -1,11 +1,11 @@
 ---
 /** Rodapé com todas as ferramentas, separadas por assunto. Links internos em todas as páginas
  *  ajudam o Google a entender a estrutura do site (e a montar sitelinks). */
-import { pages, allPages, type PageKey } from '../data/pages';
+import { pages, allPages, tagOf, type PageKey } from '../data/pages';
 
 const columns: { title: string; keys: PageKey[] }[] = [
   { title: 'Editar imagens', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage', 'background', 'bgSwap', 'bgProduct', 'bgDoc', 'bgLogo', 'rotateImage', 'cropImage', 'watermarkImage', 'fotoDatada', 'blurImage', 'profilePhoto', 'textOnImage', 'editor'] },
-  { title: 'Converter e criar', keys: ['heicToJpg', 'svgToPng', 'pngToIco', 'gifMaker', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'splitImage', 'joinImages', 'qrCode'] },
+  { title: 'Converter e criar', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'gifMaker', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'splitImage', 'joinImages', 'qrCode'] },
   { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
   { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
 ];
@@ -33,7 +33,7 @@ const current = Astro.url.pathname;
             <p class="footer-col-title">{title}</p>
             <ul aria-label={title}>
               {keys.map((key) => (
-                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{pages[key].name}{(pages[key] as { beta?: boolean }).beta && <span class="beta-tag">Beta</span>}</a></li>
+                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{pages[key].name}{tagOf(pages[key]) && <span class="beta-tag">{tagOf(pages[key])}</span>}</a></li>
               ))}
             </ul>
           </div>

@@ -19,6 +19,8 @@ export interface PageInfo {
   noindex?: boolean;
   /** Ferramenta ou página em teste: ganha a etiqueta BETA ao lado do nome nos menus. */
   beta?: boolean;
+  /** Ferramenta de um site parceiro: a página explica e leva até ela, e ganha a etiqueta PARCEIRO nos menus. */
+  partner?: { name: string; url: string };
 }
 
 export const pages = {
@@ -456,9 +458,21 @@ export const pages = {
     group: 'image',
     beta: true,
   },
+  pngToSvg: {
+    path: '/converter/png-para-svg/',
+    updated: '2026-12-07',
+    title: 'Converter PNG para SVG: vetorizar imagem grátis | Kompres',
+    description: 'Transforme PNG e JPG em SVG vetorial com o Vetorik, ferramenta parceira do Kompres: formas limpas, grátis, sem cadastro e sem enviar a imagem.',
+    name: 'PNG para SVG (vetorizar)',
+    appName: 'Vetorik',
+    group: 'image',
+    partner: { name: 'Vetorik', url: 'https://vetorik.com.br/' },
+  },
 } satisfies Record<string, PageInfo>;
 
 export type PageKey = keyof typeof pages;
 export const allPages: PageInfo[] = Object.values(pages);
 /** Páginas que vão para o Google: sitemap, llms.txt e a lista de ferramentas do JSON-LD. */
+/** Etiqueta ao lado do nome nos menus e cartões: em teste (Beta) ou de um site parceiro. */
+export const tagOf = (page: PageInfo): string | undefined => (page.beta ? 'Beta' : page.partner ? 'Parceiro' : undefined);
 export const indexedPages: PageInfo[] = allPages.filter((page) => !page.noindex);

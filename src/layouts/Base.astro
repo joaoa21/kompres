@@ -60,15 +60,16 @@ if (page) {
       isPartOf: { '@id': siteId }, mainEntity: { '@id': `${url}#app` },
       ...(isHome ? {} : { breadcrumb: { '@id': `${url}#breadcrumb` } }),
     },
+    // Página de ferramenta parceira: o aplicativo é o do site parceiro, com o endereço dele.
     {
       '@type': 'WebApplication', '@id': `${url}#app`,
-      name: page.appName, url, description, image: ogImage,
+      name: page.appName, url: page.partner?.url ?? url, description, image: ogImage,
       applicationCategory: 'MultimediaApplication', applicationSubCategory: page.group === 'pdf' ? 'Ferramenta de PDF' : 'Ferramenta de imagem',
       operatingSystem: 'Any', inLanguage: 'pt-BR', isAccessibleForFree: true,
       ...(card ? { featureList: card.subline } : {}),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
       browserRequirements: 'Requires JavaScript',
-      isPartOf: { '@id': siteId }, publisher: { '@id': orgId },
+      ...(page.partner ? {} : { isPartOf: { '@id': siteId }, publisher: { '@id': orgId } }),
     },
   );
   if (isHome) {

@@ -1,0 +1,90 @@
+---
+/** PNG para SVG: a vetorização é do Vetorik, ferramenta parceira (outro site, do mesmo criador).
+ *  Esta página explica quando vetorizar, ajuda a preparar a imagem com as ferramentas do Kompres
+ *  e leva até o Vetorik. Não repete a página do Vetorik: ela mira "vetorizar imagem", esta, "PNG para SVG". */
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Guide from '../../../components/Guide.astro';
+import { pages } from '../../../data/pages';
+
+const page = pages.pngToSvg;
+const vetorik = page.partner.url;
+const points = [
+  { t: 'Formas de verdade', d: 'Retas saem retas, círculos saem círculos e os cantos ficam vivos. O vetor parece o desenho, não a escada de pixels.' },
+  { t: 'Abre e baixa vários formatos', d: 'PNG, JPG, WebP, GIF, BMP e AVIF viram SVG, PDF, EPS ou DXF.' },
+  { t: 'Grátis e sem marca d’água', d: 'Sem cadastro e sem limite de uso. Várias imagens de uma vez saem num ZIP.' },
+  { t: 'A imagem fica com você', d: 'Como no Kompres, tudo roda no navegador: o arquivo não é enviado a servidor.' },
+];
+const prep = [
+  { href: pages.bgLogo.path, t: 'Tire o fundo', d: 'Fundo de foto ou sombra viram formas a mais no vetor. Deixe só o desenho.' },
+  { href: pages.upscaleImage.path, t: 'Aumente a nitidez', d: 'Logo pequeno ou borrado vetoriza melhor depois de ampliado com IA.' },
+  { href: pages.cropImage.path, t: 'Recorte as sobras', d: 'Corte bordas, textos e o que não faz parte do desenho.' },
+];
+---
+<Base page={page} section="image" activeTool="pngToSvg" styles={['/css/partner.css?v=1']} noscriptNote={false}>
+  <Hero
+    title="Converter PNG para SVG"
+    highlight="vetorize sua imagem grátis."
+    text="Transforme logos, ícones e desenhos em PNG ou JPG num SVG vetorial, que amplia sem serrilhar. A vetorização é feita no Vetorik, ferramenta parceira do Kompres: grátis, sem cadastro e sem enviar a imagem."
+  />
+
+  <section class="tool-section page2 partner" data-ah-label="Área da ferramenta">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Vetorize no Vetorik<span class="beta-tag">Parceiro</span></h2>
+        <p>Vetorizar não é só trocar o formato: as formas da imagem precisam ser redesenhadas. Para isso existe o Vetorik, um site irmão do Kompres, do mesmo criador, feito só para vetorizar.</p>
+      </div>
+    </div>
+
+    <div class="partner-body page-inner">
+      {/* Cartão do parceiro: a marca do Vetorik (o "V" do favicon dele), o endereço e o que ele converte. */}
+      <a class="partner-brand" href={vetorik} target="_blank" rel="noopener" data-ah-label="Abrir o Vetorik: cartão" aria-label="Abrir o Vetorik, em vetorik.com.br">
+        <svg class="partner-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h6l6 16 6-16h6L19 28h-6z"/></svg>
+        <strong>Vetorik</strong>
+        <span class="partner-url">vetorik.com.br</span>
+        <span class="partner-formats"><b>PNG · JPG · WebP</b><i aria-hidden="true">→</i><b>SVG · PDF · EPS · DXF</b></span>
+      </a>
+
+      <div class="partner-info">
+        <ul class="partner-points">
+          {points.map(({ t, d }) => <li><strong>{t}</strong><span>{d}</span></li>)}
+        </ul>
+        <a class="btn btn-primary partner-cta" href={vetorik} target="_blank" rel="noopener" data-ah-label="Abrir o Vetorik">
+          Abrir o Vetorik
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+        <p class="partner-note">Abre o vetorik.com.br numa nova aba. Lá, é só escolher ou arrastar a imagem.</p>
+      </div>
+    </div>
+
+    <div class="partner-prep page-inner">
+      <h3>Antes de vetorizar, prepare a imagem aqui no Kompres</h3>
+      <div class="partner-steps">
+        {prep.map(({ href, t, d }, i) => (
+          <a href={href} data-ah-label={`PNG para SVG: ${t}`}>
+            <b>{i + 1}</b>
+            <strong>{t}</strong>
+            <small>{d}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como converter PNG para SVG"
+    faqs={[
+      { q: 'Como converter PNG para SVG?', a: `Abra o <a href="${vetorik}" rel="noopener">Vetorik</a>, arraste o PNG (ou cole com Ctrl+V) e espere alguns segundos: o vetor aparece ao lado do original. Ajuste as cores e os cantos se quiser e baixe em SVG. Se a imagem tiver fundo, sombra ou estiver pequena, prepare antes aqui no Kompres, nos passos acima.` },
+      { q: 'Qual a diferença entre PNG e SVG?', a: 'O PNG é feito de pixels: ao ampliar, as bordas serrilham. O SVG guarda formas (retas, curvas e cores), então fica nítido em qualquer tamanho, de um ícone a uma fachada, e pode ser editado no Illustrator, CorelDRAW, Inkscape ou Figma. Por isso logos, gráficas, recorte em vinil e corte a laser pedem vetor.' },
+      { q: 'Mudar a extensão do arquivo para .svg funciona?', a: 'Não. Renomear não muda o conteúdo, e o arquivo deixa de abrir. Cuidado também com conversores que só colocam o PNG dentro de um arquivo .svg: a extensão muda, mas a imagem continua de pixels e serrilha do mesmo jeito. Um vetor de verdade é feito de formas, e é isso que a vetorização cria.' },
+      { q: 'Dá para converter JPG para SVG?', a: 'Sim. O Vetorik abre JPG, WebP, GIF, BMP e AVIF além do PNG. O JPG costuma ter ruído de compressão em volta das bordas, então use o arquivo maior e mais nítido que tiver. Se só tem uma versão pequena, <a href="/melhorar-imagem/">melhore a imagem com IA</a> antes.' },
+      { q: 'Dá para vetorizar uma foto?', a: 'Dá, mas o resultado fica com cara de ilustração, com áreas de cor chapada, e o arquivo pode ficar pesado. A vetorização funciona melhor com logos, ícones, desenhos, arte de linha e imagens com poucas cores. Para uma foto, o que costuma resolver é <a href="/melhorar-imagem/">aumentar a resolução</a>, não vetorizar.' },
+      { q: 'Como deixar o vetor mais limpo?', a: 'Comece com a imagem maior e mais nítida possível, sem fundo e sem sombras. No Vetorik, junte cores parecidas e escolha um nível de detalhe mais simples: o arquivo fica com menos pontos e mais fácil de editar. Logos com fundo branco podem passar antes pelo <a href="/remover-fundo/logo-fundo-transparente/">logo com fundo transparente</a>.' },
+      { q: 'Serve para Cricut, Silhouette, laser e CNC?', a: 'Sim. O SVG serve para Cricut e Silhouette, com as formas fechadas e separadas por cor. Para laser, CNC e programas de corte, baixe em DXF no próprio Vetorik.' },
+      { q: 'É grátis? O arquivo sai com marca d’água?', a: 'É grátis, sem cadastro, sem limite de uso e sem marca d’água, como as ferramentas do Kompres.' },
+      { q: 'Por que a vetorização fica em outro site?', a: 'Porque é uma ferramenta grande, com motor próprio e muitos ajustes (cores, cantos, regiões e exportação em vários formatos), e merece um site dedicado. O Vetorik é uma ferramenta parceira do Kompres, do mesmo criador, e segue as mesmas regras: grátis e sem enviar os seus arquivos.' },
+      { q: 'Minha imagem é enviada para algum servidor?', a: 'Não. A vetorização roda no seu navegador, como as ferramentas do Kompres. A imagem e o vetor ficam no seu computador.' },
+      { q: 'Como fazer o contrário, SVG para PNG?', a: 'Use o <a href="/converter/svg-para-png/">SVG para PNG</a> do Kompres: escolha a largura e baixe o PNG com fundo transparente. Para PDF, há o <a href="/pdf/svg-para-pdf/">SVG para PDF</a>.' },
+    ]}
+  />
+</Base>

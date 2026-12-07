@@ -6,13 +6,13 @@
  * "Próximo passo" e nos cartões da galeria (ToolsGallery.astro). O desenho de cada
  * `kind` está em ToolArt.astro. O build falha se uma página ficar sem ilustração.
  */
-import { pages, type PageKey } from './pages';
+import { pages, tagOf, type PageKey } from './pages';
 
 export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
-  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume';
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'vector';
 
 export interface Art {
   kind: ArtKind;
@@ -71,6 +71,7 @@ export const artFor: Record<PageKey, Art> = {
   svgToPdf: a('imgToPdf', 'O desenho SVG vira uma página de PDF.', 'SVG'),
   pdfToImages: a('pdfToImg', 'Cada página do PDF vira uma imagem.', undefined, 'JPG'),
   pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
+  pngToSvg: a('vector', 'Os pixels viram formas lisas, que ampliam sem serrilhar.', 'PNG', 'SVG'),
   resumeBuilder: a('resume', 'Seus dados viram um currículo em PDF, pronto para enviar.'),
   pdfSign: a('sign','Desenhe sua assinatura e coloque onde precisar.'),
   pdfNumber: a('number', 'Cada página ganha o seu número.'),
@@ -92,14 +93,14 @@ export interface GalleryCard {
   label: string;
   description: string;
   art: Art;
-  /** Em teste: etiqueta BETA ao lado do nome. */
-  beta: boolean;
+  /** Etiqueta ao lado do nome: Beta (em teste) ou Parceiro (site parceiro). */
+  tag?: string;
   /** Palavras que a pessoa pode digitar na busca (além do nome e da descrição). */
   search: string;
 }
 
 const card = (key: PageKey, label: string, description: string, keywords: string): GalleryCard =>
-  ({ key, href: pages[key].path, label, description, art: artFor[key], beta: !!(pages[key] as { beta?: boolean }).beta, search: `${label} ${description} ${keywords}` });
+  ({ key, href: pages[key].path, label, description, art: artFor[key], tag: tagOf(pages[key]), search: `${label} ${description} ${keywords}` });
 
 /** Seções pelo que a pessoa quer fazer, e não por tipo de arquivo. */
 export const gallery: { id: string; title: string; text: string; cards: GalleryCard[] }[] = [
@@ -142,6 +143,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pngToJpg', 'PNG para JPG', 'Imagem mais leve e aceita em todo lugar', 'converter jpeg formato transformar'),
       card('webpToJpg', 'WebP para JPG', 'Para quando o programa não abre WebP', 'converter jpeg formato transformar nao abre'),
       card('svgToPng', 'SVG para PNG', 'Desenho vetorial vira imagem comum', 'converter vetor logo'),
+      card('pngToSvg', 'PNG para SVG', 'Vetorize logos e desenhos', 'vetorizar vetor vetorizacao imagem jpg para svg logo cricut silhouette laser corel illustrator dxf eps'),
       card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
       card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
       card('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi vira código', 'qrcode qr codigo link wifi whatsapp pix cardapio'),

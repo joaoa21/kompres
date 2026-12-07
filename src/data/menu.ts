@@ -2,7 +2,7 @@
  * Menus suspensos do cabeçalho ("Imagem" e "PDF"): todas as páginas, em colunas por assunto,
  * a um clique de qualquer lugar do site. O build falha se uma página ficar fora do menu.
  */
-import { pages, type PageKey } from './pages';
+import { pages, tagOf, type PageKey } from './pages';
 import { toolGroups, icons } from './tools';
 
 interface MenuColumn { title: string; keys: PageKey[] }
@@ -17,7 +17,7 @@ const menuKeys: Menu[] = [
       { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
       { title: 'Editar', keys: ['editor', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'fotoDatada', 'textOnImage'] },
-      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
+      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng', 'pngToSvg'] },
     ],
   },
   {
@@ -43,6 +43,6 @@ export const menus = menuKeys.map((menu) => ({
   ...menu,
   columns: menu.columns.map((column) => ({
     title: column.title,
-    items: column.keys.map((key) => ({ href: pages[key].path, label: pages[key].name, icon: iconOf(key), beta: !!(pages[key] as { beta?: boolean }).beta })),
+    items: column.keys.map((key) => ({ href: pages[key].path, label: pages[key].name, icon: iconOf(key), tag: tagOf(pages[key]) })),
   })),
 }));
