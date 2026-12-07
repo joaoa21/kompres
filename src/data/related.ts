@@ -38,7 +38,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   ],
   bgDoc: [
     r('compress100kb', 'O formulário pede até 100 KB? Comprima a foto'),
-    r('profilePhoto', 'Faça também a foto redonda de perfil'),
+    r('resumeBuilder', 'Monte o currículo em PDF com a foto'),
     r('bgSwap', 'Quer outro fundo? Troque por cor, degradê ou imagem'),
   ],
   bgLogo: [
@@ -139,7 +139,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   fotoLattes: [
     r('cropImage', 'Centralize o rosto antes de comprimir'),
     r('background', 'Troque um fundo poluído por um liso'),
-    r('compress100kb', 'Para limites de 100 KB, 200 KB ou 1 MB'),
+    r('resumeBuilder', 'Precisa do currículo comum? Monte em PDF'),
   ],
   pdfMerge: [
     r('pdfCompress', 'O PDF juntado ficou grande? Comprima'),
