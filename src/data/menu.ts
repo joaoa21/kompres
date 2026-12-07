@@ -17,7 +17,8 @@ const menuKeys: Menu[] = [
       { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
       { title: 'Editar', keys: ['editor', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'watermarkImage', 'fotoDatada', 'textOnImage'] },
-      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng', 'pngToSvg'] },
+      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
+      { title: 'Vetorizar', keys: ['pngToSvg'] },
     ],
   },
   {

@@ -8,7 +8,7 @@ export const GET: APIRoute = ({ site }) => {
   const line = (page: (typeof indexedPages)[number]) => {
     const card = ogCards.find((item) => item.slug === ogSlug(page.path));
     // A home usa um texto geral do site na imagem; aqui vale a descrição do compressor.
-    const text = page.path === '/' ? 'Reduza o tamanho de PNG, JPG e WebP em lote, por qualidade ou tamanho máximo em KB, e converta entre formatos.' : card?.subline ?? page.description;
+    const text = page.path === '/' ? 'Reduza o tamanho de PNG, JPG e WebP em lote, por qualidade ou tamanho máximo em KB, e converta entre formatos.' : page.partner?.summary ?? card?.subline ?? page.description;
     return `- [${page.name}](${new URL(page.path, site).href}): ${text}`;
   };
   const body = `# Kompres

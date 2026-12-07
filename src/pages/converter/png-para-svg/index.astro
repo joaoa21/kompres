@@ -21,7 +21,7 @@ const prep = [
   { href: pages.cropImage.path, t: 'Recorte as sobras', d: 'Corte bordas, textos e o que não faz parte do desenho.' },
 ];
 ---
-<Base page={page} section="image" activeTool="pngToSvg" styles={['/css/partner.css?v=1']} noscriptNote={false}>
+<Base page={page} section="image" activeTool="pngToSvg" styles={['/css/partner.css?v=3']} noscriptNote={false}>
   <Hero
     title="Converter PNG para SVG"
     highlight="vetorize sua imagem grátis."
@@ -71,10 +71,41 @@ const prep = [
     </div>
   </section>
 
+  {/* Resposta direta para "como vetorizar uma imagem": definição, passos e as outras formas de fazer.
+      É o trecho que buscadores e assistentes de IA citam, então fica em texto simples, logo abaixo da ferramenta. */}
+  <section class="page vec-howto" aria-labelledby="vec-howto-title">
+    <h2 id="vec-howto-title">Como vetorizar uma imagem</h2>
+    <p class="vec-lead"><strong>Vetorizar uma imagem</strong> é transformar um arquivo de pixels (PNG, JPG ou WebP) num desenho feito de formas, ou seja, retas, curvas e áreas de cor, salvo em SVG, PDF, EPS ou DXF. O vetor amplia sem serrilhar e pode ser editado em programas de design. O jeito mais rápido, grátis e sem instalar nada:</p>
+    <ol class="vec-steps">
+      <li><strong>Prepare a imagem.</strong> Use a versão maior e mais nítida que tiver. Tire o fundo e recorte o que não faz parte do desenho.</li>
+      <li><strong>Abra o Vetorik.</strong> Em <a href={vetorik} rel="noopener" data-ah-label="Como vetorizar: Vetorik">vetorik.com.br</a>, escolha, arraste ou cole a imagem. Funciona no navegador do computador e do celular.</li>
+      <li><strong>Ajuste e compare.</strong> O vetor aparece em segundos ao lado do original. Junte ou troque cores, deixe os cantos vivos ou arredondados e escolha o nível de detalhe.</li>
+      <li><strong>Baixe no formato certo.</strong> SVG para sites, Cricut e Silhouette; PDF ou EPS para gráfica; DXF para corte a laser e CNC.</li>
+    </ol>
+    <p>A vetorização funciona melhor com logos, ícones, desenhos e imagens de poucas cores. Uma foto vira uma ilustração de cores chapadas.</p>
+
+    <h3>Outras formas de vetorizar</h3>
+    <div class="vec-table-wrap">
+      <table class="vec-table">
+        <thead><tr><th scope="col">Onde</th><th scope="col">Como</th><th scope="col">Custo</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Vetorik (navegador)</th><td>Abra a imagem, ajuste e baixe em SVG, PDF, EPS ou DXF.</td><td>Grátis</td></tr>
+          <tr><th scope="row">Inkscape (computador)</th><td>Importe a imagem e use Caminho › Vetorizar bitmap (Shift+Alt+B).</td><td>Grátis</td></tr>
+          <tr><th scope="row">Adobe Illustrator</th><td>Selecione a imagem, use Objeto › Rastreamento de imagem › Criar e depois Expandir.</td><td>Pago</td></tr>
+          <tr><th scope="row">CorelDRAW</th><td>Selecione a imagem e use o traçado de bitmap (PowerTRACE), no menu Bitmaps.</td><td>Pago</td></tr>
+          <tr><th scope="row">Canva</th><td>Baixar em SVG não vetoriza uma foto ou PNG colocado no design: a imagem continua de pixels dentro do arquivo.</td><td>Não vetoriza</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <Guide
-    title="Como converter PNG para SVG"
+    title="Perguntas sobre vetorizar imagem e PNG para SVG"
     faqs={[
       { q: 'Como converter PNG para SVG?', a: `Abra o <a href="${vetorik}" rel="noopener">Vetorik</a>, arraste o PNG (ou cole com Ctrl+V) e espere alguns segundos: o vetor aparece ao lado do original. Ajuste as cores e os cantos se quiser e baixe em SVG. Se a imagem tiver fundo, sombra ou estiver pequena, prepare antes aqui no Kompres, nos passos acima.` },
+      { q: 'Como vetorizar uma imagem no celular?', a: `Abra o <a href="${vetorik}" rel="noopener">vetorik.com.br</a> no navegador do celular, toque para escolher a imagem da galeria, ajuste e baixe o SVG. Não precisa instalar aplicativo. Imagens muito grandes podem demorar um pouco mais no celular do que no computador.` },
+      { q: 'Qual o melhor programa grátis para vetorizar imagem?', a: 'Sem instalar nada, o Vetorik, que roda no navegador e é a ferramenta parceira do Kompres. No computador, o Inkscape é gratuito e de código aberto: use Caminho › Vetorizar bitmap. Illustrator e CorelDRAW também vetorizam, mas são pagos.' },
+      { q: 'Dá para vetorizar uma imagem no Canva?', a: 'Não de verdade. O Canva baixa o design em SVG, mas uma foto ou um PNG colocado nele continua sendo de pixels dentro do arquivo e serrilha ao ampliar. Para vetorizar a imagem, passe ela antes pelo Vetorik e use o SVG resultante.' },
       { q: 'Qual a diferença entre PNG e SVG?', a: 'O PNG é feito de pixels: ao ampliar, as bordas serrilham. O SVG guarda formas (retas, curvas e cores), então fica nítido em qualquer tamanho, de um ícone a uma fachada, e pode ser editado no Illustrator, CorelDRAW, Inkscape ou Figma. Por isso logos, gráficas, recorte em vinil e corte a laser pedem vetor.' },
       { q: 'Mudar a extensão do arquivo para .svg funciona?', a: 'Não. Renomear não muda o conteúdo, e o arquivo deixa de abrir. Cuidado também com conversores que só colocam o PNG dentro de um arquivo .svg: a extensão muda, mas a imagem continua de pixels e serrilha do mesmo jeito. Um vetor de verdade é feito de formas, e é isso que a vetorização cria.' },
       { q: 'Dá para converter JPG para SVG?', a: 'Sim. O Vetorik abre JPG, WebP, GIF, BMP e AVIF além do PNG. O JPG costuma ter ruído de compressão em volta das bordas, então use o arquivo maior e mais nítido que tiver. Se só tem uma versão pequena, <a href="/melhorar-imagem/">melhore a imagem com IA</a> antes.' },

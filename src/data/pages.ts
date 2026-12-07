@@ -20,7 +20,7 @@ export interface PageInfo {
   /** Ferramenta ou página em teste: ganha a etiqueta BETA ao lado do nome nos menus. */
   beta?: boolean;
   /** Ferramenta de um site parceiro: a página explica e leva até ela, e ganha a etiqueta PARCEIRO nos menus. */
-  partner?: { name: string; url: string };
+  partner?: { name: string; url: string; /** Resumo para o llms.txt. */ summary: string };
 }
 
 export const pages = {
@@ -466,7 +466,10 @@ export const pages = {
     name: 'PNG para SVG',
     appName: 'Vetorik',
     group: 'image',
-    partner: { name: 'Vetorik', url: 'https://vetorik.com.br/' },
+    partner: {
+      name: 'Vetorik', url: 'https://vetorik.com.br/',
+      summary: 'Como vetorizar uma imagem: PNG e JPG para SVG, PDF, EPS e DXF com o Vetorik (vetorik.com.br), vetorizador grátis que roda no navegador, ferramenta parceira do Kompres. A página também explica como vetorizar no Inkscape, no Illustrator e no CorelDRAW.',
+    },
   },
 } satisfies Record<string, PageInfo>;
 

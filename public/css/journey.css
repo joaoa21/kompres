@@ -110,6 +110,8 @@ html.light .art-turn { stroke: #3d7000; }
   display: inline-block; margin-left: .5em; padding: .28em .55em; border-radius: 6px; vertical-align: middle;
   background: #b8f55a; color: #0c0c0d; font: 700 .62em/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
 }
+/* Só letras maiúsculas: corta a caixa da linha na altura das maiúsculas e centraliza o texto de verdade. */
+@supports (text-box: trim-both cap alphabetic) { .beta-tag { text-box: trim-both cap alphabetic; padding: .42em .6em; position: relative; top: -.17em; } }
 html.light .beta-tag { background: #3d7000; color: #fff; }
 .fmt-btn .beta-tag { font-size: .68em; }
 .tool-header h2 .beta-tag { font-size: .36em; letter-spacing: .08em; }
@@ -177,7 +179,7 @@ html.light .nav-panel-card { box-shadow: 0 8px 24px rgba(0,0,0,.1); }
   transition: background-color .15s ease;
 }
 .nav-col a:hover { background: var(--surface2); }
-.nav-col a .beta-tag { flex-shrink: 0; margin-left: 0; }
+.nav-col a .beta-tag { flex-shrink: 0; margin-left: 0; top: 0; }
 .nav-col a[aria-current] { color: var(--accent); }
 html.light .nav-col a[aria-current] { color: #3d7000; }
 .nav-col a svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
