@@ -48,7 +48,7 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
   </>}
   {kind === 'watermark' && <>
     <img class="art-f" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">
-    <span class="art-mark">© Sua marca</span>
+    <span class="art-mark">{to || '© Sua marca'}</span>
   </>}
   {kind === 'convert' && <>
     <span class="art-mini"><img src={src.praia} alt="" loading={load} decoding="async" width="560" height="420"><b>{from}</b></span>

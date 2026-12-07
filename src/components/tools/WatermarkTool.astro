@@ -1,0 +1,175 @@
+---
+/** Marca d'água em imagens (lógica em /js/watermark.js). Usado por /marca-dagua/ e /foto-datada/:
+ *  a página escolhe o texto inicial (ou a data de hoje), a posição, o tamanho e a opacidade. */
+interface Props {
+  heading?: string;
+  intro?: string;
+  /** Texto inicial da marca. */
+  text?: string;
+  /** Preenche o texto com a data de hoje (dd/mm/aaaa), no navegador de quem usa. */
+  today?: boolean;
+  textHint?: string;
+  position?: 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
+  size?: number;
+  opacity?: number;
+}
+const {
+  heading = "Marca d'água em imagens",
+  intro = 'Configure a marca e solte as imagens: o resultado aparece na hora e acompanha cada ajuste.',
+  text = '© Seu nome',
+  today = false,
+  textHint = 'Nome, site ou @ do perfil.',
+  position = 'br',
+  size = 25,
+  opacity = 50,
+} = Astro.props;
+
+// Grade 3×3 de posições: linha (t/m/b) + coluna (l/c/r), na ordem em que aparecem.
+const positions = [
+  ['tl', 'Canto superior esquerdo'], ['tc', 'Centro superior'], ['tr', 'Canto superior direito'],
+  ['ml', 'Meio à esquerda'], ['mc', 'Centro'], ['mr', 'Meio à direita'],
+  ['bl', 'Canto inferior esquerdo'], ['bc', 'Centro inferior'], ['br', 'Canto inferior direito'],
+] as const;
+---
+  <section data-ah-label="Área da ferramenta" class="tool-section page2">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>{heading}</h2>
+        <p>{intro}</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-edit controls-watermark">
+      <div class="control-group">
+        <label>Tipo</label>
+        <div class="format-toggle">
+          <label class="fmt-btn active"><input type="radio" name="wmType" value="text" checked>Texto</label>
+          <label class="fmt-btn"><input type="radio" name="wmType" value="logo">Logo</label>
+        </div>
+      </div>
+
+      <div class="control-group" id="wmTextGroup">
+        <label for="wmText">Texto</label>
+        <input type="text" id="wmText" value={text} data-today={today ? 'true' : undefined} maxlength="80" autocomplete="off" spellcheck="false">
+        <small class="field-hint">{textHint}</small>
+      </div>
+
+      <div class="control-group" id="wmFontGroup">
+        <label for="wmFont">Fonte</label>
+        <select id="wmFont">
+          <option value="inter" selected>Inter</option>
+          <option value="syne">Syne</option>
+          <option value="instrument">Instrument Sans</option>
+          <option value="mono">DM Mono</option>
+          <option value="hand">Mrs Saint Delafield (letra de mão)</option>
+          <option value="georgia">Georgia</option>
+        </select>
+      </div>
+
+      <div class="control-group hidden" id="wmLogoGroup">
+        <label for="wmLogo">Logo</label>
+        <div class="file-pick">
+          <input type="file" id="wmLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Escolher arquivo do logo">
+          <label class="file-pick-btn" for="wmLogo">Escolher arquivo</label>
+          <span class="file-name" id="wmLogoName" data-ah-mask>Nenhum arquivo escolhido</span>
+        </div>
+        <small class="field-hint">PNG com fundo transparente fica melhor. Também aceita JPG, WebP e SVG.</small>
+      </div>
+
+      <div class="control-group" id="wmColorGroup">
+        <label>Cor do texto</label>
+        <div class="format-toggle">
+          <label class="fmt-btn active"><input type="radio" name="wmColor" value="white" checked>Branco</label>
+          <label class="fmt-btn"><input type="radio" name="wmColor" value="black">Preto</label>
+        </div>
+        <small class="field-hint">Com uma leve sombra para ficar legível em qualquer fundo.</small>
+      </div>
+
+      <div class="control-group">
+        <label>Posição</label>
+        <div class="pos-row">
+          <div class="pos-grid" role="group" aria-label="Posição da marca d'água">
+            {positions.map(([value, label]) => (
+              <button class="pos-btn" type="button" data-pos={value} aria-pressed={value === position ? 'true' : 'false'} aria-label={label} title={label}></button>
+            ))}
+          </div>
+          <button class="pos-tile" type="button" data-pos="tile" aria-pressed="false" title="Repete a marca em diagonal pela imagem inteira">Mosaico</button>
+        </div>
+        <p class="wm-free" id="wmFree" hidden>
+          <span>Posição livre</span>
+          <button class="wm-free-reset" type="button" id="wmFreeReset">Voltar ao canto</button>
+        </p>
+        <small class="field-hint">Arraste a marca na prévia para colocar onde quiser, ou use a grade.</small>
+      </div>
+
+      <div class="control-group">
+        <label for="wmSize" class="range-head">Tamanho <span class="range-val" id="wmSizeVal">{size}%</span></label>
+        <input type="range" id="wmSize" data-ah-label="Tamanho" min="5" max="80" value={size} step="1">
+        <small class="field-hint">Largura da marca em relação à largura da imagem.</small>
+      </div>
+
+      <div class="control-group">
+        <label for="wmAngle" class="range-head">Ângulo <span class="range-val" id="wmAngleVal">0°</span></label>
+        <input type="range" id="wmAngle" data-ah-label="Ângulo" data-unit="°" min="-90" max="90" value="0" step="1">
+        <small class="field-hint">Inclina a marca. No mosaico, define a inclinação da repetição (padrão -30°).</small>
+      </div>
+
+      <div class="control-group">
+        <label for="wmOpacity" class="range-head">Opacidade <span class="range-val" id="wmOpacityVal">{opacity}%</span></label>
+        <input type="range" id="wmOpacity" data-ah-label="Opacidade" min="5" max="100" value={opacity} step="1">
+      </div>
+
+      <div class="control-group">
+        <label for="wmMargin" class="range-head">Margem <span class="range-val" id="wmMarginVal">3%</span></label>
+        <input type="range" id="wmMargin" data-ah-label="Margem" min="0" max="15" value="3" step="1">
+        <small class="field-hint">Distância da borda, em relação ao lado menor da imagem.</small>
+      </div>
+    </div>
+
+        <div class="action-bar page-inner">
+      <!-- A marca é aplicada sozinha a cada ajuste: o destaque vai para o download. -->
+      <button class="btn btn-primary" id="downloadZipBtn" disabled>↓ Baixar ZIP</button>
+      <button class="btn btn-outline" id="processBtn" disabled>Aplicar em tudo</button>
+      <button class="btn btn-outline" id="clearBtn" disabled>Limpar</button>
+    </div>
+      </div>
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="watermark-status" role="status" aria-live="polite" hidden></p>
+
+    <div class="drop-zone page-inner" id="dropZone">
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para aplicar marca d'água">
+      <span class="drop-icon">⬇</span>
+      <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+    </div>
+
+    <!-- Prévia grande da imagem escolhida; a marca por cima é arrastável (posição livre). -->
+    <div class="tool-stage page-inner wm-stage" id="wmStage" hidden>
+      <div class="wm-bar">
+        <span>Prévia</span>
+        <strong class="wm-bar-name" id="wmPreviewName" data-ah-mask></strong>
+        <div class="wm-nav" id="wmNav" hidden>
+          <button class="wm-nav-btn" type="button" id="wmPrev" aria-label="Imagem anterior na prévia">‹</button>
+          <span class="wm-nav-label" id="wmNavLabel" aria-live="polite"></span>
+          <button class="wm-nav-btn" type="button" id="wmNext" aria-label="Próxima imagem na prévia">›</button>
+        </div>
+      </div>
+      <div class="wm-view">
+        <div class="wm-preview" id="wmPreviewWrap">
+          <canvas id="wmPreview" role="img" aria-label="Prévia da marca d'água na imagem escolhida"></canvas>
+          <div class="wm-mark" id="wmMark" tabindex="0" hidden aria-label="Marca d'água. Arraste para mover e use a alça do canto para mudar o tamanho; com o foco, as setas movem e + e − mudam o tamanho.">
+            <span class="wm-resize" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="image-grid page-inner wm-grid" id="imageGrid" data-ah-mask data-ah-label="Cartão de resultado"></div>
+    <!-- Atalho logo abaixo da prévia: espelha o botão de download da coluna. -->
+    <div class="wm-below page-inner" id="wmBelow" hidden>
+      <button type="button" class="btn btn-primary" id="wmDownloadBelow">↓ Baixar</button>
+    </div>
+      </div>
+    </div>
+  </section>

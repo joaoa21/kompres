@@ -13,6 +13,8 @@ kompres.register('watermark', (signal, document) => {
 
   const textGroup = document.getElementById('wmTextGroup');
   const textInput = document.getElementById('wmText');
+  // /foto-datada/: o texto começa com a data de hoje, no relógio de quem usa.
+  if (textInput.dataset.today) textInput.value = new Date().toLocaleDateString('pt-BR');
   const colorGroup = document.getElementById('wmColorGroup');
   const logoGroup = document.getElementById('wmLogoGroup');
   const logoInput = document.getElementById('wmLogo');
@@ -56,8 +58,9 @@ kompres.register('watermark', (signal, document) => {
 
   let images = [];
   let logo = null; // { image: HTMLImageElement, url }
-  let position = 'br'; // posição da grade, 'tile' (mosaico) ou 'free' (livre)
-  let lastPreset = 'br'; // para "Voltar ao canto"
+  // Posição inicial vem da página (o botão marcado na grade); 'tile' (mosaico) ou 'free' (livre).
+  let position = positionButtons.find((button) => button.getAttribute('aria-pressed') === 'true')?.dataset.pos || 'br';
+  let lastPreset = position; // para "Voltar ao canto"
   const free = { x: 0.5, y: 0.5 }; // centro da marca na posição livre, em frações da imagem
   let busy = false;
   let rerun = false; // configurações mudaram ou chegaram arquivos durante um processamento

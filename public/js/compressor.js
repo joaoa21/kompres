@@ -164,6 +164,16 @@ kompres.register('compressor', (signal, document) => {
   const dl = kompres.downloads.attach({ signal, button: btnDownloadAll, onPick: () => downloadAllAsZip() });
   btnClear.addEventListener('click', clearAll);
 
+  // Aviso de foto pequena (só nas páginas que o pedem, como a do Lattes): uma imagem com o lado
+  // menor abaixo do mínimo sai borrada; o aviso sugere melhorar com IA antes de comprimir.
+  const lowResHint = document.getElementById('lowres-hint');
+  function checkLowRes(url) {
+    if (!lowResHint) return;
+    const probe = new Image();
+    probe.onload = () => { if (Math.min(probe.naturalWidth, probe.naturalHeight) < Number(lowResHint.dataset.min)) lowResHint.hidden = false; };
+    probe.src = url;
+  }
+
   function handleFiles(files) {
     const generation = inputGeneration;
     const validFiles = files.filter((file) => ['image/png', 'image/webp', 'image/jpeg', 'image/svg+xml'].includes(fileType(file)));
@@ -191,6 +201,7 @@ kompres.register('compressor', (signal, document) => {
         renderCard(images[images.length - 1]);
         updateUI();
         updateStats();
+        checkLowRes(previewUrl);
       };
 
       if (fileType(file) !== 'image/svg+xml') {
@@ -749,6 +760,7 @@ kompres.register('compressor', (signal, document) => {
   }
 
   function clearAll() {
+    if (lowResHint) lowResHint.hidden = true;
     inputGeneration++;
     // Um lote em andamento para aqui (também ao sair da página).
     batch++;
