@@ -55,6 +55,7 @@ export const icons = {
   layout: '<rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/>',
   type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
   sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
 };
 
@@ -80,6 +81,7 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type', 'editar'),
     item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns', 'editar'),
     item('joinImages', 'Juntar imagens', 'Lado a lado ou em grade', 'layout', 'editar'),
+    item('removeMetadata', 'Remover metadados', 'Tire GPS, data e dados da câmera', 'shield', 'editar'),
     item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr', 'converter'),
     item('editor', 'Editor de fotos', 'Várias edições na mesma imagem', 'sliders', 'editar'),
   ],

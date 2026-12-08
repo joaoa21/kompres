@@ -32,6 +32,22 @@ html.light .pdf-row-pages input:focus-visible { outline-color: #3d7000; }
   .pdf-row-pages input { font-size: 16px; }
 }
 
+/* Juntar e Imagens para PDF: dica da ordem e botão "Ordenar por nome", logo acima da lista. */
+.pdf-list-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .75rem; min-width: 0; }
+.pdf-list-tools[hidden] { display: none; }
+.tool-workspace .pdf-list-tools { order: 8; }
+.pdf-list-tools p { flex: 1 1 14rem; min-width: 0; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.pdf-list-tools .btn { flex: 0 0 auto; min-height: 44px; }
+@media (max-width: 600px) { .pdf-list-tools .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* Toque: botões da lista e da prévia com pelo menos 44 px. A alça de arrastar some, porque
+   arrastar linhas não funciona com o dedo; as setas fazem o mesmo. */
+@media (pointer: coarse), (max-width: 768px) {
+  .pdf-actions .row-btn { width: 44px; height: 44px; font-size: 1rem; }
+  .wm-nav-btn { width: 44px; height: 44px; }
+}
+@media (hover: none) and (pointer: coarse) { .pdf-row .pdf-drag { display: none; } }
+
 /* Marca d'água, numerar e recortar: o campo Páginas vai para o fim, depois das opções do modo. */
 #pdfControls:is([data-mode="watermark"], [data-mode="number"], [data-mode="crop"]) #pageRangeGroup { order: 99; }
 #pdfControls input[type="number"] { width: 100%; box-sizing: border-box; height: 2.9rem; }

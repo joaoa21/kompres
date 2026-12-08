@@ -199,6 +199,7 @@ kompres.register('compressor', (signal, document) => {
         });
 
         renderCard(images[images.length - 1]);
+        classify(images[images.length - 1]);
         updateUI();
         updateStats();
         checkLowRes(previewUrl);
@@ -260,11 +261,13 @@ kompres.register('compressor', (signal, document) => {
           <span class="size-new" style="color:var(--muted)!important">aguardando</span>
         </div>
         <div class="card-note" id="note-${image.id}"></div>
+        <button class="card-compare" type="button" data-ah-label="Comparar antes e depois">Comparar antes e depois</button>
         <button class="card-download" type="button" data-ah-label="Baixar resultado" disabled id="dl-${image.id}">↓ baixar</button>
       </div>
     `;
 
     card.querySelector('.card-remove').addEventListener('click', () => removeImage(image.id));
+    card.querySelector('.card-compare').addEventListener('click', (event) => openCompare(image, event.currentTarget));
 
     // Segurar a miniatura mostra o original; soltar volta ao resultado.
     const thumb = card.querySelector('.card-thumb');
@@ -284,6 +287,155 @@ kompres.register('compressor', (signal, document) => {
     thumb.addEventListener('contextmenu', (event) => { if (image.resultUrl) event.preventDefault(); });
 
     imageGrid.appendChild(card);
+  }
+
+  /* ---------- Comparar antes e depois ----------
+   * Janela grande com o original de um lado e o resultado do outro, separados por uma linha que
+   * a pessoa arrasta. Responde à dúvida de quem comprime: "ficou feio?". */
+  let compare = null;
+  function compareDialog() {
+    if (compare) return compare;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'cmp-dialog';
+    dialog.setAttribute('aria-labelledby', 'cmpTitle');
+    dialog.innerHTML = `
+      <div class="cmp-head">
+        <div class="cmp-title"><strong id="cmpTitle"></strong><span class="cmp-info"></span></div>
+        <div class="cmp-zoom format-toggle" role="group" aria-label="Zoom da comparação">
+          <button type="button" class="fmt-btn active" data-zoom="fit" aria-pressed="true">Ajustar</button>
+          <button type="button" class="fmt-btn" data-zoom="1" aria-pressed="false">100%</button>
+          <button type="button" class="fmt-btn" data-zoom="2" aria-pressed="false">200%</button>
+        </div>
+        <button type="button" class="btn btn-outline cmp-close">Fechar</button>
+      </div>
+      <div class="cmp-stage">
+        <div class="cmp-frame">
+          <img class="cmp-after" alt="Imagem comprimida" draggable="false">
+          <img class="cmp-before" alt="Imagem original" draggable="false">
+          <span class="cmp-line" aria-hidden="true"><span class="cmp-knob"></span></span>
+          <span class="cmp-tag cmp-tag-a" aria-hidden="true">Original</span>
+          <span class="cmp-tag cmp-tag-b" aria-hidden="true">Comprimida</span>
+          <input type="range" class="cmp-range" min="0" max="100" step="1" value="50" aria-label="Posição da linha: à esquerda fica o original, à direita a imagem comprimida">
+        </div>
+      </div>
+      <p class="cmp-foot">Arraste a linha (ou use as setas do teclado). Em 100% cada ponto da imagem ocupa um ponto da tela: é o zoom certo para julgar a nitidez.</p>`;
+    document.body.append(dialog);
+    const frame = dialog.querySelector('.cmp-frame'), stage = dialog.querySelector('.cmp-stage');
+    const before = dialog.querySelector('.cmp-before'), after = dialog.querySelector('.cmp-after');
+    const range = dialog.querySelector('.cmp-range');
+    let zoom = 'fit';
+    const split = (percent) => {
+      const p = Math.max(0, Math.min(100, percent));
+      range.value = String(Math.round(p));
+      frame.style.setProperty('--cmp', `${p}%`);
+    };
+    const size = () => {
+      const w = after.naturalWidth, h = after.naturalHeight;
+      if (!w || !h) return;
+      const fit = Math.min(1, (stage.clientWidth - 2) / w, (stage.clientHeight - 2) / h);
+      const scale = zoom === 'fit' ? fit : Number(zoom);
+      frame.style.width = `${Math.max(1, Math.round(w * scale))}px`;
+      frame.style.height = `${Math.max(1, Math.round(h * scale))}px`;
+    };
+    after.addEventListener('load', size);
+    window.addEventListener('resize', () => { if (dialog.open) size(); }, { signal });
+    dialog.querySelector('.cmp-zoom').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-zoom]');
+      if (!btn) return;
+      zoom = btn.dataset.zoom;
+      dialog.querySelectorAll('[data-zoom]').forEach((item) => { const on = item === btn; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+      size();
+    });
+    range.addEventListener('input', () => split(Number(range.value)));
+    // Arrastar em qualquer ponto da imagem leva a linha até ali.
+    let dragging = false;
+    const follow = (event) => { const box = frame.getBoundingClientRect(); split((event.clientX - box.left) / box.width * 100); };
+    frame.addEventListener('pointerdown', (event) => { if (event.button !== 0) return; dragging = true; try { frame.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ } follow(event); event.preventDefault(); range.focus({ preventScroll: true }); });
+    frame.addEventListener('pointermove', (event) => { if (dragging) follow(event); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => frame.addEventListener(type, () => { dragging = false; }));
+    const close = () => { dialog.close(); before.removeAttribute('src'); after.removeAttribute('src'); compare.opener?.focus(); };
+    dialog.querySelector('.cmp-close').addEventListener('click', close);
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });   // clique fora da janela
+    signal.addEventListener('abort', () => { if (dialog.open) dialog.close(); dialog.remove(); });
+    compare = { dialog, before, after, split, size, reset: () => { zoom = 'fit'; dialog.querySelectorAll('[data-zoom]').forEach((item) => { const on = item.dataset.zoom === 'fit'; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); }); }, opener: null };
+    return compare;
+  }
+  function openCompare(image, opener) {
+    if (!image.resultUrl || !image.compressed) return;
+    const view = compareDialog();
+    view.opener = opener;
+    view.reset();
+    view.dialog.querySelector('#cmpTitle').textContent = image.file.name;
+    const saved = calculateSavingPercent(image.file.size, image.compressed.size);
+    view.dialog.querySelector('.cmp-info').textContent = `Original ${formatBytes(image.file.size)} → ${formatBytes(image.compressed.size)}${saved > 0 ? ` (-${saved}%)` : ''}`;
+    view.before.src = image.previewUrl;
+    view.after.src = image.resultUrl;
+    view.split(50);
+    view.dialog.showModal();
+    view.size();
+  }
+
+  /* ---------- Sugestão de formato pelo tipo de imagem ----------
+   * Print, logo e desenho têm áreas lisas e bordas duras: em JPG as letras ficam com "sujeira" e
+   * em PNG saem nítidas. Foto é o contrário: em PNG pesa várias vezes mais do que em WebP ou JPG.
+   * A medida é simples e roda no aparelho: num trecho do meio da imagem, em tamanho real, conta
+   * quantos pontos vizinhos têm a mesma cor. */
+  async function classify(image) {
+    if (image.svgText) return;
+    let bitmap;
+    try { bitmap = await createImageBitmap(image.file); } catch { return; }
+    try {
+      const side = Math.min(128, bitmap.width, bitmap.height);
+      if (side < 32) return;
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = side;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      // Cinco trechos em tamanho real (os quatro quadrantes e o meio). Sem reduzir: reduzir suaviza
+      // as bordas e todo print passaria por foto. Um trecho só engana (um céu liso no meio da foto).
+      const shares = [];
+      for (const [fx, fy] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) {
+        const sx = Math.max(0, Math.min(bitmap.width - side, Math.round(bitmap.width * fx - side / 2)));
+        const sy = Math.max(0, Math.min(bitmap.height - side, Math.round(bitmap.height * fy - side / 2)));
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, side, side);
+        ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, side, side);
+        const data = ctx.getImageData(0, 0, side, side).data;
+        let same = 0, pairs = 0;
+        for (let y = 0; y < side; y++) for (let x = 1; x < side; x++) {
+          const i = (y * side + x) * 4;
+          if (data[i] === data[i - 4] && data[i + 1] === data[i - 3] && data[i + 2] === data[i - 2]) same++;
+          pairs++;
+        }
+        shares.push(same / pairs);
+      }
+      // Valor do meio dos cinco: desenhos e prints ficam acima de 0,7; fotos, abaixo de 0,35.
+      const flat = shares.sort((x, y) => x - y)[2];
+      image.kind = flat > 0.55 ? 'graphic' : flat < 0.3 ? 'photo' : null;
+    } finally { bitmap.close(); }
+    updateFormatTip();
+  }
+  const formatTip = document.createElement('div');
+  formatTip.className = 'format-tip'; formatTip.hidden = true; formatTip.setAttribute('role', 'status');
+  (statusLine || imageGrid).before(formatTip);
+  let tipDismissed = false;
+  function updateFormatTip() {
+    const graphics = images.filter((image) => image.kind === 'graphic').length, photos = images.filter((image) => image.kind === 'photo').length;
+    let text = '', target = '';
+    // Nas páginas de conversão e no modo de tamanho máximo o formato é a própria tarefa: sem palpite.
+    if (!converter && !tipDismissed && compressMode === 'quality') {
+      if (selectedFormat === 'jpeg' && graphics) { target = 'png'; text = `${graphics === 1 ? (images.length === 1 ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. Em PNG as letras e as linhas ficam mais nítidas do que em JPG.`; }
+      else if (selectedFormat === 'png' && photos) { target = 'webp'; text = photos === 1 ? `${images.length === 1 ? 'Esta imagem é' : '1 imagem é'} foto. Em WebP ela fica bem mais leve do que em PNG, com a mesma aparência.` : `${photos} imagens são fotos. Em WebP elas ficam bem mais leves do que em PNG, com a mesma aparência.`; }
+    }
+    formatTip.hidden = !text;
+    if (!text) { formatTip.replaceChildren(); return; }
+    if (formatTip.dataset.target === target && formatTip.dataset.text === text) return;
+    formatTip.dataset.target = target; formatTip.dataset.text = text;
+    const message = document.createElement('span'); message.textContent = text;
+    const use = document.createElement('button'); use.type = 'button'; use.className = 'format-tip-use'; use.textContent = `Usar ${target === 'png' ? 'PNG' : 'WebP'}`;
+    use.setAttribute('data-ah-label', `Sugestão de formato: ${target}`);
+    use.addEventListener('click', () => fmtToggle.querySelector(`.fmt-btn[data-fmt="${target}"]`)?.click());
+    const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'format-tip-skip'; skip.textContent = 'Agora não';
+    skip.addEventListener('click', () => { tipDismissed = true; updateFormatTip(); });
+    formatTip.replaceChildren(message, use, skip);
   }
 
   function removeImage(id) {
@@ -797,6 +949,7 @@ kompres.register('compressor', (signal, document) => {
 
   // Controles ficam ativos durante o processamento: mudar algo refaz o resultado.
   function updateUI() {
+    updateFormatTip();
     const hasImages = images.length > 0;
     const done = images.filter((image) => image.compressed).length;
 

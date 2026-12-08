@@ -60,6 +60,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   profilePhoto: { headline: 'Foto de perfil redonda', subline: 'Recorte circular para WhatsApp, Instagram e LinkedIn.', icon: 'userCircle' },
   qrCode: { headline: 'Gerador de QR Code', subline: 'Link, texto, Wi-Fi ou WhatsApp, em PNG ou SVG, sem validade.', icon: 'qr' },
   splitImage: { headline: 'Dividir imagem para carrossel', subline: 'Partes iguais para o carrossel do Instagram ou grade 3x3.', icon: 'columns' },
+  removeMetadata: { headline: 'Remover metadados de fotos', subline: 'Apague localização (GPS), data e dados da câmera, sem perder qualidade.', icon: 'shield' },
   joinImages: { headline: 'Juntar imagens', subline: 'Duas ou mais fotos em uma: lado a lado, empilhadas ou em grade.', icon: 'layout' },
   textOnImage: { headline: 'Texto em imagem', subline: 'Escreva sobre fotos com fonte, cor e contorno à sua escolha.', icon: 'type' },
   editor: { headline: 'Editor de fotos', subline: 'Recorte, filtros, texto, retoque de pele, remover fundo e melhorar com IA, tudo na mesma tela.', icon: 'sliders' },

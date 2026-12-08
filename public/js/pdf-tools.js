@@ -29,7 +29,8 @@
   /* ── Mensagens de erro ──
      Erros criados aqui (fail) já estão em português e vão direto para a tela. Os das bibliotecas
      (pdf-lib, pdf.js) vêm em inglês: explainError reconhece os motivos comuns e devolve um texto claro. */
-  const PASSWORD_MSG = 'Este PDF é protegido por senha. Remova a proteção no programa que o criou e tente de novo.';
+  // Diz o caminho que qualquer pessoa consegue seguir: abrir com a senha e "imprimir" para um PDF novo.
+  const PASSWORD_MSG = 'Este PDF é protegido por senha. Abra o arquivo no navegador ou no leitor de PDF, digite a senha, escolha Imprimir e depois Salvar como PDF: a cópia sai sem senha e funciona aqui. Se a impressão estiver bloqueada, peça uma cópia sem senha a quem enviou o arquivo.';
   const MEMORY_MSG = 'O arquivo é grande demais para a memória deste aparelho. Feche outras abas ou divida o arquivo em partes e tente de novo.';
   const CORRUPT_MSG = 'Este PDF parece estar corrompido ou incompleto. Abra o arquivo no programa que o criou, salve de novo e tente outra vez.';
   function fail(message) { return Object.assign(new Error(message), { friendly: true }); }
@@ -193,10 +194,13 @@
         embedded = photo ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
       } finally { bitmap?.close(); canvas.width = 0; canvas.height = 0; }
     }
+    // "A4 · automático": cada página fica em pé ou deitada conforme a imagem, para ela ocupar a folha.
     const size = options.pageSize === 'image'
       ? [natural.width * .75 + margin * 2, natural.height * .75 + margin * 2]
-      : [...(PAGE_SIZES[options.pageSize] || PAGE_SIZES.a4)];
-    if (Math.max(...size) > 14400) throw fail('A imagem é grande demais para esse tamanho de página. Escolha A4.');
+      : options.pageSize === 'a4-auto'
+        ? [...(natural.width > natural.height ? PAGE_SIZES['a4-landscape'] : PAGE_SIZES.a4)]
+        : [...(PAGE_SIZES[options.pageSize] || PAGE_SIZES.a4)];
+    if (Math.max(...size) > 14400) throw fail('A imagem é grande demais para virar uma página do tamanho dela. Em Tamanho da página, escolha A4.');
     const [width, height] = size;
     const scale = Math.min((width - margin * 2) / embedded.width, (height - margin * 2) / embedded.height);
     const drawWidth = embedded.width * scale, drawHeight = embedded.height * scale;
@@ -232,7 +236,7 @@
         const page = await doc.getPage(indices[i] + 1);
         const viewport = page.getViewport({ scale: options.dpi / 72 });
         if (viewport.width * viewport.height > 24000000 || Math.max(viewport.width, viewport.height) > 8192) {
-          throw fail('Página muito grande. Escolha uma resolução menor.');
+          throw fail(`A página ${indices[i] + 1} é grande demais para ${options.dpi} DPI. Escolha uma resolução menor e converta de novo.`);
         }
         const canvas = document.createElement('canvas');
         try {
@@ -285,7 +289,7 @@
     const output = await PDFLib.PDFDocument.create();
     (await output.copyPages(source, keep)).forEach(page => output.addPage(page));
     const bytes = await output.save({ useObjectStreams: true });
-    return [{ name: `${safeBase(item.name)}-sem-paginas-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
+    return [{ name: `${safeBase(item.name)}-paginas-removidas-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
   }
 
   /* ── Posicionamento no sistema "visual" ──
