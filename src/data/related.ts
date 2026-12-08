@@ -221,6 +221,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('joinImages', 'Faça o caminho contrário: junte fotos numa só'),
     r('compress', 'Diminua o peso das partes'),
   ],
+  removeMetadata: [
+    r('blurImage', 'Esconda rostos, placas e documentos que aparecem na foto'),
+    r('compress', 'Deixe a foto limpa mais leve para enviar'),
+    r('heicToJpg', 'Foto do iPhone em HEIC? Converta para JPG antes'),
+  ],
   joinImages: [
     r('splitImage', 'Divida uma imagem larga para o carrossel'),
     r('textOnImage', 'Escreva um título sobre a montagem'),

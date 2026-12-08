@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import { pages } from '../../data/pages';
+---
+<Base
+  page={pages.removeMetadata}
+  section="image"
+  activeTool="removeMetadata"
+  tool="metadata"
+  styles={['/css/metadata.css?v=1']}
+>
+  <Hero
+    title="Remover metadados de fotos"
+    highlight="sem perder qualidade."
+    text="Veja o que cada foto guarda escondido (localização por GPS, data e hora, modelo do aparelho, programa de edição) e apague tudo antes de enviar ou publicar. A imagem não é recomprimida e não sai do seu aparelho."
+  />
+
+  <section data-ah-label="Área da ferramenta" class="tool-section page2 meta-tool">
+    <div class="tool-header page-inner">
+      <div>
+        <h2>Removedor de metadados</h2>
+        <p>Solte até 20 fotos JPG, PNG ou WebP. A página mostra o que há dentro de cada uma e já deixa a versão limpa pronta para baixar.</p>
+      </div>
+    </div>
+
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes">
+        <div class="controls page-inner controls-meta">
+          <div class="control-group">
+            <label id="metaOptionsLabel">O que manter</label>
+            <div role="group" aria-labelledby="metaOptionsLabel">
+              <label class="meta-check" for="metaKeepIcc">
+                <input type="checkbox" id="metaKeepIcc" data-ah-label="Manter o perfil de cor" checked>
+                <span>Manter o perfil de cor</span>
+              </label>
+              <small class="field-hint">Recomendado. O perfil não identifica você e garante que as cores apareçam iguais em qualquer tela.</small>
+              <label class="meta-check" for="metaKeepDate">
+                <input type="checkbox" id="metaKeepDate" data-ah-label="Manter a data da foto">
+                <span>Manter a data da foto</span>
+              </label>
+              <small class="field-hint">Deixa só a data e a hora, para a foto continuar na ordem certa na galeria. Todo o resto sai.</small>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>O que sai sempre</label>
+            <small class="field-hint meta-always">Localização (GPS), dados da câmera (EXIF), miniatura embutida, programa de edição (XMP e IPTC), comentários, direitos autorais e textos de geração por IA. Se a foto foi gravada de lado, a indicação de como girá-la é mantida para ela não aparecer deitada.</small>
+          </div>
+        </div>
+
+        <div class="action-bar page-inner">
+          <button class="btn btn-primary" id="metaDownload" disabled>Baixar fotos limpas</button>
+          <button class="btn btn-outline" id="metaClear" disabled>Limpar</button>
+        </div>
+      </div>
+
+      <div class="tool-main" data-ah-label="Área de pré-visualização">
+        <p class="tool-status page-inner" id="metaStatus" role="status" aria-live="polite" hidden></p>
+
+        <div class="drop-zone page-inner" id="metaDrop">
+          <input type="file" id="metaFiles" accept="image/jpeg,image/png,image/webp" multiple aria-label="Selecionar fotos para remover os metadados">
+          <span class="drop-icon">⬇</span>
+          <p><strong>Arraste as fotos aqui</strong><br>ou clique para selecionar · JPG, PNG, WebP · até 20<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+        </div>
+
+        <div class="tool-stage page-inner meta-stage" id="metaStage" hidden>
+          <p class="meta-summary" id="metaSummary" role="status" aria-live="polite"></p>
+          <div class="meta-cards" id="metaCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Guide
+    title="Como remover metadados de uma foto"
+    faqs={[
+      { q: 'Como remover metadados de uma foto online e grátis?', a: 'Abra o removedor de metadados do Kompres e siga três passos. 1) Arraste as fotos para a página, cole com Ctrl+V ou toque na área pontilhada para escolher até 20 arquivos JPG, PNG ou WebP. 2) Confira em cada cartão o que a foto guarda: localização (GPS), data e hora, aparelho, programa de edição, miniatura e comentários. 3) Clique em <strong>Baixar foto limpa</strong> no cartão, ou em Baixar todas para salvar separadas, numa pasta ou em ZIP. O arquivo sai com o nome original seguido de <strong>-sem-metadados</strong>. É grátis, não pede cadastro e funciona no computador e no celular.' },
+      { q: 'O que são metadados (dados EXIF) de uma foto e o que eles revelam?', a: 'Metadados são informações gravadas dentro do arquivo da foto, além da imagem em si. O conjunto mais comum se chama EXIF e é escrito pela câmera ou pelo celular na hora do clique: data e hora, marca e modelo do aparelho, ajustes como abertura e ISO e, quando a localização da câmera está ligada, as coordenadas de GPS do lugar onde a foto foi tirada. Programas de edição acrescentam outros blocos (XMP e IPTC) com o nome do programa, autor, legenda e direitos autorais. Muitas fotos ainda carregam uma miniatura embutida, que pode mostrar a imagem como era antes de um corte. Quem recebe o arquivo original consegue ler tudo isso com qualquer leitor de metadados.' },
+      { q: 'Como ver os metadados de uma foto?', a: 'Solte a foto no removedor de metadados do Kompres: antes de qualquer download, o cartão da foto lista em linguagem simples o que há dentro do arquivo. Se houver GPS, aparece o aviso <strong>Esta foto guarda onde foi tirada</strong> com as coordenadas; em seguida vêm a data e a hora, a marca e o modelo do aparelho, o programa de edição, a miniatura embutida, comentários, direitos autorais e o perfil de cor. Quando não há nada sensível, a página diz isso. A leitura é feita pelo seu navegador, então dá para usar a ferramenta só para conferir uma foto, sem baixar nada.' },
+      { q: 'Remover metadados faz a foto perder qualidade?', a: 'Não. O Kompres não abre e salva a imagem de novo: ele copia os dados da imagem byte a byte e deixa de fora apenas os blocos de metadados do arquivo (no JPG, os segmentos EXIF, XMP, IPTC e de comentário; no PNG, os blocos de texto, EXIF e data; no WebP, os blocos EXIF e XMP). Os pixels ficam idênticos aos do original e o arquivo sai um pouco menor, em geral alguns KB. Isso é diferente de ferramentas que recomprimem a foto para apagar os dados, o que reduz a qualidade a cada passagem. Se a intenção for diminuir bastante o tamanho, use depois o <a href="/">compressor de imagens</a>.' },
+      { q: 'Como tirar a localização (GPS) de uma foto?', a: 'Passe a foto pelo removedor de metadados do Kompres: as coordenadas de GPS ficam no bloco EXIF, que sai inteiro, junto com qualquer cópia da localização gravada no bloco XMP. Depois da limpeza, o cartão mostra o que continua no arquivo, e a localização não está mais lá. Para as próximas fotos, também é possível desligar a marcação de local nas configurações da câmera do celular, mas isso não apaga a localização das fotos que já foram tiradas. Atenção: metadados não são a única pista. Uma placa de rua, a fachada de casa ou um documento visível na imagem continuam aparecendo; para isso, use o <a href="/desfocar/">desfoque de áreas</a>.' },
+      { q: 'Preciso remover os metadados antes de enviar pelo WhatsApp ou postar no Instagram?', a: 'Depende de como a foto é enviada, e por isso o mais seguro é limpar antes. Quando o arquivo vai inteiro, como acontece ao enviar como documento em aplicativos de mensagem, anexar em e-mail, compartilhar por serviço de nuvem ou publicar o arquivo original em um site, ele chega idêntico ao que saiu do seu aparelho, com todos os metadados. Aplicativos e redes sociais que recomprimem a foto costumam descartar parte desses dados no caminho, mas isso varia conforme o aplicativo, a versão e a forma de envio, e pode mudar sem aviso. Removendo os metadados antes, você não depende do comportamento de nenhum deles.' },
+      { q: 'Dá para remover metadados de imagem gerada por IA?', a: 'Sim, a parte que fica nos metadados sai. Geradores de imagem costumam gravar no arquivo o texto usado na geração (o prompt e os parâmetros, em blocos de texto do PNG), uma marcação de origem no bloco XMP ou credenciais de conteúdo no padrão C2PA. O removedor do Kompres apaga esses blocos em JPG, PNG e WebP sem mexer nos pixels. O que ele não faz: marcas-d\'água invisíveis aplicadas na própria imagem não são metadados e continuam lá, e a limpeza não muda a aparência da imagem nem impede que ela seja reconhecida como gerada por IA por outros meios.' },
+      { q: 'O que continua na foto depois de remover os metadados?', a: 'A imagem em si, intacta, e apenas o que é necessário para ela aparecer corretamente. Por padrão o Kompres mantém o perfil de cor (ICC), que não identifica ninguém e evita que as cores mudem de uma tela para outra; quem quiser pode desmarcar essa opção. Se a foto foi gravada de lado pela câmera, com uma indicação de como girá-la, essa indicação é mantida sozinha, porque sem ela a foto apareceria deitada. A opção <strong>Manter a data da foto</strong> preserva só a data e a hora, para a foto continuar na ordem certa na galeria. Localização, aparelho, programa, miniatura e comentários saem sempre.' },
+      { q: 'As fotos são enviadas para algum servidor? Funciona com HEIC?', a: 'As fotos não são enviadas. A leitura e a remoção dos metadados são feitas pelo seu próprio navegador, o arquivo não sai do seu aparelho e não é preciso criar conta, o que faz diferença justamente em fotos com dados pessoais. A ferramenta aceita JPG, PNG e WebP, até 20 fotos por vez. Fotos HEIC do iPhone ainda não são aceitas aqui: converta antes no <a href="/converter/heic-para-jpg/">conversor de HEIC para JPG</a>, que gera um arquivo novo só com a imagem, sem os dados de localização e da câmera.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/metadata.js?v=1"></script>
+</Base>

@@ -90,6 +90,8 @@
     }
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
+      // Remover metadados: a foto de exemplo precisa ter o que remover (GPS, data e aparelho de teste).
+      if (pagePath() === '/remover-metadados/') return { pdf: false, urls: ['/exemplos/foto-exemplo-metadados.jpg'], thumb: 'praia' };
       // Páginas de uso pronto do removedor de fundo: o exemplo é do assunto da página.
       if (pagePath() === '/remover-fundo/foto-de-produto-fundo-branco/') return { pdf: false, urls: ['/exemplos/produto-exemplo.jpg'], thumb: 'produto' };
       if (pagePath() === '/remover-fundo/logo-fundo-transparente/') return { pdf: false, urls: ['/exemplos/logo-exemplo.jpg'], thumb: 'logo' };

@@ -428,6 +428,15 @@ export const pages = {
     appName: 'Kompres Texto em Imagem',
     group: 'image',
   },
+  removeMetadata: {
+    path: '/remover-metadados/',
+    updated: '2026-12-07',
+    title: 'Remover metadados de foto online grátis (EXIF e GPS) | Kompres',
+    description: 'Remova metadados de fotos JPG, PNG e WebP: localização (GPS), data, câmera e dados EXIF. Veja o que cada foto guarda e limpe sem perder qualidade nem enviar.',
+    name: 'Remover metadados de fotos',
+    appName: 'Kompres Remover Metadados',
+    group: 'image',
+  },
   editor: {
     path: '/editor/',
     updated: '2026-12-01',
