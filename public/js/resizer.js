@@ -211,13 +211,13 @@ kompres.register('resizer', (signal, document) => {
         ? `
           <small>${data.originalWidth}x${data.originalHeight} → ${data.processed.width}x${data.processed.height}</small>
           <small>${formatBytes(data.originalSize)} → <span class="size-new">${formatBytes(data.processed.blob.size)}</span></small>
-          <a class="download-btn" href="${data.downloadUrl}" download="${escapeHtml(data.processed.fileName)}">↓ baixar</a>
+          <a class="download-btn dl-ico" href="${data.downloadUrl}" download="${escapeHtml(data.processed.fileName)}">baixar</a>
         `
         : `
           <small>Dimensão atual: ${data.originalWidth}x${data.originalHeight}</small>
           <small class="future-size">Nova dimensão: ${dimensions.width}x${dimensions.height}</small>
           <small class="${data.failed ? 'card-error' : ''}">${data.failed ? 'Não foi possível redimensionar' : `${formatBytes(data.originalSize)} → aguardando`}</small>
-          <button class="download-btn" type="button" disabled>↓ baixar</button>
+          <button class="download-btn dl-ico" type="button" disabled>baixar</button>
         `;
 
       card.innerHTML = `

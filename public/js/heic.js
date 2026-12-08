@@ -278,8 +278,8 @@
       note.textContent = item.frames > 1 ? `Arquivo com ${item.frames} imagens: convertida a primeira` : '';
 
       card.querySelector('.heic-card-action').innerHTML = item.result
-        ? `<a class="card-download" data-ah-label="Baixar resultado" href="${item.resultUrl}" download="${escapeHtml(item.result.fileName)}">↓ baixar</a>`
-        : '<button class="card-download" type="button" data-ah-label="Baixar resultado" disabled>↓ baixar</button>';
+        ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.resultUrl}" download="${escapeHtml(item.result.fileName)}">baixar</a>`
+        : '<button class="card-download dl-ico" type="button" data-ah-label="Baixar resultado" disabled>baixar</button>';
     }
 
     // ── Download e limpeza ────────────────────────────────────────────
