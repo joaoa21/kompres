@@ -71,7 +71,7 @@ export const artFor: Record<PageKey, Art> = {
   svgToPdf: a('imgToPdf', 'O desenho SVG vira uma página de PDF.', 'SVG'),
   pdfToImages: a('pdfToImg', 'Cada página do PDF vira uma imagem.', undefined, 'JPG'),
   pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
-  pngToSvg: a('vector', 'Os pixels viram formas lisas, que ampliam sem serrilhar.', 'PNG', 'SVG'),
+  pngToSvg: a('vector', 'Os pixels viram formas lisas, que ampliam sem serrilhar. Coruja do Twemoji (CC BY 4.0).', 'PNG', 'SVG'),
   resumeBuilder: a('resume', 'Seus dados viram um currículo em PDF, pronto para enviar.'),
   pdfSign: a('sign','Desenhe sua assinatura e coloque onde precisar.'),
   pdfNumber: a('number', 'Cada página ganha o seu número.'),
