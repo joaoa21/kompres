@@ -412,7 +412,7 @@ kompres.register('compressor', (signal, document) => {
     // Nas páginas de conversão e no modo de tamanho máximo o formato é a própria tarefa: sem palpite.
     if (!converter && !tipDismissed && compressMode === 'quality') {
       if (selectedFormat === 'jpeg' && graphics) { target = 'png'; text = `${graphics === 1 ? (images.length === 1 ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. Em PNG as letras e as linhas ficam mais nítidas do que em JPG.`; }
-      else if (selectedFormat === 'png' && photos) { target = 'webp'; text = `${photos === 1 ? (images.length === 1 ? 'Esta imagem é' : '1 imagem é') : `${photos} imagens são`} foto. Em WebP ela fica bem mais leve do que em PNG, com a mesma aparência.`; }
+      else if (selectedFormat === 'png' && photos) { target = 'webp'; text = photos === 1 ? `${images.length === 1 ? 'Esta imagem é' : '1 imagem é'} foto. Em WebP ela fica bem mais leve do que em PNG, com a mesma aparência.` : `${photos} imagens são fotos. Em WebP elas ficam bem mais leves do que em PNG, com a mesma aparência.`; }
     }
     formatTip.hidden = !text;
     if (!text) { formatTip.replaceChildren(); return; }
