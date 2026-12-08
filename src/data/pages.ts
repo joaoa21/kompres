@@ -19,6 +19,8 @@ export interface PageInfo {
   noindex?: boolean;
   /** Ferramenta ou página em teste: ganha a etiqueta BETA ao lado do nome nos menus. */
   beta?: boolean;
+  /** Ferramenta de um site parceiro: a página explica e leva até ela, e ganha a etiqueta PARCEIRO nos menus. */
+  partner?: { name: string; url: string; /** Resumo para o llms.txt. */ summary: string };
 }
 
 export const pages = {
@@ -42,7 +44,7 @@ export const pages = {
   },
   background: {
     path: '/remover-fundo/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Remover fundo de imagem online grátis com IA | Kompres',
     description: 'Remova o fundo de fotos com IA e baixe em PNG transparente, ou troque por fundo branco, outra cor ou imagem. Grátis, no navegador e sem enviar arquivos.',
     name: 'Remover fundo de imagem',
@@ -160,7 +162,7 @@ export const pages = {
   },
   upscaleImage: {
     path: '/melhorar-imagem/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Melhorar qualidade da foto com IA online grátis | Kompres',
     description: 'Melhore a qualidade da foto com IA: aumente a resolução em 2x ou 4x e recupere a nitidez de imagens pequenas ou borradas. Grátis e sem enviar a imagem.',
     name: 'Melhorar qualidade da foto com IA',
@@ -169,7 +171,7 @@ export const pages = {
   },
   blurImage: {
     path: '/desfocar/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Desfocar ou pixelar imagem online grátis | Kompres',
     description: 'Esconda rostos, placas e dados de prints: desfoque ou pixele só a área que escolher. Direto no navegador, grátis e sem enviar a imagem.',
     name: 'Desfocar imagem',
@@ -383,6 +385,15 @@ export const pages = {
     appName: 'Kompres Assinar PDF',
     group: 'pdf',
   },
+  resumeBuilder: {
+    path: '/criar-curriculo/',
+    updated: '2026-12-07',
+    title: 'Criar currículo online grátis: modelo em PDF | Kompres',
+    description: 'Faça seu currículo online e baixe em PDF, grátis e sem cadastro. Modelo simples de uma coluna, com foto opcional, prévia na hora e texto que os sistemas de vagas leem.',
+    name: 'Criar currículo',
+    appName: 'Kompres Currículo',
+    group: 'pdf',
+  },
   pdfToText: {
     path: '/pdf/pdf-para-texto/',
     updated: '2026-10-26',
@@ -430,16 +441,25 @@ export const pages = {
   },
   textOnImage: {
     path: '/texto-em-imagem/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Colocar texto em foto online grátis e sem cadastro | Kompres',
     description: 'Coloque texto em fotos online e grátis: escolha fonte, tamanho, cor e contorno, arraste para onde quiser e baixe. Direto no navegador, sem enviar a imagem.',
     name: 'Texto em imagem',
     appName: 'Kompres Texto em Imagem',
     group: 'image',
   },
+  removeMetadata: {
+    path: '/remover-metadados/',
+    updated: '2026-12-07',
+    title: 'Remover metadados de foto online grátis (EXIF e GPS) | Kompres',
+    description: 'Remova metadados de fotos JPG, PNG e WebP: localização (GPS), data, câmera e dados EXIF. Veja o que cada foto guarda e limpe sem perder qualidade nem enviar.',
+    name: 'Remover metadados de fotos',
+    appName: 'Kompres Remover Metadados',
+    group: 'image',
+  },
   editor: {
     path: '/editor/',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     title: 'Editor de fotos online grátis: recorte, filtros e IA | Kompres',
     description: 'Edite fotos online e grátis: recorte, ajuste cores, aplique filtros, escreva, tire o fundo, suavize a pele e melhore a qualidade com IA. Sem enviar a foto.',
     name: 'Editor de fotos',
@@ -447,9 +467,24 @@ export const pages = {
     group: 'image',
     beta: true,
   },
+  pngToSvg: {
+    path: '/converter/png-para-svg/',
+    updated: '2026-12-07',
+    title: 'Converter PNG para SVG: vetorizar imagem grátis | Kompres',
+    description: 'Transforme PNG e JPG em SVG vetorial com o Vetorik, ferramenta parceira do Kompres: formas limpas, grátis, sem cadastro e sem enviar a imagem.',
+    name: 'PNG para SVG',
+    appName: 'Vetorik',
+    group: 'image',
+    partner: {
+      name: 'Vetorik', url: 'https://vetorik.com.br/',
+      summary: 'Como vetorizar uma imagem: PNG e JPG para SVG, PDF, EPS e DXF com o Vetorik (vetorik.com.br), vetorizador grátis que roda no navegador, ferramenta parceira do Kompres.',
+    },
+  },
 } satisfies Record<string, PageInfo>;
 
 export type PageKey = keyof typeof pages;
 export const allPages: PageInfo[] = Object.values(pages);
 /** Páginas que vão para o Google: sitemap, llms.txt e a lista de ferramentas do JSON-LD. */
+/** Etiqueta ao lado do nome nos menus e cartões: em teste (Beta) ou de um site parceiro. */
+export const tagOf = (page: PageInfo): string | undefined => (page.beta ? 'Beta' : page.partner ? 'Parceiro' : undefined);
 export const indexedPages: PageInfo[] = allPages.filter((page) => !page.noindex);

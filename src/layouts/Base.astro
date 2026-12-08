@@ -60,15 +60,16 @@ if (page) {
       isPartOf: { '@id': siteId }, mainEntity: { '@id': `${url}#app` },
       ...(isHome ? {} : { breadcrumb: { '@id': `${url}#breadcrumb` } }),
     },
+    // Página de ferramenta parceira: o aplicativo é o do site parceiro, com o endereço dele.
     {
       '@type': 'WebApplication', '@id': `${url}#app`,
-      name: page.appName, url, description, image: ogImage,
+      name: page.appName, url: page.partner?.url ?? url, description, image: ogImage,
       applicationCategory: 'MultimediaApplication', applicationSubCategory: page.group === 'pdf' ? 'Ferramenta de PDF' : 'Ferramenta de imagem',
       operatingSystem: 'Any', inLanguage: 'pt-BR', isAccessibleForFree: true,
       ...(card ? { featureList: card.subline } : {}),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
       browserRequirements: 'Requires JavaScript',
-      isPartOf: { '@id': siteId }, publisher: { '@id': orgId },
+      ...(page.partner ? {} : { isPartOf: { '@id': siteId }, publisher: { '@id': orgId } }),
     },
   );
   if (isHome) {
@@ -139,9 +140,9 @@ if (page) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/css/style.css?v=ux-35">
+  <link rel="stylesheet" href="/css/style.css?v=ux-36">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/journey.css?v=7">
+  <link rel="stylesheet" href="/css/journey.css?v=11">
   <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
@@ -192,10 +193,10 @@ if (page) {
   {/* Bibliotecas externas da ferramenta (carregam antes do tema e do script da página). */}
   <slot name="libs" />
   <script is:inline src="/js/theme.js?v=app-3"></script>
-  <script is:inline src="/js/input.js?v=ux-2"></script>
+  <script is:inline src="/js/input.js?v=ux-3"></script>
   <script is:inline src="/js/png-client.js?v=ux-1"></script>
-  <script is:inline src="/js/downloads.js?v=meta-1"></script>
-  <script is:inline src="/js/journey.js?v=7"></script>
+  <script is:inline src="/js/downloads.js?v=curriculo-2"></script>
+  <script is:inline src="/js/journey.js?v=8"></script>
   <slot name="scripts" />
   <script is:inline src="/js/privacy.js?v=3"></script>
   {apoioAtivo && <script is:inline src="/js/support.js?v=3"></script>}

@@ -75,6 +75,11 @@ html.light .editor-tool { --ed-accent: #346100; }
 .editor-tool .ed-actions .btn { flex: 1 1 auto; width: auto; min-height: 44px; padding: .65rem 1rem; }
 
 .ed-icon-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+/* Ações do objeto selecionado: seis botões em duas fileiras de três, em qualquer largura. */
+.editor-tool .ed-icon-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ed-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.editor-tool .control-group .ed-actions + label { margin-top: .9rem; }
+.editor-tool .control-group .field-hint + label { margin-top: .8rem; }
 .ed-icon-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
   min-height: 60px; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: 8px;
@@ -269,14 +274,16 @@ html.light .editor-tool { --ed-accent: #346100; }
 
 /* Digitar na imagem: o campo cobre a caixa, mas a letra visível continua sendo a do canvas
    (por isso a do campo é transparente); dele só aparecem o cursor e a seleção. */
-.ed-text.editing { border: 2px solid #fff; cursor: text; }
-.editor-tool .ed-text .ed-text-edit {
+.ed-text.editing, .ed-obj.editing { border: 2px solid #fff; cursor: text; }
+/* No balão o campo cobre só o corpo (a altura vem do script), não o bico. */
+.editor-tool .ed-obj .ed-text-edit { bottom: auto; }
+.editor-tool .ed-text .ed-text-edit, .editor-tool .ed-obj .ed-text-edit {
   position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0;
   border: 0; border-radius: 0; outline: none; background: transparent; color: transparent;
   resize: none; overflow: hidden; text-align: center; white-space: pre; cursor: text;
   user-select: text; -webkit-user-select: text; touch-action: manipulation;
 }
-.editor-tool .ed-text .ed-text-edit::selection { background: rgba(90, 150, 255, .4); color: transparent; }
+.editor-tool .ed-text .ed-text-edit::selection, .editor-tool .ed-obj .ed-text-edit::selection { background: rgba(90, 150, 255, .4); color: transparent; }
 
 /* ── Retoque e Desfocar: área de pintura e o círculo do pincel que acompanha o ponteiro ── */
 .ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
@@ -416,3 +423,33 @@ html.light .editor-tool { --ed-accent: #346100; }
 
 /* Caixa do valor com a mesma largura em todos os ajustes (o navegador dimensionava pelo mínimo e máximo). */
 .editor-tool .ed-group input.ed-num { box-sizing: border-box; width: 3.6rem; min-width: 3.6rem; max-width: 3.6rem; flex: none; }
+
+/* ── Celular e tablet: acertos da passada de testes ── */
+.editor-tool .kc-chip { height: 44px; }
+.editor-tool #edDownload { min-height: 44px; }
+@media (max-width: 900px) {
+  /* Caixa do valor com altura de toque. */
+  .editor-tool .ed-group input.ed-num { height: 44px; }
+  /* Baixar fica sempre à mão: a barra acompanha a rolagem, presa embaixo da tela. A seção troca
+     overflow: hidden por clip, que corta igual sem virar área de rolagem (o que soltaria a barra). */
+  .editor-tool.has-image { overflow: clip; }
+  .editor-tool.has-image .ed-action-bar {
+    position: sticky; bottom: 0; z-index: 4; margin-block: .5rem 0; padding: .5rem 0;
+    border-top: 1px solid var(--border); background: var(--tool-bg);
+  }
+}
+/* Até 768 px o site tem a barra de navegação fixa embaixo (63 px): o Baixar para logo acima dela. */
+@media (max-width: 768px) {
+  .editor-tool.has-image .ed-action-bar { bottom: calc(63px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 600px) {
+  /* Menu de grupos: os seis à vista, em duas fileiras de três, na largura da imagem (sem rolar para o lado). */
+  .editor-tool .ed-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-inline: 0; overflow: visible; }
+  .ed-cat { min-width: 0; padding: 0 .3rem; gap: .35rem; font-size: .78rem; }
+  /* Trilho: as ferramentas do grupo (no máximo quatro) dividem a largura, sem rolar para o lado. */
+  .ed-rail { margin-inline: 0; padding-inline: 2px; overflow-x: visible; }
+  .ed-tool { flex: 1 1 0; min-width: 0; }
+}
+
+/* Opções em grade de duas colunas: o nome quebra a linha em vez de ser cortado ("Cantos redondos"). */
+.ed-grid-2 .fmt-btn { min-width: 0; padding-inline: .4rem; white-space: normal; line-height: 1.2; text-align: center; }

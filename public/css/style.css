@@ -1919,6 +1919,42 @@ html.light .progress-fill { background: #3d7000; }
 html.light .done-check { background: #3d7000; color: #fff; }
 html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; }
 
+/* Compressor: comparar antes e depois, e a sugestão de formato pelo tipo de imagem. */
+.card-compare { display: none; min-height: 44px; margin-bottom: .4rem; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text); font: .75rem var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s; }
+.image-card.done .card-compare { display: block; width: 100%; }
+.card-compare:hover { color: var(--accent); border-color: var(--accent); }
+html.light .card-compare:hover { color: #3d7000; border-color: #3d7000; }
+.cmp-dialog { margin: auto; padding: 0; width: min(1300px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px)); max-width: none; max-height: none; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); }
+.cmp-dialog[open] { display: flex; flex-direction: column; }
+.cmp-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.cmp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px; }
+.cmp-title { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.cmp-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 1rem var(--font-head); }
+.cmp-info { color: var(--muted); font: .8rem var(--font-mono); }
+.cmp-zoom { flex: none; }
+.cmp-zoom .fmt-btn { min-height: 44px; }
+.cmp-close { min-height: 44px; }
+.cmp-stage { flex: 1; min-height: 120px; display: grid; overflow: auto; padding: 12px; background: var(--bg); overscroll-behavior: contain; }
+.cmp-frame { --cmp: 50%; position: relative; margin: auto; overflow: hidden; border-radius: 6px; background-color: #fff; background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0); background-size: 20px 20px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cmp-frame img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cmp-before { clip-path: inset(0 calc(100% - var(--cmp)) 0 0); }
+.cmp-line { position: absolute; top: 0; bottom: 0; left: var(--cmp); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
+.cmp-knob { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.cmp-knob::before { content: "↔"; position: absolute; inset: 0; display: grid; place-items: center; color: #222; font: 600 1rem var(--font-text); }
+.cmp-tag { position: absolute; bottom: 10px; padding: 3px 9px; border-radius: 6px; background: rgba(0, 0, 0, .65); color: #fff; font: 500 .72rem var(--font-mono); pointer-events: none; }
+.cmp-tag-a { left: 10px; }
+.cmp-tag-b { right: 10px; }
+.cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.cmp-frame:has(.cmp-range:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp-foot { margin: 0; padding: 10px 18px 14px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.format-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border-hover); border-radius: 10px; background: var(--surface2); color: var(--text); font-size: .85rem; line-height: 1.5; }
+.format-tip[hidden] { display: none; }
+.format-tip span { flex: 1 1 260px; }
+.format-tip button { min-height: 44px; padding: 0 14px; border-radius: 8px; font: 500 .8rem var(--font-text); cursor: pointer; }
+.format-tip-use { border: 1px solid var(--accent); background: var(--accent); color: #111; }
+html.light .format-tip-use { border-color: #3d7000; background: #3d7000; color: #fff; }
+.format-tip-skip { border: 1px solid var(--border); background: none; color: var(--muted); }
+.tool-workspace .format-tip { order: 3; }
 /* Aviso de foto pequena (página do Lattes): leva para o Melhorar com IA. */
 .lowres-hint {
   margin-block: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--accent); border-radius: 12px;

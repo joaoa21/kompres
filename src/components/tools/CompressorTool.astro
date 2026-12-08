@@ -14,6 +14,8 @@ interface Props {
   presets?: { value: number; unit: 'KB' | 'MB' }[];
   /** Aviso de foto pequena: aparece quando o lado menor da imagem tem menos que estes pixels. */
   lowRes?: { min: number; text: string };
+  /** Botão "Usar no currículo" em cada foto pronta; o texto é o nome da página, mostrado no currículo. */
+  toResume?: string;
 }
 const {
   format = 'webp',
@@ -21,6 +23,7 @@ const {
   target,
   presets = [],
   lowRes,
+  toResume,
   heading = 'Compressor e conversor de imagens',
   intro = 'Arraste suas imagens, escolha o formato e gere versões otimizadas em poucos cliques.',
 } = Astro.props;
@@ -41,7 +44,7 @@ const uses = [
 ] as const;
 ---
 
-<section data-ah-label="Área da ferramenta" class="tool-section page2">
+<section data-ah-label="Área da ferramenta" class="tool-section page2" data-to-resume={toResume}>
   <div class="tool-header page-inner">
     <div>
       <h2>{heading}</h2>
@@ -115,7 +118,7 @@ const uses = [
       <div class="drop-zone page-inner" id="drop-zone">
     <input type="file" accept="image/png,image/webp,image/jpeg,image/svg+xml,.svg" multiple id="file-input" aria-label="Selecionar imagens para compressão">
     <span class="drop-icon">⬇</span>
-    <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG, SVG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
+    <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG, SVG<br><span class="drop-hint">Também dá para colar com Ctrl+V ou arrastar uma pasta inteira</span></p>
   </div>
 
   

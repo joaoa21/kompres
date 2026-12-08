@@ -135,8 +135,8 @@ kompres.register('pdf-organize', (signal, document) => {
       fileInfo.hidden = false;
     }
     const problems = [];
-    if (locked) problems.push('Este PDF está protegido por senha. Remova a senha antes de organizar.');
-    if (broken) problems.push('Não foi possível ler este PDF. Verifique se o arquivo não está corrompido.');
+    if (locked) problems.push(KompresPDF.PASSWORD_MSG);
+    if (broken) problems.push('Não foi possível ler este PDF: o arquivo parece corrompido ou incompleto. Abra no programa que o criou, salve de novo e tente outra vez.');
     if (files.length > pdfs.length) problems.push('Os arquivos que não são PDF ficaram de fora.');
     setStatus(problems.join(' '), locked + broken > 0);
     render();
@@ -552,7 +552,7 @@ kompres.register('pdf-organize', (signal, document) => {
       const removed = pages.length - kept.length;
       setStatus(`PDF pronto com ${kept.length} página${kept.length === 1 ? '' : 's'}${removed ? ` (${removed} removida${removed === 1 ? '' : 's'})` : ''}. O download começou.`);
     } catch (err) {
-      setStatus(/encrypt/i.test(err?.message || '') ? 'Este PDF está protegido por senha. Remova a senha antes de organizar.' : 'Não foi possível montar o PDF. Tente novamente com outro arquivo.', true);
+      setStatus(KompresPDF.explainError(err, 'Não foi possível montar o PDF. Tente de novo; se continuar, o arquivo pode ter uma estrutura que a ferramenta não lê.'), true);
     } finally {
       busy = false;
       if (sources.length) render(); else updateButtons();

@@ -6,13 +6,13 @@
  * "Próximo passo" e nos cartões da galeria (ToolsGallery.astro). O desenho de cada
  * `kind` está em ToolArt.astro. O build falha se uma página ficar sem ilustração.
  */
-import { pages, type PageKey } from './pages';
+import { pages, tagOf, type PageKey } from './pages';
 
 export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
-  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop';
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'vector';
 
 export interface Art {
   kind: ArtKind;
@@ -58,6 +58,7 @@ export const artFor: Record<PageKey, Art> = {
   splitImage: a('grid', 'Uma imagem larga vira as páginas do carrossel.'),
   joinImages: a('collage', 'Duas ou mais fotos viram uma só.'),
   textOnImage: a('text', 'Você escreve por cima da foto.'),
+  removeMetadata: a('compress', 'A foto fica igual; saem a localização, a data e os dados do aparelho.', 'Com GPS', 'Sem GPS'),
   editor: a('editor', 'Recortar, ajustar, escrever e trocar o fundo, sem sair da tela.'),
   pdfMerge: a('merge', 'Vários arquivos viram um PDF só, na ordem que você escolher.'),
   pdfSplit: a('split', 'Você salva só as páginas que interessam.'),
@@ -71,7 +72,9 @@ export const artFor: Record<PageKey, Art> = {
   svgToPdf: a('imgToPdf', 'O desenho SVG vira uma página de PDF.', 'SVG'),
   pdfToImages: a('pdfToImg', 'Cada página do PDF vira uma imagem.', undefined, 'JPG'),
   pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
-  pdfSign: a('sign', 'Desenhe sua assinatura e coloque onde precisar.'),
+  pngToSvg: a('vector', 'Os pixels viram formas lisas, que ampliam sem serrilhar. Coruja do Twemoji (CC BY 4.0).', 'PNG', 'SVG'),
+  resumeBuilder: a('resume', 'Seus dados viram um currículo em PDF, pronto para enviar.'),
+  pdfSign: a('sign','Desenhe sua assinatura e coloque onde precisar.'),
   pdfNumber: a('number', 'Cada página ganha o seu número.'),
   pdfWatermark: a('pdfWatermark', 'Um texto ou logo atravessa todas as páginas.'),
   pdfCrop: a('pdfCrop', 'As margens em branco somem das páginas.'),
@@ -91,14 +94,14 @@ export interface GalleryCard {
   label: string;
   description: string;
   art: Art;
-  /** Em teste: etiqueta BETA ao lado do nome. */
-  beta: boolean;
+  /** Etiqueta ao lado do nome: Beta (em teste) ou Parceiro (site parceiro). */
+  tag?: string;
   /** Palavras que a pessoa pode digitar na busca (além do nome e da descrição). */
   search: string;
 }
 
 const card = (key: PageKey, label: string, description: string, keywords: string): GalleryCard =>
-  ({ key, href: pages[key].path, label, description, art: artFor[key], beta: !!(pages[key] as { beta?: boolean }).beta, search: `${label} ${description} ${keywords}` });
+  ({ key, href: pages[key].path, label, description, art: artFor[key], tag: tagOf(pages[key]), search: `${label} ${description} ${keywords}` });
 
 /** Seções pelo que a pessoa quer fazer, e não por tipo de arquivo. */
 export const gallery: { id: string; title: string; text: string; cards: GalleryCard[] }[] = [
@@ -129,6 +132,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('cropImage', 'Recortar', 'Corte as sobras ou use medidas prontas', 'cortar crop 3x4 quadrado perfil proporcao'),
       card('rotateImage', 'Girar e espelhar', 'Endireite a foto que saiu deitada', 'virar rotacionar inverter deitada de lado cabeca para baixo espelho'),
       card('blurImage', 'Desfocar', 'Esconda rostos, placas e dados pessoais', 'borrar pixelar censurar esconder rosto placa cpf documento tarja'),
+      card('removeMetadata', 'Remover metadados', 'Apague localização, data e dados da câmera', 'exif gps localizacao metadados dados privacidade apagar tirar limpar camera data ia iptc xmp'),
       card('watermarkImage', "Marca d'água", 'Assine suas fotos com texto ou logo', 'logo assinatura nome copyright proteger foto'),
       card('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para WhatsApp e redes', 'circulo circular redondo avatar perfil whatsapp instagram linkedin'),
       card('textOnImage', 'Texto em imagem', 'Escreva por cima da foto', 'escrever frase legenda titulo meme letras'),
@@ -141,6 +145,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pngToJpg', 'PNG para JPG', 'Imagem mais leve e aceita em todo lugar', 'converter jpeg formato transformar'),
       card('webpToJpg', 'WebP para JPG', 'Para quando o programa não abre WebP', 'converter jpeg formato transformar nao abre'),
       card('svgToPng', 'SVG para PNG', 'Desenho vetorial vira imagem comum', 'converter vetor logo'),
+      card('pngToSvg', 'PNG para SVG', 'Vetorize logos e desenhos', 'vetorizar vetor vetorizacao imagem jpg para svg logo cricut silhouette laser corel illustrator dxf eps'),
       card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
       card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
       card('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi vira código', 'qrcode qr codigo link wifi whatsapp pix cardapio'),
@@ -164,6 +169,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pdfOrganize', 'Organizar páginas', 'Arraste para mudar a ordem', 'ordem reordenar mover paginas'),
       card('pdfRemove', 'Remover páginas', 'Tire o que não precisa ir junto', 'excluir apagar deletar tirar paginas'),
       card('pdfRotate', 'Girar PDF', 'Endireite páginas que vieram de lado', 'virar rotacionar deitado de lado'),
+      card('resumeBuilder', 'Criar currículo', 'Preencha e baixe pronto em PDF', 'curriculo cv modelo fazer montar emprego vaga primeiro emprego com foto simples pdf'),
       card('pdfSign', 'Assinar PDF', 'Desenhe a assinatura e coloque na página', 'assinatura assinar contrato documento rubrica'),
       card('pdfNumber', 'Numerar páginas', 'Coloque o número em cada página', 'numeracao numero pagina rodape'),
       card('pdfWatermark', "Marca d'água no PDF", 'Texto ou logo em todas as páginas', 'confidencial carimbo logo rascunho'),

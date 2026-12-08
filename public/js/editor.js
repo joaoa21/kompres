@@ -236,10 +236,23 @@ kompres.register('editor', (signal, document) => {
       ({ w: outW, h: outH } = straightenSize(source.width, source.height, angle));
       ({ w: viewW, h: viewH } = straightenSize(layer.w, layer.h, angle));
     }
+    // Moldura em prévia: a tela cresce com as margens e tudo é desenhado já no lugar novo.
+    const framed = active === 'frame' && fr.on ? framePreview(source) : null;
+    if (framed) {
+      outW = framed.canvas.width; outH = framed.canvas.height;
+      viewW = Math.round(outW * layer.w / source.width); viewH = Math.round(outH * layer.h / source.height);
+    }
     sizeView(outW, outH);
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, outW, outH);
     paintBackground(x, active === 'background' && bgt.pending ? bgt.pending : entry.bg, outW, outH);
+    if (framed) {
+      x.drawImage(framed.canvas, 0, 0);
+      drawObjs(x, cropObjs(entry.objs, source.width, source.height, framed.area), outW, outH);
+      drawTexts(x, cropTexts(entry.texts, source.width, source.height, framed.area), outW, outH);
+      layoutView();
+      return;
+    }
     const look = active === 'adjust' && !adjustNeutral() ? adjustParams() : active === 'filters' && filterOn() ? filterParams() : null;
     // Enquanto um controle é arrastado, o visual é calculado numa cópia menor (rascunho) e esticado.
     const subject = look ? adjustedPreview(lookDraft ? draftOf(source) : source, look) : active === 'retouch' && rtOn() ? retouchPreview(source) : source;
@@ -267,6 +280,11 @@ kompres.register('editor', (signal, document) => {
   }
   // Tamanho da imagem na tela. Imagens pequenas são ampliadas até ~480 px para dar para trabalhar.
   function layoutView() {
+    // No celular, com a imagem ajustada, a área encolhe até a altura que a foto ocupa: sem faixas
+    // vazias em cima e embaixo, as ferramentas ficam logo depois da imagem.
+    const fitted = small() && (comparing || zoom === 'fit');
+    const wantH = fitted ? `min(54vh, 460px, ${Math.ceil(Math.max(80, viewport.clientWidth - 32) * viewH / viewW) + 34}px)` : '';
+    if (viewport.style.height !== wantH) viewport.style.height = wantH;
     const availW = Math.max(80, viewport.clientWidth - 32), availH = Math.max(80, viewport.clientHeight - 32);
     const fit = Math.min(availW / viewW, availH / viewH, Math.max(1, 480 / Math.max(viewW, viewH)));
     fitScale = fit;
@@ -1899,7 +1917,7 @@ kompres.register('editor', (signal, document) => {
   const OBJ_NAMES = { rect: 'Retângulo', ellipse: 'Elipse', line: 'Linha', arrow: 'Seta', bubble: 'Balão de fala', marker: 'Marcador numerado', path: 'Traço à mão', image: 'Imagem por cima', emoji: 'Adesivo' };
   // `draw`: desenho à mão ligado ('pen' ou 'hl'); `pen` e `hl` guardam a cor e a espessura de cada um.
   const ob = {
-    items: [], selectedId: null, drag: null, uid: 0, els: new Map(), draw: null, stroke: null,
+    items: [], selectedId: null, drag: null, uid: 0, els: new Map(), draw: null, stroke: null, edit: null, tap: null,
     pen: { color: '#ff3b30', width: 0.008 }, hl: { color: '#ffe600', width: 0.045 },
   };
   const obImages = new Map();              // número da figura → canvas
@@ -1913,6 +1931,13 @@ kompres.register('editor', (signal, document) => {
   // Cor clara? (decide se o número do marcador sai preto ou branco)
   const lightColor = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 160; };
 
+  // Texto do balão: a letra é a maior que cabe no corpo (largura e altura), então acompanha o tamanho.
+  function bubbleText(o, w, h, line) {
+    const lines = (o.text || ' ').split('\n'), body = h * 0.8;
+    measureCtx.font = `${FONTS.inter.weight} 100px ${FONTS.inter.family}`;
+    const widest = Math.max(1, ...lines.map((item) => measureCtx.measureText(item).width));
+    return { lines, body, size: Math.max(1, Math.min(body * 0.74 / (lines.length * 1.2), (w * 0.84 - line) * 100 / widest)) };
+  }
   // O mesmo desenho serve à prévia e ao arquivo final.
   function drawObj(x, o, W, H) {
     const side = Math.min(W, H), w = o.w * side, h = o.h * side, line = o.width * side;
@@ -1947,12 +1972,9 @@ kompres.register('editor', (signal, document) => {
       if (o.fill) { x.fillStyle = o.fillColor; x.fill(); }
       if (line > 0) { x.strokeStyle = o.color; x.lineWidth = line; x.lineJoin = 'round'; x.stroke(); }
       if (o.text.trim()) {
-        const lines = o.text.split('\n');
-        measureCtx.font = `${FONTS.inter.weight} 100px ${FONTS.inter.family}`;
-        const widest = Math.max(1, ...lines.map((item) => measureCtx.measureText(item).width));
-        const size = Math.min(body * 0.74 / (lines.length * 1.2), (w * 0.84 - line) * 100 / widest);
-        x.fillStyle = o.color; x.font = `${FONTS.inter.weight} ${size}px ${FONTS.inter.family}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-        lines.forEach((item, index) => x.fillText(item, 0, top + body / 2 + (index - (lines.length - 1) / 2) * size * 1.2));
+        const fit = bubbleText(o, w, h, line);
+        x.fillStyle = o.color; x.font = `${FONTS.inter.weight} ${fit.size}px ${FONTS.inter.family}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+        fit.lines.forEach((item, index) => x.fillText(item, 0, top + body / 2 + (index - (fit.lines.length - 1) / 2) * fit.size * 1.2));
       }
     } else if (isLine(o)) {
       // Seta: o traço para dentro da ponta, que é um triângulo cheio.
@@ -2038,6 +2060,14 @@ kompres.register('editor', (signal, document) => {
         el.style.width = `${w * scale}px`; el.style.height = `${h * scale}px`;
         el.style.transform = `translate(${(o.x * layer.w - w / 2) * scale}px, ${(o.y * layer.h - h / 2) * scale}px) rotate(${o.angle}deg)`;
         el.classList.toggle('selected', o.id === ob.selectedId);
+        if (ob.edit?.id === o.id) {
+          // O campo de digitar cobre o corpo do balão e acompanha a letra do canvas.
+          const field = ob.edit.area, fit = bubbleText(o, w, h, o.width * side);
+          field.style.height = `${fit.body * scale}px`;
+          field.style.font = `${FONTS.inter.weight} ${fit.size * scale}px/1.2 ${FONTS.inter.family}`;
+          field.style.paddingTop = `${Math.max(0, (fit.body - fit.lines.length * fit.size * 1.2) / 2 * scale - 2)}px`;
+          field.style.caretColor = o.color;
+        }
         keep.add(o.id);
       }
     }
@@ -2062,6 +2092,7 @@ kompres.register('editor', (signal, document) => {
           : 'Pincel ligado: desenhe sobre a imagem. Cada traço vira um objeto que dá para mover ou excluir. Clique de novo no botão para parar.')
         : !o ? (any ? 'Clique num desenho da imagem para editar.' : 'Escolha o que adicionar: a forma aparece no meio da imagem e continua editável depois.')
         : isLine(o) ? 'Na imagem: arraste para mover e puxe as pontas para mudar o comprimento e a direção.'
+        : o.kind === 'bubble' ? 'Na imagem: dois cliques (ou dois toques) no balão para digitar ali mesmo. Arraste para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.'
         : o.kind === 'marker' ? 'Na imagem: arraste o número para o lugar e puxe a alça do canto para mudar o tamanho. O próximo marcador já vem com o número seguinte.'
         : 'Na imagem: arraste para mover, puxe a alça do canto para mudar o tamanho (com Shift, mantém a proporção) e a de cima para girar.';
       if (!target) return;
@@ -2090,7 +2121,15 @@ kompres.register('editor', (signal, document) => {
     }
     window.updateAllRangeFills?.();
   }
-  function objChanged() { layoutObjs(); syncObjPanel(); updateUI(); requestRender(); }
+  // Subir e descer ficam apagados quando o objeto já está no topo ou no fundo da pilha.
+  function syncObjActions() {
+    const at = ob.items.indexOf(selectedObj()), last = ob.items.length - 1;
+    panels.querySelectorAll('[data-obj-act]').forEach((button) => {
+      const act = button.dataset.objAct;
+      button.disabled = at < 0 || ((act === 'up' || act === 'front') && at === last) || ((act === 'down' || act === 'back') && at === 0);
+    });
+  }
+  function objChanged() { layoutObjs(); syncObjPanel(); syncObjActions(); updateUI(); requestRender(); }
   function selectObj(o) { ob.selectedId = o ? o.id : null; objChanged(); }
   // `select`: o objeto novo fica selecionado (no desenho à mão não, para o pincel seguir valendo).
   function addObj(props, select = true) {
@@ -2122,7 +2161,7 @@ kompres.register('editor', (signal, document) => {
     if (done) commitObjs();
   };
   const nextMarker = () => Math.max(0, ...ob.items.filter((item) => item.kind === 'marker').map((item) => item.n)) + 1;
-  // Duplicar, trazer para frente, mandar para trás e excluir: valem para qualquer objeto das duas abas.
+  // Duplicar, subir, descer, trazer para frente, mandar para trás e excluir: valem para qualquer objeto das duas abas.
   panels.addEventListener('click', (event) => {
     const act = event.target.closest('[data-obj-act]')?.dataset.objAct, o = selectedObj();
     if (!act || !o || busy || !obActive()) return;
@@ -2132,8 +2171,11 @@ kompres.register('editor', (signal, document) => {
       return;
     }
     // A ordem da lista é a ordem das camadas: o último é desenhado por cima de todos.
+    const at = ob.items.indexOf(o);
     ob.items = ob.items.filter((item) => item !== o);
-    if (act === 'front') ob.items.push(o); else ob.items.unshift(o);
+    if (act === 'front') ob.items.push(o);
+    else if (act === 'back') ob.items.unshift(o);
+    else ob.items.splice(clamp(at + (act === 'up' ? 1 : -1), 0, ob.items.length), 0, o); // uma posição por vez
     objChanged();
     commitObjs();
   }, { signal });
@@ -2255,9 +2297,49 @@ kompres.register('editor', (signal, document) => {
   /* Arrastar, redimensionar e girar na imagem. O tamanho é puxado pelo canto de baixo à direita
    * com o canto oposto parado, já contando o giro da caixa; na linha e na seta, cada ponta é
    * puxada com a outra parada. */
+  /* Balão: dois cliques (ou dois toques) abrem um campo por cima dele para digitar ali mesmo,
+   * como nos textos. A letra visível continua sendo a do canvas; o campo só mostra o cursor. */
+  function startBubbleEdit(id) {
+    const o = ob.items.find((item) => item.id === id), el = ob.els.get(id);
+    if (!o || o.kind !== 'bubble' || !el || busy || ob.edit) return;
+    const field = document.createElement('textarea');
+    field.className = 'ed-text-edit'; field.maxLength = 200; field.wrap = 'off'; field.spellcheck = false;
+    field.setAttribute('aria-label', 'Texto do balão. Esc ou Ctrl+Enter para concluir.');
+    field.setAttribute('data-ah-mask', '');
+    field.value = o.text;
+    field.addEventListener('input', () => {
+      const now = ob.items.find((item) => item.id === id);
+      if (!now) return;
+      now.text = field.value; objChanged(); // o campo do painel acompanha (syncObjPanel)
+    }, { signal });
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' || (event.key === 'Enter' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault(); event.stopPropagation();
+        endBubbleEdit();
+        ob.els.get(id)?.focus({ preventScroll: true });
+      }
+    }, { signal });
+    field.addEventListener('blur', endBubbleEdit, { signal }); // clicar fora conclui
+    el.append(field); el.classList.add('editing');
+    ob.edit = { id, area: field };
+    ob.selectedId = id;
+    objChanged();
+    field.focus({ preventScroll: true }); field.select();
+  }
+  function endBubbleEdit() {
+    const edit = ob.edit;
+    if (!edit) return;
+    ob.edit = null; // antes de tirar o campo: a remoção pode disparar outro blur
+    edit.area.remove();
+    ob.els.get(edit.id)?.classList.remove('editing');
+    if (!obActive()) return;
+    objChanged();
+    commitObjs();
+  }
   const objOf = (target) => ob.items.find((o) => String(o.id) === target.closest?.('.ed-obj')?.dataset.id);
   const objPoint = (event) => { const area = wrap.getBoundingClientRect(); return [(event.clientX - area.left) / scale, (event.clientY - area.top) / scale]; };
   objsLayer.addEventListener('pointerdown', (event) => {
+    if (inlineField(event.target)) return; // digitando no balão: o clique só posiciona o cursor
     let o = objOf(event.target);
     if (!o || busy || ob.drag || (event.pointerType === 'mouse' && event.button !== 0)) return;
     event.preventDefault();
@@ -2331,13 +2413,19 @@ kompres.register('editor', (signal, document) => {
     const drag = ob.drag;
     if (!drag || (event && event.pointerId !== drag.id)) return;
     ob.drag = null;
-    if (drag.moved) commitObjs();
+    if (drag.moved) { ob.tap = null; commitObjs(); return; }
+    if (event?.type !== 'pointerup' || drag.kind !== 'move' || drag.o.kind !== 'bubble') return;
+    // Dois toques seguidos no mesmo balão, sem arrastar: digitar ali mesmo.
+    if (ob.tap && ob.tap.id === drag.o.id && event.timeStamp - ob.tap.time < 450) { ob.tap = null; startBubbleEdit(drag.o.id); }
+    else ob.tap = { id: drag.o.id, time: event.timeStamp };
   };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => objsLayer.addEventListener(type, endObjDrag, { signal }));
   objsLayer.addEventListener('focusin', (event) => { const o = objOf(event.target); if (o && o.id !== ob.selectedId && !ob.drag) selectObj(o); }, { signal });
   objsLayer.addEventListener('keydown', (event) => {
+    if (inlineField(event.target)) return; // as teclas são do campo de digitar
     const o = objOf(event.target);
     if (!o || busy) return;
+    if (o.kind === 'bubble' && (event.key === 'Enter' || event.key === 'F2')) { event.preventDefault(); startBubbleEdit(o.id); return; }
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); removeObj(o); return; }
     const move = ARROWS[event.key];
     if (!move) return;
@@ -2347,11 +2435,11 @@ kompres.register('editor', (signal, document) => {
     o.x = clamp(o.x + move[0] * stepSize / layer.w, 0, 1); o.y = clamp(o.y + move[1] * stepSize / layer.h, 0, 1);
     layoutObjs(); requestRender();
   }, { signal });
-  objsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key]) commitObjs(); }, { signal });
+  objsLayer.addEventListener('keyup', (event) => { if (ARROWS[event.key] && !inlineField(event.target)) commitObjs(); }, { signal });
   // As duas abas (Desenho e Adesivos) são a mesma ferramenta; `active` diz quais objetos ganham caixa.
   const objTool = {
     enter() { loadObjs(); objChanged(); },
-    leave() { ob.items = []; ob.selectedId = null; ob.drag = null; ob.draw = null; ob.stroke = null; drawArea.hidden = true; layoutObjs(); sweepObjImages(); },
+    leave() { ob.edit = null; ob.tap = null; ob.items = []; ob.selectedId = null; ob.drag = null; ob.draw = null; ob.stroke = null; drawArea.hidden = true; layoutObjs(); sweepObjImages(); },
     sync() { loadObjs(); objChanged(); },
     flush: commitObjs,
     layout: layoutObjs,
@@ -2442,7 +2530,7 @@ kompres.register('editor', (signal, document) => {
    * o segundo efeito ou outra intensidade não chamam a IA de novo. */
   const fxBlurRun = $('edFxBlurRun'), fxBwRun = $('edFxBwRun'), fxBlurAmount = $('edFxBlur');
   const maskCanvases = new Set(); // máscaras guardadas nas camadas
-  let fxAmount = 50;
+  let fxAmount = 50, fxGray = 100;
   // Fecha as máscaras que nenhuma camada do histórico usa mais.
   function sweepMasks() {
     if (!maskCanvases.size) return;
@@ -2484,8 +2572,8 @@ kompres.register('editor', (signal, document) => {
     return out;
   }
   // Fundo em preto e branco: a foto inteira sem cor e, por cima, a pessoa recortada com a cor original.
-  async function grayBackground(layer, mask) {
-    const out = await adjustFull(layer.canvas, { ...NEUTRAL, s: 0 });
+  async function grayBackground(layer, mask, k) {
+    const out = await adjustFull(layer.canvas, { ...NEUTRAL, s: 1 - k });
     const subject = copyCanvas(layer.canvas), sx = subject.getContext('2d');
     sx.globalCompositeOperation = 'destination-in'; sx.imageSmoothingQuality = 'high';
     sx.drawImage(mask, 0, 0, layer.w, layer.h);
@@ -2499,12 +2587,12 @@ kompres.register('editor', (signal, document) => {
     // Repetir o mesmo efeito logo depois de aplicar (outra intensidade) refaz o passo a partir da
     // foto de antes, em vez de desfocar o que já está desfocado.
     const again = !!entry.layer.fx && entry.layer.fx.kind === kind && !!before && before.layer === entry.layer.fx.source;
-    const layer = again ? before.layer : entry.layer, amount = fxAmount / 100;
+    const layer = again ? before.layer : entry.layer, amount = (kind === 'blur' ? fxAmount : fxGray) / 100;
     const done = await withAi(kind === 'blur' ? 'Desfocando o fundo…' : 'Tirando a cor do fundo…', async () => {
       const mask = await subjectMask(layer);
       if (aborted) return;
       aiStatus('Aplicando o efeito…'); await pause();
-      const out = kind === 'blur' ? blurBackground(layer, mask, amount) : await grayBackground(layer, mask);
+      const out = kind === 'blur' ? blurBackground(layer, mask, amount) : await grayBackground(layer, mask, amount);
       if (aborted) { freeCanvas(out); return; }
       const next = newLayer(out);
       next.mask = mask; next.faces = layer.faces; next.fx = { kind, source: layer };
@@ -2514,7 +2602,7 @@ kompres.register('editor', (signal, document) => {
     if (done) {
       setStatus(kind === 'blur'
         ? 'Fundo desfocado. Para mudar a força, mexa na intensidade: o efeito é refeito. Use Ver original para comparar.'
-        : 'O fundo ficou em preto e branco e a pessoa continua colorida. Use Ver original para comparar.');
+        : 'O fundo perdeu a cor e a pessoa continua colorida. Para mudar a força, mexa na intensidade: o efeito é refeito.');
     }
   }
   fxBlurRun.addEventListener('click', () => runBgEffect('blur'), { signal });
@@ -2522,6 +2610,8 @@ kompres.register('editor', (signal, document) => {
   fxBlurAmount.addEventListener('input', () => { fxAmount = Number(fxBlurAmount.value) || 50; $('edFxBlurVal').textContent = `${fxAmount}%`; }, { signal });
   // Soltou o controle com o fundo já desfocado: refaz com a intensidade nova.
   fxBlurAmount.addEventListener('change', () => { if (cur()?.layer.fx?.kind === 'blur') runBgEffect('blur'); }, { signal });
+  $('edFxBw').addEventListener('input', () => { fxGray = Number($('edFxBw').value) || 100; $('edFxBwVal').textContent = `${fxGray}%`; }, { signal });
+  $('edFxBw').addEventListener('change', () => { if (cur()?.layer.fx?.kind === 'bw') runBgEffect('bw'); }, { signal });
   // Cancelar encerra o worker: é o único jeito de parar a IA no meio. O modelo volta do cache na próxima.
   aiCancel.addEventListener('click', () => {
     if (!busy || aiRun.disabled === false) return;
@@ -2608,69 +2698,98 @@ kompres.register('editor', (signal, document) => {
    * camada como um passo do histórico. Borda, polaroid e sombra aumentam a tela; textos, desenhos
    * e adesivos são reposicionados para ficar no mesmo lugar da foto. */
 
-  const fr = { type: 'border', size: 20, color: '#ffffff' };
+  // `on`: há uma moldura em prévia (a pessoa escolheu um tipo e ainda não aplicou nem cancelou).
+  const fr = { type: 'border', size: 20, color: '#ffffff', on: false };
+  let frScratch = null; // canvas reaproveitado pela prévia
   const FRAME_TEXT = {
     border: ['Espessura da borda', 'Uma faixa da cor escolhida em volta da foto. A imagem cresce para fora: nada é cortado.'],
     polaroid: ['Largura da margem', 'Margem em volta da foto, maior embaixo, como numa foto instantânea. Fica ótima com um texto na parte de baixo.'],
     round: ['Arredondamento', 'Os cantos ficam transparentes: baixe em PNG ou WebP. Em JPG eles saem brancos. No máximo, a foto quadrada vira um círculo.'],
-    shadow: ['Tamanho da sombra', 'Uma sombra suave em volta da foto, sobre fundo transparente: baixe em PNG ou WebP, ou escolha uma cor na ferramenta Fundo.'],
+    shadow: ['Tamanho da sombra', 'Uma sombra suave em volta da foto, sobre fundo transparente: baixe em PNG ou WebP, ou escolha uma cor na ferramenta Fundo novo.'],
   };
   function roundPath(x, left, top, w, h, r) {
     x.beginPath();
     x.moveTo(left + r, top); x.arcTo(left + w, top, left + w, top + h, r); x.arcTo(left + w, top + h, left, top + h, r);
     x.arcTo(left, top + h, left, top, r); x.arcTo(left, top, left + w, top, r); x.closePath();
   }
+  // Margens que a moldura acrescenta a uma imagem W × H (tudo proporcional ao lado menor, para a
+  // prévia reduzida e o arquivo final ficarem iguais). `blur`: raio da sombra.
+  function frameMargins(W, H) {
+    const side = Math.min(W, H), k = fr.size / 100;
+    let left = 0, top = 0, right = 0, bottom = 0, blur = 0;
+    if (fr.type === 'border') left = top = right = bottom = Math.max(1, Math.round(side * 0.2 * k));
+    else if (fr.type === 'polaroid') { left = top = right = Math.max(2, Math.round(side * (0.03 + 0.07 * k))); bottom = Math.round(left * 3.6); }
+    else if (fr.type === 'shadow') { blur = Math.max(2, side * 0.1 * k); left = top = right = bottom = Math.ceil(blur * 1.7); }
+    return { left, top, right, bottom, blur, w: W + left + right, h: H + top + bottom, radius: side / 2 * k };
+  }
+  // Desenha `source` com a moldura em `out` (que já tem o tamanho de `m`).
+  function paintFrame(out, source, m) {
+    const x = out.getContext('2d'), W = source.width, H = source.height;
+    x.save();
+    x.clearRect(0, 0, m.w, m.h);
+    if (fr.type === 'round') {
+      roundPath(x, 0, 0, W, H, m.radius); x.clip();
+      x.drawImage(source, 0, 0);
+    } else if (fr.type === 'shadow') {
+      x.shadowColor = 'rgba(0, 0, 0, .45)'; x.shadowBlur = m.blur; x.shadowOffsetY = m.blur * 0.3;
+      x.drawImage(source, m.left, m.top);
+    } else {
+      // Só a moldura é pintada: se a foto tem partes transparentes, elas continuam transparentes.
+      x.fillStyle = fr.color; x.fillRect(0, 0, m.w, m.h);
+      x.clearRect(m.left, m.top, W, H);
+      x.drawImage(source, m.left, m.top);
+    }
+    x.restore();
+  }
+  // Prévia: a mesma moldura feita na cópia da tela. `area`: onde a foto fica dentro do quadro novo.
+  function framePreview(source) {
+    const m = frameMargins(source.width, source.height);
+    frScratch ||= document.createElement('canvas');
+    if (frScratch.width !== m.w || frScratch.height !== m.h) { frScratch.width = m.w; frScratch.height = m.h; }
+    paintFrame(frScratch, source, m);
+    return { canvas: frScratch, area: { x: -m.left, y: -m.top, w: m.w, h: m.h } };
+  }
   function syncFrame() {
     if (active !== 'frame' || !cur()) return;
-    setPressed($('edFrameType'), 'frame', fr.type);
+    setPressed($('edFrameType'), 'frame', fr.on ? fr.type : '');
     $('edFrameSize').value = String(fr.size); $('edFrameSizeVal').textContent = `${fr.size}%`;
     $('edFrameSizeLabel').textContent = FRAME_TEXT[fr.type][0];
-    $('edFrameHint').textContent = FRAME_TEXT[fr.type][1];
+    $('edFrameHint').textContent = fr.on ? FRAME_TEXT[fr.type][1] : 'Escolha um tipo para ver a moldura na foto. Ela só é gravada quando você clica em Aplicar.';
+    $('edFrameFields').hidden = !fr.on;
     $('edFrameColorRow').hidden = fr.type === 'round' || fr.type === 'shadow';
     setColor('edFrameColor', fr.color);
+    $('edFrameApply').disabled = $('edFrameCancel').disabled = !fr.on;
     window.updateAllRangeFills?.();
   }
+  function frameChanged() { syncFrame(); requestRender(); }
+  function dropFrame() { fr.on = false; freeCanvas(frScratch); frScratch = null; }
   $('edFrameType').addEventListener('click', (event) => {
     const type = event.target.closest('[data-frame]')?.dataset.frame;
     if (!type || busy) return;
-    fr.type = type; syncFrame();
+    fr.type = type; fr.on = true; setStatus(); frameChanged();
   }, { signal });
-  $('edFrameSize').addEventListener('input', () => { fr.size = Number($('edFrameSize').value) || 1; syncFrame(); }, { signal });
-  $('edFrameColor').addEventListener('input', () => { fr.color = $('edFrameColor').value; }, { signal });
-  $('edFrameApply').addEventListener('click', () => {
-    if (busy || !cur()) return;
-    const entry = cur(), layer = entry.layer, W = layer.w, H = layer.h, side = Math.min(W, H), k = fr.size / 100;
-    // Margens novas: esquerda, cima, direita e baixo.
-    let left = 0, top = 0, right = 0, bottom = 0;
-    if (fr.type === 'border') left = top = right = bottom = Math.max(1, Math.round(side * 0.2 * k));
-    else if (fr.type === 'polaroid') { left = top = right = Math.max(2, Math.round(side * (0.03 + 0.07 * k))); bottom = Math.round(left * 3.6); }
-    else if (fr.type === 'shadow') left = top = right = bottom = Math.ceil(Math.max(2, side * 0.1 * k) * 1.7);
-    const w = W + left + right, h = H + top + bottom;
-    if (w * h > MAX_PIXELS || Math.max(w, h) > 16384 || !canvasWorks(w, h)) { setStatus('Com essa moldura a imagem passa do limite de 24 megapixels do editor. Diminua a moldura ou reduza a imagem em Tamanho.', true); return; }
-    const out = makeCanvas(w, h), x = out.getContext('2d');
-    if (fr.type === 'round') {
-      roundPath(x, 0, 0, W, H, side / 2 * k); x.clip();
-      x.drawImage(layer.canvas, 0, 0);
-    } else if (fr.type === 'shadow') {
-      const blur = left / 1.7;
-      x.shadowColor = 'rgba(0, 0, 0, .45)'; x.shadowBlur = blur; x.shadowOffsetY = blur * 0.3;
-      x.drawImage(layer.canvas, left, top);
-    } else {
-      // Só a moldura é pintada: se a foto tem partes transparentes, elas continuam transparentes.
-      x.fillStyle = fr.color; x.fillRect(0, 0, w, h);
-      x.clearRect(left, top, W, H);
-      x.drawImage(layer.canvas, left, top);
-    }
-    const area = { x: -left, y: -top, w, h };
+  $('edFrameSize').addEventListener('input', () => { fr.size = Number($('edFrameSize').value) || 1; frameChanged(); }, { signal });
+  $('edFrameColor').addEventListener('input', () => { fr.color = $('edFrameColor').value; requestRender(); }, { signal });
+  $('edFrameCancel').addEventListener('click', () => { if (!busy) { dropFrame(); setStatus(); frameChanged(); } }, { signal });
+  // Grava a moldura da prévia na resolução cheia, como um passo do histórico.
+  function applyFrame() {
+    if (busy || !cur() || !fr.on) return;
+    const entry = cur(), layer = entry.layer, W = layer.w, H = layer.h, m = frameMargins(W, H);
+    if (m.w * m.h > MAX_PIXELS || Math.max(m.w, m.h) > 16384 || !canvasWorks(m.w, m.h)) { setStatus('Com essa moldura a imagem passa do limite de 24 megapixels do editor. Diminua a moldura ou reduza a imagem em Tamanho.', true); return; }
+    const out = makeCanvas(m.w, m.h);
+    paintFrame(out, layer.canvas, m);
+    const area = { x: -m.left, y: -m.top, w: m.w, h: m.h }, clear = fr.type === 'round' || fr.type === 'shadow';
+    dropFrame();
     commit(newLayer(out), entry.bg, cropTexts(entry.texts, W, H, area), cropObjs(entry.objs, W, H, area));
-    const clear = fr.type === 'round' || fr.type === 'shadow';
     // JPG não guarda transparência: se a pessoa ainda não escolheu o formato, passa para PNG.
     if (clear && !exp.touched && exp.format === 'jpg') setFormat('png');
     setStatus(clear && exp.format === 'jpg'
       ? 'Aplicado. O formato escolhido é JPG, que não guarda transparência: troque para PNG ou WebP em Exportar.'
       : clear ? 'Aplicado. O arquivo sai em PNG, para manter a transparência.' : 'Moldura aplicada. Dá para desfazer com Ctrl+Z.');
-  }, { signal });
-  tools.frame = { enter: syncFrame, sync: syncFrame };
+  }
+  $('edFrameApply').addEventListener('click', applyFrame, { signal });
+  // Trocar de aba (ou desfazer) sem aplicar descarta a prévia.
+  tools.frame = { enter() { dropFrame(); syncFrame(); }, leave: dropFrame, sync() { dropFrame(); syncFrame(); } };
 
   /* ---------- Melhorar (IA): amplia 2× ou 4× com o worker do /melhorar-imagem/ ---------- */
 
@@ -2865,6 +2984,7 @@ kompres.register('editor', (signal, document) => {
 
   downloadBtn.addEventListener('click', async () => {
     if (busy || !cur()) return;
+    if (active === 'frame' && fr.on) applyFrame(); // a moldura que está na tela vai no arquivo
     await flush(); // o que está pendente (ajustes, texto, fundo) entra no arquivo
     if (busy || aborted || !cur()) return;
     setBusy(true, 'Preparando o arquivo…');
@@ -3075,6 +3195,7 @@ kompres.register('editor', (signal, document) => {
     bgt.pending = null;
     resetDocument();
     freeCanvas(scratch); scratch = null;
+    freeCanvas(frScratch); frScratch = null;
     clearTimeout(draftTimer); freeCanvas(draft?.canvas); draft = null;
     freeCanvas(rtScratch); rtScratch = null; rt.cache = null; rt.token++;
     try { landmarker?.close(); } catch { /* já encerrado */ }

@@ -29,10 +29,10 @@ const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro
       <h3>{title}</h3>
       <p>{text}</p>
       <div class="gallery-grid">
-        {cards.map(({ href, label, description, art, search, beta }) => (
+        {cards.map(({ href, label, description, art, search, tag }) => (
           <a class="gallery-card" href={href} data-search={search} data-ah-label={`Galeria: ${label}`} aria-current={href === current ? 'page' : undefined}>
             <ToolArt art={art} />
-            <strong>{label}{beta && <span class="beta-tag">Beta</span>}</strong>
+            <strong>{label}{tag && <span class="beta-tag">{tag}</span>}</strong>
             <small>{description}</small>
           </a>
         ))}

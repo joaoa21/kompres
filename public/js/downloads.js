@@ -10,7 +10,7 @@
   const KEY = 'kompres-download';
   const canFolder = typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
   const MODES = {
-    separate: { label: '↓ Baixar todas', busy: 'Baixando…', title: 'Baixar todas', hint: 'Um arquivo por imagem. Na primeira vez, o navegador pode pedir permissão.' },
+    separate: { label: '↓ Baixar todas', busy: 'Baixando…', title: 'Baixar todas', hint: 'Um download por arquivo. Na primeira vez, o navegador pode pedir permissão.' },
     folder: { label: '↓ Salvar numa pasta', busy: 'Salvando…', title: 'Salvar numa pasta', hint: 'Você escolhe a pasta e todos os arquivos vão para ela.' },
     zip: { label: '↓ Baixar ZIP', busy: 'Gerando ZIP…', title: 'Baixar ZIP', hint: 'Um arquivo compactado com tudo dentro.' },
   };
@@ -29,6 +29,32 @@
     a.href = url; a.download = name; a.setAttribute('data-ah-label', 'Arquivo baixado');
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  /* "Usar no currículo" (foto do Lattes, foto 3x4): guarda a foto pronta, reduzida a no máximo
+   * 900 px de largura em JPEG, só neste navegador, e abre o Criar currículo, que a coloca no lugar
+   * da foto e apaga a cópia guardada. Nada é enviado. */
+  const RESUME_PHOTO_KEY = 'kompres-foto-curriculo';
+  async function toResume(blob, from) {
+    const bitmap = await createImageBitmap(blob);
+    const scale = Math.min(1, 900 / bitmap.width);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // PNG sem fundo: o currículo usa fundo branco
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    localStorage.setItem(RESUME_PHOTO_KEY, JSON.stringify({ data: canvas.toDataURL('image/jpeg', 0.9), from }));
+    window.location.assign('/criar-curriculo/');
+  }
+  function takeResumePhoto() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RESUME_PHOTO_KEY) || 'null');
+      localStorage.removeItem(RESUME_PHOTO_KEY);
+      return saved?.data?.startsWith('data:image/') ? saved : null;
+    } catch { return null; }
   }
 
   // Nomes repetidos ganham " (2)", " (3)"...: nada é sobrescrito na pasta nem no ZIP.
@@ -186,5 +212,5 @@
     };
   }
 
-  kompres.downloads = { getMode, setMode, saveFiles, label, busyLabel, attach, loadZip };
+  kompres.downloads = { getMode, setMode, saveFiles, label, busyLabel, attach, loadZip, toResume, takeResumePhoto };
 })();

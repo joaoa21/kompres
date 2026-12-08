@@ -38,13 +38,13 @@ export const related: Record<PageKey, RelatedItem[]> = {
   ],
   bgDoc: [
     r('compress100kb', 'O formulário pede até 100 KB? Comprima a foto'),
-    r('profilePhoto', 'Faça também a foto redonda de perfil'),
+    r('resumeBuilder', 'Monte o currículo em PDF com a foto'),
     r('bgSwap', 'Quer outro fundo? Troque por cor, degradê ou imagem'),
   ],
   bgLogo: [
     r('svgToPng', 'O logo está em SVG? Converta para PNG'),
     r('pngToIco', 'Transforme o logo em favicon do site'),
-    r('watermarkImage', 'Use o logo como marca d’água nas fotos'),
+    r('pngToSvg', 'Precisa do logo em vetor? Converta para SVG'),
   ],
   pngToJpg: [
     r('compress', 'Reduza o peso do JPG que você acabou de gerar'),
@@ -71,6 +71,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('background', 'Tire o fundo da imagem recortada'),
     r('compress', 'Diminua o peso antes de enviar'),
   ],
+  resumeBuilder: [
+    r('bgDoc', 'Foto com fundo branco para o currículo'),
+    r('upscaleImage', 'Foto pequena ou borrada? Melhore com IA'),
+    r('pdfMerge', 'Junte o currículo com certificados'),
+  ],
   fotoDatada: [
     r('compress100kb', 'O sistema pede um limite? Deixe a foto em 500 KB ou 1 MB'),
     r('cropImage', 'Centralize o rosto antes de pôr a data'),
@@ -81,9 +86,14 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('resize', 'Padronize o tamanho de todas as fotos'),
     r('pdfWatermark', "Marca d'água em PDF também"),
   ],
+  pngToSvg: [
+    r('bgLogo', 'Tire o fundo do logo antes de vetorizar'),
+    r('upscaleImage', 'Logo pequeno ou borrado? Melhore antes'),
+    r('svgToPng', 'Já tem o SVG? Gere um PNG no tamanho que quiser'),
+  ],
   svgToPng: [
     r('compress', 'Diminua o peso do PNG sem perder a transparência'),
-    r('pngToIco', 'Transforme o PNG em favicon ICO'),
+    r('pngToSvg', 'O caminho inverso: vetorize um PNG em SVG'),
     r('svgToPdf', 'Precisa de PDF? Converta o SVG direto para PDF'),
   ],
   upscaleImage: [
@@ -134,7 +144,7 @@ export const related: Record<PageKey, RelatedItem[]> = {
   fotoLattes: [
     r('cropImage', 'Centralize o rosto antes de comprimir'),
     r('background', 'Troque um fundo poluído por um liso'),
-    r('compress100kb', 'Para limites de 100 KB, 200 KB ou 1 MB'),
+    r('resumeBuilder', 'Precisa do currículo comum? Monte em PDF'),
   ],
   pdfMerge: [
     r('pdfCompress', 'O PDF juntado ficou grande? Comprima'),
@@ -225,6 +235,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('resize', 'Deixe a imagem na medida do carrossel antes de dividir'),
     r('joinImages', 'Faça o caminho contrário: junte fotos numa só'),
     r('compress', 'Diminua o peso das partes'),
+  ],
+  removeMetadata: [
+    r('blurImage', 'Esconda rostos, placas e documentos que aparecem na foto'),
+    r('compress', 'Deixe a foto limpa mais leve para enviar'),
+    r('heicToJpg', 'Foto do iPhone em HEIC? Converta para JPG antes'),
   ],
   joinImages: [
     r('splitImage', 'Divida uma imagem larga para o carrossel'),

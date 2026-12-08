@@ -112,8 +112,12 @@ const shapes = [
 ];
 // Botões que valem para o objeto selecionado, no Desenho e nos Adesivos.
 const objActions = [
-  { act: 'dup', label: 'Duplicar', icon: icons.dup }, { act: 'front', label: 'Para frente', icon: icons.front },
-  { act: 'back', label: 'Para trás', icon: icons.back }, { act: 'remove', label: 'Excluir', icon: icons.trash },
+  { act: 'dup', label: 'Duplicar', icon: icons.dup, title: 'Fazer uma cópia' },
+  { act: 'up', label: 'Subir', icon: '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>', title: 'Subir uma camada' },
+  { act: 'down', label: 'Descer', icon: '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>', title: 'Descer uma camada' },
+  { act: 'front', label: 'Para frente', icon: icons.front, title: 'Trazer para frente de tudo' },
+  { act: 'back', label: 'Para trás', icon: icons.back, title: 'Mandar para trás de tudo' },
+  { act: 'remove', label: 'Excluir', icon: icons.trash, title: 'Excluir' },
 ];
 const emojis = ['😀', '😂', '😍', '😎', '🥳', '😢', '😡', '🤔', '👍', '👎', '👏', '🙏', '💪', '👀', '❤️', '🔥', '⭐', '✨', '🎉', '🎂', '🎁', '🏆', '✅', '❌', '⚠️', '❓', '❗', '💡', '📌', '📍', '➡️', '⬅️', '⬆️', '⬇️', '👉', '👆', '💬', '💰', '🚀', '🌈', '☀️', '🌙', '🌸', '🍕', '☕', '🐶', '🐱', '⚽'];
 const filters = [
@@ -132,7 +136,7 @@ const filters = [
   section="image"
   activeTool="editor"
   tool="editor"
-  styles={['/css/editor.css?v=15']}
+  styles={['/css/editor.css?v=20']}
 >
   <Hero
     title="Editor de fotos online"
@@ -354,7 +358,7 @@ const filters = [
                 <div class="control-group" id="edBubbleGroup" hidden>
                   <label for="edBubbleText">Texto do balão</label>
                   <textarea id="edBubbleText" rows="2" maxlength="200" data-ah-mask></textarea>
-                  <small class="field-hint">A letra se ajusta ao tamanho do balão.</small>
+                  <small class="field-hint">A letra se ajusta ao tamanho do balão. Também dá para digitar direto na imagem, com dois cliques no balão.</small>
                 </div>
                 <div class="control-group">
                   <div class="ed-color-row">
@@ -371,9 +375,9 @@ const filters = [
                   </div>
                 </div>
               </div>
-              <div class="ed-icon-row" id="edShapeActions" role="group" aria-label="Ações do objeto selecionado" hidden>
+              <div class="ed-icon-row ed-icon-row-3" id="edShapeActions" role="group" aria-label="Ações do objeto selecionado" hidden>
                 {objActions.map((a) => (
-                  <button type="button" class="ed-icon-btn" data-obj-act={a.act}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
+                  <button type="button" class="ed-icon-btn" data-obj-act={a.act} title={a.title}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
                 ))}
               </div>
               <p class="ed-note" id="edShapeHint">Escolha o que adicionar: a forma aparece no meio da imagem e continua editável depois.</p>
@@ -396,9 +400,9 @@ const filters = [
                   <label for="edOverlayOpacity" data-ah-label="Opacidade do adesivo ou da imagem">Opacidade <output class="ed-value" id="edOverlayOpacityVal" for="edOverlayOpacity">100%</output></label>
                   <input type="range" id="edOverlayOpacity" min="5" max="100" step="1" value="100" data-ah-label="Opacidade do adesivo ou da imagem">
                 </div>
-                <div class="ed-icon-row" role="group" aria-label="Ações do objeto selecionado">
+                <div class="ed-icon-row ed-icon-row-3" role="group" aria-label="Ações do objeto selecionado">
                   {objActions.map((a) => (
-                    <button type="button" class="ed-icon-btn" data-obj-act={a.act}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
+                    <button type="button" class="ed-icon-btn" data-obj-act={a.act} title={a.title}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
                   ))}
                 </div>
               </div>
@@ -411,14 +415,14 @@ const filters = [
               <div class="control-group">
                 <label id="edFrameTypeLabel">Tipo</label>
                 <div class="format-toggle ed-grid-2" id="edFrameType" role="group" aria-labelledby="edFrameTypeLabel">
-                  <button type="button" class="fmt-btn active" data-frame="border" aria-pressed="true">Borda</button>
+                  <button type="button" class="fmt-btn" data-frame="border" aria-pressed="false">Borda</button>
                   <button type="button" class="fmt-btn" data-frame="polaroid" aria-pressed="false">Polaroid</button>
                   <button type="button" class="fmt-btn" data-frame="round" aria-pressed="false">Cantos redondos</button>
                   <button type="button" class="fmt-btn" data-frame="shadow" aria-pressed="false">Sombra</button>
                 </div>
-                <small class="field-hint" id="edFrameHint"></small>
+                <small class="field-hint" id="edFrameHint">Escolha um tipo para ver a moldura na foto. Ela só é gravada quando você clica em Aplicar.</small>
               </div>
-              <div class="control-group">
+              <div class="control-group" id="edFrameFields" hidden>
                 <label for="edFrameSize" data-ah-label="Tamanho da moldura"><span id="edFrameSizeLabel">Espessura da borda</span> <output class="ed-value" id="edFrameSizeVal" for="edFrameSize">20%</output></label>
                 <input type="range" id="edFrameSize" min="1" max="100" step="1" value="20" data-ah-label="Tamanho da moldura">
                 <div class="ed-color-row" id="edFrameColorRow">
@@ -427,9 +431,10 @@ const filters = [
                 </div>
               </div>
               <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edFrameApply">Aplicar</button>
+                <button type="button" class="btn btn-primary" id="edFrameApply" disabled>Aplicar</button>
+                <button type="button" class="btn btn-outline" id="edFrameCancel" disabled>Cancelar</button>
               </div>
-              <p class="ed-note">A moldura entra como um passo do histórico: se não gostar do tamanho, desfaça com Ctrl+Z e aplique de novo.</p>
+              <p class="ed-note">O que aparece na foto é uma prévia: Aplicar grava a moldura como um passo do histórico, e trocar de ferramenta sem aplicar descarta.</p>
             </div>
 
             <div class="ed-panel" id="edPanel-upscale" role="tabpanel" aria-labelledby="edTab-upscale" hidden>
@@ -521,8 +526,12 @@ const filters = [
                 <small class="field-hint">A IA separa a pessoa ou o objeto e muda só o que está atrás. A foto continua inteira.</small>
                 <label for="edFxBlur" data-ah-label="Intensidade do desfoque do fundo">Desfoque do fundo <output class="ed-value" id="edFxBlurVal" for="edFxBlur">50%</output></label>
                 <input type="range" id="edFxBlur" min="5" max="100" step="1" value="50" data-ah-label="Intensidade do desfoque do fundo">
-                <div class="ed-actions" role="group" aria-labelledby="edFxLabel">
+                <div class="ed-actions">
                   <button type="button" class="btn btn-outline" id="edFxBlurRun">Desfocar o fundo</button>
+                </div>
+                <label for="edFxBw" data-ah-label="Intensidade do preto e branco no fundo">Preto e branco no fundo <output class="ed-value" id="edFxBwVal" for="edFxBw">100%</output></label>
+                <input type="range" id="edFxBw" min="10" max="100" step="1" value="100" data-ah-label="Intensidade do preto e branco no fundo">
+                <div class="ed-actions">
                   <button type="button" class="btn btn-outline" id="edFxBwRun">Fundo em preto e branco</button>
                 </div>
               </div>
@@ -681,6 +690,7 @@ const filters = [
       { q: 'Como fazer anotações num print para um tutorial?', a: 'Abra o print no editor e use a ferramenta Desenho. O botão Número coloca marcadores numerados que sobem sozinhos (1, 2, 3...), bons para indicar a ordem dos passos. A Seta aponta para o botão ou o campo, o Marca-texto destaca um trecho com uma faixa translúcida, o Pincel permite riscar ou circular à mão e o Balão leva uma frase curta. Para esconder um e-mail, um nome ou outro dado da tela, use a ferramenta Desfocar. Cada anotação é um objeto solto: dá para mover, mudar a cor, duplicar ou excluir até a hora de baixar.' },
       { q: 'Como colocar um logo ou outra imagem por cima da foto?', a: 'Abra a ferramenta Adesivos e clique em Adicionar imagem ou logo para escolher o arquivo (PNG, JPG ou WebP). A imagem aparece por cima da foto: arraste para o lugar, puxe a alça do canto para mudar o tamanho, gire pela alça de cima e ajuste a opacidade no painel, o que serve para fazer uma marca d\'água discreta. Um PNG ou WebP com fundo transparente mantém a transparência. Na mesma ferramenta há uma coleção de adesivos (emojis) que funcionam do mesmo jeito. Tudo continua editável até você baixar, com botões para duplicar, trazer para frente e mandar para trás, e nada é enviado: os arquivos ficam no seu aparelho.' },
       { q: 'Como colocar borda, moldura ou cantos arredondados na foto?', a: 'Use a ferramenta Moldura. Borda coloca uma faixa da cor e da espessura que você escolher em volta da foto, sem cortar nada. Polaroid cria a margem branca com a parte de baixo maior, como numa foto instantânea. Cantos redondos arredonda os cantos (no máximo, uma foto quadrada vira um círculo) e Sombra coloca uma sombra suave em volta; nesses dois casos o fundo fica transparente, então baixe em PNG ou WebP. Cada moldura é um passo do histórico: se não gostar, desfaça com Ctrl+Z e aplique com outro tamanho.' },
+      { q: 'Como deixar a foto em preto e branco com a pessoa colorida?', a: 'Abra a foto, vá em Fundo e IA, escolha Fundo com IA e clique em Fundo em preto e branco. A inteligência artificial separa a pessoa ou o objeto principal do cenário e tira a cor só do que está atrás, o efeito de foto em preto e branco com um detalhe colorido. O controle de intensidade deixa o fundo todo cinza ou só mais apagado. O detalhe colorido é sempre o assunto principal da foto: não dá para escolher à mão outra parte da imagem.' },
       { q: 'É grátis? A imagem sai com marca d\'água?', a: 'É grátis, sem cadastro e sem marca d\'água. O arquivo baixado tem só a sua imagem com as edições que você fez, e o nome ganha o final <em>-editado</em> para não se confundir com o original.' },
       { q: 'As fotos são enviadas para algum servidor?', a: 'Não. A imagem é aberta e editada pelo seu próprio navegador e não sai do seu aparelho. Na remoção de fundo e em Melhorar, o que vem da internet é só o modelo de IA, baixado na primeira vez. A foto continua aí.' },
       { q: 'Qual é o limite de tamanho?', a: 'Arquivos PNG, JPG ou WebP de até 40 MB e 24 megapixels (por exemplo, 6000 × 4000 px). Acima disso, o editor oferece abrir uma versão reduzida. Em celulares com pouca memória o limite pode ser menor, e o editor avisa. A remoção de fundo analisa uma cópia de até 12 megapixels e aplica o recorte na imagem inteira. Melhorar com IA aceita até 1280 px no maior lado em 2× e 640 px em 4×. Se a imagem for maior, o editor oferece reduzir antes.' },
@@ -689,5 +699,5 @@ const filters = [
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/editor.js?v=12"></script>
+  <script slot="scripts" is:inline src="/js/editor.js?v=14"></script>
 </Base>

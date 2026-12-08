@@ -532,9 +532,7 @@ kompres.register('pdf-sign', (signal, document) => {
       if (gen !== generation) return;
       loading = false;
       updateButtons();
-      setStatus(err?.name === 'PasswordException'
-        ? 'Este PDF está protegido por senha. Remova a senha antes de assinar.'
-        : 'Não foi possível ler este PDF. Verifique se o arquivo não está corrompido.', true);
+      setStatus(KompresPDF.explainError(err, 'Não foi possível ler este PDF: o arquivo parece corrompido ou incompleto. Abra no programa que o criou, salve de novo e tente outra vez.'), true);
     }
   }
 
@@ -1224,9 +1222,7 @@ kompres.register('pdf-sign', (signal, document) => {
       if (textCount) parts.push(plural(textCount, 'texto', 'textos'));
       setStatus(`PDF pronto: ${parts.join(' e ')} em ${plural(usedPages.size, 'página', 'páginas')}. O download começou.${dropped ? ' Emoji e símbolos que a fonte do PDF não escreve ficaram de fora.' : ''}`);
     } catch (err) {
-      setStatus(/encrypt/i.test(err?.message || '')
-        ? 'Este PDF está protegido por senha. Remova a senha antes de assinar.'
-        : 'Não foi possível montar o PDF assinado. Tente novamente com outro arquivo.', true);
+      setStatus(KompresPDF.explainError(err, 'Não foi possível montar o PDF assinado. Tente de novo; se continuar, o arquivo pode ter uma estrutura que a ferramenta não lê.'), true);
     } finally {
       busy = false;
       updateButtons();

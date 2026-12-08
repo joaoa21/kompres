@@ -78,7 +78,13 @@ html.light .art-turn { stroke: #3d7000; }
 .art-side { transform: rotate(90deg); }
 .art-ink { position: absolute; left: 14%; bottom: 10%; width: 72%; }
 .art-pg strong { position: absolute; left: -20%; right: -20%; top: 44%; text-align: center; font: 700 clamp(8px, 4cqw, 15px)/1 var(--font-text); letter-spacing: .06em; color: rgba(217,54,54,.75); transform: rotate(-35deg); }
-.art-margin { position: absolute; inset: 12% 10%; border: 2px dashed #3d7000; background: rgba(184,245,90,.22); }
+/* Currículo: foto 3x4, nome e cargo no topo e linhas de texto abaixo. */
+.art-cv::before { inset: 40% 12% 8%; }
+.art-cv img { position: absolute; left: 12%; top: 8%; width: 24%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; object-position: 50% 25%; border-radius: 3px; }
+.art-cv i { position: absolute; left: 42%; height: 5%; border-radius: 2px; background: #1e3a5f; }
+.art-cv i:first-of-type { top: 12%; width: 44%; }
+.art-cv i + i { top: 21%; width: 30%; height: 3.5%; background: #3d7000; }
+.art-margin {position: absolute; inset: 12% 10%; border: 2px dashed #3d7000; background: rgba(184,245,90,.22); }
 
 /* Ferramentas novas: foto de perfil, QR Code, dividir, juntar, texto e editor. */
 .art-ghost, .art-round { flex: none; height: 62%; width: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 28%; }
@@ -104,6 +110,8 @@ html.light .art-turn { stroke: #3d7000; }
   display: inline-block; margin-left: .5em; padding: .28em .55em; border-radius: 6px; vertical-align: middle;
   background: #b8f55a; color: #0c0c0d; font: 700 .62em/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
 }
+/* Só letras maiúsculas: corta a caixa da linha na altura das maiúsculas e centraliza o texto de verdade. */
+@supports (text-box: trim-both cap alphabetic) { .beta-tag { text-box: trim-both cap alphabetic; padding: .42em .6em; position: relative; top: -.17em; } }
 html.light .beta-tag { background: #3d7000; color: #fff; }
 .fmt-btn .beta-tag { font-size: .68em; }
 .tool-header h2 .beta-tag { font-size: .36em; letter-spacing: .08em; }
@@ -171,6 +179,7 @@ html.light .nav-panel-card { box-shadow: 0 8px 24px rgba(0,0,0,.1); }
   transition: background-color .15s ease;
 }
 .nav-col a:hover { background: var(--surface2); }
+.nav-col a .beta-tag { flex-shrink: 0; margin-left: 0; top: 0; }
 .nav-col a[aria-current] { color: var(--accent); }
 html.light .nav-col a[aria-current] { color: #3d7000; }
 .nav-col a svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
