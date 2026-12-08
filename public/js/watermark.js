@@ -266,8 +266,8 @@ kompres.register('watermark', (signal, document) => {
         ? `${formatBytes(item.file.size)} → <span class="size-new">${formatBytes(item.processed.blob.size)}</span>`
         : item.failed ? '<span class="card-error">Não foi possível processar</span>' : `${formatBytes(item.file.size)} → aguardando`;
       const action = item.processed
-        ? `<a class="card-download" data-ah-label="Baixar resultado" href="${item.downloadUrl}" download="${escapeHtml(item.processed.fileName)}">↓ baixar</a>`
-        : '<button class="card-download" type="button" data-ah-label="Baixar resultado" disabled>↓ baixar</button>';
+        ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.downloadUrl}" download="${escapeHtml(item.processed.fileName)}">baixar</a>`
+        : '<button class="card-download dl-ico" type="button" data-ah-label="Baixar resultado" disabled>baixar</button>';
 
       card.innerHTML = `
         <div class="card-thumb-wrap">

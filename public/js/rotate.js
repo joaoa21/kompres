@@ -317,8 +317,8 @@ kompres.register('rotate', (signal, document) => {
     else size.textContent = `${formatBytes(item.file.size)} → aguardando`;
 
     card.querySelector('.rotate-card-action').innerHTML = processed
-      ? `<a class="card-download" data-ah-label="Baixar resultado" href="${item.downloadUrl || item.previewUrl}" download="${escapeHtml(processed.fileName)}">↓ baixar</a>`
-      : '<button class="card-download" type="button" data-ah-label="Baixar resultado" disabled>↓ baixar</button>';
+      ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.downloadUrl || item.previewUrl}" download="${escapeHtml(processed.fileName)}">baixar</a>`
+      : '<button class="card-download dl-ico" type="button" data-ah-label="Baixar resultado" disabled>baixar</button>';
   }
 
   // ── Processamento ─────────────────────────────────────────────────

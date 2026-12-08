@@ -262,7 +262,7 @@ kompres.register('compressor', (signal, document) => {
         </div>
         <div class="card-note" id="note-${image.id}"></div>
         <button class="card-compare" type="button" data-ah-label="Comparar antes e depois">Comparar antes e depois</button>
-        <button class="card-download" type="button" data-ah-label="Baixar resultado" disabled id="dl-${image.id}">↓ baixar</button>
+        <button class="card-download dl-ico" type="button" data-ah-label="Baixar resultado" disabled id="dl-${image.id}">baixar</button>
       </div>
     `;
 
@@ -680,9 +680,9 @@ kompres.register('compressor', (signal, document) => {
       if (!toResume) {
         toResume = document.createElement('button');
         toResume.type = 'button';
-        toResume.className = 'card-download card-resume';
+        toResume.className = 'card-resume';
         toResume.setAttribute('data-ah-label', 'Usar no currículo');
-        toResume.textContent = 'Usar no currículo →';
+        toResume.textContent = 'Usar no currículo';
         downloadButton.after(toResume);
       }
       toResume.onclick = () => kompres.downloads.toResume(blob, resumeFrom).catch(() => setNote(image, 'Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.', true));
