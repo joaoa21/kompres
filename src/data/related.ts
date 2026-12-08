@@ -71,6 +71,11 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('background', 'Tire o fundo da imagem recortada'),
     r('compress', 'Diminua o peso antes de enviar'),
   ],
+  fotoDatada: [
+    r('compress100kb', 'O sistema pede um limite? Deixe a foto em 500 KB ou 1 MB'),
+    r('cropImage', 'Centralize o rosto antes de pôr a data'),
+    r('heicToJpg', 'Foto do iPhone em HEIC? Converta para JPG'),
+  ],
   watermarkImage: [
     r('compress', 'Diminua o peso das fotos marcadas'),
     r('resize', 'Padronize o tamanho de todas as fotos'),

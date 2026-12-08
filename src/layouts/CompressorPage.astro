@@ -18,17 +18,19 @@ interface Props {
   target?: { value: number; unit: 'KB' | 'MB' };
   /** Botões de tamanho prontos. */
   presets?: { value: number; unit: 'KB' | 'MB' }[];
+  /** Aviso de foto pequena (lado menor abaixo de min pixels), com link para outra ferramenta. */
+  lowRes?: { min: number; text: string };
   /** Cartão marcado na navegação (o padrão é o compressor). */
   activeTool?: ToolKey;
   guideTitle: string;
   faqs: Faq[];
 }
-const { page, hero, format, heading, intro, svg, target, presets, activeTool = 'compress', guideTitle, faqs } = Astro.props;
+const { page, hero, format, heading, intro, svg, target, presets, lowRes, activeTool = 'compress', guideTitle, faqs } = Astro.props;
 ---
 <Base page={page} section="image" activeTool={activeTool} tool="compressor">
   <Hero {...hero} />
-  <CompressorTool format={format} heading={heading} intro={intro} svg={svg} target={target} presets={presets} />
+  <CompressorTool format={format} heading={heading} intro={intro} svg={svg} target={target} presets={presets} lowRes={lowRes} />
   <Guide title={guideTitle} faqs={faqs} />
 
-  <script slot="scripts" is:inline src="/js/compressor.js?v=comparar-1"></script>
+  <script slot="scripts" is:inline src="/js/compressor.js?v=comparar-2"></script>
 </Base>

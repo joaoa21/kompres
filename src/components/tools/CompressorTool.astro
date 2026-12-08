@@ -12,12 +12,15 @@ interface Props {
   target?: { value: number; unit: 'KB' | 'MB' };
   /** Botões de tamanho prontos, abaixo do campo (página "comprimir para um tamanho"). */
   presets?: { value: number; unit: 'KB' | 'MB' }[];
+  /** Aviso de foto pequena: aparece quando o lado menor da imagem tem menos que estes pixels. */
+  lowRes?: { min: number; text: string };
 }
 const {
   format = 'webp',
   svg = false,
   target,
   presets = [],
+  lowRes,
   heading = 'Compressor e conversor de imagens',
   intro = 'Arraste suas imagens, escolha o formato e gere versões otimizadas em poucos cliques.',
 } = Astro.props;
@@ -117,6 +120,7 @@ const uses = [
 
   
   <p class="tool-status page-inner" id="compressor-status" role="status" aria-live="polite" hidden></p>
+  {lowRes && <p class="lowres-hint page-inner" id="lowres-hint" data-min={lowRes.min} role="status" hidden set:html={lowRes.text} />}
 
   <div class="stats-bar page-inner" id="stats-bar" hidden>
     <div class="stat">

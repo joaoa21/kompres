@@ -42,6 +42,7 @@ export const artFor: Record<PageKey, Art> = {
   rotateImage: a('rotate', 'A foto que saiu deitada volta para a posição certa.'),
   blurImage: a('blur', 'Você marca a área e ela fica ilegível.'),
   watermarkImage: a('watermark', 'Seu nome ou logo por cima das fotos.'),
+  fotoDatada: a('watermark', 'A data em que a foto foi tirada, escrita na própria foto.', undefined, '07/12/2026'),
   heicToJpg: a('convert', 'A foto do iPhone passa a abrir em qualquer lugar.', 'HEIC', 'JPG'),
   pngToJpg: a('convert', 'A mesma imagem, em um formato mais leve e aceito em todo lugar.', 'PNG', 'JPG'),
   jpgToPng: a('convert', 'A mesma imagem, em PNG, sem nova perda de qualidade.', 'JPG', 'PNG'),

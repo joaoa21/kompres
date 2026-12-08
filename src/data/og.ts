@@ -25,6 +25,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   background: { headline: 'Remover fundo', subline: 'Recorte com IA: PNG transparente ou fundo novo (branco, cor, degradê ou imagem).', icon: 'eraser' },
   rotateImage: { headline: 'Girar e espelhar imagens', subline: '90°, 180° ou espelho, em várias fotos de uma vez.', icon: 'flip' },
   cropImage: { headline: 'Recortar imagem', subline: 'Livre ou em 1:1, 4:5, 16:9 e outras proporções prontas.', icon: 'crop' },
+  fotoDatada: { headline: 'Foto datada para concurso', subline: 'A data de hoje na própria foto, legível e no canto que você escolher.', icon: 'stamp' },
   watermarkImage: { headline: "Marca d'água em imagens", subline: 'Texto ou logo em várias fotos, com posição e opacidade.', icon: 'stamp' },
   pngToJpg: { headline: 'PNG para JPG', subline: 'Converta em lote, com ajuste de qualidade.', icon: 'convert' },
   webpToJpg: { headline: 'WebP para JPG', subline: 'JPG compatível com qualquer programa, em lote.', icon: 'convert' },

@@ -140,6 +140,15 @@ export const pages = {
     appName: "Kompres Marca d'água",
     group: 'image',
   },
+  fotoDatada: {
+    path: '/foto-datada/',
+    updated: '2026-12-07',
+    title: 'Foto datada para concurso: coloque a data na foto | Kompres',
+    description: 'Coloque a data visível na foto para concurso e inscrição: a data de hoje já vem pronta. Escolha cor e canto. Grátis, no navegador e sem enviar a foto.',
+    name: 'Foto datada para concurso',
+    appName: 'Kompres Foto Datada',
+    group: 'image',
+  },
   svgToPng: {
     path: '/converter/svg-para-png/',
     updated: '2026-11-28',
@@ -232,7 +241,7 @@ export const pages = {
   },
   fotoLattes: {
     path: '/foto-curriculo-lattes/',
-    updated: '2026-11-28',
+    updated: '2026-12-07',
     title: 'Foto do Currículo Lattes: reduza para 70 KB grátis | Kompres',
     description: 'Deixe a foto do Currículo Lattes com até 70 KB em um clique. O limite já vem configurado. Grátis, direto no navegador e sem enviar a sua foto.',
     name: 'Foto do Currículo Lattes (70 KB)',
