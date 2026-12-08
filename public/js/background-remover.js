@@ -26,7 +26,7 @@ kompres.register('background', (signal, document) => {
   function update() {
     run.disabled = busy || !items.some(i => !i.resultBlob); run.textContent = busy ? 'Processando…' : 'Remover fundo';
     const count = items.filter(i => i.resultBlob).length;
-    download.disabled = busy || !count; dl?.update(count); if (count <= 1) download.textContent = `↓ Baixar ${outputPng() ? 'PNG' : 'JPG'}`;
+    download.disabled = busy || !count; dl?.update(count); if (count <= 1) download.textContent = `Baixar ${outputPng() ? 'PNG' : 'JPG'}`;
     $('bgSheet').disabled = busy || !count;
     clear.disabled = busy || !items.length; fileInput.disabled = busy;
     $('bgCancel').hidden = !busy || !rejectJob;
@@ -53,11 +53,11 @@ kompres.register('background', (signal, document) => {
         const original = document.createElement('button'); original.textContent = 'Ver original';
         original.setAttribute('aria-pressed','false'); original.onclick = () => { const show = original.getAttribute('aria-pressed') !== 'true'; showingOriginal = show; img.src = show ? item.originalUrl : (item.outUrl || item.resultUrl); original.textContent = show ? 'Ver resultado' : 'Ver original'; original.setAttribute('aria-pressed',String(show)); };
         const edit = document.createElement('button'); edit.textContent = 'Ajustar recorte'; edit.onclick = () => openEditor(item, edit);
-        const save = document.createElement('button'); save.textContent = '↓ Baixar'; save.setAttribute('data-ah-label', 'Baixar resultado'); save.onclick = () => saveBlob(item.outBlob || item.resultBlob, filename(item));
+        const save = document.createElement('button'); save.className = 'dl-ico'; save.textContent = 'Baixar'; save.setAttribute('data-ah-label', 'Baixar resultado'); save.onclick = () => saveBlob(item.outBlob || item.resultBlob, filename(item));
         actions.append(original,edit,save);
         // Página da foto 3x4: a foto pronta pode seguir direto para o Criar currículo.
         if (document.querySelector('.bg-tool')?.dataset.preset === 'doc' && frame.mode === 'doc') {
-          const resume = document.createElement('button'); resume.textContent = 'Usar no currículo →'; resume.setAttribute('data-ah-label', 'Usar no currículo');
+          const resume = document.createElement('button'); resume.className = 'card-resume'; resume.textContent = 'Usar no currículo'; resume.setAttribute('data-ah-label', 'Usar no currículo');
           resume.onclick = () => kompres.downloads.toResume(item.outBlob || item.resultBlob, 'Foto 3x4').catch(() => alert('Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.'));
           actions.append(resume);
         }

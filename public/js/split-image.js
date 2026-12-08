@@ -411,9 +411,9 @@ kompres.register('split-image', (signal, document) => {
       const meta = document.createElement('small');
       meta.className = 'card-meta'; meta.textContent = `${item.width} × ${item.height} px · ${formatBytes(item.blob.size)}`;
       const link = document.createElement('a');
-      link.className = 'card-download'; link.href = item.url; link.download = item.name;
+      link.className = 'card-download dl-ico'; link.href = item.url; link.download = item.name;
       link.setAttribute('data-ah-label', 'Baixar parte'); link.setAttribute('aria-label', `Baixar a parte ${i + 1}`);
-      link.textContent = '↓ baixar';
+      link.textContent = 'baixar';
       body.append(name, meta, link);
       card.append(wrap, body);
       return card;

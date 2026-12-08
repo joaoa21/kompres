@@ -498,7 +498,7 @@ kompres.register('pdf', (signal, document) => {
       const row = document.createElement('div'); row.className = 'pdf-output';
       const info = document.createElement('div'); const name = document.createElement('strong'); name.textContent = output.name;
       const size = document.createElement('small'); size.textContent = formatBytes(output.blob.size); info.append(name, size);
-      const btn = document.createElement('button'); btn.className = 'btn btn-outline'; btn.textContent = '↓ Baixar'; btn.disabled = busy;
+      const btn = document.createElement('button'); btn.className = 'btn btn-outline dl-ico'; btn.textContent = 'Baixar'; btn.disabled = busy;
       btn.addEventListener('click', () => triggerDownload(output.blob, output.name)); row.append(info, btn); root.append(row);
     });
   }
@@ -749,8 +749,8 @@ kompres.register('pdf', (signal, document) => {
         : '';
 
       const moveBtns = reorderable()
-        ? `<button class="row-btn" type="button" data-act="up" title="Mover para cima" aria-label="Mover para cima (posição ${index + 1} de ${items.length})" ${index === 0 ? 'disabled' : ''}>↑</button>
-           <button class="row-btn" type="button" data-act="down" title="Mover para baixo" aria-label="Mover para baixo (posição ${index + 1} de ${items.length})" ${index === items.length - 1 ? 'disabled' : ''}>↓</button>`
+        ? `<button class="row-btn ico-up" type="button" data-act="up" title="Mover para cima" aria-label="Mover para cima (posição ${index + 1} de ${items.length})" ${index === 0 ? 'disabled' : ''}></button>
+           <button class="row-btn ico-down" type="button" data-act="down" title="Mover para baixo" aria-label="Mover para baixo (posição ${index + 1} de ${items.length})" ${index === items.length - 1 ? 'disabled' : ''}></button>`
         : '';
 
       // Juntar: campo opcional com as páginas deste arquivo que entram no PDF final (vazio = todas).
@@ -759,7 +759,7 @@ kompres.register('pdf', (signal, document) => {
         : '';
 
       const dlBtn = mode === 'compress' && item.status === 'done'
-        ? `<button class="row-btn row-btn-dl" type="button" data-act="download" title="Baixar este PDF" aria-label="Baixar este PDF">↓</button>`
+        ? `<button class="row-btn row-btn-dl dl-ico" type="button" data-act="download" title="Baixar este PDF" aria-label="Baixar este PDF"></button>`
         : '';
 
       row.innerHTML = `
@@ -932,8 +932,8 @@ kompres.register('pdf', (signal, document) => {
     downloadBtn.disabled = busy || !files.length;
     // Vários arquivos: a setinha ao lado oferece separados, numa pasta ou em ZIP (kompres.downloads).
     if (dl) dl.update(files.length);
-    if (files.length <= 1 || !dl) downloadBtn.textContent = files.length > 1 ? '↓ Baixar ZIP' : mode === 'export' ? '↓ Baixar imagem' : '↓ Baixar PDF';
-    else if (kompres.downloads.getMode() === 'separate') downloadBtn.textContent = mode === 'export' ? '↓ Baixar todas' : '↓ Baixar todos';
+    if (files.length <= 1 || !dl) downloadBtn.textContent = files.length > 1 ? 'Baixar ZIP' : mode === 'export' ? 'Baixar imagem' : 'Baixar PDF';
+    else if (kompres.downloads.getMode() === 'separate') downloadBtn.textContent = mode === 'export' ? 'Baixar todas' : 'Baixar todos';
     clearBtn.disabled = busy || !items.length;
   }
   function downloadable() {

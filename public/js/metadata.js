@@ -838,7 +838,7 @@ if (typeof kompres !== 'undefined') kompres.register('metadata', (signal, docume
     }
     const left = item.after.items.map((entry) => entry.title.toLowerCase());
     block.append(el('p', 'meta-kept', left.length ? `Continua no arquivo: ${left.join(', ')}.` : 'Não sobrou nenhum metadado no arquivo.'));
-    const link = el('a', 'meta-download', '↓ Baixar foto limpa');
+    const link = el('a', 'meta-download dl-ico', 'Baixar foto limpa');
     link.href = item.outUrl; link.download = item.name;
     link.setAttribute('data-ah-label', 'Baixar foto limpa');
     link.setAttribute('aria-label', `Baixar ${item.name}`);

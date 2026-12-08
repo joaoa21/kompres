@@ -10,9 +10,9 @@
   const KEY = 'kompres-download';
   const canFolder = typeof window.showDirectoryPicker === 'function' && window.isSecureContext;
   const MODES = {
-    separate: { label: '↓ Baixar todas', busy: 'Baixando…', title: 'Baixar todas', hint: 'Um download por arquivo. Na primeira vez, o navegador pode pedir permissão.' },
-    folder: { label: '↓ Salvar numa pasta', busy: 'Salvando…', title: 'Salvar numa pasta', hint: 'Você escolhe a pasta e todos os arquivos vão para ela.' },
-    zip: { label: '↓ Baixar ZIP', busy: 'Gerando ZIP…', title: 'Baixar ZIP', hint: 'Um arquivo compactado com tudo dentro.' },
+    separate: { label: 'Baixar todas', busy: 'Baixando…', title: 'Baixar todas', hint: 'Um download por arquivo. Na primeira vez, o navegador pode pedir permissão.' },
+    folder: { label: 'Salvar numa pasta', busy: 'Salvando…', title: 'Salvar numa pasta', hint: 'Você escolhe a pasta e todos os arquivos vão para ela.' },
+    zip: { label: 'Baixar ZIP', busy: 'Gerando ZIP…', title: 'Baixar ZIP', hint: 'Um arquivo compactado com tudo dentro.' },
   };
   const available = () => Object.keys(MODES).filter((mode) => mode !== 'folder' || canFolder);
 
@@ -120,7 +120,7 @@
     return 'separate';
   }
 
-  const label = (count) => (count > 1 ? MODES[getMode()].label : '↓ Baixar');
+  const label = (count) => (count > 1 ? MODES[getMode()].label : 'Baixar');
   const busyLabel = () => MODES[getMode()].busy;
 
   /** Setinha ao lado do botão com as formas de baixar. onPick() baixa na forma escolhida. */

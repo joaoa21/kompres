@@ -221,7 +221,7 @@ kompres.register('upscale', (signal, document) => {
     text.append(name, state, bar);
     main.append(thumb, text);
     const actions = element('span', 'up-item-actions');
-    const save = element('button', 'up-item-btn up-item-save', '↓ Baixar');
+    const save = element('button', 'up-item-btn up-item-save dl-ico', 'Baixar');
     save.type = 'button';
     save.setAttribute('data-ah-label', 'Baixar resultado');
     save.setAttribute('aria-label', `Baixar ${item.file.name}`);
