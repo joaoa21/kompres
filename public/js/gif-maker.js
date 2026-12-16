@@ -8,13 +8,14 @@ kompres.register('gif-maker', (signal, document) => {
   const fileInput = $('gifFile'), dropZone = $('gifDrop'), stage = $('gifStage'), body = $('gifBody');
   const canvas = $('gifCanvas'), playBtn = $('gifPlay'), counter = $('gifCounter'), info = $('gifInfo');
   const queue = $('gifQueue'), indicator = $('gifIndicator');
-  const delayInput = $('gifDelay'), delayVal = $('gifDelayVal'), delayHint = $('gifDelayHint'), delayReset = $('gifDelayReset');
+  const delayInput = $('gifDelay'), delayNum = $('gifDelayNum'), delayHint = $('gifDelayHint'), delayReset = $('gifDelayReset');
   const widthSelect = $('gifWidth'), sizeHint = $('gifSizeHint'), bgInput = $('gifBg'), bgHex = $('gifBgHex');
   const bgModes = $('gifBgModes'), colorRow = $('gifColorRow'), bgHint = $('gifBgHint');
+  const fitNote = $('gifFitNote'), fitText = $('gifFitText'), fitToggle = $('gifFitToggle');
   const runBtn = $('gifRun'), clearBtn = $('gifClear'), statusLine = $('gifStatus');
   // Painel de trecho do vídeo.
   const vPanel = $('gifVideo'), vEl = $('gifVideoEl'), vMeta = $('gifVideoMeta'), vHint = $('gifVideoHint');
-  const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartVal = $('gifVideoStartVal'), vEndVal = $('gifVideoEndVal');
+  const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartNum = $('gifVideoStartNum'), vEndNum = $('gifVideoEndNum');
   const vOk = $('gifVideoOk'), vPlay = $('gifVideoPlay'), vCancel = $('gifVideoCancel');
 
   const MAX_FRAMES = 60;
@@ -31,6 +32,7 @@ kompres.register('gif-maker', (signal, document) => {
   let frames = [];      // { id, name, bitmap, width, height, thumbUrl, el, delay (ms ou null = geral), alpha }
   let nextId = 1;
   let current = 0;      // quadro exibido na prévia
+  let generalDelay = Number(delayInput.value); // ms; o campo digitado vai além do fim do controle deslizante
   let playing = true;
   let timer = 0;
   let busy = false;     // criando o GIF
@@ -55,7 +57,7 @@ kompres.register('gif-maker', (signal, document) => {
     return `${num(bytes / (1024 * 1024), 2)} MB`;
   }
   const settings = () => ({
-    delay: Number(delayInput.value),
+    delay: generalDelay,
     width: Number(widthSelect.value),
     fit: checked('gifFit'),
     bg: bgInput.value,
@@ -69,7 +71,29 @@ kompres.register('gif-maker', (signal, document) => {
   // O GIF guarda o tempo em centésimos de segundo: arredonda para 10 ms, como o arquivo vai ficar.
   const roundDelay = (ms) => Math.min(MAX_DELAY, Math.max(MIN_DELAY, Math.round(ms / 10) * 10));
   // Tempo de um quadro: o dele, se tiver; senão o geral.
-  const frameDelay = (frame, general = Number(delayInput.value)) => frame.delay ?? general;
+  const frameDelay = (frame, general = generalDelay) => frame.delay ?? general;
+
+  // Muda o tempo geral e leva o controle deslizante junto (ele para no próprio máximo).
+  function setGeneralDelay(ms) {
+    generalDelay = roundDelay(ms);
+    delayInput.value = generalDelay;
+    delayNum.value = generalDelay;
+    window.updateAllRangeFills?.();
+  }
+
+  // Campo de tempo digitado: vale ao sair do campo ou com Enter. `apply` recebe o número, ou null se
+  // o texto não serve, e deve reescrever o campo com o valor que ficou.
+  function numberField(input, parse, apply) {
+    input.addEventListener('focus', () => input.select(), { signal });
+    input.addEventListener('change', () => {
+      const value = parse(input.value.trim());
+      apply(Number.isFinite(value) && value >= 0 ? value : null);
+    }, { signal });
+    input.addEventListener('keydown', (event) => { if (event.key === 'Enter') input.blur(); }, { signal });
+  }
+  const parseSeconds = (text) => parseFloat(text.replace(',', '.'));
+  const parseMs = (text) => parseFloat(text.replace(/[.\s](?=\d{3}$)/, '').replace(',', '.')); // "1.500" = 1500
+  const plain = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
 
   // Largura escolhida; altura pela proporção do primeiro quadro.
   function outputSize() {
@@ -251,9 +275,8 @@ kompres.register('gif-maker', (signal, document) => {
     if (!kept.length) return;
     const first = kept[0].delay;
     const single = kept.every(({ delay }) => delay === first);
-    if (wasEmpty && single && kept.length === frames.length && first >= Number(delayInput.min) && first <= Number(delayInput.max)) {
-      delayInput.value = first;
-      window.updateAllRangeFills?.();
+    if (wasEmpty && single && kept.length === frames.length) {
+      setGeneralDelay(first);
     } else {
       kept.forEach(({ frame, delay }) => { frame.delay = delay; syncTime(frame); });
     }
@@ -353,16 +376,16 @@ kompres.register('gif-maker', (signal, document) => {
       end = Math.min(max, Math.max(end, start + min), start + MAX_CLIP_SECONDS);
       if (end - start < min) start = Math.max(0, end - min);
     }
-    vStart.value = start.toFixed(1); vEnd.value = end.toFixed(1);
+    vStart.value = start.toFixed(2); vEnd.value = end.toFixed(2);
     window.updateAllRangeFills?.();
-    vStartVal.textContent = `${num(Number(vStart.value), 1)} s`;
-    vEndVal.textContent = `${num(Number(vEnd.value), 1)} s`;
+    vStartNum.value = plain(Number(vStart.value));
+    vEndNum.value = plain(Number(vEnd.value));
     const v = clipValues();
     const reduced = v.wanted > v.count;
     vHint.classList.toggle('warn', reduced);
     vHint.textContent = reduced
       ? `Só cabem ${v.count === 1 ? '1 quadro' : `${v.count} quadros`} (o limite é ${MAX_FRAMES}${frames.length ? ` e a lista já tem ${frames.length}` : ''}): o trecho será reduzido para ${num(v.count / v.fps, 1)} s, contados do início. Para manter o trecho todo, encurte-o ou use menos quadros por segundo.`
-      : `${v.count === 1 ? '1 quadro' : `${v.count} quadros`} · ${num(v.end - v.start, 1)} s de vídeo. O trecho pode ter até ${MAX_CLIP_SECONDS} s.`;
+      : `${v.count === 1 ? '1 quadro' : `${v.count} quadros`} · ${num(v.end - v.start, 2)} s de vídeo. O trecho pode ter até ${MAX_CLIP_SECONDS} s.`;
     if (moved === 'start' || moved === 'end') {
       // A prévia mostra o quadro do ponto que a pessoa está ajustando.
       vEl.pause();
@@ -374,11 +397,11 @@ kompres.register('gif-maker', (signal, document) => {
   function askClip(file, duration, room) {
     return new Promise((resolve) => {
       clip = { duration, room, resolve };
-      const max = Math.max(0.1, Math.floor(duration * 10) / 10);
+      const max = Math.max(0.1, Math.floor(duration * 100) / 100);
       vStart.max = vEnd.max = max;
       vStart.value = 0;
       // Começa com um trecho que cabe inteiro no limite de quadros, para não abrir já com aviso.
-      vEnd.value = Math.min(max, MAX_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(1);
+      vEnd.value = Math.min(max, MAX_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(2);
       vMeta.textContent = `${file.name} · ${num(duration, 1)} s`;
       setPanelLocked(false);
       vPanel.hidden = false;
@@ -399,7 +422,7 @@ kompres.register('gif-maker', (signal, document) => {
 
   // Durante a extração só o Cancelar fica ativo.
   function setPanelLocked(locked) {
-    [vStart, vEnd, vOk, vPlay, ...document.querySelectorAll('input[name="gifVideoFps"]')].forEach((el) => { el.disabled = locked; });
+    [vStart, vEnd, vStartNum, vEndNum, vOk, vPlay, ...document.querySelectorAll('input[name="gifVideoFps"]')].forEach((el) => { el.disabled = locked; });
     vOk.textContent = locked ? 'Extraindo quadros…' : 'Usar este trecho';
   }
 
@@ -414,6 +437,12 @@ kompres.register('gif-maker', (signal, document) => {
 
   vStart.addEventListener('input', () => updateClip('start'), { signal });
   vEnd.addEventListener('input', () => updateClip('end'), { signal });
+  [[vStartNum, vStart, 'start'], [vEndNum, vEnd, 'end']].forEach(([field, range, side]) => {
+    numberField(field, parseSeconds, (seconds) => {
+      if (seconds != null) range.value = seconds;
+      updateClip(seconds == null ? undefined : side);
+    });
+  });
   document.querySelectorAll('input[name="gifVideoFps"]').forEach((input) => input.addEventListener('change', () => updateClip('fps'), { signal }));
   vOk.addEventListener('click', () => { if (clip) finishClip(clipValues()); }, { signal });
   vCancel.addEventListener('click', () => {
@@ -529,7 +558,7 @@ kompres.register('gif-maker', (signal, document) => {
       id: document.activeElement.closest('.gif-frame').dataset.id,
       act: document.activeElement.dataset.act,
     } : null;
-    const general = num(Number(delayInput.value) / 1000, 2);
+    const general = num(generalDelay / 1000, 2);
     frames.forEach((frame, i) => {
       if (queue.children[i] !== frame.el) queue.insertBefore(frame.el, queue.children[i] || null);
       const n = i + 1, el = frame.el;
@@ -758,7 +787,7 @@ kompres.register('gif-maker', (signal, document) => {
     sizeHint.textContent = frames.length
       ? `Altura: ${height} px, pela proporção do primeiro quadro.`
       : 'A altura segue a proporção do primeiro quadro.';
-    delayVal.textContent = `${s.delay} ms`;
+    updateFitNote(width, height, s.fit);
     const own = frames.filter((frame) => frame.delay != null).length;
     delayHint.textContent = `${num(1000 / s.delay, 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
       + (own ? ` ${own === 1 ? '1 quadro tem' : `${own} quadros têm`} tempo próprio e não ${own === 1 ? 'segue' : 'seguem'} este controle.` : '');
@@ -777,6 +806,28 @@ kompres.register('gif-maker', (signal, document) => {
     updateUI();
     schedule();
   }
+
+  // Avisa, ao lado da prévia, quando há fotos de outro formato, e troca entre com e sem bordas.
+  function updateFitNote(width, height, fit) {
+    const odd = frames.filter((frame) => {
+      const scale = Math.min(width / frame.width, height / frame.height);
+      return Math.max(width - frame.width * scale, height - frame.height * scale) >= 2;
+    }).length;
+    fitNote.hidden = !odd;
+    if (!odd) return;
+    const one = odd === 1, fill = fit === 'fill';
+    const text = fill
+      ? `Sem bordas: ${one ? '1 quadro de outro formato é cortado' : `${odd} quadros de outro formato são cortados`} pelo centro para preencher o GIF.`
+      : `${one ? '1 quadro tem' : `${odd} quadros têm`} outro formato e ${one ? 'fica' : 'ficam'} com bordas.`;
+    if (fitText.textContent !== text) fitText.textContent = text; // refresh roda a cada quadro da prévia
+    const label = fill ? 'Mostrar foto inteira' : 'Tirar as bordas';
+    if (fitToggle.textContent !== label) fitToggle.textContent = label;
+    fitToggle.disabled = busy;
+  }
+  fitToggle.addEventListener('click', () => {
+    const next = checked('gifFit') === 'fill' ? 'fit' : 'fill';
+    document.querySelector(`input[name="gifFit"][value="${next}"]`).click();
+  }, { signal });
 
   function updatePlayer() {
     playBtn.disabled = frames.length < 2;
@@ -805,7 +856,8 @@ kompres.register('gif-maker', (signal, document) => {
   }, { signal });
 
   // Ajustes atualizam a prévia na hora.
-  delayInput.addEventListener('input', refresh, { signal });
+  delayInput.addEventListener('input', () => { setGeneralDelay(Number(delayInput.value)); refresh(); }, { signal });
+  numberField(delayNum, parseMs, (ms) => { setGeneralDelay(ms || generalDelay); refresh(); });
   bgInput.addEventListener('input', refresh, { signal });
   widthSelect.addEventListener('change', refresh, { signal });
   document.querySelectorAll('input[name="gifFit"], input[name="gifRepeat"], input[name="gifColors"], input[name="gifBgMode"]')

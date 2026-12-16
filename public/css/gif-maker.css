@@ -13,12 +13,19 @@ html.light .gif-tool { --gif-accent: #3d7000; }
 .controls-gif input[type="range"] { margin-block: .9rem .4rem; }
 .controls-gif select { box-sizing: border-box; height: 2.9rem; padding-block: 0; }
 
-/* Rótulo com o valor atual à direita ("Tempo por quadro ...... 500 ms"). */
-.control-group .gif-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.control-group .gif-range-head .gif-range-val {
-  font-family: var(--font-mono); font-size: .8rem; color: var(--gif-accent);
-  text-transform: none; letter-spacing: 0;
+/* Rótulo com o valor à direita, num campo em que dá para digitar ("Tempo por quadro ...... [500] ms"). */
+.gif-range-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.control-group .gif-range-head label { margin: 0; }
+.gif-num { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; font: .8rem var(--font-mono); color: var(--muted); }
+.gif-num input {
+  width: 4.6rem; height: 2.1rem; box-sizing: border-box; padding: 0 .45rem;
+  border: 1px solid var(--border-hover); border-radius: 6px; background: var(--surface2); color: var(--gif-accent);
+  font: .85rem var(--font-mono); text-align: right; transition: border-color .15s;
 }
+.gif-num input:hover:not(:disabled) { border-color: var(--gif-accent); }
+.gif-num input:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 1px; border-color: var(--gif-accent); }
+.gif-num input:disabled { opacity: .4; cursor: not-allowed; }
+@media (min-width: 769px) { .gif-video-fields .gif-num input { width: 3.7rem; } } /* três colunas: sobra pouco espaço */
 
 .gif-color-row { display: flex; align-items: center; gap: .75rem; }
 .gif-color-row input[type="color"] {
@@ -112,6 +119,15 @@ html.light .gif-video-hint.warn { color: #ad2424; }
 .gif-preview canvas.is-transparent {
   background: repeating-conic-gradient(var(--surface) 0 25%, var(--border-hover) 0 50%) 0 0 / 16px 16px;
 }
+
+/* Fotos de outro formato: com ou sem bordas, ali mesmo na prévia. */
+.gif-fit-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem;
+  font-size: .82rem; line-height: 1.5; color: var(--muted);
+}
+.gif-fit-note[hidden] { display: none; }
+.gif-fit-note span { flex: 1 1 14rem; }
+.gif-fit-note .btn { min-height: 44px; padding: .5rem 1.1rem; color: var(--text); font-size: .82rem; }
 
 .gif-queue-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
 .gif-queue-head h3 { font: 600 .95rem var(--font-head); color: var(--text); margin: 0; }
@@ -211,7 +227,8 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   .gif-video-fields { grid-template-columns: minmax(0, 1fr); }
   .gif-video-actions .btn { flex: 1 1 auto; }
   /* Toque: campo mais alto e com letra de 16 px, para o iPhone não ampliar a página ao focar. */
-  .gif-frame-time input { height: 44px; font-size: 16px; }
+  .gif-frame-time input, .gif-num input { height: 44px; font-size: 16px; }
+  .gif-num input { width: 5.4rem; }
 }
 
 @media (max-width: 600px) {
