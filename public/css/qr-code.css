@@ -50,9 +50,9 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
 }
 .qr-tool .fmt-btn:has(input:focus-visible),
 .qr-tool button.fmt-btn:focus-visible { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
-.qr-tool .fmt-btn:hover { border-color: var(--border-hover); color: var(--text); }
+@media (hover: hover) { .qr-tool .fmt-btn:hover { border-color: var(--border-hover); color: var(--text); } }
 .qr-tool .fmt-btn:has(input:disabled) { opacity: .4; cursor: not-allowed; }
-.qr-tool .fmt-btn:has(input:disabled):hover { border-color: var(--border); color: var(--muted); }
+@media (hover: hover) { .qr-tool .fmt-btn:has(input:disabled):hover { border-color: var(--border); color: var(--muted); } }
 .qr-sizes { margin-top: .6rem; }
 .qr-sizes .fmt-btn { font-family: var(--font-mono); }
 
@@ -64,8 +64,8 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   color: var(--muted); font-size: .78rem; line-height: 1.35; cursor: pointer;
   transition: border-color .15s;
 }
-.qr-tool .control-group .qr-color:hover,
 .qr-tool .control-group .qr-color:focus-within { border-color: var(--qr-accent); }
+@media (hover: hover) { .qr-tool .control-group .qr-color:hover { border-color: var(--qr-accent); } }
 .qr-color input[type="color"] {
   flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 6px;
   background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -92,7 +92,7 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   color: var(--text); font-size: .85rem; cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.qr-file-btn:hover { border-color: var(--qr-accent); color: var(--qr-accent); }
+@media (hover: hover) { .qr-file-btn:hover { border-color: var(--qr-accent); color: var(--qr-accent); } }
 .qr-file:has(input:focus-visible) .qr-file-btn { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
 .qr-file-name {
   flex: 1 1 auto; min-width: 0; font: .75rem var(--font-mono); color: var(--muted);
@@ -103,7 +103,7 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.qr-file-remove:hover { border-color: var(--qr-danger); color: var(--qr-danger); }
+@media (hover: hover) { .qr-file-remove:hover { border-color: var(--qr-danger); color: var(--qr-danger); } }
 .qr-file-remove:focus-visible { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
 .qr-file-remove svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 

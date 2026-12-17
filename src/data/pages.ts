@@ -198,7 +198,7 @@ export const pages = {
   },
   gifMaker: {
     path: '/criar-gif/',
-    updated: '2026-11-30',
+    updated: '2026-12-16',
     title: 'Criar GIF com fotos e imagens online grátis | Kompres',
     description: 'Junte fotos em um GIF animado: escolha a ordem, a velocidade e o tamanho. Direto no navegador, grátis, sem marca d’água e sem upload.',
     name: 'Criar GIF',

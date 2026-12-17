@@ -13,19 +13,26 @@ html.light .gif-tool { --gif-accent: #3d7000; }
 .controls-gif input[type="range"] { margin-block: .9rem .4rem; }
 .controls-gif select { box-sizing: border-box; height: 2.9rem; padding-block: 0; }
 
-/* Rótulo com o valor atual à direita ("Tempo por quadro ...... 500 ms"). */
-.control-group .gif-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.control-group .gif-range-head .gif-range-val {
-  font-family: var(--font-mono); font-size: .8rem; color: var(--gif-accent);
-  text-transform: none; letter-spacing: 0;
+/* Rótulo com o valor à direita, num campo em que dá para digitar ("Tempo por quadro ...... [500] ms"). */
+.gif-range-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.control-group .gif-range-head label { margin: 0; }
+.gif-num { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; font: .8rem var(--font-mono); color: var(--muted); }
+.gif-num input {
+  width: 4.6rem; height: 2.1rem; box-sizing: border-box; padding: 0 .45rem;
+  border: 1px solid var(--border-hover); border-radius: 6px; background: var(--surface2); color: var(--gif-accent);
+  font: .85rem var(--font-mono); text-align: right; transition: border-color .15s;
 }
+@media (hover: hover) { .gif-num input:hover:not(:disabled) { border-color: var(--gif-accent); } }
+.gif-num input:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 1px; border-color: var(--gif-accent); }
+.gif-num input:disabled { opacity: .4; cursor: not-allowed; }
+@media (min-width: 769px) { .gif-video-fields .gif-num input { width: 3.7rem; } } /* três colunas: sobra pouco espaço */
 
 .gif-color-row { display: flex; align-items: center; gap: .75rem; }
 .gif-color-row input[type="color"] {
   width: 3.2rem; height: 2.6rem; padding: 3px; flex-shrink: 0;
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
 }
-.gif-color-row input[type="color"]:hover { border-color: var(--border-hover); }
+@media (hover: hover) { .gif-color-row input[type="color"]:hover { border-color: var(--border-hover); } }
 .gif-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .gif-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
 .gif-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
@@ -40,7 +47,7 @@ html.light .gif-tool { --gif-accent: #3d7000; }
   border: 0; background: none; color: var(--gif-accent); font: inherit; font-size: .8rem;
   text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.gif-link:hover { color: var(--text); }
+@media (hover: hover) { .gif-link:hover { color: var(--text); } }
 .gif-link:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 2px; border-radius: 4px; }
 
 /* ── Palco ───────────────────────────────────────────────────────── */
@@ -96,7 +103,7 @@ html.light .gif-video-hint.warn { color: #ad2424; }
 .gif-play .icon-pause { display: none; }
 .gif-play.is-playing .icon-pause { display: block; }
 .gif-play.is-playing .icon-play { display: none; }
-.gif-play:hover:not(:disabled) { border-color: var(--gif-accent); color: var(--gif-accent); }
+@media (hover: hover) { .gif-play:hover:not(:disabled) { border-color: var(--gif-accent); color: var(--gif-accent); } }
 .gif-play:disabled { opacity: .4; cursor: not-allowed; }
 
 /* A prévia fica no tamanho real do GIF, reduzida só quando não cabe. */
@@ -108,10 +115,24 @@ html.light .gif-video-hint.warn { color: #ad2424; }
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(60vh, 620px);
   border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
 }
+/* Sem bordas: a foto do quadro exibido pode ser arrastada para escolher o corte. */
+.gif-preview canvas.can-pan { cursor: grab; touch-action: none; }
+.gif-preview canvas.panning { cursor: grabbing; }
+.gif-preview canvas:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 3px; }
+
 /* Fundo transparente: quadriculado atrás da prévia, para ver o que fica vazado. */
 .gif-preview canvas.is-transparent {
   background: repeating-conic-gradient(var(--surface) 0 25%, var(--border-hover) 0 50%) 0 0 / 16px 16px;
 }
+
+/* Fotos de outro formato: com ou sem bordas, ali mesmo na prévia. */
+.gif-fit-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem;
+  font-size: .82rem; line-height: 1.5; color: var(--muted);
+}
+.gif-fit-note[hidden] { display: none; }
+.gif-fit-note span { flex: 1 1 14rem; }
+.gif-fit-note .btn { min-height: 44px; padding: .5rem 1.1rem; color: var(--text); font-size: .82rem; }
 
 .gif-queue-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
 .gif-queue-head h3 { font: 600 .95rem var(--font-head); color: var(--text); margin: 0; }
@@ -150,20 +171,20 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 0;
   background: rgba(0, 0, 0, .65); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
 }
-.gif-frame-remove:hover:not(:disabled) { background: var(--danger); }
+@media (hover: hover) { .gif-frame-remove:hover:not(:disabled) { background: var(--danger); } }
 
 .gif-frame-tools { display: flex; align-items: center; justify-content: space-between; padding: 4px; gap: 2px; }
 .gif-frame-btn {
   width: 2.1rem; height: 2rem; border-radius: 6px; border: 1px solid transparent;
   background: transparent; color: var(--text); font-size: 1.2rem; line-height: 1; cursor: pointer;
 }
-.gif-frame-btn:hover:not(:disabled) { border-color: var(--gif-accent); color: var(--gif-accent); }
+@media (hover: hover) { .gif-frame-btn:hover:not(:disabled) { border-color: var(--gif-accent); color: var(--gif-accent); } }
 .gif-frame-btn:disabled, .gif-frame-remove:disabled { opacity: .3; cursor: not-allowed; }
 .gif-grip {
   flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center;
   color: var(--muted); font-size: 1rem; cursor: grab; touch-action: none; border-radius: 6px;
 }
-.gif-grip:hover { color: var(--text); background: var(--surface2); }
+@media (hover: hover) { .gif-grip:hover { color: var(--text); background: var(--surface2); } }
 
 /* Tempo próprio do quadro, em segundos; vazio mostra o tempo geral como dica. */
 .gif-frame-time {
@@ -178,7 +199,7 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   transition: border-color .15s;
 }
 .gif-frame-time input::placeholder { color: var(--muted); opacity: .7; }
-.gif-frame-time input:hover:not(:disabled) { border-color: var(--border-hover); }
+@media (hover: hover) { .gif-frame-time input:hover:not(:disabled) { border-color: var(--border-hover); } }
 .gif-frame-time input:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 1px; border-color: var(--gif-accent); }
 .gif-frame-time input:disabled { opacity: .4; cursor: not-allowed; }
 .gif-frame.has-time .gif-frame-time input { border-color: var(--gif-accent); }
@@ -211,7 +232,8 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   .gif-video-fields { grid-template-columns: minmax(0, 1fr); }
   .gif-video-actions .btn { flex: 1 1 auto; }
   /* Toque: campo mais alto e com letra de 16 px, para o iPhone não ampliar a página ao focar. */
-  .gif-frame-time input { height: 44px; font-size: 16px; }
+  .gif-frame-time input, .gif-num input { height: 44px; font-size: 16px; }
+  .gif-num input { width: 5.4rem; }
 }
 
 @media (max-width: 600px) {
@@ -219,4 +241,11 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   .gif-queue { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
   .gif-preview { padding: 8px; }
   .gif-preview canvas { max-height: 50vh; }
+}
+
+/* Celular e tablet: os botões são o último item do quadro antes de chegar a prévia;
+   o mesmo respiro embaixo que as outras ferramentas têm (cerca de 40 px). */
+@media (max-width: 900px) {
+  .gif-tool .tool-workspace .action-bar { margin-bottom: 2.5rem; }
+  .gif-tool .tool-workspace:has(.tool-stage:not([hidden])) .action-bar { margin-bottom: 1.5rem; }
 }

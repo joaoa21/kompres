@@ -22,7 +22,7 @@ html.light .crop-tool { --crop-accent: #3d7000; }
   margin-left: auto; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 7px;
   background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
 }
-.crop-meta .crop-change:hover:not(:disabled) { color: var(--crop-accent); border-color: var(--crop-accent); }
+@media (hover: hover) { .crop-meta .crop-change:hover:not(:disabled) { color: var(--crop-accent); border-color: var(--crop-accent); } }
 .crop-meta .crop-change:disabled { opacity: .4; cursor: not-allowed; }
 
 /* O quadro centraliza a prévia e deixa folga para as alças que saem da imagem. */
@@ -86,7 +86,8 @@ html.light .crop-shade { background: rgba(0, 0, 0, .45); }
   background: #fff; border: 2px solid var(--crop-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
   transition: transform .12s;
 }
-.crop-handle:hover::after, .crop-box.dragging .crop-handle::after { transform: scale(1.15); }
+.crop-box.dragging .crop-handle::after { transform: scale(1.15); }
+@media (hover: hover) { .crop-handle:hover::after { transform: scale(1.15); } }
 .crop-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
 .crop-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
 .crop-handle[data-handle="ne"] { left: 100%; top: 0; cursor: nesw-resize; }

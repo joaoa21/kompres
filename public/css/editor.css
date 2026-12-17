@@ -26,7 +26,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color .15s ease, background-color .15s ease, border-color .15s ease;
 }
 .ed-tool svg { width: 22px; height: 22px; }
-.ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); }
+@media (hover: hover) { .ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); } }
 .ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
 .ed-tool:disabled { opacity: .45; cursor: not-allowed; }
 /* Linha fina entre os grupos de ferramentas (em pé na faixa do celular, deitada na coluna do computador). */
@@ -87,7 +87,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color .15s ease, border-color .15s ease;
 }
 .ed-icon-btn svg { width: 20px; height: 20px; }
-.ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); }
+@media (hover: hover) { .ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); } }
 .ed-icon-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 /* Adesivos: grade de emojis do sistema. */
 .ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .3rem; }
@@ -96,7 +96,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   font: 1.35rem/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease;
 }
-.ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); }
+@media (hover: hover) { .ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); } }
 .editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
 .editor-tool .ed-panel .ed-grid-2 .fmt-btn { min-width: 0; min-height: 44px; }
 
@@ -160,7 +160,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
 .ed-bar-btn svg { width: 18px; height: 18px; }
-.ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); }
+@media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); } }
 .ed-bar-btn:disabled { opacity: .4; cursor: not-allowed; }
 .ed-bar-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 .ed-zoom { display: flex; }
@@ -302,7 +302,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
 .ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 7px; background: var(--surface2); }
-.ed-filter:hover { color: var(--text); border-color: var(--border-hover); }
+@media (hover: hover) { .ed-filter:hover { color: var(--text); border-color: var(--border-hover); } }
 .ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 .ed-warn { padding: .6rem .8rem; border: 1px solid var(--border-hover); border-radius: 8px; color: var(--text); }
 
@@ -401,7 +401,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color .15s, background-color .15s, border-color .15s;
 }
 .ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ed-cat:hover { color: var(--text); background: var(--surface2); }
+@media (hover: hover) { .ed-cat:hover { color: var(--text); background: var(--surface2); } }
 .ed-cat.active { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
 .ed-cat:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
 .editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }

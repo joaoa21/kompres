@@ -66,6 +66,9 @@ body {
   background: var(--bg);
 }
 
+/* Títulos sem palavra sozinha na última linha. */
+h1, h2, h3 { text-wrap: balance; }
+
 main {
   flex: 1;
 }
@@ -148,15 +151,24 @@ main {
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
-.nav-link:hover,
 .nav-link.active {
   color: var(--accent);
   background: var(--accent-dim);
 }
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+}
 
-html.light .nav-link:hover,
 html.light .nav-link.active {
   color: #3d7000;
+}
+@media (hover: hover) {
+  html.light .nav-link:hover {
+    color: #3d7000;
+  }
 }
 
 .theme-switch {
@@ -188,8 +200,10 @@ html.light .nav-link.active {
   animation: tswitch-out 0.3s forwards;
 }
 
-.theme-switch:hover .theme-knob {
-  outline: 6px solid var(--accent-dim);
+@media (hover: hover) {
+  .theme-switch:hover .theme-knob {
+    outline: 6px solid var(--accent-dim);
+  }
 }
 
 html.light .theme-knob {
@@ -429,10 +443,8 @@ input[type="range"]::-moz-range-thumb {
   border: none;
 }
 
-html.light input[type="range"]::-webkit-slider-thumb,
-html.light input[type="range"]::-moz-range-thumb {
-  background: #3d7000;
-}
+html.light input[type="range"]::-webkit-slider-thumb { background: #3d7000; }
+html.light input[type="range"]::-moz-range-thumb { background: #3d7000; }
 
 .format-toggle {
   display: flex;
@@ -488,18 +500,28 @@ html.light .fmt-btn:has(input:checked) {
   color: var(--muted);
 }
 
-.drop-zone:hover,
 .drop-zone.drag-over,
 .drop-zone.dragover {
   border-color: var(--accent);
   background: rgba(183,245,90,0.014);
 }
+@media (hover: hover) {
+  .drop-zone:hover {
+    border-color: var(--accent);
+    background: rgba(183,245,90,0.014);
+  }
+}
 
-html.light .drop-zone:hover,
 html.light .drop-zone.drag-over,
 html.light .drop-zone.dragover {
   border-color: #3d7000;
   background: rgba(130,185,0,0.08);
+}
+@media (hover: hover) {
+  html.light .drop-zone:hover {
+    border-color: #3d7000;
+    background: rgba(130,185,0,0.08);
+  }
 }
 
 .drop-zone input[type="file"] {
@@ -525,9 +547,13 @@ html.light .drop-zone.dragover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   transition: background-color 0.15s ease;
 }
-.tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone:hover,
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone.drag-over {
   background: #d6fd88;
+}
+@media (hover: hover) {
+  .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone:hover {
+    background: #d6fd88;
+  }
 }
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone p { display: none; }
@@ -547,8 +573,8 @@ html.light .drop-zone.dragover {
     linear-gradient(#0c0c0d, #0c0c0d) center / 3px 100% no-repeat;
 }
 html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone,
-html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone:hover,
 html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone.drag-over { background: #3d7000; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+@media (hover: hover) { html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone:hover { background: #3d7000; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); } }
 html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .drop-zone .drop-icon::before {
   background:
     linear-gradient(#fff, #fff) center / 100% 3px no-repeat,
@@ -602,8 +628,10 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
   color: #0c0c0d;
 }
 
-.btn-primary:hover {
-  background: #d6fd88;
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: #d6fd88;
+  }
 }
 
 .btn-primary:disabled {
@@ -618,9 +646,11 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
   color: var(--muted);
 }
 
-.btn-outline:hover {
-  border-color: var(--text);
-  color: var(--text);
+@media (hover: hover) {
+  .btn-outline:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
 }
 
 .btn-outline:disabled {
@@ -683,9 +713,10 @@ html.light .stat-value {
   transition: border-color 0.2s, transform 0.2s;
 }
 
-.image-card:hover,
-.preview-card:hover {
-  border-color: var(--border-hover);
+@media (hover: hover) {
+  .image-card:hover, .preview-card:hover {
+    border-color: var(--border-hover);
+  }
 }
 
 .image-card.done,
@@ -748,9 +779,11 @@ html.light .preview-card.done {
   transform: scale(1);
 }
 
-.card-remove:hover {
-  background: var(--danger);
-  border-color: transparent;
+@media (hover: hover) {
+  .card-remove:hover {
+    background: var(--danger);
+    border-color: transparent;
+  }
 }
 
 .card-saving-overlay {
@@ -864,18 +897,20 @@ html.light .progress-fill {
   text-decoration: none;
 }
 
-.card-download:hover,
-.download-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-dim);
+@media (hover: hover) {
+  .card-download:hover, .download-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
 }
 
-html.light .card-download:hover,
-html.light .download-btn:hover {
-  color: #3d7000;
-  border-color: #3d7000;
-  background: rgba(130,185,0,0.06);
+@media (hover: hover) {
+  html.light .card-download:hover, html.light .download-btn:hover {
+    color: #3d7000;
+    border-color: #3d7000;
+    background: rgba(130,185,0,0.06);
+  }
 }
 
 .card-download:disabled,
@@ -932,7 +967,7 @@ html.light .download-btn:hover {
   cursor: pointer;
 }
 
-.footer-cookies:hover { color: var(--text); }
+@media (hover: hover) { .footer-cookies:hover { color: var(--text); } }
 
 .footer-tools {
   display: grid;
@@ -963,10 +998,10 @@ html.light .download-btn:hover {
   transition: color 0.15s;
 }
 
-.footer-col a:hover,
 .footer-col a[aria-current="page"] { color: var(--accent); }
-html.light .footer-col a:hover,
+@media (hover: hover) { .footer-col a:hover { color: var(--accent); } }
 html.light .footer-col a[aria-current="page"] { color: #3d7000; }
+@media (hover: hover) { html.light .footer-col a:hover { color: #3d7000; } }
 
 .footer-bottom {
   display: flex;
@@ -1080,8 +1115,10 @@ html.cookie-ask #cookie-banner:not(.show) {
   color: #0c0c0d;
 }
 
-.cookie-btn.primary:hover {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .cookie-btn.primary:hover {
+    filter: brightness(1.1);
+  }
 }
 
 html.light .cookie-btn.primary {
@@ -1095,9 +1132,11 @@ html.light .cookie-btn.primary {
   color: var(--muted);
 }
 
-.cookie-btn.ghost:hover {
-  color: var(--text);
-  border-color: var(--text);
+@media (hover: hover) {
+  .cookie-btn.ghost:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
 }
 
 .hidden {
@@ -1270,8 +1309,10 @@ html.light .cookie-btn.primary {
   transition: border-color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
-.pdf-row:hover {
-  border-color: var(--border-hover);
+@media (hover: hover) {
+  .pdf-row:hover {
+    border-color: var(--border-hover);
+  }
 }
 
 .pdf-row.dragging {
@@ -1438,15 +1479,19 @@ html.light .pdf-limit.over { color: #ad2424; }
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s;
 }
 
-.row-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-dim);
+@media (hover: hover) {
+  .row-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
 }
 
-html.light .row-btn:hover:not(:disabled) {
-  border-color: #3d7000;
-  color: #3d7000;
+@media (hover: hover) {
+  html.light .row-btn:hover:not(:disabled) {
+    border-color: #3d7000;
+    color: #3d7000;
+  }
 }
 
 .row-btn:disabled {
@@ -1454,10 +1499,12 @@ html.light .row-btn:hover:not(:disabled) {
   cursor: default;
 }
 
-.row-btn-x:hover:not(:disabled) {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: transparent;
+@media (hover: hover) {
+  .row-btn-x:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: transparent;
+  }
 }
 
 @media (max-width: 900px) {
@@ -1595,8 +1642,8 @@ html.light .control-group label.fmt-btn:has(input:checked) { color: #3d7000; }
   transition: color .2s ease;
 }
 .guide summary::-webkit-details-marker { display: none; }
-.guide summary:hover { color: var(--accent); }
-html.light .guide summary:hover { color: #3d7000; }
+@media (hover: hover) { .guide summary:hover { color: var(--accent); } }
+@media (hover: hover) { html.light .guide summary:hover { color: #3d7000; } }
 .guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 /* "+" à direita que gira e vira "×" quando a pergunta está aberta. */
 .guide summary::after {
@@ -1786,7 +1833,7 @@ html.light { --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-hover: #3d7000;
   background-clip: padding-box;
   min-height: 40px;
 }
-::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+@media (hover: hover) { ::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); } }
 ::-webkit-scrollbar-thumb:active { background-color: var(--scroll-thumb-hover); border-width: 2px; }
 ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 @supports (-moz-appearance: none) {
@@ -1807,7 +1854,7 @@ html.light { --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-hover: #3d7000;
 .dl-split .dl-caret.btn-outline { border-left-color: var(--border); margin-left: -1px; }
 .dl-caret svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
 .dl-caret[aria-expanded="true"] svg { transform: rotate(180deg); }
-.dl-caret:hover { transform: none !important; }
+@media (hover: hover) { .dl-caret:hover { transform: none !important; } }
 .dl-menu {
   position: fixed; z-index: 60;
   padding: 6px;
@@ -1819,7 +1866,8 @@ html.light { --scroll-thumb: rgba(0, 0, 0, 0.18); --scroll-thumb-hover: #3d7000;
   display: grid; gap: 2px; width: 100%; padding: 9px 10px 9px 32px; position: relative;
   border: 0; border-radius: 8px; background: none; color: var(--text); text-align: left; cursor: pointer;
 }
-.dl-menu button:hover, .dl-menu button:focus-visible { background: var(--surface2); outline: none; }
+.dl-menu button:focus-visible { background: var(--surface2); outline: none; }
+@media (hover: hover) { .dl-menu button:hover { background: var(--surface2); outline: none; } }
 .dl-menu strong { font: 600 .85rem var(--font-head); }
 .dl-menu small { font-size: .72rem; line-height: 1.35; color: var(--muted); }
 .dl-menu button[aria-checked="true"]::before {
@@ -1845,9 +1893,9 @@ html.light .dl-menu { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); }
   font: 700 0.85rem var(--font-head); transition: background-color 0.2s, color 0.2s;
 }
 .support-btn svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.support-btn:hover { background: transparent; color: var(--accent); }
+@media (hover: hover) { .support-btn:hover { background: transparent; color: var(--accent); } }
 html.light .support-btn { background: #3d7000; border-color: #3d7000; color: #fff; }
-html.light .support-btn:hover { background: transparent; color: #3d7000; }
+@media (hover: hover) { html.light .support-btn:hover { background: transparent; color: #3d7000; } }
 @media (max-width: 520px) { .support-btn span { display: none; } .support-btn { padding: 0.55rem; } }
 
 .support-dialog {
@@ -1863,7 +1911,7 @@ html.light .support-btn:hover { background: transparent; color: #3d7000; }
   position: absolute; top: 1rem; right: 1rem; width: 36px; height: 36px; display: grid; place-items: center;
   border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
 }
-.support-close:hover { background: var(--surface2); color: var(--text); }
+@media (hover: hover) { .support-close:hover { background: var(--surface2); color: var(--text); } }
 .support-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .support-dialog { position: fixed; }
 .support-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); gap: 0.5rem; margin: 1.25rem 0 1.5rem; }
@@ -1906,24 +1954,24 @@ html.light .support-status { color: #3d7000; }
   background: var(--accent); color: #0c0c0d; font: 700 .8rem var(--font-head); cursor: pointer; transition: background-color .2s, color .2s;
 }
 .done-support-btn svg { width: 14px; height: 14px; fill: currentColor; }
-.done-support-btn:hover { background: transparent; color: var(--accent); }
+@media (hover: hover) { .done-support-btn:hover { background: transparent; color: var(--accent); } }
 html.light .done-support-btn { background: #3d7000; border-color: #3d7000; color: #fff; }
-html.light .done-support-btn:hover { background: transparent; color: #3d7000; }
+@media (hover: hover) { html.light .done-support-btn:hover { background: transparent; color: #3d7000; } }
 
 /* ── Tema claro: o verde-limão some no fundo bege. Botões e marcas preenchidos usam o
    verde-escuro da marca com texto branco (o tema escuro continua com o limão). ── */
 html.light .btn-primary { background: #3d7000; color: #fff; }
-html.light .btn-primary:hover { background: #4b8500; }
+@media (hover: hover) { html.light .btn-primary:hover { background: #4b8500; } }
 html.light .btn-primary:disabled { background: var(--surface2); color: var(--muted); }
 html.light .progress-fill { background: #3d7000; }
 html.light .done-check { background: #3d7000; color: #fff; }
-html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; }
+@media (hover: hover) { html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; } }
 
 /* Compressor: comparar antes e depois, e a sugestão de formato pelo tipo de imagem. */
 .card-compare { display: none; min-height: 44px; margin-bottom: .4rem; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--text); font: .75rem var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s; }
 .image-card.done .card-compare { display: block; width: 100%; }
-.card-compare:hover { color: var(--accent); border-color: var(--accent); }
-html.light .card-compare:hover { color: #3d7000; border-color: #3d7000; }
+@media (hover: hover) { .card-compare:hover { color: var(--accent); border-color: var(--accent); } }
+@media (hover: hover) { html.light .card-compare:hover { color: #3d7000; border-color: #3d7000; } }
 
 /* Ícones dos botões do cartão, no estilo do Font Awesome (traço grosso e pontas redondas),
    desenhados como máscara para herdar a cor do texto. */
@@ -1950,12 +1998,12 @@ html.light .card-compare:hover { color: #3d7000; border-color: #3d7000; }
 }
 .card-resume::before { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='2.5'/%3E%3Ccircle cx='8.5' cy='10.5' r='2'/%3E%3Cpath d='M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14.5 10h4M14.5 14h3'/%3E%3C/svg%3E"); }
 .card-resume::after { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); width: 1.1em; height: 1.1em; transition: transform .15s; }
-.card-resume:hover { background: #d6fd88; }
-.card-resume:hover::after { transform: translateX(3px); }
+@media (hover: hover) { .card-resume:hover { background: #d6fd88; } }
+@media (hover: hover) { .card-resume:hover::after { transform: translateX(3px); } }
 .card-resume:active { transform: translateY(1px); }
 .card-resume:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 html.light .card-resume { background: #3d7000; color: #fff; }
-html.light .card-resume:hover { background: #4b8500; }
+@media (hover: hover) { html.light .card-resume:hover { background: #4b8500; } }
 html.light .card-resume:focus-visible { outline-color: #3d7000; }
 @media (prefers-reduced-motion: reduce) { .card-resume, .card-resume::after { transition: none; } }
 .cmp-dialog { margin: auto; padding: 0; width: min(1300px, calc(100vw - 24px)); height: min(900px, calc(100dvh - 24px)); max-width: none; max-height: none; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); }
@@ -1999,3 +2047,29 @@ html.light .format-tip-use { border-color: #3d7000; background: #3d7000; color: 
 html.light .lowres-hint { border-color: #3d7000; }
 html.light .lowres-hint a { color: #3d7000; }
 .tool-workspace .lowres-hint { order: 3; }
+
+/* ── Toque (celular e tablet): alvos de pelo menos 44px nos controles principais e 24px nos links
+   de lista do rodapé, sem mudar o desenho. Onde o visual é menor, a área de toque cresce com
+   padding e margem negativa (ou um pseudo-elemento), sem empurrar nada. ── */
+@media (pointer: coarse) {
+  .support-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+  .theme-switch::before { content: ''; position: absolute; inset: -7px -2px; }
+  .guide summary { padding-block: 9px; margin-block: -9px; }
+  .footer-col a { padding-block: 4px; }
+  .footer-cookies { padding-block: 14px; margin-block: -14px; }
+  .btn, .fmt-btn { min-height: 44px; }
+  .fmt-btn { min-width: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+}
+
+/* Notebook baixo (1366×768, 1440×900): cabeçalho da ferramenta mais justo e área de soltar mais baixa,
+   para ela aparecer na primeira tela. O topo com ilustração encolhe no fim do journey.css. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .tool-header { padding-block: 1rem .9rem; }
+  .tool-workspace { margin-top: 1rem; }
+  .tool-main { min-height: 440px; }
+  .tool-main > .crop-area > .drop-zone { min-height: 440px; }
+  /* Vazia, a área de soltar mostra o ícone e o texto perto do topo, que é o que cabe na tela. */
+  .tool-workspace:not(:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden]))) .tool-main .drop-zone { justify-content: flex-start; padding-top: 2.5rem; }
+}

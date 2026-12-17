@@ -6,8 +6,8 @@ import { pages } from '../../data/pages';
 
 const widths = [320, 480, 640, 800];
 const fits = [
-  { value: 'fit', label: 'Caber com fundo' },
-  { value: 'fill', label: 'Preencher cortando' },
+  { value: 'fit', label: 'Com bordas' },
+  { value: 'fill', label: 'Sem bordas' },
 ];
 const repeats = [
   { value: 'forever', label: 'Sempre' },
@@ -43,10 +43,13 @@ const videoFps = [5, 10, 15];
       <div class="tool-side" data-ah-label="Coluna de ajustes">
         <div class="controls page-inner controls-gif">
           <div class="control-group">
-            <label for="gifDelay" class="gif-range-head">Tempo por quadro <span class="gif-range-val" id="gifDelayVal">500 ms</span></label>
+            <div class="gif-range-head">
+              <label for="gifDelay">Tempo por quadro</label>
+              <span class="gif-num"><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" id="gifDelayNum" data-ah-label="Tempo por quadro digitado" aria-label="Tempo por quadro, em milissegundos" value="500"><span aria-hidden="true">ms</span></span>
+            </div>
             <input type="range" id="gifDelay" data-ah-label="Tempo por quadro" min="20" max="3000" step="10" value="500">
             <small class="field-hint" id="gifDelayHint">Menos tempo deixa a animação mais rápida.</small>
-            <small class="field-hint">Vale para todos os quadros. Para um quadro ficar mais ou menos tempo, preencha o campo de segundos no cartão dele.</small>
+            <small class="field-hint">Arraste o controle ou digite o tempo exato, de 20 a 10000 ms. Vale para todos os quadros; para um quadro ficar mais ou menos tempo, preencha o campo de segundos no cartão dele.</small>
             <button type="button" class="gif-link" id="gifDelayReset" hidden>Usar o tempo geral em todos os quadros</button>
           </div>
 
@@ -65,7 +68,7 @@ const videoFps = [5, 10, 15];
                 <label class="fmt-btn"><input type="radio" name="gifFit" value={f.value} checked={i === 0}>{f.label}</label>
               ))}
             </div>
-            <small class="field-hint">Caber mostra a foto inteira com faixas de fundo; Preencher ocupa o quadro todo e corta as sobras.</small>
+            <small class="field-hint">Com bordas mostra a foto inteira, com faixas de fundo quando o formato é outro. Sem bordas preenche o quadro todo e corta as sobras.</small>
           </div>
 
           <div class="control-group">
@@ -80,7 +83,7 @@ const videoFps = [5, 10, 15];
               <input type="color" id="gifBg" value="#ffffff">
               <span class="gif-color-hex" id="gifBgHex" aria-hidden="true">#FFFFFF</span>
             </div>
-            <small class="field-hint" id="gifBgHint">Preenche as faixas do modo Caber e as áreas transparentes das imagens.</small>
+            <small class="field-hint" id="gifBgHint">Preenche as faixas do modo Com bordas e as áreas transparentes das imagens.</small>
           </div>
 
           <div class="control-group">
@@ -130,12 +133,18 @@ const videoFps = [5, 10, 15];
             </div>
             <div class="gif-video-fields">
               <div class="control-group">
-                <label for="gifVideoStart" class="gif-range-head">Início <span class="gif-range-val" id="gifVideoStartVal">0 s</span></label>
-                <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.1" value="0">
+                <div class="gif-range-head">
+                  <label for="gifVideoStart">Início</label>
+                  <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoStartNum" data-ah-label="Início do trecho digitado" aria-label="Início do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
+                </div>
+                <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.01" value="0">
               </div>
               <div class="control-group">
-                <label for="gifVideoEnd" class="gif-range-head">Fim <span class="gif-range-val" id="gifVideoEndVal">0 s</span></label>
-                <input type="range" id="gifVideoEnd" data-ah-label="Fim do trecho" min="0" max="1" step="0.1" value="1">
+                <div class="gif-range-head">
+                  <label for="gifVideoEnd">Fim</label>
+                  <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoEndNum" data-ah-label="Fim do trecho digitado" aria-label="Fim do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
+                </div>
+                <input type="range" id="gifVideoEnd" data-ah-label="Fim do trecho" min="0" max="1" step="0.01" value="1">
               </div>
               <div class="control-group">
                 <label>Quadros por segundo</label>
@@ -167,6 +176,11 @@ const videoFps = [5, 10, 15];
           <div class="gif-preview">
             <canvas id="gifCanvas" width="480" height="360" role="img" aria-label="Prévia animada do GIF"></canvas>
           </div>
+          <!-- Aparece quando há quadros com formato diferente do GIF (gif-maker.js). -->
+          <div class="gif-fit-note" id="gifFitNote" hidden>
+            <span id="gifFitText"></span>
+            <button type="button" class="btn btn-outline" id="gifFitToggle"></button>
+          </div>
 
           <div class="gif-queue-head">
             <h3>Quadros</h3>
@@ -186,12 +200,12 @@ const videoFps = [5, 10, 15];
     title="Como criar um GIF com fotos ou vídeo"
     faqs={[
       { q: 'Como fazer um GIF com fotos?', a: 'Arraste as fotos para a página, cole com Ctrl+V ou clique na área pontilhada para escolher arquivos PNG, JPG ou WebP. Cada imagem vira um quadro, na ordem em que entrou; para mudar a sequência, arraste as miniaturas ou use os botões ‹ e ›, e remova um quadro com ×. A prévia já mostra a animação com os ajustes atuais. Quando estiver como você quer, clique em <strong>Criar e baixar GIF</strong>. São aceitos até 60 quadros.' },
-      { q: 'Como transformar um vídeo em GIF?', a: 'Solte o vídeo na página (MP4, WebM ou MOV, desde que o seu navegador consiga tocar o arquivo). Abre um painel com a imagem do vídeo: ajuste <strong>Início</strong> e <strong>Fim</strong> para marcar o trecho, escolha 5, 10 ou 15 quadros por segundo e clique em <strong>Usar este trecho</strong>. Os quadros entram na lista como se fossem fotos, já no ritmo do vídeo, e você ainda pode remover, reordenar ou mudar o tempo de cada um antes de criar o GIF. O som não entra, porque GIF não tem áudio. Se o vídeo não abrir, o formato não é aceito pelo navegador: tente em outro navegador ou converta para MP4 comum (H.264).' },
+      { q: 'Como transformar um vídeo em GIF?', a: 'Solte o vídeo na página (MP4, WebM ou MOV, desde que o seu navegador consiga tocar o arquivo). Abre um painel com a imagem do vídeo: ajuste <strong>Início</strong> e <strong>Fim</strong> para marcar o trecho (arraste ou digite os segundos exatos, como 3,25), escolha 5, 10 ou 15 quadros por segundo e clique em <strong>Usar este trecho</strong>. Os quadros entram na lista como se fossem fotos, já no ritmo do vídeo, e você ainda pode remover, reordenar ou mudar o tempo de cada um antes de criar o GIF. O som não entra, porque GIF não tem áudio. Se o vídeo não abrir, o formato não é aceito pelo navegador: tente em outro navegador ou converta para MP4 comum (H.264).' },
       { q: 'Qual é o limite de duração do vídeo?', a: 'O vídeo pode ter qualquer duração, mas o trecho escolhido vai até <strong>15 segundos</strong> e o GIF aceita até <strong>60 quadros</strong>. Na prática, com 5 quadros por segundo cabem 12 segundos; com 10, cabem 6 segundos; com 15, cabem 4 segundos. Quando o trecho pede mais quadros do que cabem, a ferramenta avisa e usa só o começo dele. Para um trecho mais longo, use menos quadros por segundo: o movimento fica menos fluido, mas o GIF dura mais e pesa menos.' },
-      { q: 'Qual a velocidade ideal para um GIF? Dá para um quadro ficar mais tempo?', a: 'Depende do efeito. Para uma sequência de fotos que a pessoa precisa olhar (antes e depois, passo a passo, álbum), algo entre <strong>500 ms e 1 segundo</strong> por quadro funciona bem. Para dar sensação de movimento, use de 70 a 200 ms. Acima de 2 segundos o GIF parece uma apresentação de slides. O controle <strong>Tempo por quadro</strong> vale para todos; para segurar só um quadro (o último, por exemplo), preencha o campo de segundos no cartão dele. Campo vazio volta a seguir o tempo geral.' },
+      { q: 'Qual a velocidade ideal para um GIF? Dá para um quadro ficar mais tempo?', a: 'Depende do efeito. Para uma sequência de fotos que a pessoa precisa olhar (antes e depois, passo a passo, álbum), algo entre <strong>500 ms e 1 segundo</strong> por quadro funciona bem. Para dar sensação de movimento, use de 70 a 200 ms. Acima de 2 segundos o GIF parece uma apresentação de slides. Em <strong>Tempo por quadro</strong> você arrasta o controle ou digita o tempo exato, até 10 segundos, e ele vale para todos; para segurar só um quadro (o último, por exemplo), preencha o campo de segundos no cartão dele. Campo vazio volta a seguir o tempo geral.' },
       { q: 'Por que o GIF fica pesado e como deixar o arquivo menor?', a: 'O GIF guarda cada quadro inteiro, com no máximo 256 cores e uma compressão antiga, então fotos e vídeos com muitos detalhes geram arquivos grandes: alguns segundos de vídeo passam fácil de vários megabytes. Para reduzir: escolha uma <strong>largura menor</strong> (320 ou 480 px costumam bastar para mensagens e redes sociais), use <strong>menos quadros</strong> (trecho mais curto ou 5 quadros por segundo no vídeo), use <strong>menos cores</strong> (128 ou 64) e prefira cenas com fundo liso e pouco movimento. Se as fotos forem enormes, você também pode reduzi-las antes no <a href="/resizer/">redimensionador de imagens</a>.' },
       { q: 'Dá para editar ou encurtar um GIF pronto?', a: 'Sim, no Chrome, no Edge e em outros navegadores recentes. Solte o GIF na página e ele abre quadro a quadro, com o tempo original de cada um. Remova os quadros que sobram, mude a ordem, ajuste os tempos, a largura ou o número de cores e crie o GIF de novo. Em navegadores que não conseguem abrir GIF animado, a ferramenta avisa e aproveita só o primeiro quadro. GIFs com mais de 60 quadros entram só até esse limite.' },
-      { q: 'O que fazer quando as fotos têm tamanhos diferentes?', a: 'O GIF usa a largura escolhida e a proporção do primeiro quadro; as outras imagens se ajustam a esse quadro. Em <strong>Caber com fundo</strong>, cada foto aparece inteira e as sobras ficam com a cor de fundo escolhida. Em <strong>Preencher cortando</strong>, a foto ocupa todo o quadro e as bordas que passam são cortadas pelo centro. Para mudar a proporção do GIF, coloque primeiro uma imagem com o formato desejado.' },
+      { q: 'Como tirar as bordas quando as fotos têm formatos diferentes?', a: 'O GIF usa a largura escolhida e a proporção do primeiro quadro; as outras imagens se ajustam a esse quadro. Em <strong>Com bordas</strong>, cada foto aparece inteira e as sobras ficam com a cor de fundo escolhida. Em <strong>Sem bordas</strong>, a foto ocupa todo o quadro e o que passa é cortado; para escolher a parte que aparece (para não cortar uma cabeça, por exemplo), clique no quadro e arraste a foto na prévia. Duplo clique volta ao centro. Para mudar a proporção do GIF, coloque primeiro uma imagem com o formato desejado.' },
       { q: 'O GIF pode ter fundo transparente?', a: 'Pode. Quando algum quadro tem transparência (um PNG recortado, por exemplo), aparece a opção <strong>Fundo transparente</strong> ao lado da cor de fundo. A transparência do GIF é de um bit só: cada pixel fica totalmente visível ou invisível. Por isso bordas suaves e sombras ficam serrilhadas, e a prévia já mostra esse efeito. Se o resultado incomodar, volte para <strong>Cor sólida</strong> e escolha a cor da página onde o GIF vai aparecer. Para recortar o fundo de uma foto antes, use o <a href="/remover-fundo/">removedor de fundo</a>.' },
       { q: 'Minhas fotos e vídeos são enviados para algum servidor?', a: 'Não. As imagens e os vídeos são abertos, montados e codificados como GIF pelo seu próprio navegador e nunca saem do seu dispositivo. Nenhum arquivo é enviado ao Kompres ou a terceiros; só o código do codificador de GIF é baixado de uma CDN pública na hora de criar o arquivo.' },
     ]}

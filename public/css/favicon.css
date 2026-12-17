@@ -32,7 +32,7 @@
   border-radius: 8px;
   cursor: pointer;
 }
-.fav-color input[type="color"]:hover { border-color: var(--border-hover); }
+@media (hover: hover) { .fav-color input[type="color"]:hover { border-color: var(--border-hover); } }
 .fav-color span { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
 
 /* ── Trecho de HTML ── */

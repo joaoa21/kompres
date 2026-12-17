@@ -45,7 +45,7 @@ html.light .org-status.error { color: #ad2424; }
   -webkit-user-select: none;
   transition: border-color .2s, opacity .2s;
 }
-.org-card:hover { border-color: var(--border-hover); }
+@media (hover: hover) { .org-card:hover { border-color: var(--border-hover); } }
 .org-card.dragging { opacity: .35; }
 .org-card.deleted { opacity: .45; }
 .org-card.deleted .org-thumb img { filter: grayscale(1); }
@@ -153,9 +153,9 @@ html.light .org-rot { color: #3d7000; border-color: #3d7000; }
   cursor: pointer;
   transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
 }
-.org-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-html.light .org-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; }
-.org-btn-x:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: transparent; }
+@media (hover: hover) { .org-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); } }
+@media (hover: hover) { html.light .org-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; } }
+@media (hover: hover) { .org-btn-x:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: transparent; } }
 .org-btn:disabled { opacity: .3; cursor: default; }
 .org-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 

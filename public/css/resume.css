@@ -49,7 +49,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   background: var(--c); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--border);
   transition: box-shadow .15s;
 }
-.cv-color:hover span { box-shadow: 0 0 0 1px var(--border-hover); }
+@media (hover: hover) { .cv-color:hover span { box-shadow: 0 0 0 1px var(--border-hover); } }
 .cv-color input:checked + span { box-shadow: 0 0 0 2px var(--cv-accent); }
 .cv-color input:focus-visible + span { outline: 2px solid var(--cv-accent); outline-offset: 3px; }
 /* "Outra cor": roda de cores com um + no meio. */
@@ -84,7 +84,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
   color: var(--text); font-size: .85rem; cursor: pointer; transition: border-color .15s, color .15s;
 }
-.cv-file-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); }
+@media (hover: hover) { .cv-file-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
 .cv-file:has(input:focus-visible) .cv-file-btn { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 .cv-file-name { flex: 1 1 auto; min-width: 0; font: .75rem var(--font-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -96,8 +96,8 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   transition: border-color .15s, color .15s;
 }
 .cv-file .cv-icon-btn { width: 44px; height: 44px; }
-.cv-icon-btn:hover:not(:disabled) { border-color: var(--cv-accent); color: var(--cv-accent); }
-.cv-icon-btn.cv-remove:hover, .cv-file .cv-icon-btn:hover { border-color: var(--cv-danger); color: var(--cv-danger); }
+@media (hover: hover) { .cv-icon-btn:hover:not(:disabled) { border-color: var(--cv-accent); color: var(--cv-accent); } }
+@media (hover: hover) { .cv-icon-btn.cv-remove:hover, .cv-file .cv-icon-btn:hover { border-color: var(--cv-danger); color: var(--cv-danger); } }
 .cv-icon-btn:disabled { opacity: .35; cursor: default; }
 .cv-icon-btn:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 .cv-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -117,7 +117,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   background: none; border: 1px dashed var(--border-hover); border-radius: 8px;
   color: var(--text); font-size: .85rem; cursor: pointer; transition: border-color .15s, color .15s;
 }
-.cv-add:hover { border-color: var(--cv-accent); color: var(--cv-accent); }
+@media (hover: hover) { .cv-add:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
 .cv-add:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 
 /* ── Menu de cima ── as partes do currículo, como o menu de grupos do editor de fotos. */
@@ -135,7 +135,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   transition: color .15s, background-color .15s, border-color .15s;
 }
 .cv-tab svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cv-tab:hover { color: var(--text); background: var(--surface2); }
+@media (hover: hover) { .cv-tab:hover { color: var(--text); background: var(--surface2); } }
 .cv-tab.active { color: var(--cv-accent); background: var(--accent-dim); border-color: var(--cv-accent); }
 .cv-tab:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 /* Parte já preenchida: um ponto ao lado do nome. */
@@ -150,7 +150,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   transition: border-color .15s, color .15s;
 }
 .cv-next svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cv-next:hover { border-color: var(--cv-accent); color: var(--cv-accent); }
+@media (hover: hover) { .cv-next:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
 .cv-next:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 
 /* ── Barra sobre a prévia ── páginas à esquerda, exemplo e apagar à direita. */
@@ -162,8 +162,8 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   color: var(--text); font: 500 .8rem var(--font-text); cursor: pointer; transition: border-color .15s, color .15s;
 }
 .cv-bar-btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cv-bar-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); }
-.cv-bar-btn.cv-bar-danger:hover { border-color: var(--cv-danger); color: var(--cv-danger); }
+@media (hover: hover) { .cv-bar-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
+@media (hover: hover) { .cv-bar-btn.cv-bar-danger:hover { border-color: var(--cv-danger); color: var(--cv-danger); } }
 .cv-bar-btn:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 
 /* ── Prévia ── folhas brancas empilhadas, do tamanho da coluna (até 820 px). */
@@ -201,6 +201,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   .cv-tool .tool-workspace .cv-toolbar { order: 4; margin-top: 1rem; margin-bottom: 0; }
   .cv-tool .tool-workspace .tool-stage { order: 5; }
   .cv-tool .action-bar .btn { flex: 1 1 100%; min-height: 48px; }
+  .cv-tool input[type="text"], .cv-tool input[type="url"], .cv-tool input[type="tel"], .cv-tool input[type="email"], .cv-tool textarea { font-size: 16px; }
   .cv-tabs { margin-bottom: 1rem; }
   .cv-tab { flex: 0 0 auto; }
   .cv-stage { margin-top: .6rem; padding: .75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
@@ -209,3 +210,4 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
   .cv-bar-btn { flex: 1 1 0; justify-content: center; }
   .cv-toolbar-actions { flex: 1 1 100%; }
 }
+@media (pointer: coarse) { .cv-bar-btn { min-height: 44px; } }

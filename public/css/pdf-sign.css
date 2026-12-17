@@ -71,7 +71,7 @@ html.light .sign-tool { --sign-accent: #3d7000; }
   font: .75rem var(--font-text);
   cursor: pointer;
 }
-.sign-mini-btn:hover { color: var(--sign-accent); border-color: var(--sign-accent); }
+@media (hover: hover) { .sign-mini-btn:hover { color: var(--sign-accent); border-color: var(--sign-accent); } }
 
 /* ── Digitar ── */
 .sign-name {
@@ -104,7 +104,8 @@ html.light .sign-tool { --sign-accent: #3d7000; }
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.sign-file-btn:hover, .sign-file-btn:focus-within { border-color: var(--sign-accent); color: var(--sign-accent) !important; }
+.sign-file-btn:focus-within { border-color: var(--sign-accent); color: var(--sign-accent) !important; }
+@media (hover: hover) { .sign-file-btn:hover { border-color: var(--sign-accent); color: var(--sign-accent) !important; } }
 .sign-file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .sign-image-preview {
   display: flex;
@@ -143,7 +144,7 @@ html.light .sign-swatch { box-shadow: none; }
 /* ── Colocar ── */
 .sign-place-btns { display: flex; flex-direction: column; gap: .5rem; }
 .sign-place-btns .btn { width: 100%; padding: .7rem 1rem; font-size: .85rem; }
-.sign-place-btns .btn:hover { transform: none; }
+@media (hover: hover) { .sign-place-btns .btn:hover { transform: none; } }
 .sign-place-btns .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .sign-notice {
@@ -189,7 +190,7 @@ html.light .sign-swatch { box-shadow: none; }
   line-height: 1;
   cursor: pointer;
 }
-.sign-nav-btn:hover:not(:disabled) { color: var(--sign-accent); border-color: var(--sign-accent); }
+@media (hover: hover) { .sign-nav-btn:hover:not(:disabled) { color: var(--sign-accent); border-color: var(--sign-accent); } }
 .sign-nav-btn:disabled { opacity: .35; cursor: not-allowed; }
 
 /* Folga ao redor da página para as alças que saem da borda. */
@@ -218,7 +219,8 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   -webkit-touch-callout: none;
 }
 .sign-place img { display: block; width: 100%; height: auto; pointer-events: none; }
-.sign-place:hover, .sign-place.selected { outline-color: var(--sign-accent); }
+.sign-place.selected { outline-color: var(--sign-accent); }
+@media (hover: hover) { .sign-place:hover { outline-color: var(--sign-accent); } }
 .sign-place:focus-visible { outline: 2px solid var(--sign-accent); }
 .sign-place.dragging { opacity: .85; }
 /* Data em Helvetica abaixo da assinatura, no mesmo tamanho (em pontos) que vai para o PDF. */
@@ -314,7 +316,7 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   padding: .35rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2);
   transition: border-color .15s;
 }
-.sign-thumb:hover .sign-thumb-img { border-color: var(--border-hover); }
+@media (hover: hover) { .sign-thumb:hover .sign-thumb-img { border-color: var(--border-hover); } }
 .sign-thumb.active .sign-thumb-img { border-color: var(--sign-accent); }
 .sign-thumb.active .sign-thumb-num { color: var(--sign-accent); font-weight: 600; }
 .sign-thumb:focus-visible { outline: none; }

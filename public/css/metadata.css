@@ -44,7 +44,7 @@ html.light .meta-tool { --meta-accent: #3d7000; --meta-danger: #ad2424; }
   background: transparent; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer;
   transition: color .15s ease, border-color .15s ease;
 }
-.meta-remove:hover { color: var(--text); border-color: var(--border-hover); }
+@media (hover: hover) { .meta-remove:hover { color: var(--text); border-color: var(--border-hover); } }
 .meta-remove:focus-visible, .meta-download:focus-visible { outline: 2px solid var(--meta-accent); outline-offset: 2px; }
 
 .meta-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
@@ -87,7 +87,7 @@ html.light .meta-tool { --meta-accent: #3d7000; --meta-danger: #ad2424; }
   text-decoration: none; cursor: pointer;
   transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
-.meta-download:hover { border-color: var(--meta-accent); color: var(--meta-accent); }
+@media (hover: hover) { .meta-download:hover { border-color: var(--meta-accent); color: var(--meta-accent); } }
 
 @media (min-width: 901px) {
   /* O "+" de adicionar fotos fica no canto de cima da coluna: o resumo abre espaço para ele. */
