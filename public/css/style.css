@@ -440,6 +440,11 @@ html.light input[type="range"]::-moz-range-thumb { background: var(--accent-ink)
 }
 
 .fmt-btn {
+  /* Centraliza o texto também quando o botão é <label> e cresce para 44px no toque. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   flex: 1;
   padding: var(--space-2) var(--space-2);
   background: var(--surface2);
@@ -1598,6 +1603,7 @@ html.light .card-note-actions .card-download.primary {
 
 /* No redimensionador os botões de modo são <label>: não herdam o estilo do rótulo do grupo. */
 .control-group label.fmt-btn {
+  display: inline-flex;
   text-transform: none;
   letter-spacing: 0;
   margin-bottom: 0;

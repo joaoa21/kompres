@@ -40,9 +40,9 @@ const formats = [
 
           <div class="control-group" id="heicQualityGroup">
             <label for="heicQuality">Qualidade</label>
-            <div class="value" id="heicQualityVal">90%</div>
-            <input type="range" min="50" max="100" value="90" step="1" id="heicQuality" aria-describedby="heicQualityHint">
-            <small class="field-hint" id="heicQualityHint">90% fica igual ao original a olho nu. Abaixe para arquivos menores.</small>
+            <div class="value" id="heicQualityVal">80%</div>
+            <input type="range" min="50" max="100" value="80" step="1" id="heicQuality" aria-describedby="heicQualityHint">
+            <small class="field-hint" id="heicQualityHint">80% fica igual ao original a olho nu. Suba para guardar mais detalhe ou abaixe para arquivos menores.</small>
           </div>
         </div>
 
@@ -70,7 +70,7 @@ const formats = [
     faqs={[
       { q: 'O que é HEIC e por que o iPhone usa esse formato?', a: 'HEIC (ou HEIF) é o formato que o iPhone usa por padrão desde o iOS 11. Ele guarda a foto com a mesma qualidade de um JPG ocupando cerca de metade do espaço, o que economiza armazenamento no celular e no iCloud. O problema é a compatibilidade: muitos programas do Windows, sites de cadastro e sistemas de empresas ainda não abrem HEIC. Converter para JPG resolve.' },
       { q: 'Como converter várias fotos HEIC de uma vez?', a: 'Selecione ou arraste todas as fotos juntas na área acima: cada uma vira um cartão e a conversão começa sozinha, uma de cada vez. Quando terminar, o botão Baixar ZIP reúne todas num arquivo só, com os mesmos nomes das originais (IMG_1234.heic vira IMG_1234.jpg, .png ou .webp, conforme o formato escolhido). Cada cartão também tem o próprio botão de baixar.' },
-      { q: 'Converter HEIC para JPG perde qualidade?', a: 'Com a qualidade em 90% (o padrão), a diferença não é visível: a resolução é a mesma da foto original e o arquivo fica em um tamanho razoável. Se quiser zero perda, escolha PNG, que guarda cada pixel exatamente, mas gera arquivos várias vezes maiores. Para deixar o JPG ainda mais leve depois, use o <a href="/">compressor de imagens</a>.' },
+      { q: 'Converter HEIC para JPG perde qualidade?', a: 'Com a qualidade em 80% (o padrão), a diferença não é visível: a resolução é a mesma da foto original. O JPG costuma ficar maior que o HEIC, porque o HEIC comprime melhor; WebP chega mais perto do tamanho original. Se quiser zero perda, escolha PNG, que guarda cada pixel exatamente, mas gera arquivos várias vezes maiores. Para deixar o JPG ainda mais leve depois, use o <a href="/">compressor de imagens</a>.' },
       { q: 'Qual formato escolher: JPG, PNG ou WebP?', a: '<strong>JPG</strong> abre em qualquer programa, celular ou formulário, e é a escolha segura para enviar e imprimir. <strong>WebP</strong> costuma gerar arquivos menores que o JPG com a mesma qualidade (o controle de qualidade vale para os dois) e é indicado para publicar em sites, mas alguns programas antigos e sistemas de cadastro não aceitam. <strong>PNG</strong> guarda cada pixel sem perda e fica bem maior. Alguns navegadores não geram WebP; nesse caso o cartão da foto avisa e basta escolher JPG ou PNG. Para outras trocas de formato, veja o <a href="/converter/jpg-para-webp/">conversor de JPG para WebP</a>.' },
       { q: 'Como fazer o iPhone salvar as fotos direto em JPG?', a: 'No iPhone, abra <strong>Ajustes &gt; Câmera &gt; Formatos</strong> e escolha <strong>Mais compatível</strong>. A partir daí as novas fotos saem em JPG (as antigas continuam em HEIC). Outra opção: em <strong>Ajustes &gt; Fotos</strong>, na seção "Transferir para Mac ou PC", marque <strong>Automático</strong> para o iPhone converter ao copiar as fotos pelo cabo.' },
       { q: 'Minhas fotos são enviadas para algum servidor?', a: 'Não. A conversão acontece inteira no seu navegador: as fotos são lidas e gravadas no próprio aparelho e nada é enviado para a internet. No Safari o navegador abre o HEIC sozinho; nos outros, um conversor é baixado uma única vez (cerca de 1 MB) e também roda localmente. Dá para conferir desligando a internet depois que a página carregar.' },

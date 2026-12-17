@@ -30,3 +30,50 @@ function optimizePNG(pixels, quality, targetBytes = null) {
     } catch (error) { finish(error); }
   });
 }
+
+/* WebP a partir de um canvas. Usa o codificador do navegador; onde ele não existe (Safari, que
+ * pede WebP e devolve PNG), cai para o libwebp em WebAssembly (webp-worker.js), sem upload.
+ * quality de 0 a 1, como no canvas.toBlob. */
+kompres.webpFromCanvas = async (canvas, quality = 0.8) => {
+  const native = await new Promise((resolve) => {
+    try { canvas.toBlob(resolve, 'image/webp', quality); } catch { resolve(null); }
+  });
+  if (native && native.type === 'image/webp') return native;
+  if (!native) throw new Error('size'); // sem arquivo: canvas acima do limite do navegador
+  let pixels;
+  try { pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); }
+  catch { throw new Error('size'); }
+  return encodeWebpWasm(pixels, Math.round(quality * 100));
+};
+
+let webpWorker = null;
+let webpSeq = 0;
+let webpQueue = Promise.resolve();
+
+function encodeWebpWasm(pixels, quality) {
+  // Um de cada vez: o worker é um só e cada foto grande ocupa bastante memória.
+  const job = webpQueue.then(() => new Promise((resolve, reject) => {
+    try { webpWorker ||= new Worker('/js/webp-worker.js?v=1', { type: 'module' }); }
+    catch { reject(new Error('webp-load')); return; }
+    const worker = webpWorker;
+    const id = ++webpSeq;
+    const finish = (error, blob) => {
+      clearTimeout(timer);
+      worker.onmessage = null;
+      if (!error) { resolve(blob); return; }
+      worker.terminate(); // depois de um erro o próximo começa limpo
+      if (webpWorker === worker) webpWorker = null;
+      reject(error);
+    };
+    const timer = setTimeout(() => finish(new Error('encode')), 180000);
+    worker.onmessage = ({ data }) => {
+      if (data.id !== id) return;
+      if (data.error) finish(new Error(data.error));
+      else finish(null, new Blob([data.buffer], { type: 'image/webp' }));
+    };
+    worker.onerror = () => finish(new Error('webp-load'));
+    worker.postMessage({ id, buffer: pixels.data.buffer, width: pixels.width, height: pixels.height, quality }, [pixels.data.buffer]);
+  }));
+  webpQueue = job.catch(() => {});
+  return job;
+}
