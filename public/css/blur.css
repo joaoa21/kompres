@@ -167,7 +167,7 @@ html.light .blur-face-status.error { color: #ad2424; }
   .tool-main .blur-meta { min-height: 52px; padding-left: 64px; }
   .tool-main .blur-frame { border: 0; padding: 14px; }
 }
-@media (min-width: 600px) and (max-width: 900px) {
+@media (min-width: 601px) and (max-width: 900px) {
   .controls-blur { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {

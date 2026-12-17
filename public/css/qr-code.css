@@ -145,7 +145,8 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   }
   .qr-frame { width: min(100%, 320px); padding: 10px; }
 }
-@media (max-width: 420px) {
+/* Duas cores lado a lado só a partir de 601px: em 412px o código da cor (#000000) já não cabia. */
+@media (max-width: 600px) {
   .qr-colors { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {

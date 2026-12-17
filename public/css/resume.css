@@ -175,7 +175,7 @@ html.light .cv-tool { --cv-accent: #3d7000; --cv-danger: #ad2424; }
 .cv-pagecount { font-family: var(--font-mono); font-size: .75rem; }
 .cv-tool .tool-status.is-error { color: var(--cv-danger); }
 
-@media (min-width: 1100px) {
+@media (min-width: 1281px) {
   .cv-tool .tool-workspace { grid-template-columns: 400px minmax(0, 1fr); }
 }
 @media (min-width: 901px) {

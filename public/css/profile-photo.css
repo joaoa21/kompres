@@ -89,7 +89,7 @@ html.light .profile-tool { --pf-accent: #3d7000; }
   /* O "+" verde do style.css se sobrepõe ao canto superior esquerdo do palco: abre espaço. */
   .tool-main .pf-meta { min-height: 52px; padding-left: 64px; }
 }
-@media (min-width: 600px) and (max-width: 900px) {
+@media (min-width: 601px) and (max-width: 900px) {
   .controls-profile { grid-template-columns: 1fr 1fr; }
   .controls-profile .control-group:last-child { grid-column: 1 / -1; }
 }
