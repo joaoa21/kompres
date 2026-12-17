@@ -2062,3 +2062,14 @@ html.light .lowres-hint a { color: #3d7000; }
   input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
   input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
 }
+
+/* Notebook baixo (1366×768, 1440×900): cabeçalho da ferramenta mais justo e área de soltar mais baixa,
+   para ela aparecer na primeira tela. O topo com ilustração encolhe no fim do journey.css. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .tool-header { padding-block: 1rem .9rem; }
+  .tool-workspace { margin-top: 1rem; }
+  .tool-main { min-height: 440px; }
+  .tool-main > .crop-area > .drop-zone { min-height: 440px; }
+  /* Vazia, a área de soltar mostra o ícone e o texto perto do topo, que é o que cabe na tela. */
+  .tool-workspace:not(:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden]))) .tool-main .drop-zone { justify-content: flex-start; padding-top: 2.5rem; }
+}

@@ -426,3 +426,13 @@ html.light .use-btn.active { border-color: #3d7000; color: #3d7000; }
 @media (prefers-reduced-motion: reduce) {
   .gallery-card, .related-list a, .done-bar { transition: none; animation: none; }
 }
+
+/* Notebook baixo (1366×768, 1440×900): topo mais compacto para a ferramenta subir. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .hero-with-art { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); padding-block: 28px 24px; }
+  .hero-with-art h1 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
+  .hero-with-art .hero-text { margin-top: 12px; }
+  .hero-art .art { aspect-ratio: 16 / 9; }
+  .hero-art figcaption { margin-top: 8px; }
+  .tool-topbar { padding-block: 10px; }
+}
