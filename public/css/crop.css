@@ -8,18 +8,18 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
 .controls-crop input[type="number"]:disabled { opacity: .5; cursor: not-allowed; }
 
 /* Destaque de arrastar vale para a área pontilhada e para o editor. */
-.crop-area { margin-bottom: 1.5rem; }
+.crop-area { margin-bottom: var(--space-6); }
 .crop-area .drop-zone { margin-bottom: 0; }
 .crop-area.drag-over .crop-frame { border-color: var(--crop-accent); border-style: dashed; }
 .crop-area.drag-over .drop-zone { border-color: var(--crop-accent); background: var(--accent-dim); }
 
 .crop-meta {
-  display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
-  margin-bottom: .8rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
+  margin-bottom: var(--space-3); font: .78rem/1.5 var(--font-mono); color: var(--muted);
 }
 .crop-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .crop-meta .crop-change {
-  margin-left: auto; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 7px;
+  margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
 }
 @media (hover: hover) { .crop-meta .crop-change:hover:not(:disabled) { color: var(--crop-accent); border-color: var(--crop-accent); } }
@@ -28,9 +28,9 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
 /* O quadro centraliza a prévia e deixa folga para as alças que saem da imagem. */
 .crop-frame {
   max-width: 820px; margin-inline: auto;
-  display: flex; justify-content: center; padding: 18px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
-  transition: border-color .25s ease;
+  display: flex; justify-content: center; padding: var(--space-5);
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
+  transition: border-color var(--dur-base) var(--ease);
 }
 .crop-stage {
   position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
@@ -40,39 +40,39 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
 .crop-stage:focus-visible { outline: 2px solid var(--crop-accent); outline-offset: 6px; }
 .crop-stage canvas {
   display: block; max-width: 100%;
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
-.crop-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); pointer-events: none; }
-html.light .crop-shade { background: rgba(0, 0, 0, .45); }
+.crop-shade { position: absolute; inset: 0; background: var(--shade-6); pointer-events: none; }
+html.light .crop-shade { background: var(--shade-5); }
 
 .crop-box {
   position: absolute; left: 0; top: 0; box-sizing: border-box;
   outline: 1px solid var(--crop-accent); outline-offset: -1px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+  box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; will-change: transform, width, height;
 }
 /* Terços: guias de composição dentro da seleção. */
 .crop-box::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, .35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, .35) 1px, transparent 1px);
+    linear-gradient(to right, var(--light-3) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--light-3) 1px, transparent 1px);
   background-size: 33.3334% 100%, 100% 33.3334%;
   background-position: -1px 0, 0 -1px;
 }
 .crop-box.dragging::before { opacity: .8; }
 
 /* Recorte circular: o quadrado vira guia tracejada e o contorno forte acompanha o círculo. */
-.crop-box.circle { outline: 1px dashed rgba(255, 255, 255, .6); }
+.crop-box.circle { outline: 1px dashed var(--light-4); }
 .crop-box.circle::before { border-radius: 50%; }
 .crop-box.circle::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  border: 1.5px solid var(--crop-accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+  border: 1.5px solid var(--crop-accent); box-shadow: 0 0 0 1px var(--shade-4);
 }
 /* Ícone do botão Círculo e formato de saída travado (no círculo sai sempre PNG). */
-.controls-crop .fmt-btn:has(.crop-circle-icon) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+.controls-crop .fmt-btn:has(.crop-circle-icon) { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .crop-circle-icon { width: 12px; height: 12px; border: 1.6px solid currentColor; border-radius: 50%; flex-shrink: 0; }
 .controls-crop .format-toggle.locked .fmt-btn { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
@@ -83,7 +83,7 @@ html.light .crop-shade { background: rgba(0, 0, 0, .45); }
 }
 .crop-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--crop-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--crop-accent); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }
 .crop-box.dragging .crop-handle::after { transform: scale(1.15); }
@@ -100,7 +100,7 @@ html.light .crop-shade { background: rgba(0, 0, 0, .45); }
 .crop-handle[data-handle="n"]::after, .crop-handle[data-handle="s"]::after { width: 22px; height: 7px; }
 .crop-handle[data-handle="e"]::after, .crop-handle[data-handle="w"]::after { width: 7px; height: 22px; }
 
-.crop-help { margin: .8rem 0 0; }
+.crop-help { margin: var(--space-3) 0 0; }
 
 @media (max-width: 1024px) {
   .controls-crop { grid-template-columns: 1fr 1fr; }
@@ -108,8 +108,8 @@ html.light .crop-shade { background: rgba(0, 0, 0, .45); }
 }
 @media (max-width: 768px) {
   .controls-crop { grid-template-columns: 1fr; }
-  .crop-frame { padding: 14px 12px; }
-  .crop-meta .crop-change { margin-left: 0; width: 100%; padding: .7rem; }
+  .crop-frame { padding: var(--space-4) var(--space-3); }
+  .crop-meta .crop-change { margin-left: 0; width: 100%; padding: var(--space-3); }
   .crop-handle { width: 32px; height: 32px; }
-  .crop-help { font-size: .72rem; }
+  .crop-help { font-size: var(--fs-caption); }
 }

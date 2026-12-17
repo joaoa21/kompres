@@ -9,48 +9,48 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 
 /* ── Painel ─────────────────────────────────────────────────────── */
 .controls-ti { grid-template-columns: repeat(3, 1fr); }
-.controls-ti .field-hint { display: block; margin-top: .6rem; }
+.controls-ti .field-hint { display: block; margin-top: var(--space-2); }
 .controls-ti .format-toggle { flex-wrap: wrap; }
 .controls-ti .fmt-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   box-sizing: border-box; min-height: 2.9rem;
 }
-.controls-ti .ti-toggles { margin-top: .6rem; }
+.controls-ti .ti-toggles { margin-top: var(--space-2); }
 .controls-ti .control-group > .ti-toggles:first-of-type:nth-child(2) { margin-top: 0; }
 .controls-ti .fmt-btn:has(input:disabled), .controls-ti .ti-preset:disabled { opacity: .45; cursor: not-allowed; }
 .controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
 @media (hover: hover) { .ti-preset:hover:not(:disabled) { border-color: var(--ti-accent); color: var(--ti-accent); } }
 
 /* Rótulo com o valor do controle deslizante à direita ("Tamanho ...... 7%"). */
-.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.control-group .range-head .range-val { font-family: var(--font-mono); font-size: .8rem; color: var(--ti-accent); }
-.controls-ti input[type="range"] { margin-block: .9rem .4rem; }
+.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.control-group .range-head .range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--ti-accent); }
+.controls-ti input[type="range"] { margin-block: var(--space-4) var(--space-2); }
 .controls-ti input[type="range"]:disabled, .controls-ti textarea:disabled { opacity: .45; cursor: not-allowed; }
 
 /* style.css só estiliza number e select; o campo de texto segue o mesmo visual. */
 .controls-ti textarea {
   display: block; box-sizing: border-box; width: 100%; min-height: 5.2rem; resize: vertical;
   background: var(--surface2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: .7rem .9rem; font: inherit; font-size: .95rem; line-height: 1.4; outline: none;
-  transition: border-color .15s;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: var(--space-3) var(--space-4); font: inherit; font-size: var(--fs-body); line-height: 1.4; outline: none;
+  transition: border-color var(--dur-fast);
 }
 .controls-ti textarea:focus { border-color: var(--ti-accent); }
 
 /* Cor: seletor do navegador, com atalhos ou o controle deslizante ao lado. */
-.ti-color-row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.ti-color-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .ti-color-row input[type="range"] { flex: 1 1 auto; min-width: 0; margin-block: 0; }
 .ti-color-row input[type="color"] {
   flex: 0 0 auto; width: 3.2rem; height: 2.75rem; padding: 3px;
-  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
-  transition: border-color .15s;
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer;
+  transition: border-color var(--dur-fast);
 }
 @media (hover: hover) { .ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); } }
 .ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
 .ti-color-row input[type="color"]:disabled, .ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
 .ti-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.ti-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
-.ti-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 5px; }
+.ti-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
+.ti-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
 /* Atalhos de cor: círculo de 30 px dentro de uma área de toque de 44 px. */
 .ti-swatch {
   flex: 0 0 auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
@@ -59,25 +59,25 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 .ti-swatch::before {
   content: ''; width: 30px; height: 30px; border-radius: 50%;
   background: var(--c); border: 1px solid var(--border-hover);
-  transition: border-color .15s;
+  transition: border-color var(--dur-fast);
 }
 @media (hover: hover) { .ti-swatch:hover:not(:disabled)::before { border-color: var(--ti-accent); } }
 
 /* ── Palco ──────────────────────────────────────────────────────── */
 .ti-stage[hidden] { display: none !important; }
-.ti-stage { margin-bottom: 1.25rem; min-width: 0; }
+.ti-stage { margin-bottom: var(--space-5); min-width: 0; }
 .ti-bar {
-  display: flex; align-items: center; gap: .4rem .75rem; flex-wrap: wrap;
-  margin-bottom: .6rem; font: .78rem/1.5 var(--font-text); color: var(--muted);
+  display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap;
+  margin-bottom: var(--space-2); font: .78rem/1.5 var(--font-text); color: var(--muted);
 }
 .ti-bar-name { flex: 0 1 auto; min-width: 0; color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ti-bar-actions { display: flex; gap: .4rem; margin-left: auto; }
+.ti-bar-actions { display: flex; gap: var(--space-2); margin-left: auto; }
 .ti-icon-btn {
   width: 2.75rem; height: 2.75rem; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border); border-radius: 8px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); cursor: pointer;
-  transition: border-color .15s, color .15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 @media (hover: hover) { .ti-icon-btn:hover:not(:disabled) { color: var(--ti-accent); border-color: var(--ti-accent); } }
 @media (hover: hover) { .ti-icon-btn[data-act="delete"]:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); } }
@@ -86,8 +86,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 
 /* Folga ao redor da imagem para as alças que saem da borda. */
 .ti-view {
-  display: flex; justify-content: center; padding: 28px 20px 20px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  display: flex; justify-content: center; padding: 28px var(--space-5) var(--space-5);
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
   overflow: hidden; /* um texto arrastado até a borda não cria rolagem horizontal */
 }
 /* Tamanho pela proporção da imagem (--ar, posto pelo script): cabe na largura e em ~68% da altura da tela. */
@@ -95,8 +95,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   position: relative;
   width: min(100%, calc(68vh * var(--ar, 1.5)));
   aspect-ratio: var(--ar, 1.5);
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .ti-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -113,8 +113,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   cursor: move; touch-action: none;
   outline: 1px dashed transparent; outline-offset: 2px;
 }
-@media (hover: hover) { .ti-box:hover { outline-color: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); } }
-.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+@media (hover: hover) { .ti-box:hover { outline-color: var(--light-5); box-shadow: 0 0 0 1px var(--shade-4); } }
+.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px var(--shade-5); }
 .ti-box:focus-visible { outline: 2px solid var(--ti-accent); }
 .ti-box.dragging { cursor: grabbing; }
 
@@ -123,14 +123,14 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   --hit: 32px;
   position: absolute; width: var(--hit); height: var(--hit); padding: 0;
   display: none; align-items: center; justify-content: center;
-  border: 0; background: none; color: #fff;
+  border: 0; background: none; color: var(--white);
   touch-action: none; z-index: 1;
 }
 .ti-box.selected .ti-handle { display: flex; }
 .ti-handle::after {
   content: ''; box-sizing: border-box; width: 16px; height: 16px;
-  border: 2px solid #fff; border-radius: 50%;
-  background: var(--ti-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  border: 2px solid var(--white); border-radius: 50%;
+  background: var(--ti-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ti-resize { right: calc(var(--hit) / -2 - 2px); bottom: calc(var(--hit) / -2 - 2px); cursor: nwse-resize; }
 /* Girar: acima do centro, ligada à caixa por um traço. */
@@ -143,17 +143,17 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 .ti-box.dragging .ti-rotate { cursor: grabbing; }
 /* Excluir: no canto de cima, à direita, com um X. */
 .ti-delete { right: calc(var(--hit) / -2 - 2px); top: calc(var(--hit) / -2 - 2px); cursor: pointer; }
-.ti-delete::after { position: absolute; width: 22px; height: 22px; background: #1c1c1e; border-color: #fff; }
+.ti-delete::after { position: absolute; width: 22px; height: 22px; background: var(--chip-dark); border-color: var(--white); }
 .ti-delete svg { position: relative; z-index: 1; width: 12px; height: 12px; }
 .ti-delete:focus-visible::after { background: var(--danger); }
 @media (hover: hover) { .ti-delete:hover::after { background: var(--danger); } }
 .ti-delete:focus-visible { outline: none; }
 
-.ti-help { display: block; margin: .8rem 0 0; }
+.ti-help { display: block; margin: var(--space-3) 0 0; }
 
 @media (min-width: 901px) {
   /* O "+" verde fica no canto superior esquerdo do palco: a barra começa depois dele. */
-  .ti-bar { min-height: 52px; padding-left: 64px; margin-bottom: .75rem; }
+  .ti-bar { min-height: 52px; padding-left: var(--space-16); margin-bottom: var(--space-3); }
 }
 @media (max-width: 1024px) {
   .controls-ti { grid-template-columns: 1fr 1fr; }
@@ -167,10 +167,10 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 }
 @media (max-width: 768px) {
   .controls-ti { grid-template-columns: 1fr; }
-  .ti-view { padding: 30px 14px 22px; }
+  .ti-view { padding: var(--space-8) var(--space-4) var(--space-6); }
   .ti-preview { width: min(100%, calc(60vh * var(--ar, 1.5))); }
   .ti-handle { --hit: 44px; }
   .ti-handle::after { width: 20px; height: 20px; }
   .ti-delete::after { width: 26px; height: 26px; }
-  .ti-help { font-size: .72rem; }
+  .ti-help { font-size: var(--fs-caption); }
 }

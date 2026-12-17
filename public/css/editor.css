@@ -9,59 +9,59 @@ html.light .editor-tool { --ed-accent: #346100; }
 .editor-tool textarea:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
 
 .ed-beta {
-  display: inline-block; vertical-align: middle; margin-left: .5rem; padding: .22rem .6rem;
-  border: 1px solid var(--border-hover); border-radius: 999px;
-  font: 500 .72rem/1.2 var(--font-text); letter-spacing: 0; color: var(--muted);
+  display: inline-block; vertical-align: middle; margin-left: var(--space-2); padding: .22rem var(--space-2);
+  border: 1px solid var(--border-hover); border-radius: var(--r-pill);
+  font: 500 var(--fs-caption)/1.2 var(--font-text); letter-spacing: 0; color: var(--muted);
 }
 
 /* ── Trilho de ferramentas ── */
-.ed-controls { display: flex; flex-direction: column; gap: .75rem; min-width: 0; margin-block: 1rem; }
-.ed-rail { display: flex; gap: .4rem; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.ed-controls { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin-block: var(--space-4); }
+.ed-rail { display: flex; gap: var(--space-2); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .ed-rail::-webkit-scrollbar { display: none; }
 .ed-tool {
-  flex: none; min-width: 78px; min-height: 62px; padding: .45rem .5rem;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
-  border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted);
-  font: 500 .72rem/1.15 var(--font-text); text-align: center; cursor: pointer;
-  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+  flex: none; min-width: 78px; min-height: 62px; padding: var(--space-2) var(--space-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+  border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted);
+  font: 500 var(--fs-caption)/1.15 var(--font-text); text-align: center; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .ed-tool svg { width: 22px; height: 22px; }
 @media (hover: hover) { .ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); } }
 .ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
 .ed-tool:disabled { opacity: .45; cursor: not-allowed; }
 /* Linha fina entre os grupos de ferramentas (em pé na faixa do celular, deitada na coluna do computador). */
-.ed-rail-sep { flex: none; align-self: stretch; width: 1px; margin: .5rem .15rem; background: var(--border-hover); }
+.ed-rail-sep { flex: none; align-self: stretch; width: 1px; margin: var(--space-2) .15rem; background: var(--border-hover); }
 
 /* ── Painel da ferramenta ── */
 .ed-panels { min-width: 0; }
-.ed-panel { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.ed-panel h3 { font: 600 1.02rem/1.3 var(--font-head); color: var(--text); }
-.ed-note { color: var(--muted); font-size: .8rem; line-height: 1.55; }
-.ed-empty { padding: 1rem; border: 1px dashed var(--border-hover); border-radius: 10px; }
-.editor-tool .control-group { padding: .85rem 1rem; }
+.ed-panel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ed-panel h3 { font: 600 var(--fs-body)/1.3 var(--font-head); color: var(--text); }
+.ed-note { color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
+.ed-empty { padding: var(--space-4); border: 1px dashed var(--border-hover); border-radius: var(--r-sm); }
+.editor-tool .control-group { padding: var(--space-3) var(--space-4); }
 .editor-tool .control-group label + label,
 .editor-tool .control-group .format-toggle + label,
-.editor-tool .control-group .ed-color-row + label { margin-top: .8rem; }
+.editor-tool .control-group .ed-color-row + label { margin-top: var(--space-3); }
 .ed-value { float: right; color: var(--text); font: .78rem var(--font-mono); }
-.editor-tool input[type="range"] { margin-block: .55rem; }
-.ed-slider + .ed-slider { margin-top: .9rem; }
+.editor-tool input[type="range"] { margin-block: var(--space-2); }
+.ed-slider + .ed-slider { margin-top: var(--space-4); }
 .ed-slider label { cursor: pointer; user-select: none; -webkit-user-select: none; }
 /* Grupos de ajustes (Luz, Cor, Efeitos): abrem e fecham; o número conta os ajustes mexidos. */
 .editor-tool .ed-group { padding-block: 0; }
 .ed-group > summary {
-  display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; list-style: none;
-  color: var(--text); font: 600 .86rem/1.2 var(--font-text); user-select: none; -webkit-user-select: none;
+  display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; list-style: none;
+  color: var(--text); font: 600 var(--fs-ui)/1.2 var(--font-text); user-select: none; -webkit-user-select: none;
 }
 .ed-group > summary::-webkit-details-marker { display: none; }
 .ed-group > summary::after {
   content: ''; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
-  transform: rotate(-45deg); transition: transform .15s ease;
+  transform: rotate(-45deg); transition: transform var(--dur-fast) var(--ease);
 }
 .ed-group[open] > summary::after { transform: rotate(45deg); }
-.ed-group[open] { padding-bottom: .85rem; }
+.ed-group[open] { padding-bottom: var(--space-3); }
 .ed-group-count {
-  min-width: 20px; padding: .1rem .35rem; border-radius: 999px; background: var(--accent-dim); color: var(--ed-accent);
-  font: 600 .7rem/1.3 var(--font-mono); text-align: center;
+  min-width: 20px; padding: .1rem var(--space-1); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--ed-accent);
+  font: 600 var(--fs-caption)/1.3 var(--font-mono); text-align: center;
 }
 .ed-slider .field-hint { margin-top: .2rem; }
 
@@ -71,59 +71,59 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
 .ed-font-georgia { font-family: Georgia, 'Times New Roman', serif; }
 
-.ed-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.editor-tool .ed-actions .btn { flex: 1 1 auto; width: auto; min-height: 44px; padding: .65rem 1rem; }
+.ed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.editor-tool .ed-actions .btn { flex: 1 1 auto; width: auto; min-height: 44px; padding: var(--space-3) var(--space-4); }
 
-.ed-icon-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+.ed-icon-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 /* Ações do objeto selecionado: seis botões em duas fileiras de três, em qualquer largura. */
 .editor-tool .ed-icon-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ed-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
-.editor-tool .control-group .ed-actions + label { margin-top: .9rem; }
-.editor-tool .control-group .field-hint + label { margin-top: .8rem; }
+.editor-tool .control-group .ed-actions + label { margin-top: var(--space-4); }
+.editor-tool .control-group .field-hint + label { margin-top: var(--space-3); }
 .ed-icon-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
-  min-height: 60px; padding: .4rem .2rem; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--surface2); color: var(--text); font: 500 .7rem/1.1 var(--font-text); cursor: pointer;
-  transition: color .15s ease, border-color .15s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: 60px; padding: var(--space-2) .2rem; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface2); color: var(--text); font: 500 var(--fs-caption)/1.1 var(--font-text); cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .ed-icon-btn svg { width: 20px; height: 20px; }
 @media (hover: hover) { .ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); } }
 .ed-icon-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 /* Adesivos: grade de emojis do sistema. */
-.ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .3rem; }
+.ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-1); }
 .ed-emoji {
-  min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: var(--surface2);
+  min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r-sm); background: var(--surface2);
   font: 1.35rem/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
-  transition: border-color .15s ease, background-color .15s ease;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 @media (hover: hover) { .ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); } }
-.editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .editor-tool .ed-panel .ed-grid-2 .fmt-btn { min-width: 0; min-height: 44px; }
 
-.ed-size-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: .4rem; align-items: center; }
+.ed-size-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: var(--space-2); align-items: center; }
 .ed-lock {
-  width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px;
+  width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--muted); cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-lock svg { width: 18px; height: 18px; }
 .ed-lock[aria-pressed="true"] { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
 
 .editor-tool textarea {
-  width: 100%; min-height: 4.2rem; padding: .7rem .85rem; resize: vertical;
-  border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); color: var(--text);
+  width: 100%; min-height: 4.2rem; padding: var(--space-3) var(--space-3); resize: vertical;
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
   font: .9rem/1.4 var(--font-text);
 }
 .editor-tool textarea:focus { border-color: var(--ed-accent); }
 
-.ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; }
+.ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .editor-tool .ed-color-row label { margin: 0; }
 .editor-tool input[type="color"] {
-  flex: none; width: 56px; height: 38px; padding: 3px; border: 1px solid var(--border-hover); border-radius: 8px;
+  flex: none; width: 56px; height: 38px; padding: 3px; border: 1px solid var(--border-hover); border-radius: var(--r-sm);
   background: var(--surface2); cursor: pointer;
 }
 .editor-tool input[type="color"]:disabled { opacity: .4; cursor: not-allowed; }
-.editor-tool .control-group .ed-check { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
+.editor-tool .control-group .ed-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
 .ed-check input { width: 18px; height: 18px; accent-color: var(--ed-accent); }
 
 /* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
@@ -131,33 +131,33 @@ html.light .editor-tool { --ed-accent: #346100; }
 .editor-tool #edBgPick { width: 100%; min-height: 44px; }
 
 .ed-progress {
-  padding: .7rem .85rem; border-left: 2px solid var(--ed-accent); border-radius: 0 8px 8px 0;
-  background: var(--surface); color: var(--text); font-size: .82rem; line-height: 1.5;
+  padding: var(--space-3) var(--space-3); border-left: 2px solid var(--ed-accent); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--surface); color: var(--text); font-size: var(--fs-small); line-height: 1.5;
 }
 
-.ed-summary { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.ed-summary > div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; font-size: .82rem; }
+.ed-summary { border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.ed-summary > div { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--fs-small); }
 .ed-summary > div + div { border-top: 1px solid var(--border); }
 .ed-summary dt { color: var(--muted); }
 .ed-summary dd { margin: 0; color: var(--text); font-family: var(--font-mono); text-align: right; }
 
 /* ── Aviso de imagem grande demais ── */
 .ed-offer {
-  display: flex; flex-direction: column; gap: .8rem; margin-block: 0 1rem; padding: 1rem;
-  border: 1px solid var(--border-hover); border-radius: 12px; background: var(--surface);
+  display: flex; flex-direction: column; gap: var(--space-3); margin-block: 0 var(--space-4); padding: var(--space-4);
+  border: 1px solid var(--border-hover); border-radius: var(--r-md); background: var(--surface);
 }
-.ed-offer p { color: var(--text); font-size: .88rem; line-height: 1.55; overflow-wrap: anywhere; }
+.ed-offer p { color: var(--text); font-size: var(--fs-ui); line-height: 1.55; overflow-wrap: anywhere; }
 
 /* ── Área da imagem ── */
-.ed-stage { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.ed-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
-.ed-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ed-stage { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ed-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.ed-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .ed-bar-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; padding: 0 .8rem;
-  border: 1px solid var(--border); border-radius: 9px; background: var(--surface2); color: var(--text);
-  font: 500 .82rem var(--font-text); white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 44px; min-height: 44px; padding: 0 var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
+  font: 500 var(--fs-small) var(--font-text); white-space: nowrap; cursor: pointer;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-bar-btn svg { width: 18px; height: 18px; }
 @media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); } }
@@ -166,14 +166,14 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-zoom { display: flex; }
 .ed-zoom { align-items: stretch; }
 .ed-zoom .ed-bar-btn { border-radius: 0; margin-left: -1px; }
-.ed-zoom .ed-bar-btn:first-child { border-radius: 9px 0 0 9px; margin-left: 0; }
-.ed-zoom .ed-bar-btn:last-child { border-radius: 0 9px 9px 0; }
-.ed-zoom-step { padding-inline: 10px; }
+.ed-zoom .ed-bar-btn:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); margin-left: 0; }
+.ed-zoom .ed-bar-btn:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.ed-zoom-step { padding-inline: var(--space-3); }
 .ed-zoom-step svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .ed-zoom-val {
-  display: grid; place-items: center; min-width: 58px; margin-left: -1px; padding: 0 6px;
+  display: grid; place-items: center; min-width: 58px; margin-left: -1px; padding: 0 var(--space-2);
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  font: 500 .8rem var(--font-mono); font-variant-numeric: tabular-nums;
+  font: 500 var(--fs-small) var(--font-mono); font-variant-numeric: tabular-nums;
 }
 /* Segurando Espaço (ou com o botão do meio), a imagem é arrastada pela área. */
 .ed-viewport.panning, .ed-viewport.panning * { cursor: grabbing !important; }
@@ -184,38 +184,38 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-frame { position: relative; min-width: 0; }
 /* Altura fixa: a imagem se ajusta a ela, e em 100% a área rola. */
 .ed-viewport {
-  display: flex; overflow: auto; height: clamp(360px, 66vh, 760px); padding: 16px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--tool-bg);
+  display: flex; overflow: auto; height: clamp(360px, 66vh, 760px); padding: var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--tool-bg);
 }
 .ed-wrap { position: relative; flex: none; margin: auto; line-height: 0; }
 .ed-wrap canvas {
   display: block; width: 100%; height: 100%;
   /* Quadriculado: mostra onde a imagem é transparente. */
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .ed-overlay { position: absolute; inset: 0; pointer-events: none; }
 .ed-wrap.comparing .ed-overlay { visibility: hidden; }
 
 .ed-busy {
-  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: .7rem;
-  border-radius: 12px; background: rgba(0, 0, 0, .5); color: #fff; font-size: .9rem;
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: var(--space-3);
+  border-radius: var(--r-md); background: var(--shade-5); color: var(--white); font-size: var(--fs-ui);
 }
 .ed-spinner {
-  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--light-3); border-top-color: var(--white);
   animation: ed-spin .8s linear infinite;
 }
 @keyframes ed-spin { to { transform: rotate(360deg); } }
 
-.ed-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font: .76rem/1.5 var(--font-mono); color: var(--muted); }
+.ed-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: .76rem/1.5 var(--font-mono); color: var(--muted); }
 .ed-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 
 /* ── Recorte: sombra fora da seleção, caixa e alças ── */
-.ed-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.ed-shade { position: absolute; inset: 0; background: var(--shade-6); }
 .ed-crop {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none;
-  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-crop:focus-visible { outline-width: 2px; }
@@ -223,8 +223,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-crop::before, .ed-guides {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, .4) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, .4) 1px, transparent 1px);
+    linear-gradient(to right, var(--light-3) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--light-3) 1px, transparent 1px);
   background-size: 33.3334% 100%, 100% 33.3334%;
   background-position: -1px 0, 0 -1px;
 }
@@ -233,7 +233,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-handle { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .ed-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
 .ed-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
@@ -249,18 +249,18 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* ── Texto, formas e imagens por cima: o desenho é do canvas; a caixa por cima só serve para arrastar ── */
 .ed-text, .ed-obj {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move;
-  border: 1px dashed rgba(255, 255, 255, .85); border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4);
+  border: 1px dashed var(--light-5); border-radius: 3px; box-shadow: 0 0 0 1px var(--shade-4);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-text.selected, .ed-obj.selected { border: 2px solid var(--ed-accent); }
-.editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
 /* Alças da caixa selecionada: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
 .ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
 .ed-text.selected .ed-text-grip, .ed-obj.selected .ed-text-grip { display: flex; }
 .ed-text-grip::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
 .ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
@@ -274,7 +274,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 
 /* Digitar na imagem: o campo cobre a caixa, mas a letra visível continua sendo a do canvas
    (por isso a do campo é transparente); dele só aparecem o cursor e a seleção. */
-.ed-text.editing, .ed-obj.editing { border: 2px solid #fff; cursor: text; }
+.ed-text.editing, .ed-obj.editing { border: 2px solid var(--white); cursor: text; }
 /* No balão o campo cobre só o corpo (a altura vem do script), não o bico. */
 .editor-tool .ed-obj .ed-text-edit { bottom: auto; }
 .editor-tool .ed-text .ed-text-edit, .editor-tool .ed-obj .ed-text-edit {
@@ -289,55 +289,55 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
 .ed-brush {
   position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none;
-  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
+  border: 2px solid var(--white); box-shadow: 0 0 0 1px var(--shade-6);
 }
 .ed-progress.error { border-left-color: var(--danger); }
 
 /* ── Filtros prontos: miniaturas da própria imagem ── */
-.ed-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: .5rem; }
+.ed-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: var(--space-2); }
 .ed-filter {
-  display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; padding: .3rem .3rem .4rem;
-  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted);
-  font: 500 .68rem/1.15 var(--font-text); text-align: center; cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; padding: var(--space-1) var(--space-1) var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--muted);
+  font: 500 var(--fs-caption)/1.15 var(--font-text); text-align: center; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
-.ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 7px; background: var(--surface2); }
+.ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-sm); background: var(--surface2); }
 @media (hover: hover) { .ed-filter:hover { color: var(--text); border-color: var(--border-hover); } }
 .ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
-.ed-warn { padding: .6rem .8rem; border: 1px solid var(--border-hover); border-radius: 8px; color: var(--text); }
+.ed-warn { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm); color: var(--text); }
 
 /* ── Computador: trilho em coluna ao lado do painel ── */
 @media (min-width: 901px) {
   .editor-tool .tool-workspace { grid-template-columns: clamp(360px, 30vw, 440px) minmax(0, 1fr); }
-  .editor-tool .tool-side .ed-controls { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: .75rem; margin: 0; }
+  .editor-tool .tool-side .ed-controls { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: var(--space-3); margin: 0; }
   /* Com tantas ferramentas o trilho pode passar da altura da janela: ele rola por dentro e fica preso no topo. */
   .ed-rail {
     flex-direction: column; overflow: hidden auto; scrollbar-width: thin; position: sticky; top: 0; max-height: calc(100vh - 2rem - 2px);
-    padding: .35rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+    padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
   }
   .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
   .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
-  .ed-rail-sep { width: auto; height: 1px; margin: .2rem .5rem; }
+  .ed-rail-sep { width: auto; height: 1px; margin: .2rem var(--space-2); }
 }
 
 /* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
 @media (max-width: 900px) {
-  .editor-tool .tool-workspace .ed-offer { order: 0; margin-top: 1rem; }
-  .editor-tool .tool-workspace .tool-stage { order: 1; margin-top: 1rem; }
+  .editor-tool .tool-workspace .ed-offer { order: 0; margin-top: var(--space-4); }
+  .editor-tool .tool-workspace .tool-stage { order: 1; margin-top: var(--space-4); }
   .editor-tool .tool-workspace .tool-status { order: 2; }
   .editor-tool .tool-workspace .ed-controls { order: 3; }
-  .editor-tool .tool-workspace .action-bar { order: 4; margin-top: .5rem; }
+  .editor-tool .tool-workspace .action-bar { order: 4; margin-top: var(--space-2); }
   /* Sem imagem não há o que ajustar: a página fica só com a área de arrastar. */
   .editor-tool:not(.has-image) .ed-controls,
   .editor-tool:not(.has-image) .ed-action-bar { display: none; }
-  .ed-viewport { height: min(54vh, 460px); min-height: 260px; padding: 12px; }
-  .ed-rail { margin-inline: -4px; padding-inline: 4px; }
+  .ed-viewport { height: min(54vh, 460px); min-height: 260px; padding: var(--space-3); }
+  .ed-rail { margin-inline: -4px; padding-inline: var(--space-1); }
   .editor-tool .ed-panel .format-toggle .fmt-btn { min-height: 44px; }
 }
 @media (max-width: 600px) {
   /* Na barra de cima ficam só os ícones (os nomes seguem no aria-label). */
   .ed-bar-btn svg + span { display: none; }
-  .ed-bar-btn { padding: 0 .7rem; }
+  .ed-bar-btn { padding: 0 var(--space-3); }
   .ed-icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* A seção já tem a sua margem: sem a segunda, a imagem ganha 40 px de largura. */
   .editor-tool .tool-workspace .tool-stage,
@@ -354,29 +354,29 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 
 /* Fundo novo: quatro opções em grade 2 x 2 (numa linha só, "Transparente" não cabia). */
-#edBgType { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+#edBgType { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 #edBgType .fmt-btn { min-width: 0; min-height: 44px; }
 
 /* Ajustes no jeito do Canva: nome à esquerda, caixa com o valor à direita (dá para digitar) e o
    controle na linha de baixo, na largura toda. Os grupos são títulos simples, sem caixa em volta. */
 .editor-tool .ed-group { padding: 0; border: 0; border-radius: 0; background: none; }
-.editor-tool .ed-group + .ed-group { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--border); }
+.editor-tool .ed-group + .ed-group { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
 .ed-group > summary { padding-inline: 0; }
-.ed-group[open] { padding-bottom: .6rem; }
-.ed-group .ed-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: .5rem; }
-.ed-group .ed-slider + .ed-slider { margin-top: .85rem; }
+.ed-group[open] { padding-bottom: var(--space-2); }
+.ed-group .ed-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: var(--space-2); }
+.ed-group .ed-slider + .ed-slider { margin-top: var(--space-3); }
 .ed-group .ed-slider label { margin: 0; color: var(--text); font: .85rem var(--font-text); text-transform: none; letter-spacing: 0; }
 .ed-group .ed-slider input[type="range"] { grid-column: 1 / -1; margin: 0; }
 .ed-num {
-  width: 3.4rem; height: 32px; padding: 0 .3rem; border: 1px solid var(--border-hover); border-radius: 7px;
+  width: 3.4rem; height: 32px; padding: 0 var(--space-1); border: 1px solid var(--border-hover); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); font: .8rem var(--font-mono); text-align: center;
   appearance: textfield; -moz-appearance: textfield;
 }
 .ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
 /* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
-.ed-group input[type="range"]::-webkit-slider-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
-.ed-group input[type="range"]::-moz-range-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.ed-group input[type="range"]::-webkit-slider-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
+.ed-group input[type="range"]::-moz-range-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
 /* Trilho: rola sem mostrar a barra (ela aparecia branca ao lado dos botões). */
 @media (min-width: 901px) {
   .ed-rail { scrollbar-width: none; }
@@ -385,20 +385,20 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 
 /* Topo dos ajustes: Automático e Restaurar lado a lado. */
-.ed-adjust-top { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 .6rem; }
-.ed-adjust-top .btn { min-height: 44px; padding-inline: .5rem; }
+.ed-adjust-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.ed-adjust-top .btn { min-height: 44px; padding-inline: var(--space-2); }
 /* Temperatura e Matiz mostram na trilha para que lado vai cada cor (no lugar do texto de ajuda). */
 .ed-group input[type="range"].ed-track-temp { background: linear-gradient(to right, #4f8fe6, #cfd3d6 50%, #f1c232) !important; }
 .ed-group input[type="range"].ed-track-tint { background: linear-gradient(to right, #45b36b, #cfd3d6 50%, #d14fc4) !important; }
 
 /* Menu de cima (grupos de ferramentas), como a barra horizontal dos editores de imagem:
    ele escolhe o grupo e a coluna ao lado fica só com as ferramentas daquele grupo. */
-.ed-cats { display: flex; gap: .35rem; margin-top: 1rem; padding: .3rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; scrollbar-width: none; }
+.ed-cats { display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow-x: auto; scrollbar-width: none; }
 .ed-cats::-webkit-scrollbar { display: none; }
 .ed-cat {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 1 0 auto; min-height: 44px; padding: 0 .9rem;
-  border: 1px solid transparent; border-radius: 9px; background: none; color: var(--muted); font: 500 .85rem var(--font-text); white-space: nowrap; cursor: pointer;
-  transition: color .15s, background-color .15s, border-color .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1 0 auto; min-height: 44px; padding: 0 var(--space-4);
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--muted); font: 500 var(--fs-ui) var(--font-text); white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast);
 }
 .ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .ed-cat:hover { color: var(--text); background: var(--surface2); } }
@@ -417,9 +417,9 @@ html.light .ed-cat.active svg { stroke: var(--ed-accent); }
 
 /* Coluna de ferramentas: sem rolagem para os lados e com folga entre o conteúdo e as bordas. */
 @media (min-width: 901px) {
-  .editor-tool .tool-side { overflow-x: hidden; scrollbar-gutter: stable; padding-right: .5rem; }
+  .editor-tool .tool-side { overflow-x: hidden; scrollbar-gutter: stable; padding-right: var(--space-2); }
   /* O painel é um cartão, como o trilho ao lado: a mesma folga dos dois lados e a barra de rolagem por fora. */
-  .ed-panels { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .ed-panels { padding: var(--space-4) var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
   .ed-panels .ed-panel > h3:first-child { margin-top: 0; }
 }
 .ed-panels { overflow-wrap: anywhere; }
@@ -437,7 +437,7 @@ html.light .ed-cat.active svg { stroke: var(--ed-accent); }
      overflow: hidden por clip, que corta igual sem virar área de rolagem (o que soltaria a barra). */
   .editor-tool.has-image { overflow: clip; }
   .editor-tool.has-image .ed-action-bar {
-    position: sticky; bottom: 0; z-index: 4; margin-block: .5rem 0; padding: .5rem 0;
+    position: sticky; bottom: 0; z-index: 4; margin-block: var(--space-2) 0; padding: var(--space-2) 0;
     border-top: 1px solid var(--border); background: var(--tool-bg);
   }
 }
@@ -448,11 +448,11 @@ html.light .ed-cat.active svg { stroke: var(--ed-accent); }
 @media (max-width: 600px) {
   /* Menu de grupos: os seis à vista, em duas fileiras de três, na largura da imagem (sem rolar para o lado). */
   .editor-tool .ed-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-inline: 0; overflow: visible; }
-  .ed-cat { min-width: 0; padding: 0 .3rem; gap: .35rem; font-size: .78rem; }
+  .ed-cat { min-width: 0; padding: 0 var(--space-1); gap: var(--space-1); font-size: var(--fs-caption); }
   /* Trilho: as ferramentas do grupo (no máximo quatro) dividem a largura, sem rolar para o lado. */
   .ed-rail { margin-inline: 0; padding-inline: 2px; overflow-x: visible; }
   .ed-tool { flex: 1 1 0; min-width: 0; }
 }
 
 /* Opções em grade de duas colunas: o nome quebra a linha em vez de ser cortado ("Cantos redondos"). */
-.ed-grid-2 .fmt-btn { min-width: 0; padding-inline: .4rem; white-space: normal; line-height: 1.2; text-align: center; }
+.ed-grid-2 .fmt-btn { min-width: 0; padding-inline: var(--space-2); white-space: normal; line-height: 1.2; text-align: center; }

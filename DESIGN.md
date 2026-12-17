@@ -73,6 +73,11 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro).
 - `--danger` só para erro e remover.
 - Bordas são fios (`--border`); sombras só para o que flutua (menus, diálogos).
+- Cores fixas, que não mudam com o tema: `--white`, `--black`, `--ink-dark`, `--chip-dark`, `--paper-*`, `--checker`, `--pdf-red`.
+- Véus e sombras em degraus: `--shade-1` a `--shade-8` (preto de 12% a 82%) e `--light-1` a `--light-5` (branco de 8% a 85%).
+  Valores antigos foram para o degrau mais próximo. Destaque com transparência: `--accent-a*`, `--accent-light-a*` e `--accent-ink-a*`.
+- Ficam no CSS da ferramenta as cores que são o próprio conteúdo: paletas para escolher cor, trilhos de temperatura e tom,
+  tinta da assinatura, fundos do editor de recorte, ilustrações dos cartões e a marca do parceiro.
 
 ## Typography
 
@@ -88,7 +93,12 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Breakpoints: 400, 600, 768, 900, 1024 e 1280, mais `max-height: 800px` (notebook baixo).
   O 900 é exceção à lista padrão (480/768/1024/1280): é onde o menu e a galeria de ferramentas trocam de 2 para 3 colunas, e o JS usa o mesmo valor.
 - Ferramenta: painel de ajustes ao lado (desktop) ou acima (celular) da área de arquivos.
-- Espaço na grade de 4px pelos tokens `--space-*`. CSS antigo ainda tem valores soltos; migram para os tokens quando o arquivo é mexido.
+- Espaço na grade de 4px pelos tokens `--space-*`. O CSS das ferramentas foi migrado em 17/12/2026: margin, padding e gap, font-size, border-radius,
+  cores de destaque e durações usam os tokens. Valores fora da grade foram arredondados para o token mais próximo (até 2px); empate arredonda
+  para cima no padding (área de toque) e para baixo em gap e margin.
+- Continuam literais, de propósito: 0, auto, %, em e cqw; valores dentro de clamp() e calc(); fios de 1 a 3px; raios de 1 a 3px e 20 a 22px;
+  espaços grandes de layout sem token (28, 36, 44px, 1.75 a 5rem); a ilustração `.art` (medida em cqw); e textos de áreas densas que
+  precisam caber em célula pequena (`.wm-grid`, `.split-frame.dense`, `.sample-doc`) e o logotipo (`.brand-name`).
 
 ## Elevation & Depth
 
