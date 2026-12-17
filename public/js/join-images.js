@@ -43,9 +43,9 @@ kompres.register('join-images', (signal, document) => {
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const num = (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${num(bytes / 1024)} KB`;
-    return `${num(bytes / (1024 * 1024), 2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${num(bytes / 1024)}\u00a0KB`;
+    return `${num(bytes / (1024 * 1024), 2)}\u00a0MB`;
   }
   function setStatus(message = '', error = false) {
     statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);

@@ -117,7 +117,7 @@ const videoFps = [5, 10, 15];
 
         <div class="drop-zone page-inner" id="gifDrop">
           <input type="file" id="gifFile" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" multiple aria-label="Selecionar imagens, vídeo ou GIF">
-          <span class="drop-icon">⬇</span>
+          <span class="drop-icon" aria-hidden="true"></span>
           <p><strong>Arraste imagens, um vídeo ou um GIF aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP, GIF, MP4, WebM, MOV<br><span class="drop-hint">Do vídeo você escolhe um trecho de até 15 s. Também dá para colar com Ctrl+V</span></p>
         </div>
 
@@ -184,7 +184,7 @@ const videoFps = [5, 10, 15];
 
           <div class="gif-queue-head">
             <h3>Quadros</h3>
-            <small>Arraste para mudar a ordem (no celular, pela alça ⠿) ou use ‹ ›. Clique numa miniatura para vê-la na prévia. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
+            <small>Arraste para mudar a ordem (no celular, pela alça de pontinhos) ou use as setas. Clique numa miniatura para vê-la na prévia. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
           </div>
           <div class="gif-queue-wrap">
             <ol class="gif-queue" id="gifQueue" data-ah-mask></ol>

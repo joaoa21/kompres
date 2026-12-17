@@ -61,9 +61,9 @@
     return out;
   }
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   /** Formato pelo começo do arquivo (não pela extensão): 'jpeg', 'png', 'webp' ou null. */
@@ -859,6 +859,7 @@ if (typeof kompres !== 'undefined') kompres.register('metadata', (signal, docume
       title.append(name, el('small', '', `${FORMATS[item.format].label} · ${M.formatBytes(item.file.size)}`));
       const remove = el('button', 'meta-remove', '×');
       remove.type = 'button';
+      remove.innerHTML = '<span class="ico i-x" aria-hidden="true"></span>';
       remove.setAttribute('aria-label', `Tirar ${item.file.name} da lista`);
       remove.setAttribute('data-ah-label', 'Tirar foto da lista');
       remove.addEventListener('click', () => { dispose(item); items = items.filter((other) => other !== item); render(); });

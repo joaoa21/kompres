@@ -61,7 +61,14 @@ html.light {
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent; /* sem o flash cinza ao tocar */
+  -webkit-text-size-adjust: 100%;          /* a fonte não cresce com o celular deitado */
+  text-size-adjust: 100%;
+  caret-color: var(--accent);
 }
+/* Toque sem atraso e sem selecionar o texto do botão num toque longo. */
+button, a, [role="button"], label { touch-action: manipulation; }
+button, [role="button"] { -webkit-user-select: none; user-select: none; }
 
 html, body {
   transition: background-color 0.4s ease, color 0.4s ease;
@@ -78,6 +85,11 @@ body {
 
 /* Títulos sem palavra sozinha na última linha. */
 h1, h2, h3 { text-wrap: balance; }
+/* Parágrafos sem palavra sozinha na última linha; nas ferramentas, algarismos de largura fixa
+   para os números (KB, %, px) não pularem enquanto mudam. */
+p, li, figcaption { text-wrap: pretty; }
+.tool-section, .stats-bar { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { p, li { hyphens: auto; -webkit-hyphens: auto; } }
 
 main {
   flex: 1;
@@ -453,6 +465,7 @@ input[type="range"]::-moz-range-thumb {
   border: none;
 }
 
+html.light { caret-color: #3d7000; }
 html.light input[type="range"]::-webkit-slider-thumb { background: #3d7000; }
 html.light input[type="range"]::-moz-range-thumb { background: #3d7000; }
 
@@ -2078,3 +2091,15 @@ html.light .lowres-hint a { color: #3d7000; }
   /* Vazia, a área de soltar mostra o ícone e o texto perto do topo, que é o que cabe na tela. */
   .tool-workspace:not(:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden]))) .tool-main .drop-zone { justify-content: flex-start; padding-top: 2.5rem; }
 }
+
+/* Ícones pequenos em traço, desenhados com máscara: herdam a cor do texto (currentColor) e o tamanho da fonte.
+   Uso: <span class="ico i-x" aria-hidden="true"></span>. Substituem caracteres como ✕, ✓, ↻ e 📷. */
+.ico { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.i-x { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); }
+.i-check { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.i-rotate-cw { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E"); }
+.i-chevron-left { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E"); }
+.i-chevron-right { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E"); }
+.i-grip { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='5' r='1'/%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3Ccircle cx='9' cy='19' r='1'/%3E%3Ccircle cx='15' cy='5' r='1'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3Ccircle cx='15' cy='19' r='1'/%3E%3C/svg%3E"); }
+.i-camera { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
+.i-undo { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E"); }

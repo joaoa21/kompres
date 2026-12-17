@@ -684,7 +684,7 @@ kompres.register('pdf-sign', (signal, document) => {
     el.innerHTML = `
       <img alt="" draggable="false">
       <span class="sign-date" aria-hidden="true" hidden></span>
-      <button type="button" class="sign-remove" aria-label="Remover esta assinatura">×</button>
+      <button type="button" class="sign-remove" aria-label="Remover esta assinatura"><span class="ico i-x" aria-hidden="true"></span></button>
       <span class="sign-resize" aria-hidden="true"></span>`;
     el.querySelector('img').src = p.asset.url;
     p.el = el;
@@ -821,7 +821,7 @@ kompres.register('pdf-sign', (signal, document) => {
     el.setAttribute('aria-label', 'Caixa de texto. Arraste para mover; Enter edita o texto; com o foco, as setas movem, + e − mudam o tamanho da letra e Delete remove.');
     el.innerHTML = `
       <div class="sign-text-edit" role="textbox" aria-multiline="true" aria-label="Texto da caixa" data-placeholder="Digite aqui" spellcheck="false"></div>
-      <button type="button" class="sign-remove" aria-label="Remover este texto">×</button>
+      <button type="button" class="sign-remove" aria-label="Remover este texto"><span class="ico i-x" aria-hidden="true"></span></button>
       <span class="sign-resize" aria-hidden="true"></span>`;
     el.querySelector('.sign-text-edit').textContent = p.text;
     p.el = el;

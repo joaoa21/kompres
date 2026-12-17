@@ -26,5 +26,5 @@ html.light .kompres-select { --select-green: #3d7000; }
 .editor-controls .kompres-select { min-width: 120px; }
 .editor-controls .kompres-select-trigger { min-height: 46px; padding: 12px 14px; font: 500 .85rem/1.5 var(--font-mono); }
 
-.kompres-select-option[aria-selected="true"]::after { content: '✓'; font-weight: bold; flex-shrink: 0; }
+.kompres-select-option[aria-selected="true"]::after { content: ''; flex-shrink: 0; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: reduce) { .kompres-select-trigger, .kompres-select-trigger::after, .kompres-select-menu, .kompres-select-option { transition: none; } }

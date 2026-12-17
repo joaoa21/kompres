@@ -548,9 +548,9 @@ kompres.register('pdf', (signal, document) => {
 
   function formatBytes(bytes) {
     if (!bytes && bytes !== 0) return '—';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   function baseName(name) {
@@ -744,7 +744,7 @@ kompres.register('pdf', (signal, document) => {
       }
 
       const mergeControls = reorderable() && item.status !== 'error'
-        ? `<span class="pdf-drag" title="Arraste para reordenar" aria-hidden="true">⠿</span>
+        ? `<span class="pdf-drag" title="Arraste para reordenar" aria-hidden="true"><span class="ico i-grip" aria-hidden="true"></span></span>
            <span class="pdf-index">${index + 1}</span>`
         : '';
 
@@ -774,7 +774,7 @@ kompres.register('pdf', (signal, document) => {
         <div class="pdf-actions">
           ${moveBtns}
           ${dlBtn}
-          <button class="row-btn row-btn-x" type="button" data-act="remove" title="Remover da lista" aria-label="Remover da lista">×</button>
+          <button class="row-btn row-btn-x" type="button" data-act="remove" title="Remover da lista" aria-label="Remover da lista"><span class="ico i-x" aria-hidden="true"></span></button>
         </div>
       `;
 
@@ -1100,7 +1100,7 @@ kompres.register('pdf', (signal, document) => {
   function limitNote(item) {
     const limit = item.limit;
     if (!limit) return '';
-    if (item.outSize <= limit) return `<small class="pdf-limit ok">✓ Cabe em ${item.limitLabel}</small>`;
+    if (item.outSize <= limit) return `<small class="pdf-limit ok"><span class="ico i-check" aria-hidden="true"></span> Cabe em ${item.limitLabel}</small>`;
     const hint = item.rasterized ? 'Tente dividir o PDF ou remover páginas.' : 'Marque “Permitir compressão mais forte” e comprima de novo.';
     return `<small class="pdf-limit over">Ainda passa de ${item.limitLabel}. ${hint}</small>`;
   }

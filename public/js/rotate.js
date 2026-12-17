@@ -249,7 +249,7 @@ kompres.register('rotate', (signal, document) => {
           <button class="rotate-card-btn" type="button" data-rotate="left" title="Girar para a esquerda" aria-label="Girar a imagem ${name} para a esquerda">${ICONS.left}</button>
           <button class="rotate-card-btn" type="button" data-rotate="right" title="Girar para a direita" aria-label="Girar a imagem ${name} para a direita">${ICONS.right}</button>
         </div>
-        <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem ${name}">✕</button>
+        <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem ${name}"><span class="ico i-x" aria-hidden="true"></span></button>
       </div>
       <div class="card-body">
         <div class="card-name">${name}</div>
@@ -467,9 +467,9 @@ kompres.register('rotate', (signal, document) => {
   }
 
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   function escapeHtml(value) {

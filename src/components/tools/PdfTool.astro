@@ -271,14 +271,14 @@ const exportPresets = [
     <div class="tool-main" data-ah-label="Área de pré-visualização">
       <div class="drop-zone page-inner" id="dropZone">
     <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple aria-label="Selecionar arquivos PDF">
-    <span class="drop-icon">⬇</span>
+    <span class="drop-icon" aria-hidden="true"></span>
     <p id="dropText"><strong>Arraste os PDFs aqui</strong><br>ou clique para selecionar · somente .pdf</p>
   </div>
 
   {/* Imagens → PDF no celular: abre a câmera; cada foto vira mais uma página. */}
   {mode === 'images' && (
     <div class="pdf-camera page-inner hidden" data-for="images">
-      <button class="btn btn-outline" type="button" id="cameraBtn">📷 Tirar foto</button>
+      <button class="btn btn-outline" type="button" id="cameraBtn"><span class="ico i-camera" aria-hidden="true"></span> Tirar foto</button>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
     </div>
   )}
@@ -331,9 +331,9 @@ const exportPresets = [
       <div class="wm-bar">
         <p class="wm-hint">Arraste a marca para posicioná-la e puxe o canto para mudar o tamanho.</p>
         <div class="wm-nav">
-          <button type="button" class="wm-nav-btn" id="wmPrev" aria-label="Página anterior">‹</button>
+          <button type="button" class="wm-nav-btn" id="wmPrev" aria-label="Página anterior"><span class="ico i-chevron-left" aria-hidden="true"></span></button>
           <span class="wm-page-label" id="wmPageLabel" aria-live="polite">Página 1 de 1</span>
-          <button type="button" class="wm-nav-btn" id="wmNext" aria-label="Próxima página">›</button>
+          <button type="button" class="wm-nav-btn" id="wmNext" aria-label="Próxima página"><span class="ico i-chevron-right" aria-hidden="true"></span></button>
         </div>
       </div>
       <div class="wm-view" id="wmView">
