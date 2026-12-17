@@ -25,7 +25,7 @@ html.light .controls-heic .fmt-btn:has(input:focus-visible) { outline-color: var
 .heic-card .card-meta {
   display: block;
   font-family: var(--font-mono);
-  font-size: .72rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -43,7 +43,7 @@ html.light .controls-heic .fmt-btn:has(input:focus-visible) { outline-color: var
   align-items: center;
   justify-content: center;
   font-family: var(--font-text);
-  font-size: .78rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   background: var(--surface2);
   animation: heic-pulse 1.4s ease-in-out infinite;

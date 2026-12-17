@@ -10,7 +10,7 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
 
 .controls-sign { grid-template-columns: minmax(0, 1fr); }
 .controls-sign .format-toggle { flex-wrap: wrap; }
-.sign-modes { margin-bottom: .9rem; }
+.sign-modes { margin-bottom: var(--space-4); }
 .sign-modes .fmt-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 /* Na coluna estreita os três modos ficam lado a lado (o padrão é dois por linha). */
 @media (min-width: 901px) { .tool-side .sign-modes .fmt-btn { flex: 1 1 0; } }
@@ -22,7 +22,7 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
   margin: 0;
   text-transform: none;
   letter-spacing: 0;
-  font-size: .82rem;
+  font-size: var(--fs-small);
 }
 .sign-inline-label { color: var(--muted); flex-shrink: 0; }
 
@@ -31,7 +31,7 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
   position: relative;
   aspect-ratio: 2 / 1;
   border: 1px dashed var(--border-hover);
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: #fff; /* papel: a tinta preta e a azul aparecem nos dois temas */
   overflow: hidden;
 }
@@ -49,7 +49,7 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
   left: 0; right: 0; top: 38%;
   text-align: center;
   color: #9a9a96;
-  font-size: .85rem;
+  font-size: var(--fs-ui);
   pointer-events: none;
 }
 .sign-pad-line {
@@ -58,14 +58,14 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
   border-bottom: 1px solid #d6d6d2;
   pointer-events: none;
 }
-.sign-row { display: flex; align-items: center; gap: .7rem; margin-top: .75rem; }
+.sign-row { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .sign-row input[type="range"] { flex: 1; min-width: 0; }
 #signTextSizeValue { color: var(--text); font-family: var(--font-mono); }
 .sign-mini-btn {
   flex-shrink: 0;
-  padding: .45rem .75rem;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: var(--surface2);
   color: var(--text);
   font: .75rem var(--font-text);
@@ -76,9 +76,9 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
 /* ── Digitar ── */
 .sign-name {
   width: 100%;
-  padding: .55rem .9rem;
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: #fff;
   color: #16181d;
   font: 400 2.4rem/1.3 'Mrs Saint Delafield', 'Segoe Script', cursive;
@@ -95,9 +95,9 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
   align-items: center;
   justify-content: center;
   min-height: 2.8rem;
-  padding: .6rem .9rem;
+  padding: var(--space-2) var(--space-4);
   border: 1px dashed var(--border-hover);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface2);
   color: var(--text) !important;
   text-align: center;
@@ -110,9 +110,9 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
 .sign-image-preview {
   display: flex;
   justify-content: center;
-  margin-top: .7rem;
-  padding: .6rem;
-  border-radius: 8px;
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--r-sm);
   /* Quadriculado: mostra o que ficou transparente. */
   background-color: #fff;
   background-image: conic-gradient(#e6e6e6 25%, #fff 0 50%, #e6e6e6 0 75%, #fff 0);
@@ -123,49 +123,49 @@ html.light .sign-tool { --sign-accent: var(--accent-ink); }
 .sign-check {
   display: flex !important;
   align-items: center;
-  gap: .55rem;
-  margin-top: .8rem !important;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
   color: var(--text) !important;
   cursor: pointer;
   line-height: 1.4;
 }
 .sign-check input { flex: 0 0 17px; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 html.light .sign-check input { accent-color: var(--accent-ink); }
-.sign-date-sample { color: var(--muted); font-family: var(--font-mono); font-size: .75rem; }
+.sign-date-sample { color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-caption); }
 
 /* ── Cor da tinta ── */
-.sign-ink { display: flex; align-items: center; gap: .7rem; margin-top: .85rem; }
+.sign-ink { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .sign-ink .format-toggle { flex: 1; flex-wrap: nowrap; }
-.sign-ink .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; flex: 1 1 0 !important; }
+.sign-ink .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1 1 0 !important; }
 .sign-swatch { width: 11px; height: 11px; border-radius: 50%; background: #16181d; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
 .sign-ink-btn[data-ink="blue"] .sign-swatch { background: #1b3fa6; }
 html.light .sign-swatch { box-shadow: none; }
 
 /* ── Colocar ── */
-.sign-place-btns { display: flex; flex-direction: column; gap: .5rem; }
-.sign-place-btns .btn { width: 100%; padding: .7rem 1rem; font-size: .85rem; }
+.sign-place-btns { display: flex; flex-direction: column; gap: var(--space-2); }
+.sign-place-btns .btn { width: 100%; padding: var(--space-3) var(--space-4); font-size: var(--fs-ui); }
 @media (hover: hover) { .sign-place-btns .btn:hover { transform: none; } }
 .sign-place-btns .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .sign-notice {
   margin: 0;
-  padding: .7rem .9rem;
+  padding: var(--space-3) var(--space-4);
   border-left: 2px solid var(--border-hover);
   color: var(--muted);
-  font-size: .75rem;
+  font-size: var(--fs-caption);
   line-height: 1.5;
 }
 
 /* ── Palco: barra, página e miniaturas ── */
 .tool-workspace .sign-stage { order: 5; } /* celular: depois da área de arrastar, antes dos botões */
-.sign-stage { min-width: 0; margin-block: 1rem 1.5rem; }
+.sign-stage { min-width: 0; margin-block: var(--space-4) var(--space-6); }
 .sign-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .5rem 1rem;
-  margin-bottom: .8rem;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
   min-height: 44px;
 }
 .sign-file-name {
@@ -177,16 +177,16 @@ html.light .sign-swatch { box-shadow: none; }
   white-space: nowrap;
   max-width: 100%;
 }
-.sign-nav { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.sign-nav { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .sign-page-label { min-width: 8.5em; text-align: center; color: var(--text); font: .8rem var(--font-mono); }
 .sign-nav-btn {
   width: 36px; height: 36px;
   display: grid; place-items: center;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface2);
   color: var(--text);
-  font-size: 1.2rem;
+  font-size: var(--fs-h4);
   line-height: 1;
   cursor: pointer;
 }
@@ -194,7 +194,7 @@ html.light .sign-swatch { box-shadow: none; }
 .sign-nav-btn:disabled { opacity: .35; cursor: not-allowed; }
 
 /* Folga ao redor da página para as alças que saem da borda. */
-.sign-view { padding: 14px; display: flex; justify-content: center; min-width: 0; }
+.sign-view { padding: var(--space-4); display: flex; justify-content: center; min-width: 0; }
 .sign-page {
   position: relative;
   flex-shrink: 0;
@@ -258,7 +258,7 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
 /* Emoji ou símbolo que a fonte do PDF não escreve. */
 .sign-text.unsupported, .sign-text.unsupported.editing { outline: 1px dashed var(--danger); }
 
-.sign-remove, .sign-resize { position: absolute; opacity: 0; transition: opacity .15s; }
+.sign-remove, .sign-resize { position: absolute; opacity: 0; transition: opacity var(--dur-fast); }
 .sign-place:hover .sign-remove, .sign-place.selected .sign-remove, .sign-place:focus-within .sign-remove,
 .sign-place:hover .sign-resize, .sign-place.selected .sign-resize { opacity: 1; }
 .sign-remove {
@@ -270,7 +270,7 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   border-radius: 50%;
   background: var(--danger);
   color: #fff;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
@@ -291,9 +291,9 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
 /* Miniaturas: faixa com rolagem horizontal. */
 .sign-thumbs {
   display: flex;
-  gap: .5rem;
-  margin-top: .9rem;
-  padding: .2rem .2rem .6rem;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: .2rem .2rem var(--space-2);
   overflow-x: auto;
 
 }
@@ -304,7 +304,7 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .35rem;
+  gap: var(--space-1);
   padding: 0;
   border: 0;
   background: none;
@@ -313,8 +313,8 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
 }
 .sign-thumb-img {
   width: 76px; height: 76px; display: grid; place-items: center;
-  padding: .35rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2);
-  transition: border-color .15s;
+  padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2);
+  transition: border-color var(--dur-fast);
 }
 @media (hover: hover) { .sign-thumb:hover .sign-thumb-img { border-color: var(--border-hover); } }
 .sign-thumb.active .sign-thumb-img { border-color: var(--sign-accent); }
@@ -337,11 +337,11 @@ html.light .sign-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
 @media (min-width: 901px) {
   .tool-main > .sign-stage { order: 8; margin: 0; }
   /* O "+" verde fica no canto superior esquerdo do palco: a barra começa depois dele. */
-  .sign-bar { padding-left: 64px; }
+  .sign-bar { padding-left: var(--space-16); }
 }
 
 @media (max-width: 768px) {
-  .sign-view { padding: 10px 6px; }
+  .sign-view { padding: var(--space-3) var(--space-2); }
   .sign-bar { justify-content: center; }
   .sign-nav { margin-left: 0; }
   .sign-file-name { flex-basis: 100%; text-align: center; }

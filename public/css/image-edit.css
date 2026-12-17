@@ -13,7 +13,7 @@
 .control-group.straighten-group .rotate-head { margin-bottom: 0; align-items: center; }
 .control-group.straighten-group .range-head { justify-content: flex-start; }
 /* Área de toque de 44 px para o Zerar sem mudar o desenho do link. */
-.control-group.straighten-group .rotate-reset { min-height: 44px; padding-inline: .25rem; }
+.control-group.straighten-group .rotate-reset { min-height: 44px; padding-inline: var(--space-1); }
 
 /* Marca d'água: letra de mão para o texto (as outras fontes vêm do style.css). */
 @font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
@@ -38,8 +38,8 @@
   background: var(--surface2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0 1rem;
+  border-radius: var(--r-sm);
+  padding: 0 var(--space-4);
   font-family: var(--font-text);
   outline: none;
 }
@@ -48,19 +48,19 @@ html.light .controls-edit input[type="text"]:focus { border-color: var(--accent-
 
 /* Rótulo do grupo com o valor atual do range à direita ("Tamanho ...... 25%").
    Seletores com .control-group para vencer `.control-group label` do style.css. */
-.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
 .control-group .range-head .range-val {
   font-family: var(--font-mono);
-  font-size: .8rem;
+  font-size: var(--fs-small);
   color: var(--accent);
   text-transform: none;
   letter-spacing: 0;
 }
 html.light .range-head .range-val { color: var(--accent-ink); }
-.controls-edit input[type="range"] { margin-block: .9rem .4rem; }
+.controls-edit input[type="range"] { margin-block: var(--space-4) var(--space-2); }
 
 /* ── Escolha do logo ────────────────────────────────────────────── */
-.file-pick { position: relative; display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.file-pick { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 /* O input fica invisível mas focável; o <label> ao lado faz o papel de botão. */
 .file-pick input[type="file"] {
   position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none;
@@ -68,15 +68,15 @@ html.light .range-head .range-val { color: var(--accent-ink); }
 .control-group .file-pick-btn {
   flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  height: 2.9rem; padding: 0 1rem; margin: 0;
+  height: 2.9rem; padding: 0 var(--space-4); margin: 0;
   background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--text);
-  font-size: .85rem;
+  font-size: var(--fs-ui);
   text-transform: none; letter-spacing: 0;
   cursor: pointer;
-  transition: border-color .15s, color .15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .file-pick:focus-within .file-pick-btn { border-color: var(--accent); color: var(--accent); }
 @media (hover: hover) { .file-pick-btn:hover { border-color: var(--accent); color: var(--accent); } }
@@ -85,30 +85,30 @@ html.light .file-pick:focus-within .file-pick-btn { border-color: var(--accent-i
 .file-name {
   min-width: 0;
   font-family: var(--font-text);
-  font-size: .75rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* ── Posição: grade 3×3 + mosaico ───────────────────────────────── */
-.pos-row { display: flex; align-items: flex-start; gap: .9rem; flex-wrap: wrap; }
+.pos-row { display: flex; align-items: flex-start; gap: var(--space-4); flex-wrap: wrap; }
 .pos-grid {
   display: grid;
   grid-template-columns: repeat(3, 2.3rem);
   grid-auto-rows: 2.3rem;
-  gap: .3rem;
-  padding: .3rem;
+  gap: var(--space-1);
+  padding: var(--space-1);
   background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .pos-btn {
   position: relative;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   background: transparent;
   cursor: pointer;
-  transition: background .15s, border-color .15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 /* O ponto marca o canto/centro onde a marca d'água cai. */
 .pos-btn::after {
@@ -117,7 +117,7 @@ html.light .file-pick:focus-within .file-pick-btn { border-color: var(--accent-i
   width: .55rem; height: .55rem;
   border-radius: 2px;
   background: var(--muted);
-  transition: background .15s, transform .15s;
+  transition: background var(--dur-fast), transform var(--dur-fast);
 }
 @media (hover: hover) { .pos-btn:hover { background: var(--accent-dim); } }
 .pos-btn[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); }
@@ -127,14 +127,14 @@ html.light .pos-btn[aria-pressed="true"]::after { background: var(--accent-ink);
 
 .pos-tile {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 2.9rem; padding: 0 1rem;
+  height: 2.9rem; padding: 0 var(--space-4);
   background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--muted);
-  font-size: .8rem;
+  font-size: var(--fs-small);
   cursor: pointer;
-  transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
+  transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast), transform var(--dur-fast);
 }
 @media (hover: hover) { .pos-tile:hover { border-color: var(--border-hover); color: var(--text); } }
 .pos-tile[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
@@ -144,15 +144,15 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
 .card-meta {
   display: block;
   font-family: var(--font-mono);
-  font-size: .72rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
 }
 
 /* ── Girar: botões de rotação acumulada ─────────────────────────── */
 /* Rótulo "Rotação" à esquerda e "Redefinir todas" discreto à direita. */
 .control-group .rotate-head {
-  display: flex; justify-content: space-between; align-items: baseline; gap: .75rem;
-  margin-bottom: .6rem;
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 .control-group .rotate-head label { margin-bottom: 0; }
 .control-group .rotate-reset {
@@ -160,27 +160,27 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
   background: none; border: 0;
   color: var(--muted);
   font-family: var(--font-text);
-  font-size: .75rem;
+  font-size: var(--fs-caption);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-  transition: color .15s;
+  transition: color var(--dur-fast);
 }
 @media (hover: hover) { .rotate-reset:hover:not(:disabled) { color: var(--accent); } }
 @media (hover: hover) { html.light .rotate-reset:hover:not(:disabled) { color: var(--accent-ink); } }
 .rotate-reset:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
 
 /* Botões em linha; quebram se faltar espaço. */
-.rotate-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rotate-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .rotate-actions .rot-btn {
   flex: 1 1 auto;
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 2.9rem; padding: .6rem 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 2.9rem; padding: var(--space-2) var(--space-4);
   font-family: var(--font-text);
-  font-size: .85rem; font-weight: 500;
+  font-size: var(--fs-ui); font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: border-color .15s, color .15s, background .15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
 }
 .rotate-actions .rot-icon { display: inline-flex; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
 .rotate-actions .rot-icon svg { width: 100%; height: 100%; }
@@ -194,7 +194,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
 
 /* ── Girar: cartões ─────────────────────────────────────────────── */
 /* A miniatura mostra o resultado com transform em CSS: anima em todo clique, nos dois sentidos. */
-.rotate-grid .card-thumb.rotate-previewing { transition: transform .3s ease; }
+.rotate-grid .card-thumb.rotate-previewing { transition: transform .3s var(--ease); }
 /* Segurando a miniatura: o original, sem rotação (vence o transform inline). */
 .rotate-grid .image-card.comparing .card-thumb { transform: none !important; clip-path: none !important; transition: none; }
 /* Arrastando o Endireitar: a miniatura segue o controle sem o atraso da transição. */
@@ -203,7 +203,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
 /* ↺ ↻ sobre a miniatura: só no hover no computador, sempre visíveis no toque. */
 .rotate-card-btns {
   position: absolute; top: 8px; left: 8px; z-index: 5;
-  display: flex; gap: 4px;
+  display: flex; gap: var(--space-1);
   opacity: 0;
   transform: scale(.92);
   transition: opacity .2s, transform .2s;
@@ -211,7 +211,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
 .image-card:hover .rotate-card-btns,
 .rotate-card-btns:focus-within { opacity: 1; transform: scale(1); }
 .rotate-card-btn {
-  width: 28px; height: 28px; padding: 5px;
+  width: 28px; height: 28px; padding: var(--space-1);
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%;
   background: rgba(0,0,0,.6);
@@ -219,10 +219,10 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
   color: #fff;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: background .15s, border-color .15s, color .15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
 .rotate-card-btn svg { width: 100%; height: 100%; }
-@media (hover: hover) { .rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: #0c0c0d; } }
+@media (hover: hover) { .rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: var(--on-accent); } }
 @media (hover: hover) { html.light .rotate-card-btn:hover { background: var(--accent-ink); color: #fff; } }
 .rotate-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Enquanto o usuário segura a miniatura para comparar, os botões não atrapalham. */
@@ -247,7 +247,7 @@ html.light .rotate-state.changed { color: var(--accent-ink); }
   .pos-grid { grid-template-columns: repeat(3, 2.75rem); grid-auto-rows: 2.75rem; }
   /* Girar: botões em grade de 2 colunas; ↺ ↻ sempre visíveis. */
   .rotate-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .rotate-actions .rot-btn { white-space: normal; padding-inline: .75rem; }
+  .rotate-actions .rot-btn { white-space: normal; padding-inline: var(--space-3); }
   .rotate-card-btns { opacity: 1; transform: none; }
 }
 
@@ -257,9 +257,9 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
 
 /* Indicador "Posição livre" com o atalho para voltar ao último ponto da grade. */
 .wm-free {
-  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem;
-  margin: .75rem 0 0; padding: .5rem .75rem;
-  border: 1px solid var(--wm-accent); border-radius: 8px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--wm-accent); border-radius: var(--r-sm);
   background: var(--accent-dim);
   color: var(--wm-accent);
   font: .78rem/1.4 var(--font-text);
@@ -278,10 +278,10 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
 
 /* Palco: nome da imagem, ‹ › entre as imagens do lote e a prévia. */
 .wm-stage[hidden] { display: none !important; }
-.wm-stage { margin-bottom: 1.25rem; min-width: 0; }
+.wm-stage { margin-bottom: var(--space-5); min-width: 0; }
 .wm-bar {
-  display: flex; align-items: center; gap: .5rem .75rem; flex-wrap: wrap;
-  margin-bottom: .6rem;
+  display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap;
+  margin-bottom: var(--space-2);
   font: .78rem/1.5 var(--font-text);
   color: var(--muted);
 }
@@ -290,16 +290,16 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   color: var(--text); font-weight: 500;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.wm-nav { display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.wm-nav { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .wm-nav[hidden] { display: none; }
 .wm-nav-label { min-width: 4.5em; text-align: center; color: var(--text); }
 .wm-nav-btn {
   width: 2.3rem; height: 2.3rem; padding: 0;
-  border: 1px solid var(--border); border-radius: 7px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text);
-  font-size: 1.2rem; line-height: 1;
+  font-size: var(--fs-h4); line-height: 1;
   cursor: pointer;
-  transition: border-color .15s, color .15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 @media (hover: hover) { .wm-nav-btn:hover { color: var(--wm-accent); border-color: var(--wm-accent); } }
 .wm-nav-btn:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 2px; }
@@ -307,8 +307,8 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
 /* Folga ao redor da imagem para a alça que sai da borda. */
 .wm-view {
   display: flex; justify-content: center;
-  padding: 20px;
-  border: 1px solid var(--border); border-radius: 12px;
+  padding: var(--space-5);
+  border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--surface);
 }
 /* Tamanho pela proporção da imagem (--ar, posto pelo script): cabe na largura e em ~68% da altura da tela. */
@@ -370,18 +370,18 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
 .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before {
   content: 'na prévia';
   position: absolute; left: 8px; top: 8px; z-index: 4;
-  padding: 3px 8px; border-radius: 6px;
-  background: var(--wm-accent); color: #0c0c0d;
+  padding: 3px var(--space-2); border-radius: var(--r-xs);
+  background: var(--wm-accent); color: var(--on-accent);
   font: 500 .7rem/1.4 var(--font-text); letter-spacing: .04em;
 }
 html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { color: #fff; }
 
 @media (min-width: 901px) {
   /* O "+" verde fica no canto superior esquerdo do palco: a barra começa depois dele. */
-  .wm-bar { min-height: 52px; padding-left: 64px; margin-bottom: .75rem; }
+  .wm-bar { min-height: 52px; padding-left: var(--space-16); margin-bottom: var(--space-3); }
 }
 @media (max-width: 768px) {
-  .wm-view { padding: 16px 12px; }
+  .wm-view { padding: var(--space-4) var(--space-3); }
   .wm-preview { width: min(100%, calc(60vh * var(--ar, 1.5))); }
   .wm-resize { --hit: 40px; }
   .wm-resize::after { width: 20px; height: 20px; }
@@ -395,20 +395,20 @@ html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::
 .tool-main .wm-grid {
   grid-template-columns: repeat(auto-fill, minmax(118px, 132px));
   justify-content: start;
-  gap: .6rem;
-  margin-top: .9rem;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
-.wm-grid .image-card { border-radius: 10px; }
+.wm-grid .image-card { border-radius: var(--r-sm); }
 @media (hover: hover) { .wm-grid .image-card:hover { transform: none; } }
 .wm-grid .card-thumb-wrap { aspect-ratio: 1; }
-.wm-grid .card-body { padding: .45rem .5rem .55rem; gap: .3rem; }
+.wm-grid .card-body { padding: var(--space-2) var(--space-2) var(--space-2); gap: var(--space-1); }
 .wm-grid .card-name { font-size: .64rem; }
 .wm-grid .card-body > :not(.card-name):not(.card-download):not(a) { font-size: .62rem; }
-.wm-grid .card-download { padding: .35rem; font-size: .62rem; }
+.wm-grid .card-download { padding: var(--space-1); font-size: .62rem; }
 .wm-grid .card-remove { width: 22px; height: 22px; font-size: .7rem; }
-.wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { font-size: .55rem; padding: .1rem .35rem; }
+.wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { font-size: .55rem; padding: .1rem var(--space-1); }
 
 /* Botão grande de baixar logo abaixo da prévia. */
-.wm-below { order: 9; display: flex; justify-content: center; margin-top: 1rem; }
+.wm-below { order: 9; display: flex; justify-content: center; margin-top: var(--space-4); }
 .wm-below[hidden] { display: none; }
-.wm-below .btn { min-width: min(100%, 320px); min-height: 3.2rem; font-size: 1rem; }
+.wm-below .btn { min-width: min(100%, 320px); min-height: 3.2rem; font-size: var(--fs-body); }

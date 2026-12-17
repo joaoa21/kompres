@@ -6,15 +6,15 @@ html.light .blur-tool { --blur-accent: var(--accent-ink); }
 
 /* Rótulo com o valor do range à direita ("Intensidade ...... 50%").
    Seletores com .control-group para vencer `.control-group label` do style.css. */
-.blur-tool .control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.blur-tool .control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
 .blur-tool .control-group .range-val {
-  font-family: var(--font-mono); font-size: .8rem; color: var(--blur-accent);
+  font-family: var(--font-mono); font-size: var(--fs-small); color: var(--blur-accent);
   text-transform: none; letter-spacing: 0;
 }
-.blur-tool input[type="range"] { margin-block: .9rem .4rem; }
+.blur-tool input[type="range"] { margin-block: var(--space-4) var(--space-2); }
 
 .blur-count {
-  display: inline-block; min-width: 1.5em; margin-left: .35rem; padding: 0 .4em; border-radius: 999px;
+  display: inline-block; min-width: 1.5em; margin-left: var(--space-1); padding: 0 .4em; border-radius: var(--r-pill);
   background: var(--surface2); color: var(--text); font: .72rem/1.6 var(--font-mono);
   text-align: center; letter-spacing: 0;
 }
@@ -22,8 +22,8 @@ html.light .blur-tool { --blur-accent: var(--accent-ink); }
 
 /* Detectar rostos: botão de largura inteira, com alvo de toque de 44 px. */
 .blur-detect {
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  width: 100%; min-height: 44px; margin-top: .75rem; padding: .55rem .6rem; font-size: .8rem;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  width: 100%; min-height: 44px; margin-top: var(--space-3); padding: var(--space-2) var(--space-2); font-size: var(--fs-small);
 }
 .blur-detect svg { flex-shrink: 0; }
 /* .field-hint tem display:block, que venceria o atributo hidden. */
@@ -32,32 +32,32 @@ html.light .blur-tool { --blur-accent: var(--accent-ink); }
 .blur-face-status.error { color: var(--danger); }
 html.light .blur-face-status.error { color: #ad2424; }
 /* Aviso de desfoque aproximado (navegador sem ctx.filter). */
-.blur-warn { padding: .55rem .7rem; border: 1px solid var(--border-hover); border-radius: 7px; background: var(--surface2); color: var(--text); }
+.blur-warn { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); }
 
-.blur-list { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.blur-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .blur-list:empty { display: none; }
 .blur-list li {
   display: flex; align-items: stretch; min-width: 0;
-  border: 1px solid var(--border); border-radius: 7px; background: var(--surface2);
-  transition: border-color .15s;
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2);
+  transition: border-color var(--dur-fast);
 }
 .blur-list li.selected { border-color: var(--blur-accent); }
 .blur-item {
-  flex: 1; min-width: 0; padding: .5rem .7rem; border: 0; background: none; color: var(--text);
+  flex: 1; min-width: 0; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--text);
   font: .78rem/1.4 var(--font-text); text-align: left; cursor: pointer;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px 0 0 7px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--r-sm) 0 0 var(--r-sm);
 }
 .blur-item-remove {
   flex: 0 0 auto; width: 36px; border: 0; border-left: 1px solid var(--border); background: none;
-  color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; border-radius: 0 7px 7px 0;
+  color: var(--muted); font-size: var(--fs-lead); line-height: 1; cursor: pointer; border-radius: 0 var(--r-sm) var(--r-sm) 0;
 }
 .blur-list li.selected .blur-item { color: var(--blur-accent); }
 @media (hover: hover) { .blur-item:hover { color: var(--blur-accent); } }
 @media (hover: hover) { .blur-item-remove:hover { color: var(--danger); } }
 .blur-item:focus-visible, .blur-item-remove:focus-visible { outline: 2px solid var(--blur-accent); outline-offset: -2px; }
 
-.blur-area-actions { display: flex; gap: .5rem; margin-top: .75rem; }
-.blur-area-actions .btn { flex: 1; padding: .55rem .6rem; font-size: .8rem; min-width: 0; }
+.blur-area-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.blur-area-actions .btn { flex: 1; padding: var(--space-2) var(--space-2); font-size: var(--fs-small); min-width: 0; }
 /* Na coluna estreita, ampliar no hover passaria da borda. */
 @media (hover: hover) { .blur-area-actions .btn:hover { transform: none; } }
 
@@ -66,15 +66,15 @@ html.light .blur-face-status.error { color: #ad2424; }
 /* O CSS compartilhado não conhece .tool-stage na ordem do celular: logo depois do "+". */
 .tool-workspace .blur-editor { order: 5; }
 .blur-editor[hidden] { display: none !important; }
-.blur-editor { margin-bottom: 1.5rem; }
+.blur-editor { margin-bottom: var(--space-6); }
 
 .blur-meta {
-  display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
-  margin-bottom: .8rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
+  margin-bottom: var(--space-3); font: .78rem/1.5 var(--font-mono); color: var(--muted);
 }
 .blur-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .blur-change {
-  margin-left: auto; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 7px;
+  margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
 }
 @media (hover: hover) { .blur-change:hover:not(:disabled) { color: var(--blur-accent); border-color: var(--blur-accent); } }
@@ -83,8 +83,8 @@ html.light .blur-face-status.error { color: #ad2424; }
 
 /* Folga ao redor da imagem para as alças e o × que saem da borda. */
 .blur-frame {
-  display: flex; justify-content: center; padding: 18px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  display: flex; justify-content: center; padding: var(--space-5);
+  border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
 }
 .blur-stage {
   position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
@@ -110,7 +110,7 @@ html.light .blur-face-status.error { color: #ad2424; }
 /* Área oval: o contorno acompanha a elipse (o outline segue o border-radius). */
 .blur-area.oval { border-radius: 50%; }
 /* Ícones do seletor de formato. */
-.blur-shapes .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
+.blur-shapes .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .blur-shape-icon { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; flex-shrink: 0; }
 .blur-shape-icon.oval { border-radius: 50%; }
 .blur-area.dragging { z-index: 2; }
@@ -150,32 +150,32 @@ html.light .blur-face-status.error { color: #ad2424; }
   content: ''; display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
   background: #1a1a1a; color: #fff; border: 1.5px solid #fff;
-  font: 600 15px/1 var(--font-text); box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+  font: 600 var(--fs-ui)/1 var(--font-text); box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
   transition: transform .12s, background .12s;
 }
 @media (hover: hover) { .blur-remove:hover::before { background: var(--danger); transform: scale(1.1); } }
 .blur-remove:focus-visible { outline: none; }
 .blur-remove:focus-visible::before { outline: 2px solid var(--blur-accent); outline-offset: 2px; }
 
-.blur-help { margin: .8rem 0 0; }
+.blur-help { margin: var(--space-3) 0 0; }
 
 /* ---------- larguras ---------- */
 
 @media (min-width: 901px) {
   .tool-workspace .blur-editor { order: 8; margin-bottom: 0; }
   /* O "+" verde do style.css se sobrepõe ao canto superior esquerdo do palco: abre espaço. */
-  .tool-main .blur-meta { min-height: 52px; padding-left: 64px; }
-  .tool-main .blur-frame { border: 0; padding: 14px; }
+  .tool-main .blur-meta { min-height: 52px; padding-left: var(--space-16); }
+  .tool-main .blur-frame { border: 0; padding: var(--space-4); }
 }
 @media (min-width: 601px) and (max-width: 900px) {
   .controls-blur { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
-  .blur-frame { padding: 16px 14px; }
-  .blur-meta .blur-change { margin-left: 0; width: 100%; padding: .7rem; }
+  .blur-frame { padding: var(--space-4) var(--space-4); }
+  .blur-meta .blur-change { margin-left: 0; width: 100%; padding: var(--space-3); }
   .blur-handle, .blur-remove { width: 32px; height: 32px; }
-  .blur-remove::before { width: 24px; height: 24px; font-size: 17px; }
-  .blur-help { font-size: .72rem; }
+  .blur-remove::before { width: 24px; height: 24px; font-size: var(--fs-body); }
+  .blur-help { font-size: var(--fs-caption); }
 }
 /* O × da área: ícone em traço por cima do círculo. */
 .blur-remove::after { content: ''; position: absolute; width: 10px; height: 10px; background: #fff; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); pointer-events: none; }
