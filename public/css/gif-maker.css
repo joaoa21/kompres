@@ -71,7 +71,7 @@ html.light .gif-tool { --gif-accent: var(--accent-ink); }
 .gif-video-view {
   display: flex; justify-content: center; padding: var(--space-2); border-radius: var(--r-sm); background: var(--surface2);
 }
-.gif-video-view video { display: block; max-width: 100%; max-height: min(46vh, 420px); border-radius: var(--r-xs); background: #000; }
+.gif-video-view video { display: block; max-width: 100%; max-height: min(46vh, 420px); border-radius: var(--r-xs); background: var(--black); }
 .gif-video-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); align-items: start; }
 .gif-video-fields .control-group { min-width: 0; margin: 0; padding: var(--space-3) var(--space-4); }
 .gif-video-fields input[type="range"] { margin-block: var(--space-4) var(--space-2); }
@@ -81,7 +81,7 @@ html.light .gif-tool { --gif-accent: var(--accent-ink); }
 }
 .gif-video-hint { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
 .gif-video-hint.warn { color: var(--danger); }
-html.light .gif-video-hint.warn { color: #ad2424; }
+html.light .gif-video-hint.warn { color: var(--danger-ink); }
 .gif-video-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .gif-video-actions .btn { min-height: 44px; }
 /* Vídeo usado só para copiar os quadros: fica fora da tela, mas no documento,
@@ -113,7 +113,7 @@ html.light .gif-video-hint.warn { color: #ad2424; }
 }
 .gif-preview canvas {
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(60vh, 620px);
-  border-radius: var(--r-xs); box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  border-radius: var(--r-xs); box-shadow: 0 2px 12px var(--shade-3);
 }
 /* Sem bordas: a foto do quadro exibido pode ser arrastada para escolher o corte. */
 .gif-preview canvas.can-pan { cursor: grab; touch-action: none; }
@@ -160,16 +160,16 @@ html.light .gif-video-hint.warn { color: #ad2424; }
 .gif-frame-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .gif-frame-num {
   position: absolute; left: 6px; top: 6px; min-width: 1.5rem; padding: .1rem var(--space-1);
-  border-radius: var(--r-xs); background: rgba(0, 0, 0, .65); color: #fff;
+  border-radius: var(--r-xs); background: var(--shade-6); color: var(--white);
   font: .7rem/1.4 var(--font-mono); text-align: center;
 }
 .gif-frame.current .gif-frame-num { background: var(--gif-accent); color: var(--on-accent); }
-html.light .gif-frame.current .gif-frame-num { color: #fff; }
+html.light .gif-frame.current .gif-frame-num { color: var(--white); }
 
 .gif-frame-remove {
   position: absolute; right: 4px; top: 4px; z-index: 1;
   width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 0;
-  background: rgba(0, 0, 0, .65); color: #fff; font-size: var(--fs-lead); line-height: 1; cursor: pointer;
+  background: var(--shade-6); color: var(--white); font-size: var(--fs-lead); line-height: 1; cursor: pointer;
 }
 @media (hover: hover) { .gif-frame-remove:hover:not(:disabled) { background: var(--danger); } }
 
@@ -208,7 +208,7 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
 /* Cópia que segue o ponteiro e barra que indica onde o quadro vai entrar. */
 .gif-ghost {
   position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92;
-  border-color: var(--gif-accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  border-color: var(--gif-accent); box-shadow: 0 10px 28px var(--shade-4);
 }
 .gif-drop-indicator {
   position: absolute; width: 3px; border-radius: 3px; background: var(--gif-accent); pointer-events: none;

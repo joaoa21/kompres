@@ -74,8 +74,8 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
 /* Quadriculado por baixo: mostra onde a foto é transparente. */
 .pf-circle canvas {
   display: block; width: 100%; height: 100%;
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 

@@ -30,7 +30,7 @@ html.light .blur-tool { --blur-accent: var(--accent-ink); }
 .blur-face-status[hidden], .blur-warn[hidden] { display: none; }
 .blur-face-status { color: var(--text); }
 .blur-face-status.error { color: var(--danger); }
-html.light .blur-face-status.error { color: #ad2424; }
+html.light .blur-face-status.error { color: var(--danger-ink); }
 /* Aviso de desfoque aproximado (navegador sem ctx.filter). */
 .blur-warn { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); }
 
@@ -94,8 +94,8 @@ html.light .blur-face-status.error { color: #ad2424; }
 .blur-stage:focus-visible { outline: 2px solid var(--blur-accent); outline-offset: 6px; }
 .blur-stage canvas {
   display: block; max-width: 100%;
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .blur-layer { position: absolute; inset: 0; }
@@ -103,8 +103,8 @@ html.light .blur-face-status.error { color: #ad2424; }
 /* Área marcada: contorno tracejado com sombra, legível sobre fotos claras e escuras. */
 .blur-area {
   position: absolute; box-sizing: border-box; cursor: move;
-  outline: 1.5px dashed rgba(255, 255, 255, .9); outline-offset: -1px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+  outline: 1.5px dashed var(--light-5); outline-offset: -1px;
+  box-shadow: 0 0 0 1px var(--shade-5);
 }
 .blur-area.selected { outline: 2px solid var(--blur-accent); z-index: 1; }
 /* Área oval: o contorno acompanha a elipse (o outline segue o border-radius). */
@@ -123,7 +123,7 @@ html.light .blur-face-status.error { color: #ad2424; }
 .blur-area.selected .blur-handle { display: flex; }
 .blur-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--blur-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--blur-accent); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }
 .blur-area.dragging .blur-handle::after { transform: scale(1.15); }
@@ -149,8 +149,8 @@ html.light .blur-face-status.error { color: #ad2424; }
 .blur-remove::before {
   content: ''; display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
-  background: #1a1a1a; color: #fff; border: 1.5px solid #fff;
-  font: 600 var(--fs-ui)/1 var(--font-text); box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+  background: var(--chip-dark); color: var(--white); border: 1.5px solid var(--white);
+  font: 600 var(--fs-ui)/1 var(--font-text); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s, background .12s;
 }
 @media (hover: hover) { .blur-remove:hover::before { background: var(--danger); transform: scale(1.1); } }
@@ -178,4 +178,4 @@ html.light .blur-face-status.error { color: #ad2424; }
   .blur-help { font-size: var(--fs-caption); }
 }
 /* O × da área: ícone em traço por cima do círculo. */
-.blur-remove::after { content: ''; position: absolute; width: 10px; height: 10px; background: #fff; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); pointer-events: none; }
+.blur-remove::after { content: ''; position: absolute; width: 10px; height: 10px; background: var(--white); -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); pointer-events: none; }

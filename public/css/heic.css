@@ -48,7 +48,7 @@ html.light .controls-heic .fmt-btn:has(input:focus-visible) { outline-color: var
   background: var(--surface2);
   animation: heic-pulse 1.4s ease-in-out infinite;
 }
-.heic-card.failed .heic-placeholder { animation: none; color: var(--danger, #e5484d); }
+.heic-card.failed .heic-placeholder { animation: none; color: var(--danger, var(--danger-strong)); }
 
 @keyframes heic-pulse {
   0%, 100% { opacity: 1; }

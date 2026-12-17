@@ -95,8 +95,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   position: relative;
   width: min(100%, calc(68vh * var(--ar, 1.5)));
   aspect-ratio: var(--ar, 1.5);
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .ti-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -113,8 +113,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   cursor: move; touch-action: none;
   outline: 1px dashed transparent; outline-offset: 2px;
 }
-@media (hover: hover) { .ti-box:hover { outline-color: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); } }
-.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+@media (hover: hover) { .ti-box:hover { outline-color: var(--light-5); box-shadow: 0 0 0 1px var(--shade-4); } }
+.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px var(--shade-5); }
 .ti-box:focus-visible { outline: 2px solid var(--ti-accent); }
 .ti-box.dragging { cursor: grabbing; }
 
@@ -123,14 +123,14 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   --hit: 32px;
   position: absolute; width: var(--hit); height: var(--hit); padding: 0;
   display: none; align-items: center; justify-content: center;
-  border: 0; background: none; color: #fff;
+  border: 0; background: none; color: var(--white);
   touch-action: none; z-index: 1;
 }
 .ti-box.selected .ti-handle { display: flex; }
 .ti-handle::after {
   content: ''; box-sizing: border-box; width: 16px; height: 16px;
-  border: 2px solid #fff; border-radius: 50%;
-  background: var(--ti-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  border: 2px solid var(--white); border-radius: 50%;
+  background: var(--ti-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ti-resize { right: calc(var(--hit) / -2 - 2px); bottom: calc(var(--hit) / -2 - 2px); cursor: nwse-resize; }
 /* Girar: acima do centro, ligada à caixa por um traço. */
@@ -143,7 +143,7 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 .ti-box.dragging .ti-rotate { cursor: grabbing; }
 /* Excluir: no canto de cima, à direita, com um X. */
 .ti-delete { right: calc(var(--hit) / -2 - 2px); top: calc(var(--hit) / -2 - 2px); cursor: pointer; }
-.ti-delete::after { position: absolute; width: 22px; height: 22px; background: #1c1c1e; border-color: #fff; }
+.ti-delete::after { position: absolute; width: 22px; height: 22px; background: var(--chip-dark); border-color: var(--white); }
 .ti-delete svg { position: relative; z-index: 1; width: 12px; height: 12px; }
 .ti-delete:focus-visible::after { background: var(--danger); }
 @media (hover: hover) { .ti-delete:hover::after { background: var(--danger); } }

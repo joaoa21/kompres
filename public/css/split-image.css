@@ -43,12 +43,12 @@ html.light .split-tool { --split-accent: var(--accent-ink); }
 .split-view.movable.dragging { cursor: grabbing; }
 .split-view canvas {
   display: block; max-width: 100%;
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
-.split-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); pointer-events: none; }
-html.light .split-shade { background: rgba(0, 0, 0, .5); }
+.split-shade { position: absolute; inset: 0; background: var(--shade-6); pointer-events: none; }
+html.light .split-shade { background: var(--shade-5); }
 
 /* Área usada: grade com uma célula por parte. */
 .split-frame {
@@ -59,14 +59,14 @@ html.light .split-shade { background: rgba(0, 0, 0, .5); }
 /* Linha clara com sombra escura por dentro: aparece sobre qualquer foto. */
 .split-cell {
   position: relative; min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, .9);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4);
+  border: 1px solid var(--light-5);
+  box-shadow: inset 0 0 0 1px var(--shade-4);
 }
 .split-cell span, .split-badge {
   position: absolute; left: 6px; top: 6px;
   min-width: 24px; height: 24px; padding: 0 var(--space-2); box-sizing: border-box; border-radius: var(--r-md);
   display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, .72); color: #fff;
+  background: var(--shade-7); color: var(--white);
   font: 600 var(--fs-caption)/1 var(--font-mono);
 }
 /* Muitas partes: número menor para caber nas células pequenas. */

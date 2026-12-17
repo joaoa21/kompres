@@ -73,6 +73,11 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro).
 - `--danger` só para erro e remover.
 - Bordas são fios (`--border`); sombras só para o que flutua (menus, diálogos).
+- Cores fixas, que não mudam com o tema: `--white`, `--black`, `--ink-dark`, `--chip-dark`, `--paper-*`, `--checker`, `--pdf-red`.
+- Véus e sombras em degraus: `--shade-1` a `--shade-8` (preto de 12% a 82%) e `--light-1` a `--light-5` (branco de 8% a 85%).
+  Valores antigos foram para o degrau mais próximo. Destaque com transparência: `--accent-a*`, `--accent-light-a*` e `--accent-ink-a*`.
+- Ficam no CSS da ferramenta as cores que são o próprio conteúdo: paletas para escolher cor, trilhos de temperatura e tom,
+  tinta da assinatura, fundos do editor de recorte, ilustrações dos cartões e a marca do parceiro.
 
 ## Typography
 

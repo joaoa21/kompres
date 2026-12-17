@@ -8,7 +8,7 @@
 .pdf-field-hint { display: block; margin-top: var(--space-3); color: var(--muted); font-size: var(--fs-caption); line-height: 1.5; }
 .pdf-status { color: var(--muted); font-size: var(--fs-ui); line-height: 1.6; margin-block: var(--space-4); }
 .pdf-status.error { color: var(--danger); }
-html.light .pdf-status.error { color: #ad2424; }
+html.light .pdf-status.error { color: var(--danger-ink); }
 .pdf-outputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); margin-bottom: var(--space-8); max-height: 420px; overflow-y: auto; }
 .pdf-output { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .pdf-output > div { min-width: 0; }
@@ -125,8 +125,8 @@ html.light .wm-nav-btn:focus-visible { outline-color: var(--accent-ink); }
 /* Folga ao redor da página para a alça que sai da borda. */
 /* Corta a moldura que passar da folga: uma marca grande perto da borda não abre rolagem horizontal. */
 .wm-view { display: flex; justify-content: center; min-width: 0; padding: var(--space-4); overflow: hidden; overflow: clip; }
-.wm-page { position: relative; flex-shrink: 0; max-width: 100%; background: #fff; box-shadow: 0 2px 16px rgba(0, 0, 0, .3); }
-html.light .wm-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
+.wm-page { position: relative; flex-shrink: 0; max-width: 100%; background: var(--white); box-shadow: 0 2px 16px var(--shade-3); }
+html.light .wm-page { box-shadow: 0 2px 14px var(--shade-2); }
 .wm-page canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* A tinta é cortada na borda da página, como no PDF; a moldura de arrastar fica por cima, sem corte. */
 .wm-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -150,20 +150,20 @@ html.light .wm-page { box-shadow: 0 2px 14px rgba(0, 0, 0, .14); }
   cursor: move;
   touch-action: none; /* arrastar com o dedo move a marca, não a página */
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  outline: 1px dashed rgba(61, 112, 0, .55);
+  outline: 1px dashed var(--accent-ink-a55);
   outline-offset: 3px;
 }
 .wm-mark::before { content: ''; position: absolute; inset: -8px; } /* área de toque maior que a marca */
 .wm-mark.dragging { outline: 1.5px dashed var(--accent-ink); }
 @media (hover: hover) { .wm-mark:hover { outline: 1.5px dashed var(--accent-ink); } }
-.wm-mark:focus-visible { outline: 2px solid var(--accent-ink); box-shadow: 0 0 0 5px rgba(255, 255, 255, .8); }
+.wm-mark:focus-visible { outline: 2px solid var(--accent-ink); box-shadow: 0 0 0 5px var(--light-5); }
 .wm-mark.dragging { cursor: grabbing; }
 .wm-resize {
   position: absolute; right: -13px; bottom: -13px;
   width: 20px; height: 20px; box-sizing: border-box;
-  border: 2px solid #fff; border-radius: 50%;
+  border: 2px solid var(--white); border-radius: 50%;
   background: var(--accent-ink);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  box-shadow: 0 1px 4px var(--shade-4);
   cursor: nwse-resize;
   touch-action: none;
 }

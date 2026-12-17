@@ -214,16 +214,16 @@ html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); col
   width: 28px; height: 28px; padding: var(--space-1);
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%;
-  background: rgba(0,0,0,.6);
-  border: 1px solid rgba(255,255,255,.15);
-  color: #fff;
+  background: var(--shade-6);
+  border: 1px solid var(--light-2);
+  color: var(--white);
   cursor: pointer;
   backdrop-filter: blur(4px);
   transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
 .rotate-card-btn svg { width: 100%; height: 100%; }
 @media (hover: hover) { .rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: var(--on-accent); } }
-@media (hover: hover) { html.light .rotate-card-btn:hover { background: var(--accent-ink); color: #fff; } }
+@media (hover: hover) { html.light .rotate-card-btn:hover { background: var(--accent-ink); color: var(--white); } }
 .rotate-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Enquanto o usuário segura a miniatura para comparar, os botões não atrapalham. */
 .image-card.comparing .rotate-card-btns { opacity: 0; pointer-events: none; }
@@ -316,8 +316,8 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   position: relative;
   width: min(100%, calc(68vh * var(--ar, 1.5)));
   aspect-ratio: var(--ar, 1.5);
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .wm-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -351,10 +351,10 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   content: '';
   box-sizing: border-box;
   width: 16px; height: 16px;
-  border: 2px solid #fff;
+  border: 2px solid var(--white);
   border-radius: 50%;
   background: var(--wm-accent);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }
 .wm-mark.dragging .wm-resize::after { transform: scale(1.15); }
@@ -374,7 +374,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   background: var(--wm-accent); color: var(--on-accent);
   font: 500 .7rem/1.4 var(--font-text); letter-spacing: .04em;
 }
-html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { color: #fff; }
+html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { color: var(--white); }
 
 @media (min-width: 901px) {
   /* O "+" verde fica no canto superior esquerdo do palco: a barra começa depois dele. */

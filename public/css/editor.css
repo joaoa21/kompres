@@ -191,8 +191,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-wrap canvas {
   display: block; width: 100%; height: 100%;
   /* Quadriculado: mostra onde a imagem é transparente. */
-  background-color: #fff;
-  background-image: conic-gradient(#e3e3e3 25%, #fff 0 50%, #e3e3e3 0 75%, #fff 0);
+  background-color: var(--white);
+  background-image: conic-gradient(var(--checker) 25%, var(--white) 0 50%, var(--checker) 0 75%, var(--white) 0);
   background-size: 20px 20px;
 }
 .ed-overlay { position: absolute; inset: 0; pointer-events: none; }
@@ -200,10 +200,10 @@ html.light .editor-tool { --ed-accent: #346100; }
 
 .ed-busy {
   position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: var(--space-3);
-  border-radius: var(--r-md); background: rgba(0, 0, 0, .5); color: #fff; font-size: var(--fs-ui);
+  border-radius: var(--r-md); background: var(--shade-5); color: var(--white); font-size: var(--fs-ui);
 }
 .ed-spinner {
-  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--light-3); border-top-color: var(--white);
   animation: ed-spin .8s linear infinite;
 }
 @keyframes ed-spin { to { transform: rotate(360deg); } }
@@ -212,10 +212,10 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 
 /* ── Recorte: sombra fora da seleção, caixa e alças ── */
-.ed-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.ed-shade { position: absolute; inset: 0; background: var(--shade-6); }
 .ed-crop {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none;
-  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35);
+  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-crop:focus-visible { outline-width: 2px; }
@@ -223,8 +223,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-crop::before, .ed-guides {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, .4) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, .4) 1px, transparent 1px);
+    linear-gradient(to right, var(--light-3) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--light-3) 1px, transparent 1px);
   background-size: 33.3334% 100%, 100% 33.3334%;
   background-position: -1px 0, 0 -1px;
 }
@@ -233,7 +233,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-handle { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .ed-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
 .ed-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
@@ -249,18 +249,18 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* ── Texto, formas e imagens por cima: o desenho é do canvas; a caixa por cima só serve para arrastar ── */
 .ed-text, .ed-obj {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move;
-  border: 1px dashed rgba(255, 255, 255, .85); border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4);
+  border: 1px dashed var(--light-5); border-radius: 3px; box-shadow: 0 0 0 1px var(--shade-4);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-text.selected, .ed-obj.selected { border: 2px solid var(--ed-accent); }
-.editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
 /* Alças da caixa selecionada: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
 .ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
 .ed-text.selected .ed-text-grip, .ed-obj.selected .ed-text-grip { display: flex; }
 .ed-text-grip::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: #fff; border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
 .ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
@@ -274,7 +274,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 
 /* Digitar na imagem: o campo cobre a caixa, mas a letra visível continua sendo a do canvas
    (por isso a do campo é transparente); dele só aparecem o cursor e a seleção. */
-.ed-text.editing, .ed-obj.editing { border: 2px solid #fff; cursor: text; }
+.ed-text.editing, .ed-obj.editing { border: 2px solid var(--white); cursor: text; }
 /* No balão o campo cobre só o corpo (a altura vem do script), não o bico. */
 .editor-tool .ed-obj .ed-text-edit { bottom: auto; }
 .editor-tool .ed-text .ed-text-edit, .editor-tool .ed-obj .ed-text-edit {
@@ -289,7 +289,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-spot { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: crosshair; overflow: hidden; }
 .ed-brush {
   position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: 50%; pointer-events: none;
-  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
+  border: 2px solid var(--white); box-shadow: 0 0 0 1px var(--shade-6);
 }
 .ed-progress.error { border-left-color: var(--danger); }
 
@@ -375,8 +375,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
 /* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
-.ed-group input[type="range"]::-webkit-slider-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
-.ed-group input[type="range"]::-moz-range-thumb { background: #fff; border: 1px solid rgba(0, 0, 0, .25); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.ed-group input[type="range"]::-webkit-slider-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
+.ed-group input[type="range"]::-moz-range-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
 /* Trilho: rola sem mostrar a barra (ela aparecia branca ao lado dos botões). */
 @media (min-width: 901px) {
   .ed-rail { scrollbar-width: none; }

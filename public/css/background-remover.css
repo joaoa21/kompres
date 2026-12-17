@@ -26,11 +26,11 @@ html.light .bg-tool, html.light #bgEditor { --bg-accent: var(--accent-ink); }
 /* Usar no currículo: linha inteira e destaque de botão principal (mesmo visual dos cartões do compressor). */
 .bg-card-actions .card-resume { flex: 1 1 100%; margin-top: 0; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-ui) var(--font-text); }
 @media (hover: hover) { .bg-card-actions .card-resume:hover:not(:disabled) { background: var(--accent-hover); color: var(--on-accent); } }
-html.light .bg-card-actions .card-resume { background: var(--accent-ink); color: #fff; }
-@media (hover: hover) { html.light .bg-card-actions .card-resume:hover:not(:disabled) { background: #4b8500; color: #fff; } }
+html.light .bg-card-actions .card-resume { background: var(--accent-ink); color: var(--white); }
+@media (hover: hover) { html.light .bg-card-actions .card-resume:hover:not(:disabled) { background: var(--accent-ink-hover); color: var(--white); } }
 #bgEditor { --bg-accent: var(--accent); margin: auto; padding: 0; width: min(1400px,calc(100vw - 32px)); max-width: none; height: min(900px,calc(100dvh - 32px)); max-height: none; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text); }
 #bgEditor[open] { display: flex; flex-direction: column; }
-#bgEditor::backdrop { background: #000b; }
+#bgEditor::backdrop { background: var(--shade-7); }
 .editor-header, .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
 .editor-header h2 { font: 600 var(--fs-h4) var(--font-head); }
 .editor-controls { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-4); }
@@ -42,12 +42,12 @@ html.light .bg-card-actions .card-resume { background: var(--accent-ink); color:
 @media (hover: hover) { .editor-controls button:hover { color: var(--bg-accent); border-color: var(--bg-accent); background: var(--accent-dim); } }
 .editor-controls button:disabled { opacity: .4; cursor: not-allowed; }
 .editor-stage { flex: 1; min-height: 100px; overflow: auto; padding: var(--space-6); background: var(--bg); overscroll-behavior: contain; }
-#editorSurface { position: relative; margin: auto; width: fit-content; overflow: hidden; box-shadow: 0 3px 16px #0003; }
+#editorSurface { position: relative; margin: auto; width: fit-content; overflow: hidden; box-shadow: 0 3px 16px var(--shade-2); }
 #editorSurface[data-background="white"] { background: #fff; }
 #editorSurface[data-background="black"] { background: #000; }
 #editorSurface[data-background="green"] { background: #035028; }
 #editorCanvas { display: block; touch-action: none; cursor: crosshair; max-width: none; }
-#brushCursor { position: absolute; border: 1px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); }
+#brushCursor { position: absolute; border: 1px solid white; box-shadow: 0 0 0 1px var(--chip-dark); border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); }
 .editor-footer span { font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
 @media (max-width: 600px) { #bgEditor { width: 100vw; height: 100dvh; border-radius: 0; } .editor-controls { gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); } .editor-header,.editor-footer { padding: var(--space-3); } .editor-header .btn { padding: var(--space-3); } .editor-footer span { max-width: 50%; } .editor-footer .btn { padding: var(--space-3); } .editor-controls button,.editor-controls select { font-size: var(--fs-caption); padding: var(--space-2); } .editor-stage { padding: var(--space-3); } }
 #bgEditor .btn { width: auto; flex: 0 0 auto; }

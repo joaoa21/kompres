@@ -64,7 +64,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
 }
 .join-preview canvas {
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(64vh, 680px);
-  border-radius: var(--r-xs); box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  border-radius: var(--r-xs); box-shadow: 0 2px 12px var(--shade-3);
 }
 /* Fundo transparente: quadriculado atrás da prévia, como nos editores de imagem. */
 .join-preview.is-transparent canvas {
@@ -97,7 +97,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
 .join-item-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .join-item-num {
   position: absolute; left: 6px; top: 6px; min-width: 1.5rem; padding: .1rem var(--space-1);
-  border-radius: var(--r-xs); background: rgba(0, 0, 0, .65); color: #fff;
+  border-radius: var(--r-xs); background: var(--shade-6); color: var(--white);
   font: .7rem/1.4 var(--font-mono); text-align: center;
 }
 
@@ -106,12 +106,12 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
   position: absolute; right: 4px; top: 4px; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 0;
-  background: transparent; color: #fff; cursor: pointer;
+  background: transparent; color: var(--white); cursor: pointer;
 }
 /* O círculo visível é menor que a área de toque. */
 .join-item-remove svg {
   width: 30px; height: 30px; padding: var(--space-2); box-sizing: border-box; border-radius: 50%;
-  background: rgba(0, 0, 0, .65); transition: background-color var(--dur-fast);
+  background: var(--shade-6); transition: background-color var(--dur-fast);
 }
 @media (hover: hover) { .join-item-remove:hover:not(:disabled) svg { background: var(--danger); } }
 
@@ -137,7 +137,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
 /* Cópia que segue o ponteiro e barra que indica onde a foto vai entrar. */
 .join-ghost {
   position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92; list-style: none;
-  border-color: var(--join-accent); box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  border-color: var(--join-accent); box-shadow: 0 10px 28px var(--shade-4);
 }
 .join-drop-indicator { position: absolute; width: 3px; border-radius: 3px; background: var(--join-accent); pointer-events: none; }
 .join-drop-indicator[hidden] { display: none; }
