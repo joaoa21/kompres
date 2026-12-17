@@ -252,7 +252,7 @@ kompres.register('rotate', (signal, document) => {
         <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem ${name}"><span class="ico i-x" aria-hidden="true"></span></button>
       </div>
       <div class="card-body">
-        <div class="card-name">${name}</div>
+        <div class="card-name" title="${name}">${name}</div>
         <small class="card-meta rotate-state"></small>
         <small class="card-meta rotate-dims"></small>
         <small class="card-meta rotate-size"></small>

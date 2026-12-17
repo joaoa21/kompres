@@ -122,3 +122,13 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Não: DM Mono em rótulos e textos; ela é só para dados.
 - Não: cor fora da rampa; gradiente entre matizes; sombra colorida.
 - Não: exclamação, travessão ou promessa que não dá para conferir.
+
+## Exceções registradas (detector impeccable, 17/12/2026)
+
+`npx impeccable@4.13.16 detect --json` rodado em 10 páginas. Corrigido: contraste das abas ativas no tema claro (currículo e editor), rótulos dos números com 10,4px (agora `--fs-caption`), linha longa no cabeçalho da ferramenta (68ch), texto pequeno no style guide. O que fica, de propósito:
+
+- `hard-offset-shadow`, `repeating-stripes-gradient` e `low-contrast` nas ilustrações `.art` dos cartões: desenham papel (folha de trás, linhas de texto, carimbo translúcido de marca d'água). São `aria-hidden` e levam `data-impeccable-ignore`.
+- `overused-font` (Inter): fonte da marca desde o início; Syne dá a personalidade nos títulos.
+- `nested-cards`: o painel da ferramenta é a bancada e os grupos de ajuste são blocos dentro dela, como numa aplicação. Não são cartões de conteúdo.
+- `low-contrast` nas categorias do editor antes de abrir uma imagem: estão desabilitadas (opacidade 0,45), e controle desabilitado não entra na regra de contraste.
+- `em-dash-overuse` no /style-guide/: o detector conta os nomes de token (`--bg`, `--text`) como travessão.

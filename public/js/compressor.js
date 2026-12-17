@@ -253,7 +253,7 @@ kompres.register('compressor', (signal, document) => {
       </div>
 
       <div class="card-body">
-        <div class="card-name">${escapeHtml(image.file.name)}</div>
+        <div class="card-name" title="${escapeHtml(image.file.name)}">${escapeHtml(image.file.name)}</div>
         <div class="progress-bar"><div class="progress-fill" id="prog-${image.id}"></div></div>
         <div class="card-sizes" id="sizes-${image.id}">
           <span class="size-original">${formatBytes(image.file.size)}</span>

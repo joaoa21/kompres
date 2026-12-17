@@ -305,6 +305,7 @@ html.light .hero h1 span {
 }
 
 .tool-header p {
+  max-width: 68ch;
   color: var(--muted);
   font-size: 0.92rem;
   margin-top: 0.5rem;
@@ -665,7 +666,7 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
 
 .stat-label {
   font-family: var(--font-text);
-  font-size: 0.65rem;
+  font-size: var(--fs-caption);
   color: var(--muted);
   margin-bottom: 0.3rem;
 }
@@ -833,7 +834,7 @@ html.light .preview-card.done {
 
 .size-arrow {
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: var(--fs-caption);
 }
 
 .size-new {

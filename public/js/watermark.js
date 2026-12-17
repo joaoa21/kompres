@@ -275,7 +275,7 @@ kompres.register('watermark', (signal, document) => {
           <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem"><span class="ico i-x" aria-hidden="true"></span></button>
         </div>
         <div class="card-body">
-          <div class="card-name">${escapeHtml(item.file.name)}</div>
+          <div class="card-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
           <small class="card-meta">${item.width}×${item.height}</small>
           <small class="card-meta">${sizeLine}</small>
           ${action}

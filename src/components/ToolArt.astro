@@ -13,7 +13,7 @@ const src = { retrato: '/img/exemplo/retrato.webp', recorte: '/img/exemplo/recor
 const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resume', 'resize', 'circle', 'qr', 'collage'].includes(kind);
 const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>';
 ---
-<div class:list={['art', `art-${kind}`, { 'art-c': centered }]} aria-hidden="true">
+<div class:list={['art', `art-${kind}`, { 'art-c': centered }]} aria-hidden="true" data-impeccable-ignore="hard-offset-shadow repeating-stripes-gradient low-contrast">
   {kind === 'compress' && <>
     <img class="art-f" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">
     <span class="art-tag art-old">{from ?? '2,4 MB'}</span><span class="art-tag art-ok">{to ?? '310 KB'}</span>
