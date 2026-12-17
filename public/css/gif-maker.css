@@ -115,6 +115,11 @@ html.light .gif-video-hint.warn { color: #ad2424; }
   display: block; width: auto; height: auto; max-width: 100%; max-height: min(60vh, 620px);
   border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
 }
+/* Sem bordas: a foto do quadro exibido pode ser arrastada para escolher o corte. */
+.gif-preview canvas.can-pan { cursor: grab; touch-action: none; }
+.gif-preview canvas.panning { cursor: grabbing; }
+.gif-preview canvas:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 3px; }
+
 /* Fundo transparente: quadriculado atrás da prévia, para ver o que fica vazado. */
 .gif-preview canvas.is-transparent {
   background: repeating-conic-gradient(var(--surface) 0 25%, var(--border-hover) 0 50%) 0 0 / 16px 16px;
@@ -236,4 +241,11 @@ html.light .gif-frame.current .gif-frame-num { color: #fff; }
   .gif-queue { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
   .gif-preview { padding: 8px; }
   .gif-preview canvas { max-height: 50vh; }
+}
+
+/* Celular e tablet: os botões são o último item do quadro antes de chegar a prévia;
+   o mesmo respiro embaixo que as outras ferramentas têm (cerca de 40 px). */
+@media (max-width: 900px) {
+  .gif-tool .tool-workspace .action-bar { margin-bottom: 2.5rem; }
+  .gif-tool .tool-workspace:has(.tool-stage:not([hidden])) .action-bar { margin-bottom: 1.5rem; }
 }

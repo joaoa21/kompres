@@ -163,3 +163,8 @@ html.light .join-tool { --join-accent: #3d7000; }
   .join-preview { padding: 8px; }
   .join-preview canvas { max-height: 56vh; }
 }
+
+/* Celular e tablet: respiro embaixo dos botões, como nas outras ferramentas. */
+@media (max-width: 900px) {
+  .join-tool .tool-workspace .action-bar { margin-bottom: 2.5rem; }
+}

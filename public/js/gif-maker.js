@@ -102,7 +102,8 @@ kompres.register('gif-maker', (signal, document) => {
     return { width, height: Math.min(2000, Math.max(16, Math.round(width * first.height / first.width))) };
   }
 
-  // Desenha um quadro no tamanho do GIF: "fit" cabe inteiro sobre o fundo, "fill" cobre e corta o centro.
+  // Desenha um quadro no tamanho do GIF: "fit" cabe inteiro sobre o fundo, "fill" cobre e corta as sobras.
+  // No "fill", frame.focus diz que parte fica visível (0 = borda esquerda/topo, 0,5 = centro, 1 = direita/base).
   // `bg` nulo deixa o fundo transparente; com cor, ela também cobre as áreas transparentes do quadro.
   function drawFrame(context, frame, width, height, fit, bg) {
     if (bg) { context.fillStyle = bg; context.fillRect(0, 0, width, height); }
@@ -113,7 +114,8 @@ kompres.register('gif-maker', (signal, document) => {
     const w = frame.width * scale, h = frame.height * scale;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    context.drawImage(frame.bitmap, (width - w) / 2, (height - h) / 2, w, h);
+    const fx = fit === 'fill' ? frame.focus.x : 0.5, fy = fit === 'fill' ? frame.focus.y : 0.5;
+    context.drawImage(frame.bitmap, (width - w) * fx, (height - h) * fy, w, h);
   }
 
   function disposeFrame(frame) {
@@ -208,7 +210,7 @@ kompres.register('gif-maker', (signal, document) => {
     }
     try {
       const thumbUrl = URL.createObjectURL(await thumbnail(bitmap));
-      const frame = { id: nextId++, name, bitmap, width, height, thumbUrl, el: null, delay: null, alpha: checkAlpha && hasTransparency(bitmap) };
+      const frame = { id: nextId++, name, bitmap, width, height, thumbUrl, el: null, delay: null, focus: { x: 0.5, y: 0.5 }, alpha: checkAlpha && hasTransparency(bitmap) };
       frame.el = buildCard(frame);
       return frame;
     } catch (err) { bitmap.close(); throw err; }
@@ -788,6 +790,7 @@ kompres.register('gif-maker', (signal, document) => {
       ? `Altura: ${height} px, pela proporção do primeiro quadro.`
       : 'A altura segue a proporção do primeiro quadro.';
     updateFitNote(width, height, s.fit);
+    updatePan();
     const own = frames.filter((frame) => frame.delay != null).length;
     delayHint.textContent = `${num(1000 / s.delay, 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
       + (own ? ` ${own === 1 ? '1 quadro tem' : `${own} quadros têm`} tempo próprio e não ${own === 1 ? 'segue' : 'seguem'} este controle.` : '');
@@ -817,13 +820,86 @@ kompres.register('gif-maker', (signal, document) => {
     if (!odd) return;
     const one = odd === 1, fill = fit === 'fill';
     const text = fill
-      ? `Sem bordas: ${one ? '1 quadro de outro formato é cortado' : `${odd} quadros de outro formato são cortados`} pelo centro para preencher o GIF.`
+      ? `Sem bordas: ${one ? '1 quadro de outro formato é cortado' : `${odd} quadros de outro formato são cortados`} para preencher o GIF. Arraste a foto na prévia para escolher a parte que aparece.`
       : `${one ? '1 quadro tem' : `${odd} quadros têm`} outro formato e ${one ? 'fica' : 'ficam'} com bordas.`;
     if (fitText.textContent !== text) fitText.textContent = text; // refresh roda a cada quadro da prévia
     const label = fill ? 'Mostrar foto inteira' : 'Tirar as bordas';
     if (fitToggle.textContent !== label) fitToggle.textContent = label;
     fitToggle.disabled = busy;
   }
+  /* Sem bordas: arrastar a foto na prévia escolhe a parte que fica no quadro (só do quadro exibido).
+     Teclado: setas movem, Home volta ao centro. Duplo clique também centraliza. */
+  // Quanto da foto do quadro exibido sobra para fora do GIF, em pixels do GIF.
+  function overflow() {
+    const frame = frames[current];
+    if (!frame || checked('gifFit') !== 'fill') return null;
+    const { width, height } = outputSize();
+    const scale = Math.max(width / frame.width, height / frame.height);
+    const x = frame.width * scale - width, y = frame.height * scale - height;
+    return x >= 2 || y >= 2 ? { frame, x: x >= 2 ? x : 0, y: y >= 2 ? y : 0 } : null;
+  }
+  const clamp01 = (value) => Math.min(1, Math.max(0, value));
+  function updatePan() {
+    const can = !busy && !!overflow();
+    canvas.classList.toggle('can-pan', can);
+    canvas.tabIndex = can ? 0 : -1;
+    canvas.setAttribute('aria-label', can
+      ? `Prévia do GIF. Arraste ou use as setas para escolher a parte da foto do quadro ${current + 1} que aparece`
+      : 'Prévia animada do GIF');
+  }
+  function moveFocus(over, dx, dy) {
+    // Arrastar a foto para a direita mostra mais da esquerda: o foco anda ao contrário do gesto.
+    if (over.x) over.frame.focus.x = clamp01(over.frame.focus.x - dx / over.x);
+    if (over.y) over.frame.focus.y = clamp01(over.frame.focus.y - dy / over.y);
+  }
+  let pan = null; // { pointerId, over, x, y }
+  canvas.addEventListener('pointerdown', (event) => {
+    const over = overflow();
+    if (!over || busy || event.button !== 0) return;
+    event.preventDefault();
+    playing = false;
+    pan = { pointerId: event.pointerId, over, x: event.clientX, y: event.clientY };
+    try { canvas.setPointerCapture(event.pointerId); } catch { /* segue pelos eventos do próprio canvas */ }
+    canvas.classList.add('panning');
+    refresh();
+  }, { signal });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!pan || event.pointerId !== pan.pointerId) return;
+    const ratio = canvas.width / canvas.getBoundingClientRect().width; // a prévia pode estar reduzida na tela
+    moveFocus(pan.over, (event.clientX - pan.x) * ratio, (event.clientY - pan.y) * ratio);
+    pan.x = event.clientX; pan.y = event.clientY;
+    refresh();
+  }, { signal });
+  const endPan = (event) => {
+    if (!pan || event.pointerId !== pan.pointerId) return;
+    pan = null;
+    canvas.classList.remove('panning');
+  };
+  canvas.addEventListener('pointerup', endPan, { signal });
+  canvas.addEventListener('pointercancel', endPan, { signal });
+  canvas.addEventListener('dblclick', () => {
+    const over = overflow();
+    if (!over || busy) return;
+    over.frame.focus = { x: 0.5, y: 0.5 };
+    refresh();
+  }, { signal });
+  canvas.addEventListener('keydown', (event) => {
+    const over = overflow();
+    if (!over || busy) return;
+    const step = event.shiftKey ? 0.25 : 0.05;
+    const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (event.key === 'Home') over.frame.focus = { x: 0.5, y: 0.5 };
+    else if (keys[event.key]) {
+      // Seta para a direita mostra mais da direita da foto.
+      const [kx, ky] = keys[event.key];
+      over.frame.focus.x = clamp01(over.frame.focus.x + kx * step);
+      over.frame.focus.y = clamp01(over.frame.focus.y + ky * step);
+    } else return;
+    event.preventDefault();
+    playing = false;
+    refresh();
+  }, { signal });
+
   fitToggle.addEventListener('click', () => {
     const next = checked('gifFit') === 'fill' ? 'fit' : 'fill';
     document.querySelector(`input[name="gifFit"][value="${next}"]`).click();
