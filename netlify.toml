@@ -5,6 +5,23 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Cabeçalhos de segurança em todas as páginas (a Netlify junta com os blocos mais específicos abaixo).
+# - frame-ancestors: só o próprio site e o painel do Trackik (mapa de calor) podem abrir as páginas
+#   dentro de outra; por isso não usamos X-Frame-Options (ver docs/instalar-em-um-site.md do Trackik).
+# - Sem script-src de propósito: as ferramentas carregam bibliotecas, WASM e modelos de vários CDNs
+#   (cdnjs, jsdelivr, Hugging Face, Google) e workers; uma lista fechada quebraria ferramentas sem
+#   ganho real num site estático que não mostra conteúdo enviado por outras pessoas.
+# - Referrer-Policy precisa ser strict-origin-when-cross-origin: no-referrer/same-origin fazem a API
+#   do Trackik recusar as visitas.
+# - camera=(): a câmera do PDF usa <input capture>, que não depende desta permissão.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://app.trackik.com.br; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+
 # Arquivos gerados pelo Astro têm hash no nome: podem ficar em cache para sempre.
 [[headers]]
   for = "/_astro/*"
