@@ -203,21 +203,20 @@
       context.drawImage(bitmap, 0, 0);
       bitmap.close?.();
 
-      const mime = format === 'webp' ? 'image/webp' : 'image/jpeg';
       let blob;
       try {
-        blob = format === 'png'
-          ? await kompres.pngFromCanvas(canvas, 1)
-          : await new Promise((resolve, reject) => canvas.toBlob((out) => (out ? resolve(out) : reject(new Error())), mime, quality));
-      } catch {
+        if (format === 'png') blob = await kompres.pngFromCanvas(canvas, 1);
+        // WebP pelo helper comum: no Safari, que não gera WebP pelo canvas, usa o libwebp em WebAssembly.
+        else if (format === 'webp') blob = await kompres.webpFromCanvas(canvas, quality);
+        else blob = await new Promise((resolve, reject) => canvas.toBlob((out) => (out ? resolve(out) : reject(new Error())), 'image/jpeg', quality));
+      } catch (error) {
+        if (error?.message === 'webp-load') throw new Error('Não foi possível carregar o codificador WebP. Verifique a conexão.');
+        if (error?.message === 'encode') throw new Error('Não foi possível gerar o WebP. Tente de novo ou escolha JPG.');
         // Costuma ser o limite de tamanho de canvas do navegador (iPhone com fotos de 48 MP).
         throw new Error('Imagem grande demais para este navegador.');
       } finally {
         canvas.width = 0; canvas.height = 0; // libera a memória do canvas na hora
       }
-      // Navegador que não gera WebP devolve PNG sem avisar: melhor dizer do que entregar
-      // um PNG com extensão .webp.
-      if (format === 'webp' && blob.type !== 'image/webp') throw new Error('Este navegador não gera WebP. Escolha JPG ou PNG.');
       const base = item.file.name.replace(/\.[^/.]+$/, '') || 'foto';
       return { blob, fileName: `${base}.${format}` };
     }
@@ -274,8 +273,17 @@
       else size.textContent = `${formatBytes(item.file.size)} → aguardando`;
 
       const note = card.querySelector('.heic-note');
-      note.hidden = item.frames < 2;
-      note.textContent = item.frames > 1 ? `Arquivo com ${item.frames} imagens: convertida a primeira` : '';
+      // HEIC comprime cerca de duas vezes melhor que JPG: é normal o arquivo convertido ficar maior.
+      const notes = [];
+      if (item.frames > 1) notes.push(`Arquivo com ${item.frames} imagens: convertida a primeira`);
+      if (item.result && item.result.blob.size > item.file.size) {
+        const fmt = item.result.fileName.split('.').pop();
+        notes.push(fmt === 'png'
+          ? 'PNG guarda cada pixel sem perdas, por isso fica bem maior que o HEIC. Para fotos, JPG ou WebP'
+          : `${fmt === 'webp' ? 'WebP' : 'JPG'} comprime menos que o HEIC, por isso fica maior. Baixe a qualidade${fmt === 'jpg' ? ' ou escolha WebP' : ''} para um arquivo mais leve`);
+      }
+      note.hidden = !notes.length;
+      note.textContent = notes.join('. ');
 
       card.querySelector('.heic-card-action').innerHTML = item.result
         ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.resultUrl}" download="${escapeHtml(item.result.fileName)}">baixar</a>`

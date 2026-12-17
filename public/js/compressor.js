@@ -629,6 +629,8 @@ kompres.register('compressor', (signal, document) => {
       note.textContent = 'Não foi possível abrir este arquivo. Ele pode estar corrompido ou não ser uma imagem PNG, JPG, WebP ou SVG válida.';
     } else if (code === 'avif-load') {
       note.textContent = 'Não foi possível carregar o codificador AVIF. Verifique a conexão e tente de novo, ou escolha outro formato.';
+    } else if (code === 'webp-load') {
+      note.textContent = 'Não foi possível carregar o codificador WebP. Verifique a conexão e tente de novo, ou escolha outro formato.';
     } else {
       note.textContent = `Falha ao gerar o arquivo em ${FORMAT_LABEL[format] || format}. Escolha outro formato de saída ou tente de novo.`;
     }
@@ -1069,6 +1071,11 @@ kompres.register('compressor', (signal, document) => {
       // PNG: otimização em Web Worker (png-client.js). Sem upload.
       if (format === 'png') return await kompres.pngFromCanvas(canvas, quality, targetBytes);
       if (format === 'avif') return await encodeAvif(canvas, quality);
+      // WebP pelo helper comum: no Safari, que não gera WebP pelo canvas, usa o libwebp em WebAssembly.
+      if (format === 'webp') {
+        try { return await kompres.webpFromCanvas(canvas, quality); }
+        catch (error) { throw fail(['size', 'webp-load'].includes(error?.message) ? error.message : 'encode'); }
+      }
       return await canvasBlob(canvas, format, quality);
     } catch (error) {
       if (error?.code) throw error;
