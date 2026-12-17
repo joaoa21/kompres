@@ -19,7 +19,7 @@ html.light .ti-tool { --ti-accent: #3d7000; }
 .controls-ti .control-group > .ti-toggles:first-of-type:nth-child(2) { margin-top: 0; }
 .controls-ti .fmt-btn:has(input:disabled), .controls-ti .ti-preset:disabled { opacity: .45; cursor: not-allowed; }
 .controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
-.ti-preset:hover:not(:disabled) { border-color: var(--ti-accent); color: var(--ti-accent); }
+@media (hover: hover) { .ti-preset:hover:not(:disabled) { border-color: var(--ti-accent); color: var(--ti-accent); } }
 
 /* Rótulo com o valor do controle deslizante à direita ("Tamanho ...... 7%"). */
 .control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
@@ -45,7 +45,7 @@ html.light .ti-tool { --ti-accent: #3d7000; }
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer;
   transition: border-color .15s;
 }
-.ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); }
+@media (hover: hover) { .ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); } }
 .ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
 .ti-color-row input[type="color"]:disabled, .ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
 .ti-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
@@ -61,7 +61,7 @@ html.light .ti-tool { --ti-accent: #3d7000; }
   background: var(--c); border: 1px solid var(--border-hover);
   transition: border-color .15s;
 }
-.ti-swatch:hover:not(:disabled)::before { border-color: var(--ti-accent); }
+@media (hover: hover) { .ti-swatch:hover:not(:disabled)::before { border-color: var(--ti-accent); } }
 
 /* ── Palco ──────────────────────────────────────────────────────── */
 .ti-stage[hidden] { display: none !important; }
@@ -79,8 +79,8 @@ html.light .ti-tool { --ti-accent: #3d7000; }
   background: var(--surface2); color: var(--text); cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.ti-icon-btn:hover:not(:disabled) { color: var(--ti-accent); border-color: var(--ti-accent); }
-.ti-icon-btn[data-act="delete"]:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+@media (hover: hover) { .ti-icon-btn:hover:not(:disabled) { color: var(--ti-accent); border-color: var(--ti-accent); } }
+@media (hover: hover) { .ti-icon-btn[data-act="delete"]:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); } }
 .ti-icon-btn:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
 .ti-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
 
@@ -113,7 +113,7 @@ html.light .ti-tool { --ti-accent: #3d7000; }
   cursor: move; touch-action: none;
   outline: 1px dashed transparent; outline-offset: 2px;
 }
-.ti-box:hover { outline-color: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+@media (hover: hover) { .ti-box:hover { outline-color: rgba(255, 255, 255, .8); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); } }
 .ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
 .ti-box:focus-visible { outline: 2px solid var(--ti-accent); }
 .ti-box.dragging { cursor: grabbing; }
@@ -145,7 +145,8 @@ html.light .ti-tool { --ti-accent: #3d7000; }
 .ti-delete { right: calc(var(--hit) / -2 - 2px); top: calc(var(--hit) / -2 - 2px); cursor: pointer; }
 .ti-delete::after { position: absolute; width: 22px; height: 22px; background: #1c1c1e; border-color: #fff; }
 .ti-delete svg { position: relative; z-index: 1; width: 12px; height: 12px; }
-.ti-delete:hover::after, .ti-delete:focus-visible::after { background: var(--danger); }
+.ti-delete:focus-visible::after { background: var(--danger); }
+@media (hover: hover) { .ti-delete:hover::after { background: var(--danger); } }
 .ti-delete:focus-visible { outline: none; }
 
 .ti-help { display: block; margin: .8rem 0 0; }

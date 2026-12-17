@@ -78,10 +78,10 @@ html.light .range-head .range-val { color: #3d7000; }
   cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.file-pick-btn:hover,
 .file-pick:focus-within .file-pick-btn { border-color: var(--accent); color: var(--accent); }
-html.light .file-pick-btn:hover,
+@media (hover: hover) { .file-pick-btn:hover { border-color: var(--accent); color: var(--accent); } }
 html.light .file-pick:focus-within .file-pick-btn { border-color: #3d7000; color: #3d7000; }
+@media (hover: hover) { html.light .file-pick-btn:hover { border-color: #3d7000; color: #3d7000; } }
 .file-name {
   min-width: 0;
   font-family: var(--font-mono);
@@ -119,7 +119,7 @@ html.light .file-pick:focus-within .file-pick-btn { border-color: #3d7000; color
   background: var(--muted);
   transition: background .15s, transform .15s;
 }
-.pos-btn:hover { background: var(--accent-dim); }
+@media (hover: hover) { .pos-btn:hover { background: var(--accent-dim); } }
 .pos-btn[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); }
 .pos-btn[aria-pressed="true"]::after { background: var(--accent); transform: scale(1.25); }
 html.light .pos-btn[aria-pressed="true"] { border-color: #3d7000; }
@@ -136,7 +136,7 @@ html.light .pos-btn[aria-pressed="true"]::after { background: #3d7000; }
   cursor: pointer;
   transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
 }
-.pos-tile:hover { border-color: var(--border-hover); color: var(--text); }
+@media (hover: hover) { .pos-tile:hover { border-color: var(--border-hover); color: var(--text); } }
 .pos-tile[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
 html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d7000; }
 
@@ -166,8 +166,8 @@ html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d700
   cursor: pointer;
   transition: color .15s;
 }
-.rotate-reset:hover:not(:disabled) { color: var(--accent); }
-html.light .rotate-reset:hover:not(:disabled) { color: #3d7000; }
+@media (hover: hover) { .rotate-reset:hover:not(:disabled) { color: var(--accent); } }
+@media (hover: hover) { html.light .rotate-reset:hover:not(:disabled) { color: #3d7000; } }
 .rotate-reset:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
 
 /* Botões em linha; quebram se faltar espaço. */
@@ -184,10 +184,12 @@ html.light .rotate-reset:hover:not(:disabled) { color: #3d7000; }
 }
 .rotate-actions .rot-icon { display: inline-flex; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
 .rotate-actions .rot-icon svg { width: 100%; height: 100%; }
-.rotate-actions .rot-btn:hover:not(:disabled) {
-  border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+@media (hover: hover) {
+  .rotate-actions .rot-btn:hover:not(:disabled) {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+  }
 }
-html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; }
+@media (hover: hover) { html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; } }
 .rotate-actions .rot-btn:active:not(:disabled) { transform: scale(.98); }
 
 /* ── Girar: cartões ─────────────────────────────────────────────── */
@@ -220,8 +222,8 @@ html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: #3d7000
   transition: background .15s, border-color .15s, color .15s;
 }
 .rotate-card-btn svg { width: 100%; height: 100%; }
-.rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: #0c0c0d; }
-html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; }
+@media (hover: hover) { .rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: #0c0c0d; } }
+@media (hover: hover) { html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; } }
 .rotate-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Enquanto o usuário segura a miniatura para comparar, os botões não atrapalham. */
 .image-card.comparing .rotate-card-btns { opacity: 0; pointer-events: none; }
@@ -242,7 +244,7 @@ html.light .rotate-state.changed { color: #3d7000; }
 @media (max-width: 768px) {
   .controls-edit, .controls-watermark { grid-template-columns: 1fr; }
   .controls-edit .format-toggle .fmt-btn { min-width: calc(50% - .25rem); }
-  .pos-grid { grid-template-columns: repeat(3, 2.6rem); grid-auto-rows: 2.6rem; }
+  .pos-grid { grid-template-columns: repeat(3, 2.75rem); grid-auto-rows: 2.75rem; }
   /* Girar: botões em grade de 2 colunas; ↺ ↻ sempre visíveis. */
   .rotate-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .rotate-actions .rot-btn { white-space: normal; padding-inline: .75rem; }
@@ -271,7 +273,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   text-decoration: underline; text-underline-offset: 3px;
   cursor: pointer;
 }
-.wm-free-reset:hover { color: var(--wm-accent); }
+@media (hover: hover) { .wm-free-reset:hover { color: var(--wm-accent); } }
 .wm-free-reset:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 2px; border-radius: 2px; }
 
 /* Palco: nome da imagem, ‹ › entre as imagens do lote e a prévia. */
@@ -299,7 +301,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   cursor: pointer;
   transition: border-color .15s, color .15s;
 }
-.wm-nav-btn:hover { color: var(--wm-accent); border-color: var(--wm-accent); }
+@media (hover: hover) { .wm-nav-btn:hover { color: var(--wm-accent); border-color: var(--wm-accent); } }
 .wm-nav-btn:focus-visible { outline: 2px solid var(--wm-accent); outline-offset: 2px; }
 
 /* Folga ao redor da imagem para a alça que sai da borda. */
@@ -355,7 +357,8 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
   transition: transform .12s;
 }
-.wm-resize:hover::after, .wm-mark.dragging .wm-resize::after { transform: scale(1.15); }
+.wm-mark.dragging .wm-resize::after { transform: scale(1.15); }
+@media (hover: hover) { .wm-resize:hover::after { transform: scale(1.15); } }
 .wm-mark[data-corner="se"] .wm-resize { right: calc(var(--hit) / -2 - 3px); bottom: calc(var(--hit) / -2 - 3px); cursor: nwse-resize; }
 .wm-mark[data-corner="nw"] .wm-resize { left: calc(var(--hit) / -2 - 3px); top: calc(var(--hit) / -2 - 3px); cursor: nwse-resize; }
 .wm-mark[data-corner="ne"] .wm-resize { right: calc(var(--hit) / -2 - 3px); top: calc(var(--hit) / -2 - 3px); cursor: nesw-resize; }
@@ -396,7 +399,7 @@ html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::
   margin-top: .9rem;
 }
 .wm-grid .image-card { border-radius: 10px; }
-.wm-grid .image-card:hover { transform: none; }
+@media (hover: hover) { .wm-grid .image-card:hover { transform: none; } }
 .wm-grid .card-thumb-wrap { aspect-ratio: 1; }
 .wm-grid .card-body { padding: .45rem .5rem .55rem; gap: .3rem; }
 .wm-grid .card-name { font-size: .64rem; }

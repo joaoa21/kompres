@@ -108,13 +108,13 @@ html.light .art-turn { stroke: #3d7000; }
 /* ── Etiqueta BETA: vale para tudo que está em teste (menus, cartões, botões, títulos) ── */
 .beta-tag {
   display: inline-block; margin-left: .5em; padding: .28em .55em; border-radius: 6px; vertical-align: middle;
-  background: #b8f55a; color: #0c0c0d; font: 700 .62em/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  background: #b8f55a; color: #0c0c0d; font: 700 max(11px, .62em)/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
 }
 /* Só letras maiúsculas: corta a caixa da linha na altura das maiúsculas e centraliza o texto de verdade. */
 @supports (text-box: trim-both cap alphabetic) { .beta-tag { text-box: trim-both cap alphabetic; padding: .42em .6em; position: relative; top: -.17em; } }
 html.light .beta-tag { background: #3d7000; color: #fff; }
-.fmt-btn .beta-tag { font-size: .68em; }
-.tool-header h2 .beta-tag { font-size: .36em; letter-spacing: .08em; }
+.fmt-btn .beta-tag { font-size: max(11px, .68em); }
+.tool-header h2 .beta-tag { font-size: max(11px, .36em); letter-spacing: .08em; }
 
 /* ── Acabamento geral ──
    Títulos um pouco menos pesados, e o ícone da área de arrastar em traço (o "⬇" do HTML fica
@@ -178,7 +178,7 @@ html.light .nav-panel-card { box-shadow: 0 8px 24px rgba(0,0,0,.1); }
   border-radius: 8px; color: var(--text); font-size: .9rem; text-decoration: none; white-space: nowrap;
   transition: background-color .15s ease;
 }
-.nav-col a:hover { background: var(--surface2); }
+@media (hover: hover) { .nav-col a:hover { background: var(--surface2); } }
 .nav-col a .beta-tag { flex-shrink: 0; margin-left: 0; top: 0; }
 .nav-col a[aria-current] { color: var(--accent); }
 html.light .nav-col a[aria-current] { color: #3d7000; }
@@ -194,7 +194,7 @@ html.light .nav-col a[aria-current] { color: #3d7000; }
   flex: none; width: 44px; height: 36px; padding: 0; border-radius: 8px; border: 1px solid var(--border-hover);
   background: var(--kc, #000); cursor: pointer; transition: border-color .15s ease;
 }
-.kc-chip:hover { border-color: var(--text); }
+@media (hover: hover) { .kc-chip:hover { border-color: var(--text); } }
 .kc-chip:focus-visible, .kc-swatch:focus-visible, .kc-plus:focus-visible, .kc-square:focus-visible, .kc-hue:focus-visible, .kc-drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .kc-chip[aria-expanded="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
 .kc-chip:disabled { opacity: .4; cursor: not-allowed; }
@@ -256,7 +256,8 @@ html.light .gallery-search:focus-within { border-color: #3d7000; }
 .gallery-recent > span { font-size: .82rem; font-weight: 600; color: var(--muted); }
 .gallery-recent-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .gallery-recent a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font: 600 .82rem var(--font-head); text-decoration: none; transition: border-color .18s ease; }
-.gallery-recent a:hover { border-color: var(--border-hover); }
+@media (hover: hover) { .gallery-recent a:hover { border-color: var(--border-hover); } }
+@media (pointer: coarse) { .gallery-recent a { min-height: 44px; } .kc-chip { height: 44px; } }
 .gallery-empty { margin-top: 28px; text-align: center; color: var(--muted); }
 
 .gallery-group { margin-top: 44px; }
@@ -264,8 +265,8 @@ html.light .gallery-search:focus-within { border-color: #3d7000; }
 .gallery-group > p { margin: 6px 0 16px; color: var(--muted); font-size: .95rem; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .gallery-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color .18s ease; }
-.gallery-card:hover { border-color: var(--accent); }
-html.light .gallery-card:hover { border-color: #3d7000; }
+@media (hover: hover) { .gallery-card:hover { border-color: var(--accent); } }
+@media (hover: hover) { html.light .gallery-card:hover { border-color: #3d7000; } }
 .gallery-card:focus-visible, .gallery-recent a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gallery-card strong { padding: 6px 6px 0; font: 600 .98rem/1.25 var(--font-head); }
 .gallery-card small { padding: 0 6px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
@@ -277,8 +278,8 @@ html.light .gallery-card[aria-current] { border-color: #3d7000; }
 .related h2 { font-family: var(--font-head); font-size: clamp(1.2rem, 2.2vw, 1.5rem); margin-bottom: 16px; }
 .related-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .related-list a { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 10px 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); text-decoration: none; transition: border-color .18s ease; }
-.related-list a:hover { border-color: var(--accent); }
-html.light .related-list a:hover { border-color: #3d7000; }
+@media (hover: hover) { .related-list a:hover { border-color: var(--accent); } }
+@media (hover: hover) { html.light .related-list a:hover { border-color: #3d7000; } }
 .related-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .related-text { display: flex; flex-direction: column; min-width: 0; padding: 0 6px; }
 .related-text strong { font: 600 .98rem/1.25 var(--font-head); color: var(--text); }
@@ -294,8 +295,8 @@ html.light .related-list a:hover { border-color: #3d7000; }
   border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font: 600 .86rem var(--font-text); cursor: pointer; transition: border-color .18s ease;
 }
-.sample-btn:hover { border-color: var(--accent); }
-html.light .sample-btn:hover { border-color: #3d7000; }
+@media (hover: hover) { .sample-btn:hover { border-color: var(--accent); } }
+@media (hover: hover) { html.light .sample-btn:hover { border-color: #3d7000; } }
 .sample-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sample-btn:disabled { opacity: .6; cursor: progress; }
 .sample-btn[hidden] { display: none; }
@@ -324,17 +325,17 @@ html.cookie-ask .done-bar { bottom: 11.5rem; }
 .done-title span { font-size: .84rem; color: var(--muted); line-height: 1.4; }
 .done-close { flex: none; width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; padding: 0; cursor: pointer; }
 .done-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.done-close:hover { color: var(--text); background: var(--surface2); }
+@media (hover: hover) { .done-close:hover { color: var(--text); background: var(--surface2); } }
 .done-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .done-next a { display: flex; flex-direction: column; gap: 3px; min-height: 48px; justify-content: center; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); text-decoration: none; transition: border-color .18s ease; }
-.done-next a:hover { border-color: var(--accent); }
-html.light .done-next a:hover { border-color: #3d7000; }
+@media (hover: hover) { .done-next a:hover { border-color: var(--accent); } }
+@media (hover: hover) { html.light .done-next a:hover { border-color: #3d7000; } }
 .done-next strong { font: 600 .86rem/1.2 var(--font-head); }
 .done-next small { font-size: .72rem; color: var(--muted); line-height: 1.3; }
 .done-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; font-size: .8rem; color: var(--muted); line-height: 1.5; }
 .done-keep kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-hover); background: var(--surface2); color: var(--text); font: 600 .74rem var(--font-mono); }
 .done-install { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-hover); background: transparent; color: var(--text); font: 600 .78rem var(--font-text); cursor: pointer; }
-.done-install:hover { border-color: var(--accent); }
+@media (hover: hover) { .done-install:hover { border-color: var(--accent); } }
 .done-close:focus-visible, .done-next a:focus-visible, .done-install:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Baixar no cabeçalho da ferramenta (computador; movido por journey.js) ── */
@@ -356,7 +357,7 @@ html.light .done-next a:hover { border-color: #3d7000; }
   color: var(--text); font: 500 .88rem var(--font-text); white-space: nowrap; cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
-.use-btn:hover { border-color: var(--border-hover); }
+@media (hover: hover) { .use-btn:hover { border-color: var(--border-hover); } }
 .use-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .use-btn.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
 html.light .use-btn.active { border-color: #3d7000; color: #3d7000; }
