@@ -241,7 +241,7 @@ html.light .theme-knob {
       "nav nav";
     align-items: center;
     gap: 1.25rem;
-    padding-top: 1.5rem;
+    padding-top: 2rem;
   }
 
   .brand {
@@ -1153,10 +1153,11 @@ html.light .cookie-btn.primary {
     grid-template-columns: 1fr auto;
   }
 
+  /* Tablet: o menu desce para a segunda linha, centralizado como o título da página. */
   .site-nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: start;
+    justify-self: center;
   }
 
   .controls-compressor,
@@ -1168,7 +1169,7 @@ html.light .cookie-btn.primary {
 
 @media (max-width: 768px) {
   .site-header {
-    padding-top: 1.5rem;
+    padding-top: 2rem;
   }
 
   .brand-name {
