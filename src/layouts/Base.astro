@@ -25,10 +25,12 @@ interface Props {
   styles?: string[];
   /** Aviso <noscript> no topo do conteúdo. */
   noscriptNote?: boolean;
+  /** Galeria de ferramentas no fim das páginas fora do registro (404). */
+  gallery?: boolean;
 }
 
 const {
-  page, section, tool, styles = [], noscriptNote = true,
+  page, section, tool, styles = [], noscriptNote = true, gallery = true,
 } = Astro.props;
 const title = page?.title ?? Astro.props.title ?? 'Kompres';
 const description = page?.description;
@@ -101,7 +103,7 @@ if (page) {
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <script is:inline>
     // Aplica o tema antes da primeira pintura: evita piscar o tema errado ao trocar de ferramenta.
     try {
@@ -140,6 +142,7 @@ if (page) {
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/style.css?v=ux-36">
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
   <link rel="stylesheet" href="/css/journey.css?v=11">
@@ -182,7 +185,7 @@ if (page) {
     {noscriptNote && <noscript><p class="page tool-note">Ative o JavaScript para processar arquivos. As instruções abaixo continuam disponíveis.</p></noscript>}
     <slot />
     {/* Nas páginas de ferramenta a galeria vem do Guide.astro, antes das perguntas; aqui, só na 404. */}
-    {!page && <ToolsGallery />}
+    {!page && gallery && <ToolsGallery />}
   </main>
   <slot name="after-main" />
 

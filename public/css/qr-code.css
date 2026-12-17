@@ -1,7 +1,7 @@
 /* Gerador de QR Code (/gerar-qr-code/): campos de texto, cores, logo e o palco com o código.
    Complementa style.css; aqui fica só o que esta página precisa além das classes comuns. */
 .qr-tool { --qr-accent: var(--accent); --qr-danger: var(--danger); }
-html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
+html.light .qr-tool { --qr-accent: var(--accent-ink); --qr-danger: #ad2424; }
 .qr-tool [hidden] { display: none !important; }
 
 .controls-qr { grid-template-columns: minmax(0, 1fr); }
@@ -20,7 +20,7 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: .7rem .9rem;
-  font: .85rem/1.5 var(--font-mono);
+  font: .85rem/1.5 var(--font-text);
   outline: none;
   transition: border-color .15s;
 }
@@ -95,7 +95,7 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
 @media (hover: hover) { .qr-file-btn:hover { border-color: var(--qr-accent); color: var(--qr-accent); } }
 .qr-file:has(input:focus-visible) .qr-file-btn { outline: 2px solid var(--qr-accent); outline-offset: 2px; }
 .qr-file-name {
-  flex: 1 1 auto; min-width: 0; font: .75rem var(--font-mono); color: var(--muted);
+  flex: 1 1 auto; min-width: 0; font: .75rem var(--font-text); color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .qr-file-remove {
@@ -120,7 +120,7 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
 .qr-frame.is-empty .qr-code { opacity: .2; }
 .qr-caption { margin: 0; max-width: 460px; color: var(--muted); font-size: .85rem; line-height: 1.5; text-align: center; }
 .qr-content-line {
-  margin: 0; max-width: min(100%, 460px); color: var(--muted); font: .75rem/1.5 var(--font-mono); text-align: center;
+  margin: 0; max-width: min(100%, 460px); color: var(--muted); font: .75rem/1.5 var(--font-text); text-align: center;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 
@@ -145,7 +145,8 @@ html.light .qr-tool { --qr-accent: #3d7000; --qr-danger: #ad2424; }
   }
   .qr-frame { width: min(100%, 320px); padding: 10px; }
 }
-@media (max-width: 420px) {
+/* Duas cores lado a lado só a partir de 601px: em 412px o código da cor (#000000) já não cabia. */
+@media (max-width: 600px) {
   .qr-colors { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {

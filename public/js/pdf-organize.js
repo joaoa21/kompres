@@ -194,15 +194,15 @@ kompres.register('pdf-organize', (signal, document) => {
     card.innerHTML = `
       <div class="org-thumb">
         <img alt="" draggable="false">
-        <span class="org-handle" title="Arraste para reordenar" aria-hidden="true">⠿</span>
+        <span class="org-handle" title="Arraste para reordenar" aria-hidden="true"><span class="ico i-grip" aria-hidden="true"></span></span>
         <span class="org-rot" hidden></span>
       </div>
       <div class="org-meta"><span class="org-num"></span></div>
       <div class="org-btns">
-        <button type="button" class="org-btn" data-act="left" title="Mover para a esquerda">‹</button>
-        <button type="button" class="org-btn" data-act="rotate" title="Girar 90°">↻</button>
-        <button type="button" class="org-btn org-btn-x" data-act="delete" title="Excluir">×</button>
-        <button type="button" class="org-btn" data-act="right" title="Mover para a direita">›</button>
+        <button type="button" class="org-btn" data-act="left" title="Mover para a esquerda" aria-label="Mover para a esquerda"><span class="ico i-chevron-left" aria-hidden="true"></span></button>
+        <button type="button" class="org-btn" data-act="rotate" title="Girar 90°" aria-label="Girar 90°"><span class="ico i-rotate-cw" aria-hidden="true"></span></button>
+        <button type="button" class="org-btn org-btn-x" data-act="delete" title="Excluir" aria-label="Excluir página"><span class="ico i-x" aria-hidden="true"></span></button>
+        <button type="button" class="org-btn" data-act="right" title="Mover para a direita" aria-label="Mover para a direita"><span class="ico i-chevron-right" aria-hidden="true"></span></button>
       </div>`;
     if (page.blank) {
       // Folha branca desenhada na hora, na proporção da página vizinha.
@@ -253,7 +253,7 @@ kompres.register('pdf-organize', (signal, document) => {
       rotate.setAttribute('aria-label', `Girar ${name.long} em 90 graus`);
       const del = card.querySelector('[data-act="delete"]');
       del.disabled = busy;
-      del.textContent = page.deleted ? '↶' : '×';
+      del.innerHTML = page.deleted ? '<span class="ico i-undo" aria-hidden="true"></span>' : '<span class="ico i-x" aria-hidden="true"></span>';
       del.title = page.deleted ? 'Restaurar' : 'Excluir';
       del.setAttribute('aria-label', `${page.deleted ? 'Restaurar' : 'Excluir'} ${name.long}`);
     });

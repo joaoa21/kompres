@@ -223,7 +223,7 @@ kompres.register('resizer', (signal, document) => {
       card.innerHTML = `
         <div class="card-thumb-wrap">
           <img src="${data.processed ? data.downloadUrl : data.previewUrl}" alt="Preview da imagem">
-          <button class="card-remove" type="button" data-ah-label="Remover imagem" data-index="${index}" aria-label="Remover imagem">×</button>
+          <button class="card-remove" type="button" data-ah-label="Remover imagem" data-index="${index}" aria-label="Remover imagem"><span class="ico i-x" aria-hidden="true"></span></button>
           <span class="card-saving-overlay">-${savingPercent}%</span>
         </div>
         <div class="preview-info">
@@ -428,16 +428,16 @@ kompres.register('resizer', (signal, document) => {
     return Math.max(Math.round(((originalSize - newSize) / originalSize) * 100), 0);
   }
 
+  /* "Economia total": quanto diminuiu, sem sinal. Se o arquivo cresceu, diz que não houve economia. */
   function formatSignedBytes(bytes) {
-    const sign = bytes >= 0 ? '-' : '+';
-    return `${sign}${formatBytes(Math.abs(bytes))}`;
+    return bytes >= 0 ? formatBytes(bytes) : `nenhuma (+${formatBytes(-bytes)})`;
   }
 
   function formatBytes(bytes) {
-    if (bytes === 0) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes === 0) return '0\u00a0B';
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   function escapeHtml(value) {

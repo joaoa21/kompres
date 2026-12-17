@@ -17,7 +17,7 @@ kompres.register('background', (signal, document) => {
   let quality = 'fast';   // 'fast' ou 'detail' (ver background-worker.js)
   const fileInput = $('bgFiles'), run = $('bgRun'), download = $('bgDownload'), clear = $('bgClear');
   function status(message = '', error = false) { $('bgStatus').textContent = message; $('bgStatus').hidden = !message; $('bgStatus').classList.toggle('error', error); }
-  function bytes(n) { return n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(2)} MB`; }
+  function bytes(n) { return n < 1048576 ? `${(n/1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB` : `${(n/1048576).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`; }
   function filename(item) { return item.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0,140) + (item.outBlob && hasBackground() ? `-fundo-novo.${item.outExt}` : '-sem-fundo.png'); }
   function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
   function canvasBlob(canvas) { return new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Não foi possível salvar a imagem.')), 'image/png')); }
@@ -39,7 +39,7 @@ kompres.register('background', (signal, document) => {
       const card = document.createElement('article'); card.className = 'bg-card';
       const thumb = document.createElement('div'); thumb.className = 'bg-thumb';
       const img = document.createElement('img'); img.src = item.outUrl || item.resultUrl || item.originalUrl; img.alt = item.file.name;
-      const remove = document.createElement('button'); remove.textContent = '×'; remove.setAttribute('aria-label', `Remover ${item.file.name}`);
+      const remove = document.createElement('button'); remove.innerHTML = '<span class="ico i-x" aria-hidden="true"></span>'; remove.setAttribute('aria-label', `Remover ${item.file.name}`);
       remove.onclick = () => { if (busy) return; dispose(item); items = items.filter(i => i !== item); render(); };
       thumb.append(img, remove);
       let showingOriginal = false;

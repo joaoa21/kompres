@@ -1,0 +1,134 @@
+---
+name: Kompres
+description: Ferramentas de imagem e PDF que rodam no navegador. Fonte dos valores - public/css/tokens.css
+colors:
+  dark:
+    bg: "oklch(0.214 0.004 128)"
+    tool-bg: "oklch(0.236 0.004 128)"
+    surface: "oklch(0.262 0.005 128)"
+    surface2: "oklch(0.303 0.006 128)"
+    border: "oklch(1 0 0 / 0.09)"
+    text: "oklch(0.946 0.003 128)"
+    muted: "oklch(0.692 0.004 128)"
+    accent: "oklch(0.899 0.193 128.1)"
+    accent-hover: "oklch(0.942 0.150 124.4)"
+    on-accent: "oklch(0.155 0.002 128)"
+    danger: "oklch(0.712 0.181 22.8)"
+  light:
+    bg: "oklch(0.883 0.006 128)"
+    tool-bg: "oklch(0.907 0.005 128)"
+    surface: "oklch(0.931 0.004 128)"
+    surface2: "oklch(0.843 0.007 128)"
+    border: "oklch(0 0 0 / 0.13)"
+    text: "oklch(0.195 0.002 128)"
+    muted: "oklch(0.427 0.005 128)"
+    accent-ink: "oklch(0.45 0.13 133.6)"
+    danger: "oklch(0.53 0.20 25.9)"
+typography:
+  families: { head: "Syne", text: "Inter", mono: "DM Mono" }
+  scale:
+    display: "clamp(2.8rem, 1.6rem + 4.2vw, 5.2rem)"
+    h1: "clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem)"
+    h2: "clamp(1.45rem, 1rem + 1.6vw, 2.2rem)"
+    h3: "1.5rem"
+    h4: "1.25rem"
+    lead: "1.125rem"
+    body: "1rem"
+    ui: "0.875rem"
+    small: "0.8125rem"
+    caption: "0.75rem"
+rounded: { xs: 4px, sm: 8px, md: 12px, lg: 16px, pill: 999px }
+spacing:
+  base: 4px
+  scale: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64]
+  inline: 8px
+  tight: 12px
+  stack: 16px
+  group: "clamp(24px, 1.333rem + 0.741vw, 32px)"
+  block: "clamp(40px, 2rem + 2.222vw, 64px)"
+  section: "clamp(64px, 2.667rem + 5.926vw, 128px)"
+motion: { ease: "cubic-bezier(0.2, 0, 0, 1)", fast: 150ms, base: 250ms, slow: 400ms }
+breakpoints: [400, 600, 768, 900, 1024, 1280]
+components: [btn-primary, btn-outline, fmt-btn, control-group, field-hint, kompres-select, stats-bar, image-card, card-remove, drop-zone, ico]
+---
+
+# DESIGN.md do Kompres
+
+Página viva com tudo renderizado: `/style-guide/` (noindex, fora do sitemap e da navegação).
+Valores: `public/css/tokens.css`. Este arquivo e a página mudam junto com ele.
+
+## Overview
+
+Kompres é um conjunto de ferramentas gratuitas de imagem e PDF que rodam no navegador, sem enviar arquivos.
+Caráter: direto, exato, de oficina. Mundo: a bancada de quem prepara arquivo para mandar (formulário, site, WhatsApp).
+O momento de cor é o resultado: o número de KB economizados e o botão que baixa. O resto fica quieto.
+Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
+
+## Colors
+
+- Neutros com matiz 128 (o verde da marca) e croma abaixo de 0,01: superfícies não leem como cor.
+- O claro e o escuro usam a mesma rampa; só a luminosidade (L) muda.
+- Três papéis de texto: `--text`, `--muted` e, para o discreto, `--muted` em tamanho `small`.
+- `--accent` (verde-limão) só para ação principal, seleção e o número que importa. Sobre ele, texto `--on-accent`.
+- No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro).
+- `--danger` só para erro e remover.
+- Bordas são fios (`--border`); sombras só para o que flutua (menus, diálogos).
+
+## Typography
+
+- Syne 700 nos títulos (h1 a h3), Inter em todo o resto, DM Mono só em números e medidas: KB, MB, %, px, códigos de cor, contadores.
+- Rótulos, nomes de arquivo, avisos e botões ficam em Inter.
+- Tamanhos só da escala (`--fs-*`). Títulos fluidos; texto de interface fixo, porque a ferramenta é densa.
+- Algarismos fixos (`tabular-nums`) em toda a área da ferramenta.
+- `text-wrap: balance` nos títulos e `pretty` nos parágrafos; número e unidade unidos por espaço que não quebra.
+
+## Layout
+
+- Container `.page-inner`: até 1140px, 20px de margem em cada lado.
+- Breakpoints: 400, 600, 768, 900, 1024 e 1280, mais `max-height: 800px` (notebook baixo).
+  O 900 é exceção à lista padrão (480/768/1024/1280): é onde o menu e a galeria de ferramentas trocam de 2 para 3 colunas, e o JS usa o mesmo valor.
+- Ferramenta: painel de ajustes ao lado (desktop) ou acima (celular) da área de arquivos.
+- Espaço na grade de 4px pelos tokens `--space-*`. CSS antigo ainda tem valores soltos; migram para os tokens quando o arquivo é mexido.
+
+## Elevation & Depth
+
+- Plano por padrão. `--tool-shadow` só no tema claro, para o painel da ferramenta se separar do fundo.
+- `--shadow-sm` para elementos pequenos que flutuam; `--shadow-md` para menus e diálogos.
+- Exceção registrada: `.art-stack` (ilustração de páginas empilhadas nos cartões de ferramenta) usa sombra deslocada sem desfoque para desenhar a folha de trás. É desenho de papel, não decoração.
+
+## Shapes
+
+- `--r-sm` (8px) em botões e campos, `--r-md` (12px) em cartões, `--r-lg` (16px) no painel da ferramenta.
+- Círculo só no botão de remover sobre a miniatura e em chaves.
+- Raio interno = raio externo menos o padding.
+
+## Components
+
+- `.btn-primary`: verde-limão sólido, texto escuro. Um por área de ação.
+- `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
+- `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
+- `.control-group` com `label`, campo e `.field-hint`.
+- `select` vira `.kompres-select` (lista própria, acessível por teclado) via `/js/selects.js`.
+- `.stats-bar`: rótulo em Inter, valor em DM Mono.
+- `.card-remove` e demais botões de ícone usam `.ico` (máscara SVG, `currentColor`), nunca caractere.
+- Ícones: `.ico .i-x`, `i-check`, `i-rotate-cw`, `i-chevron-left`, `i-chevron-right`, `i-grip`, `i-camera`, `i-undo`.
+
+## Do's and Don'ts
+
+- Faça: números em pt-BR (`323,3 KB`) com espaço que não quebra antes da unidade.
+- Faça: hover dentro de `@media (hover: hover)`; foco visível com contorno no destaque.
+- Faça: novos valores primeiro em `tokens.css`, depois no componente.
+- Não: emoji ou caractere Unicode como ícone (✕ ✓ ↻ ⬇ 📷).
+- Não: DM Mono em rótulos e textos; ela é só para dados.
+- Não: cor fora da rampa; gradiente entre matizes; sombra colorida.
+- Não: exclamação, travessão ou promessa que não dá para conferir.
+
+## Exceções registradas (detector impeccable, 17/12/2026)
+
+`npx impeccable@4.13.16 detect --json` rodado em 10 páginas. Corrigido: contraste das abas ativas no tema claro (currículo e editor), rótulos dos números com 10,4px (agora `--fs-caption`), linha longa no cabeçalho da ferramenta (68ch), texto pequeno no style guide. O que fica, de propósito:
+
+- `hard-offset-shadow`, `repeating-stripes-gradient` e `low-contrast` nas ilustrações `.art` dos cartões: desenham papel (folha de trás, linhas de texto, carimbo translúcido de marca d'água). São `aria-hidden` e levam `data-impeccable-ignore`.
+- `overused-font` (Inter): fonte da marca desde o início; Syne dá a personalidade nos títulos.
+- `nested-cards`: o painel da ferramenta é a bancada e os grupos de ajuste são blocos dentro dela, como numa aplicação. Não são cartões de conteúdo.
+- `low-contrast` nas categorias do editor antes de abrir uma imagem: estão desabilitadas (opacidade 0,45), e controle desabilitado não entra na regra de contraste.
+- `em-dash-overuse` no /style-guide/: o detector conta os nomes de token (`--bg`, `--text`) como travessão.

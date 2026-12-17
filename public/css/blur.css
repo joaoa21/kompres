@@ -1,6 +1,6 @@
 /* Desfocar imagem: palco com a prévia, retângulos desenhados pelo usuário e lista de áreas. */
 .blur-tool { --blur-accent: var(--accent); }
-html.light .blur-tool { --blur-accent: #3d7000; }
+html.light .blur-tool { --blur-accent: var(--accent-ink); }
 
 /* ---------- coluna de ajustes ---------- */
 
@@ -44,7 +44,7 @@ html.light .blur-face-status.error { color: #ad2424; }
 .blur-list li.selected { border-color: var(--blur-accent); }
 .blur-item {
   flex: 1; min-width: 0; padding: .5rem .7rem; border: 0; background: none; color: var(--text);
-  font: .78rem/1.4 var(--font-mono); text-align: left; cursor: pointer;
+  font: .78rem/1.4 var(--font-text); text-align: left; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px 0 0 7px;
 }
 .blur-item-remove {
@@ -147,7 +147,7 @@ html.light .blur-face-status.error { color: #ad2424; }
   font-size: 0; color: transparent;
 }
 .blur-remove::before {
-  content: '×'; display: flex; align-items: center; justify-content: center;
+  content: ''; display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%;
   background: #1a1a1a; color: #fff; border: 1.5px solid #fff;
   font: 600 15px/1 var(--font-text); box-shadow: 0 1px 4px rgba(0, 0, 0, .5);
@@ -167,7 +167,7 @@ html.light .blur-face-status.error { color: #ad2424; }
   .tool-main .blur-meta { min-height: 52px; padding-left: 64px; }
   .tool-main .blur-frame { border: 0; padding: 14px; }
 }
-@media (min-width: 600px) and (max-width: 900px) {
+@media (min-width: 601px) and (max-width: 900px) {
   .controls-blur { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
@@ -177,3 +177,5 @@ html.light .blur-face-status.error { color: #ad2424; }
   .blur-remove::before { width: 24px; height: 24px; font-size: 17px; }
   .blur-help { font-size: .72rem; }
 }
+/* O × da área: ícone em traço por cima do círculo. */
+.blur-remove::after { content: ''; position: absolute; width: 10px; height: 10px; background: #fff; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); pointer-events: none; }

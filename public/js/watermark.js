@@ -272,10 +272,10 @@ kompres.register('watermark', (signal, document) => {
       card.innerHTML = `
         <div class="card-thumb-wrap">
           <img class="card-thumb" src="${item.processed ? item.downloadUrl : item.previewUrl}" alt="${escapeHtml(item.file.name)}">
-          <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem">✕</button>
+          <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover imagem"><span class="ico i-x" aria-hidden="true"></span></button>
         </div>
         <div class="card-body">
-          <div class="card-name">${escapeHtml(item.file.name)}</div>
+          <div class="card-name" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</div>
           <small class="card-meta">${item.width}×${item.height}</small>
           <small class="card-meta">${sizeLine}</small>
           ${action}
@@ -799,9 +799,9 @@ kompres.register('watermark', (signal, document) => {
   }
 
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   function escapeHtml(value) {

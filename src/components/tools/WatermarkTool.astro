@@ -140,7 +140,7 @@ const positions = [
 
     <div class="drop-zone page-inner" id="dropZone">
       <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para aplicar marca d'água">
-      <span class="drop-icon">⬇</span>
+      <span class="drop-icon" aria-hidden="true"></span>
       <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
     </div>
 
@@ -150,9 +150,9 @@ const positions = [
         <span>Prévia</span>
         <strong class="wm-bar-name" id="wmPreviewName" data-ah-mask></strong>
         <div class="wm-nav" id="wmNav" hidden>
-          <button class="wm-nav-btn" type="button" id="wmPrev" aria-label="Imagem anterior na prévia">‹</button>
+          <button class="wm-nav-btn" type="button" id="wmPrev" aria-label="Imagem anterior na prévia"><span class="ico i-chevron-left" aria-hidden="true"></span></button>
           <span class="wm-nav-label" id="wmNavLabel" aria-live="polite"></span>
-          <button class="wm-nav-btn" type="button" id="wmNext" aria-label="Próxima imagem na prévia">›</button>
+          <button class="wm-nav-btn" type="button" id="wmNext" aria-label="Próxima imagem na prévia"><span class="ico i-chevron-right" aria-hidden="true"></span></button>
         </div>
       </div>
       <div class="wm-view">

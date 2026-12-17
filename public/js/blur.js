@@ -48,9 +48,9 @@ kompres.register('blur', (signal, document) => {
     statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
   }
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   /* ---------- intensidade ----------
@@ -267,7 +267,7 @@ kompres.register('blur', (signal, document) => {
       }
       const remove = document.createElement('button');
       remove.type = 'button'; remove.className = 'blur-remove'; remove.dataset.remove = area.id;
-      remove.setAttribute('aria-label', `Remover área ${n}`); remove.textContent = '×';
+      remove.setAttribute('aria-label', `Remover área ${n}`); remove.innerHTML = '<span class="ico i-x" aria-hidden="true"></span>';
       el.append(remove);
       layer.append(el);
       placeArea(area);
@@ -280,7 +280,7 @@ kompres.register('blur', (signal, document) => {
       pick.setAttribute('aria-pressed', String(area.id === selected));
       const removeItem = document.createElement('button');
       removeItem.type = 'button'; removeItem.className = 'blur-item-remove'; removeItem.dataset.remove = area.id;
-      removeItem.setAttribute('aria-label', `Remover área ${n}`); removeItem.textContent = '×';
+      removeItem.setAttribute('aria-label', `Remover área ${n}`); removeItem.innerHTML = '<span class="ico i-x" aria-hidden="true"></span>';
       item.append(pick, removeItem);
       list.append(item);
       updateListItem(area);

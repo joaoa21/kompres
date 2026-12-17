@@ -1,6 +1,6 @@
 /* Dividir imagem: prévia com a área usada, linhas de corte numeradas e miniaturas das partes. */
 .split-tool { --split-accent: var(--accent); padding-bottom: 28px; }
-html.light .split-tool { --split-accent: #3d7000; }
+html.light .split-tool { --split-accent: var(--accent-ink); }
 
 /* ── Ajustes ── */
 .controls-split { grid-template-columns: repeat(3, minmax(0, 1fr)); }

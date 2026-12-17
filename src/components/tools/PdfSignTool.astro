@@ -121,7 +121,7 @@ const inks = [
 
       <div class="drop-zone page-inner" id="signDrop">
         <input type="file" id="signFile" accept="application/pdf,.pdf" aria-label="Selecionar arquivo PDF">
-        <span class="drop-icon">⬇</span>
+        <span class="drop-icon" aria-hidden="true"></span>
         <p><strong>Arraste o PDF aqui</strong><br>ou clique para selecionar · um arquivo .pdf<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
       </div>
 
@@ -129,9 +129,9 @@ const inks = [
         <div class="sign-bar">
           <span class="sign-file-name" id="signFileName" data-ah-mask></span>
           <div class="sign-nav">
-            <button type="button" class="sign-nav-btn" id="signPrev" aria-label="Página anterior">‹</button>
+            <button type="button" class="sign-nav-btn" id="signPrev" aria-label="Página anterior"><span class="ico i-chevron-left" aria-hidden="true"></span></button>
             <span class="sign-page-label" id="signPageLabel" aria-live="polite">Página 1 de 1</span>
-            <button type="button" class="sign-nav-btn" id="signNext" aria-label="Próxima página">›</button>
+            <button type="button" class="sign-nav-btn" id="signNext" aria-label="Próxima página"><span class="ico i-chevron-right" aria-hidden="true"></span></button>
           </div>
         </div>
         <div class="sign-view" id="signView">

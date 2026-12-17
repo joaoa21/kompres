@@ -1,0 +1,100 @@
+/* Kompres: tokens do style guide. Única fonte de cores, tipografia, espaços, raios, sombras e movimento.
+   Nenhum outro arquivo define esses valores; a página /style-guide/ mostra todos funcionando e o
+   DESIGN.md (raiz do projeto) descreve as regras. Mudou um valor? Muda aqui e o site inteiro acompanha. */
+
+:root {
+  /* ── Cor ── neutros com um toque do verde da marca (matiz 128), croma baixo para não ler como cor.
+     Tema escuro é o padrão; o claro troca só a luminosidade (L). */
+  --bg: oklch(0.214 0.004 128);
+  --tool-bg: oklch(0.236 0.004 128);
+  --surface: oklch(0.262 0.005 128);
+  --surface2: oklch(0.303 0.006 128);
+  --border: oklch(1 0 0 / 0.09);
+  --border-hover: oklch(1 0 0 / 0.18);
+  --text: oklch(0.946 0.003 128);        /* primário */
+  --muted: oklch(0.692 0.004 128);       /* secundário (4,5:1 sobre --bg) */
+  --footer-link: oklch(1 0 0);
+  --logo-color: var(--text);
+
+  --accent: oklch(0.899 0.193 128.1);    /* verde-limão da marca: ação principal e seleção */
+  --accent-hover: oklch(0.942 0.150 124.4);
+  --accent-dim: oklch(0.899 0.193 128.1 / 0.12);
+  --accent-ink: oklch(0.490 0.140 133.6); /* verde escuro: o destaque sobre fundos claros */
+  --on-accent: oklch(0.155 0.002 128);   /* texto sobre o verde-limão */
+  --danger: oklch(0.712 0.181 22.8);
+  --danger-ink: oklch(0.489 0.173 26.5);
+
+  --tool-shadow: none;
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.25);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 0.28);
+  --switch-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%230c0c0d'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/%3E%3C/svg%3E");
+
+  /* ── Fontes ── Syne nos títulos, Inter no texto e na interface, DM Mono só em números e medidas. */
+  --font-head: 'Syne', sans-serif;
+  --font-text: 'Inter', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+
+  /* ── Escala tipográfica ── todo texto usa um destes. Títulos fluidos (rem + vw); interface fixa. */
+  --fs-display: clamp(2.8rem, 1.6rem + 4.2vw, 5.2rem);   /* título da home */
+  --fs-h1: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);        /* título das páginas de ferramenta */
+  --fs-h2: clamp(1.45rem, 1rem + 1.6vw, 2.2rem);         /* título de seção e da ferramenta */
+  --fs-h3: 1.5rem;                                      /* título de card e de bloco */
+  --fs-h4: 1.25rem;                                     /* título pequeno, diálogo */
+  --fs-lead: 1.125rem;                                  /* subtítulo */
+  --fs-body: 1rem;                                      /* texto corrido, campos */
+  --fs-ui: 0.875rem;                                    /* botões, rótulos e textos da ferramenta */
+  --fs-small: 0.8125rem;                                /* dicas, metadados, rodapé */
+  --fs-caption: 0.75rem;                                /* selos e rótulos curtos; nada abaixo disto */
+
+  /* ── Espaço ── grade de 4px. Todo margin, padding e gap é um destes ou um múltiplo de 4px. */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.5rem;   /* 8  */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+  --space-inline: var(--space-2);
+  --space-tight: var(--space-3);
+  --space-stack: var(--space-4);
+  --space-group: clamp(24px, 1.333rem + 0.741vw, 32px);
+  --space-block: clamp(40px, 2rem + 2.222vw, 64px);
+  --space-section: clamp(64px, 2.667rem + 5.926vw, 128px);
+  --gutter: clamp(16px, 0.333rem + 2.963vw, 48px);
+
+  /* ── Raios ── interno = externo menos o padding, nunca abaixo de 4. */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* ── Movimento ── uma curva; curto para resposta, médio para entrada. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+}
+
+html.light {
+  --bg: oklch(0.883 0.006 128);
+  --tool-bg: oklch(0.907 0.005 128);
+  --surface: oklch(0.931 0.004 128);
+  --surface2: oklch(0.843 0.007 128);
+  --border: oklch(0 0 0 / 0.13);
+  --border-hover: oklch(0 0 0 / 0.22);
+  --text: oklch(0.195 0.002 128);
+  --muted: oklch(0.427 0.005 128);
+  --footer-link: oklch(0.160 0.002 128);
+  --logo-color: var(--accent-ink);
+  --accent-dim: oklch(0.65 0.17 128 / 0.14);
+  --accent-ink: oklch(0.45 0.13 133.6);  /* um pouco mais escuro no claro: 5:1 sobre --bg */
+  --danger: oklch(0.53 0.20 25.9);
+  --tool-shadow: 0 8px 24px oklch(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.12);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 0.10);
+  --switch-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230c0c0d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='%230c0c0d' stroke='none'/%3E%3Cline x1='12' y1='2' x2='12' y2='5'/%3E%3Cline x1='12' y1='19' x2='12' y2='22'/%3E%3Cline x1='4.22' y1='4.22' x2='6.34' y2='6.34'/%3E%3Cline x1='17.66' y1='17.66' x2='19.78' y2='19.78'/%3E%3Cline x1='2' y1='12' x2='5' y2='12'/%3E%3Cline x1='19' y1='12' x2='22' y2='12'/%3E%3Cline x1='4.22' y1='19.78' x2='6.34' y2='17.66'/%3E%3Cline x1='17.66' y1='6.34' x2='19.78' y2='4.22'/%3E%3C/svg%3E");
+}

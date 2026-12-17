@@ -1,6 +1,6 @@
 /* Melhorar imagem com IA (public/js/upscale.js): comparação antes/depois, zoom 100% e lista do lote. */
 .upscale-tool { --up-accent: var(--accent); }
-html.light .upscale-tool { --up-accent: #3d7000; }
+html.light .upscale-tool { --up-accent: var(--accent-ink); }
 /* .field-hint e outros têm display próprio, que venceria o [hidden] do navegador. */
 .upscale-tool [hidden] { display: none !important; }
 
@@ -107,7 +107,7 @@ html.light .upscale-tool { --up-accent: #3d7000; }
 .up-batch { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .up-batch-head {
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: .2rem 1rem; margin: 0;
-  color: var(--muted); font: .78rem/1.5 var(--font-mono);
+  color: var(--muted); font: .78rem/1.5 var(--font-text);
 }
 .up-list {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: .5rem;
@@ -133,7 +133,7 @@ html.light .upscale-tool { --up-accent: #3d7000; }
 .up-item-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
 .up-item-name {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--text); font: 500 .8rem/1.4 var(--font-mono);
+  color: var(--text); font: 500 .8rem/1.4 var(--font-text);
 }
 .up-item-state { color: var(--muted); font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
 .up-item[data-state="done"] .up-item-state { color: var(--up-accent); }
@@ -192,7 +192,7 @@ html.light .up-item[data-state="error"] .up-item-state { color: #ad2424; }
   box-shadow: 0 0 0 8px rgba(12, 12, 13, .55), 0 6px 24px rgba(0, 0, 0, .3);
   animation: up-spin .8s linear infinite;
 }
-html.light .up-spinner { border-top-color: #3d7000; }
+html.light .up-spinner { border-top-color: var(--accent-ink); }
 .up-loading-text {
   padding: .3rem .75rem; border-radius: 999px;
   background: rgba(12, 12, 13, .72); color: #fff;

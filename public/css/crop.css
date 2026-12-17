@@ -1,6 +1,6 @@
 /* Recortar imagem: área de edição com caixa de recorte, alças e sombra fora da seleção. */
 .crop-tool { --crop-accent: var(--accent); padding-bottom: 28px; }
-html.light .crop-tool { --crop-accent: #3d7000; }
+html.light .crop-tool { --crop-accent: var(--accent-ink); }
 
 .controls-crop { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
 .controls-crop .format-toggle { flex-wrap: wrap; }

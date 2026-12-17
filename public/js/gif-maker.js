@@ -52,9 +52,9 @@ kompres.register('gif-maker', (signal, document) => {
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const num = (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${num(bytes / 1024)} KB`;
-    return `${num(bytes / (1024 * 1024), 2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${num(bytes / 1024)}\u00a0KB`;
+    return `${num(bytes / (1024 * 1024), 2)}\u00a0MB`;
   }
   const settings = () => ({
     delay: generalDelay,
@@ -248,11 +248,11 @@ kompres.register('gif-maker', (signal, document) => {
     li.dataset.id = frame.id;
     li.innerHTML = `
       <div class="gif-frame-thumb"><img alt="" draggable="false"><span class="gif-frame-num"></span></div>
-      <button type="button" class="gif-frame-remove" data-act="remove">×</button>
+      <button type="button" class="gif-frame-remove" data-act="remove"><span class="ico i-x" aria-hidden="true"></span></button>
       <div class="gif-frame-tools">
-        <button type="button" class="gif-frame-btn" data-act="left">‹</button>
-        <span class="gif-grip" title="Arraste para mudar a ordem" aria-hidden="true">⠿</span>
-        <button type="button" class="gif-frame-btn" data-act="right">›</button>
+        <button type="button" class="gif-frame-btn" data-act="left"><span class="ico i-chevron-left" aria-hidden="true"></span></button>
+        <span class="gif-grip" title="Arraste para mudar a ordem" aria-hidden="true"><span class="ico i-grip" aria-hidden="true"></span></span>
+        <button type="button" class="gif-frame-btn" data-act="right"><span class="ico i-chevron-right" aria-hidden="true"></span></button>
       </div>
       <label class="gif-frame-time" title="Tempo deste quadro, em segundos. Vazio usa o tempo geral.">
         <input type="text" inputmode="decimal" autocomplete="off" maxlength="5" data-act="time" data-ah-label="Tempo do quadro">

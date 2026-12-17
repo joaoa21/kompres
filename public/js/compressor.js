@@ -248,12 +248,12 @@ kompres.register('compressor', (signal, document) => {
     card.innerHTML = `
       <div class="card-thumb-wrap">
         <img class="card-thumb" src="${image.previewUrl}" alt="${escapeHtml(image.file.name)}">
-        <button class="card-remove" type="button" data-ah-label="Remover imagem" title="Remover" aria-label="Remover imagem">✕</button>
+        <button class="card-remove" type="button" data-ah-label="Remover imagem" title="Remover" aria-label="Remover imagem"><span class="ico i-x" aria-hidden="true"></span></button>
         <span class="card-saving-overlay" id="overlay-${image.id}"></span>
       </div>
 
       <div class="card-body">
-        <div class="card-name">${escapeHtml(image.file.name)}</div>
+        <div class="card-name" title="${escapeHtml(image.file.name)}">${escapeHtml(image.file.name)}</div>
         <div class="progress-bar"><div class="progress-fill" id="prog-${image.id}"></div></div>
         <div class="card-sizes" id="sizes-${image.id}">
           <span class="size-original">${formatBytes(image.file.size)}</span>
@@ -1164,15 +1164,15 @@ kompres.register('compressor', (signal, document) => {
     return Math.max(Math.round(((originalSize - newSize) / originalSize) * 100), 0);
   }
 
+  /* "Economia total": quanto diminuiu, sem sinal. Se o arquivo cresceu, diz que não houve economia. */
   function formatSignedBytes(bytes) {
-    const sign = bytes >= 0 ? '-' : '+';
-    return `${sign}${formatBytes(Math.abs(bytes))}`;
+    return bytes >= 0 ? formatBytes(bytes) : `nenhuma (+${formatBytes(-bytes)})`;
   }
 
   function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    if (bytes < 1024) return `${bytes}\u00a0B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
   }
 
   function escapeHtml(value) {

@@ -231,7 +231,7 @@
         <div class="card-thumb-wrap">
           <img class="card-thumb" alt="${name}" hidden>
           <span class="heic-placeholder" aria-hidden="true"></span>
-          <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover ${name}">✕</button>
+          <button class="card-remove" type="button" data-ah-label="Remover imagem" aria-label="Remover ${name}"><span class="ico i-x" aria-hidden="true"></span></button>
         </div>
         <div class="card-body">
           <div class="card-name" title="${name}">${name}</div>
@@ -346,9 +346,9 @@
     }
 
     function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      if (bytes < 1024) return `${bytes}\u00a0B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
+      return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
     }
 
     function escapeHtml(value) {

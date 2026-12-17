@@ -5,7 +5,7 @@
 @font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
 
 .ti-tool { --ti-accent: var(--accent); }
-html.light .ti-tool { --ti-accent: #3d7000; }
+html.light .ti-tool { --ti-accent: var(--accent-ink); }
 
 /* ── Painel ─────────────────────────────────────────────────────── */
 .controls-ti { grid-template-columns: repeat(3, 1fr); }
@@ -68,7 +68,7 @@ html.light .ti-tool { --ti-accent: #3d7000; }
 .ti-stage { margin-bottom: 1.25rem; min-width: 0; }
 .ti-bar {
   display: flex; align-items: center; gap: .4rem .75rem; flex-wrap: wrap;
-  margin-bottom: .6rem; font: .78rem/1.5 var(--font-mono); color: var(--muted);
+  margin-bottom: .6rem; font: .78rem/1.5 var(--font-text); color: var(--muted);
 }
 .ti-bar-name { flex: 0 1 auto; min-width: 0; color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ti-bar-actions { display: flex; gap: .4rem; margin-left: auto; }

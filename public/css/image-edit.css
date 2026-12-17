@@ -40,11 +40,11 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0 1rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-text);
   outline: none;
 }
 .controls-edit input[type="text"]:focus { border-color: var(--accent); }
-html.light .controls-edit input[type="text"]:focus { border-color: #3d7000; }
+html.light .controls-edit input[type="text"]:focus { border-color: var(--accent-ink); }
 
 /* Rótulo do grupo com o valor atual do range à direita ("Tamanho ...... 25%").
    Seletores com .control-group para vencer `.control-group label` do style.css. */
@@ -56,7 +56,7 @@ html.light .controls-edit input[type="text"]:focus { border-color: #3d7000; }
   text-transform: none;
   letter-spacing: 0;
 }
-html.light .range-head .range-val { color: #3d7000; }
+html.light .range-head .range-val { color: var(--accent-ink); }
 .controls-edit input[type="range"] { margin-block: .9rem .4rem; }
 
 /* ── Escolha do logo ────────────────────────────────────────────── */
@@ -80,11 +80,11 @@ html.light .range-head .range-val { color: #3d7000; }
 }
 .file-pick:focus-within .file-pick-btn { border-color: var(--accent); color: var(--accent); }
 @media (hover: hover) { .file-pick-btn:hover { border-color: var(--accent); color: var(--accent); } }
-html.light .file-pick:focus-within .file-pick-btn { border-color: #3d7000; color: #3d7000; }
-@media (hover: hover) { html.light .file-pick-btn:hover { border-color: #3d7000; color: #3d7000; } }
+html.light .file-pick:focus-within .file-pick-btn { border-color: var(--accent-ink); color: var(--accent-ink); }
+@media (hover: hover) { html.light .file-pick-btn:hover { border-color: var(--accent-ink); color: var(--accent-ink); } }
 .file-name {
   min-width: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-text);
   font-size: .75rem;
   color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -122,8 +122,8 @@ html.light .file-pick:focus-within .file-pick-btn { border-color: #3d7000; color
 @media (hover: hover) { .pos-btn:hover { background: var(--accent-dim); } }
 .pos-btn[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); }
 .pos-btn[aria-pressed="true"]::after { background: var(--accent); transform: scale(1.25); }
-html.light .pos-btn[aria-pressed="true"] { border-color: #3d7000; }
-html.light .pos-btn[aria-pressed="true"]::after { background: #3d7000; }
+html.light .pos-btn[aria-pressed="true"] { border-color: var(--accent-ink); }
+html.light .pos-btn[aria-pressed="true"]::after { background: var(--accent-ink); }
 
 .pos-tile {
   display: inline-flex; align-items: center; justify-content: center;
@@ -138,7 +138,7 @@ html.light .pos-btn[aria-pressed="true"]::after { background: #3d7000; }
 }
 @media (hover: hover) { .pos-tile:hover { border-color: var(--border-hover); color: var(--text); } }
 .pos-tile[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
-html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d7000; }
+html.light .pos-tile[aria-pressed="true"] { border-color: var(--accent-ink); color: var(--accent-ink); }
 
 /* ── Cartões de resultado ───────────────────────────────────────── */
 .card-meta {
@@ -167,7 +167,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d700
   transition: color .15s;
 }
 @media (hover: hover) { .rotate-reset:hover:not(:disabled) { color: var(--accent); } }
-@media (hover: hover) { html.light .rotate-reset:hover:not(:disabled) { color: #3d7000; } }
+@media (hover: hover) { html.light .rotate-reset:hover:not(:disabled) { color: var(--accent-ink); } }
 .rotate-reset:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
 
 /* Botões em linha; quebram se faltar espaço. */
@@ -189,7 +189,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d700
     border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
   }
 }
-@media (hover: hover) { html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; } }
+@media (hover: hover) { html.light .rotate-actions .rot-btn:hover:not(:disabled) { border-color: var(--accent-ink); color: var(--accent-ink); } }
 .rotate-actions .rot-btn:active:not(:disabled) { transform: scale(.98); }
 
 /* ── Girar: cartões ─────────────────────────────────────────────── */
@@ -223,7 +223,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d700
 }
 .rotate-card-btn svg { width: 100%; height: 100%; }
 @media (hover: hover) { .rotate-card-btn:hover { background: var(--accent); border-color: transparent; color: #0c0c0d; } }
-@media (hover: hover) { html.light .rotate-card-btn:hover { background: #3d7000; color: #fff; } }
+@media (hover: hover) { html.light .rotate-card-btn:hover { background: var(--accent-ink); color: #fff; } }
 .rotate-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Enquanto o usuário segura a miniatura para comparar, os botões não atrapalham. */
 .image-card.comparing .rotate-card-btns { opacity: 0; pointer-events: none; }
@@ -233,7 +233,7 @@ html.light .pos-tile[aria-pressed="true"] { border-color: #3d7000; color: #3d700
 
 /* Estado atual abaixo do nome ("90°", "180° · espelhada H", "sem alteração"). */
 .rotate-state.changed { color: var(--accent); }
-html.light .rotate-state.changed { color: #3d7000; }
+html.light .rotate-state.changed { color: var(--accent-ink); }
 /* O botão de baixar continua colado ao pé do cartão (margin-top: auto do .card-download). */
 .rotate-card-action { display: contents; }
 
@@ -253,7 +253,7 @@ html.light .rotate-state.changed { color: #3d7000; }
 
 /* ── Marca d'água: prévia grande com posição livre ──────────────── */
 .controls-watermark, .wm-stage, .wm-grid { --wm-accent: var(--accent); }
-html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm-accent: #3d7000; }
+html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm-accent: var(--accent-ink); }
 
 /* Indicador "Posição livre" com o atalho para voltar ao último ponto da grade. */
 .wm-free {
@@ -262,7 +262,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   border: 1px solid var(--wm-accent); border-radius: 8px;
   background: var(--accent-dim);
   color: var(--wm-accent);
-  font: .78rem/1.4 var(--font-mono);
+  font: .78rem/1.4 var(--font-text);
 }
 .wm-free[hidden] { display: none; }
 .wm-free-reset {
@@ -282,7 +282,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
 .wm-bar {
   display: flex; align-items: center; gap: .5rem .75rem; flex-wrap: wrap;
   margin-bottom: .6rem;
-  font: .78rem/1.5 var(--font-mono);
+  font: .78rem/1.5 var(--font-text);
   color: var(--muted);
 }
 .wm-bar-name {
@@ -372,7 +372,7 @@ html.light .controls-watermark, html.light .wm-stage, html.light .wm-grid { --wm
   position: absolute; left: 8px; top: 8px; z-index: 4;
   padding: 3px 8px; border-radius: 6px;
   background: var(--wm-accent); color: #0c0c0d;
-  font: 500 .7rem/1.4 var(--font-mono); letter-spacing: .04em;
+  font: 500 .7rem/1.4 var(--font-text); letter-spacing: .04em;
 }
 html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { color: #fff; }
 
