@@ -1,7 +1,7 @@
 /* Criar GIF (/criar-gif/): prévia animada e fila de quadros reordenável.
    Complementa style.css; usa só as variáveis de tema. */
 .gif-tool { --gif-accent: var(--accent); }
-html.light .gif-tool { --gif-accent: #3d7000; }
+html.light .gif-tool { --gif-accent: var(--accent-ink); }
 
 /* ── Ajustes ─────────────────────────────────────────────────────── */
 .controls-gif { grid-template-columns: repeat(2, minmax(0, 1fr)); }

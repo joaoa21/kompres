@@ -11,7 +11,7 @@
   line-height: 1.6;
 }
 .org-file-name { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
-.org-summary { color: var(--muted); font-family: var(--font-mono); font-size: .75rem; }
+.org-summary { color: var(--muted); font-family: var(--font-text); font-size: .75rem; }
 
 .org-actions { flex-wrap: wrap; margin-top: 1.6rem; }
 .org-add-file[hidden] { display: none; }
@@ -88,7 +88,7 @@ html.light .org-status.error { color: #ad2424; }
   border-radius: 50%;
   animation: org-spin 1s linear infinite;
 }
-html.light .org-thumb::before { border-top-color: #3d7000; }
+html.light .org-thumb::before { border-top-color: var(--accent-ink); }
 .org-card.loaded .org-thumb::before, .org-card.thumb-error .org-thumb::before { display: none; }
 .org-card.thumb-error .org-thumb::after {
   content: 'Sem prévia';
@@ -97,7 +97,7 @@ html.light .org-thumb::before { border-top-color: #3d7000; }
   display: grid;
   place-items: center;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-text);
   font-size: .7rem;
 }
 @keyframes org-spin { to { transform: rotate(360deg); } }
@@ -133,7 +133,7 @@ html.light .org-thumb::before { border-top-color: #3d7000; }
   font-size: .68rem;
   line-height: 1.2;
 }
-html.light .org-rot { color: #3d7000; border-color: #3d7000; }
+html.light .org-rot { color: var(--accent-ink); border-color: var(--accent-ink); }
 
 .org-meta { display: flex; justify-content: space-between; align-items: baseline; padding-inline: .1rem; }
 .org-num { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
@@ -154,7 +154,7 @@ html.light .org-rot { color: #3d7000; border-color: #3d7000; }
   transition: color .15s, background-color .15s, border-color .15s, opacity .15s, transform .15s;
 }
 @media (hover: hover) { .org-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); } }
-@media (hover: hover) { html.light .org-btn:hover:not(:disabled) { border-color: #3d7000; color: #3d7000; } }
+@media (hover: hover) { html.light .org-btn:hover:not(:disabled) { border-color: var(--accent-ink); color: var(--accent-ink); } }
 @media (hover: hover) { .org-btn-x:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: transparent; } }
 .org-btn:disabled { opacity: .3; cursor: default; }
 .org-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -170,7 +170,7 @@ html.light .org-rot { color: #3d7000; border-color: #3d7000; }
   pointer-events: none;
   z-index: 2;
 }
-html.light .org-indicator { background: #3d7000; }
+html.light .org-indicator { background: var(--accent-ink); }
 .org-indicator[hidden] { display: none; }
 
 /* Miniatura que segue o ponteiro durante o arrasto. */

@@ -1,6 +1,6 @@
 /* Desfocar imagem: palco com a prévia, retângulos desenhados pelo usuário e lista de áreas. */
 .blur-tool { --blur-accent: var(--accent); }
-html.light .blur-tool { --blur-accent: #3d7000; }
+html.light .blur-tool { --blur-accent: var(--accent-ink); }
 
 /* ---------- coluna de ajustes ---------- */
 
@@ -44,7 +44,7 @@ html.light .blur-face-status.error { color: #ad2424; }
 .blur-list li.selected { border-color: var(--blur-accent); }
 .blur-item {
   flex: 1; min-width: 0; padding: .5rem .7rem; border: 0; background: none; color: var(--text);
-  font: .78rem/1.4 var(--font-mono); text-align: left; cursor: pointer;
+  font: .78rem/1.4 var(--font-text); text-align: left; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px 0 0 7px;
 }
 .blur-item-remove {

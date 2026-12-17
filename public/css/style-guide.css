@@ -1,0 +1,51 @@
+/* Página /style-guide/: só a moldura de documentação. Todo valor vem de /css/tokens.css. */
+.sg { display: flex; flex-direction: column; gap: var(--space-block); padding-block: var(--space-12) var(--space-block); }
+.sg-head { display: flex; flex-direction: column; gap: var(--space-stack); max-width: 68ch; }
+.sg-head h1 { font: 700 var(--fs-h1)/1.05 var(--font-head); letter-spacing: -0.02em; }
+.sg-head p { color: var(--muted); font-size: var(--fs-lead); line-height: 1.5; }
+.sg-head .sg-note { font-size: var(--fs-small); }
+.sg code { font-family: var(--font-mono); font-size: 0.9em; color: var(--text); }
+.sg-sec { display: flex; flex-direction: column; gap: var(--space-stack); padding-top: var(--space-group); border-top: 1px solid var(--border); }
+.sg-sec h2 { font: 700 var(--fs-h2)/1.1 var(--font-head); letter-spacing: -0.01em; }
+.sg-sec h3 { font: 600 var(--fs-h4)/1.3 var(--font-text); margin-top: var(--space-tight); }
+.sg-sec > p { color: var(--muted); max-width: 68ch; line-height: 1.6; }
+
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-4); }
+.sg-swatch { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sg-swatch > span { display: block; height: 72px; border-radius: var(--r-md); outline: 1px solid var(--border); outline-offset: -1px; }
+.sg-swatch figcaption { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-small); color: var(--muted); }
+.sg-swatch figcaption small { overflow-wrap: anywhere; }
+.sg-val { font-family: var(--font-mono); font-size: var(--fs-caption); }
+.sg-contrast { color: var(--text); }
+
+.sg-type { list-style: none; display: flex; flex-direction: column; }
+.sg-type li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-6); align-items: baseline; padding-block: var(--space-4); border-bottom: 1px solid var(--border); }
+.sg-type-meta { display: flex; flex-direction: column; gap: var(--space-1); color: var(--muted); font-size: var(--fs-small); }
+.sg-type-sample { line-height: 1.2; min-width: 0; overflow-wrap: break-word; }
+.sg-type-sample.head { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.01em; }
+.sg-mono { font-family: var(--font-mono); font-size: var(--fs-body); }
+@media (max-width: 600px) { .sg-type li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } }
+
+.sg-bars { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.sg-bars li { display: grid; grid-template-columns: 150px auto 1fr; gap: var(--space-4); align-items: center; font-size: var(--fs-small); color: var(--muted); }
+.sg-bars span { display: block; height: var(--space-3); background: var(--accent); border-radius: var(--r-xs); min-width: 2px; }
+
+.sg-radii { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.sg-radii figure { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--fs-small); color: var(--muted); }
+.sg-radii figure > span { display: block; width: 96px; height: 64px; background: var(--surface); border: 1px solid var(--border); }
+.sg-radii figcaption { display: flex; flex-direction: column; gap: var(--space-1); }
+.sg-radii .sg-shadow-sm { border-radius: var(--r-md); box-shadow: var(--shadow-sm); }
+.sg-radii .sg-shadow-md { border-radius: var(--r-md); box-shadow: var(--shadow-md); }
+
+.sg-icons { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.sg-icons li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm); font-size: var(--fs-ui); }
+.sg-icons .ico { font-size: 18px; }
+
+.sg-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.sg-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-6); }
+.sg-stats { width: 100%; margin: 0; }
+.sg-move { align-self: flex-start; transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+.sg-move:active { transform: scale(0.97); }
+.sg-copy { display: flex; flex-direction: column; gap: var(--space-2); padding-left: var(--space-5); color: var(--muted); max-width: 68ch; line-height: 1.6; }
+.sg-copy strong, .sg-copy em { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .sg-move { transition: none; } .sg-move:active { transform: none; } }

@@ -5,7 +5,7 @@
 /* Assinar PDF: quadro de assinatura, prévia da página com assinaturas arrastáveis e
  * miniaturas. Complementa style.css (variáveis de tema, .control-group, .format-toggle). */
 .sign-tool { --sign-accent: var(--accent); }
-html.light .sign-tool { --sign-accent: #3d7000; }
+html.light .sign-tool { --sign-accent: var(--accent-ink); }
 .sign-tool [hidden] { display: none !important; }
 
 .controls-sign { grid-template-columns: minmax(0, 1fr); }
@@ -130,7 +130,7 @@ html.light .sign-tool { --sign-accent: #3d7000; }
   line-height: 1.4;
 }
 .sign-check input { flex: 0 0 17px; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-html.light .sign-check input { accent-color: #3d7000; }
+html.light .sign-check input { accent-color: var(--accent-ink); }
 .sign-date-sample { color: var(--muted); font-family: var(--font-mono); font-size: .75rem; }
 
 /* ── Cor da tinta ── */
@@ -171,7 +171,7 @@ html.light .sign-swatch { box-shadow: none; }
 .sign-file-name {
   min-width: 0;
   color: var(--muted);
-  font: .78rem/1.5 var(--font-mono);
+  font: .78rem/1.5 var(--font-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -1,7 +1,7 @@
 /* Juntar imagens (/juntar-imagens/): ajustes da montagem, prévia e lista de fotos reordenável.
    Complementa style.css; usa só as variáveis de tema. */
 .join-tool { --join-accent: var(--accent); }
-html.light .join-tool { --join-accent: #3d7000; }
+html.light .join-tool { --join-accent: var(--accent-ink); }
 
 /* ── Ajustes ─────────────────────────────────────────────────────── */
 .controls-join { grid-template-columns: repeat(2, minmax(0, 1fr)); }

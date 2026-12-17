@@ -1,0 +1,149 @@
+---
+/* Style guide do Kompres: documentação viva dos tokens (/css/tokens.css) e dos componentes do site.
+   Sem `page` no Base, a página sai com noindex, fora do sitemap e fora do llms.txt; nenhum link do site aponta para ela. */
+import Base from '../../layouts/Base.astro';
+
+const neutrals = [
+  ['--bg', 'Fundo da página'], ['--tool-bg', 'Fundo da ferramenta'], ['--surface', 'Cartões e painéis'],
+  ['--surface2', 'Botões secundários, trilhos'], ['--border', 'Fios e contornos'], ['--border-hover', 'Contorno no hover'],
+];
+const roles = [
+  ['--text', 'Texto principal'], ['--muted', 'Texto secundário e dicas'], ['--accent', 'Ação principal, seleção'],
+  ['--accent-ink', 'Destaque sobre fundo claro'], ['--on-accent', 'Texto sobre o verde-limão'], ['--danger', 'Erro e remover'],
+];
+const type = [
+  ['--fs-display', 'Display', 'Comprimir imagem sem perder qualidade', 'head'],
+  ['--fs-h1', 'H1', 'Remover fundo de imagem', 'head'],
+  ['--fs-h2', 'H2', 'Compressor e conversor de imagens', 'head'],
+  ['--fs-h3', 'H3', 'Perguntas frequentes', 'head'],
+  ['--fs-h4', 'H4', 'Ajustes da compressão', 'text'],
+  ['--fs-lead', 'Lead', 'Tudo acontece no seu navegador: as imagens não são enviadas para nenhum servidor.', 'text'],
+  ['--fs-body', 'Body', 'Arraste suas imagens, escolha o formato e gere versões otimizadas em poucos cliques.', 'text'],
+  ['--fs-ui', 'UI', 'Formato de saída · Qualidade · Baixar ZIP', 'text'],
+  ['--fs-small', 'Small', 'Localização (GPS) e outros dados da câmera são removidos do arquivo final.', 'text'],
+  ['--fs-caption', 'Caption', 'PNG · WebP · JPEG · AVIF', 'text'],
+];
+const spaces = ['1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+const semantic = ['inline', 'tight', 'stack', 'group', 'block', 'section'];
+const radii = [['--r-xs', 'Selos'], ['--r-sm', 'Botões e campos'], ['--r-md', 'Cartões'], ['--r-lg', 'Painel da ferramenta'], ['--r-pill', 'Chaves e etiquetas']];
+const icons = ['x', 'check', 'rotate-cw', 'chevron-left', 'chevron-right', 'grip', 'camera', 'undo'];
+---
+<Base title="Style guide | Kompres" section="image" noscriptNote={false} gallery={false} styles={['/css/style-guide.css']}>
+  <div class="sg page-inner">
+    <header class="sg-head">
+      <h1>Style guide</h1>
+      <p>Os valores de cor, tipo, espaço, raio e movimento do Kompres, tirados do arquivo <code>tokens.css</code>, e os componentes do site com o CSS de verdade. Mudou um token, esta página muda junto. Regras em <code>DESIGN.md</code>.</p>
+      <p class="sg-note">Troque o tema no botão do topo para ver o claro e o escuro.</p>
+    </header>
+
+    <section class="sg-sec" aria-labelledby="sg-cor">
+      <h2 id="sg-cor">Cor</h2>
+      <p>Neutros com um toque do verde da marca (matiz 128, croma baixo). O claro e o escuro mudam só a luminosidade. O verde-limão aparece pouco: ação principal, seleção e o número que importa.</p>
+      <h3>Neutros</h3>
+      <div class="sg-swatches">
+        {neutrals.map(([t, use]) => <figure class="sg-swatch"><span style={`background: var(${t})`}></span><figcaption><code>{t}</code><small>{use}</small><small class="sg-val" data-var={t}></small></figcaption></figure>)}
+      </div>
+      <h3>Papéis</h3>
+      <div class="sg-swatches">
+        {roles.map(([t, use]) => <figure class="sg-swatch"><span style={`background: var(${t})`}></span><figcaption><code>{t}</code><small>{use}</small><small class="sg-val" data-var={t}></small><small class="sg-contrast" data-fg={t}></small></figcaption></figure>)}
+      </div>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-tipo">
+      <h2 id="sg-tipo">Tipografia</h2>
+      <p>Syne nos títulos, Inter no texto e na interface, DM Mono só em números e medidas (KB, %, px, códigos de cor).</p>
+      <ul class="sg-type">
+        {type.map(([t, name, sample, font]) => (
+          <li><span class="sg-type-meta"><code>{t}</code><small>{name}</small><small class="sg-px" data-fs={t}></small></span>
+          <span class:list={['sg-type-sample', { head: font === 'head' }]} style={`font-size: var(${t})`}>{sample}</span></li>
+        ))}
+        <li><span class="sg-type-meta"><code>--font-mono</code><small>Números</small></span><span class="sg-type-sample sg-mono">323,3&nbsp;KB → 176,8&nbsp;KB · 45%</span></li>
+      </ul>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-espaco">
+      <h2 id="sg-espaco">Espaço</h2>
+      <p>Grade de 4px. Dentro do grupo, menos espaço; entre grupos, mais.</p>
+      <ul class="sg-bars">
+        {spaces.map((n) => <li><code>--space-{n}</code><span style={`width: var(--space-${n})`}></span><small class="sg-px" data-space={`--space-${n}`}></small></li>)}
+      </ul>
+      <h3>Níveis</h3>
+      <ul class="sg-bars">
+        {semantic.map((n) => <li><code>--space-{n}</code><span style={`width: var(--space-${n})`}></span><small class="sg-px" data-space={`--space-${n}`}></small></li>)}
+      </ul>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-forma">
+      <h2 id="sg-forma">Forma, sombra e ícones</h2>
+      <div class="sg-radii">
+        {radii.map(([t, use]) => <figure><span style={`border-radius: var(${t})`}></span><figcaption><code>{t}</code><small>{use}</small></figcaption></figure>)}
+        <figure><span class="sg-shadow-sm"></span><figcaption><code>--shadow-sm</code><small>Elevação pequena</small></figcaption></figure>
+        <figure><span class="sg-shadow-md"></span><figcaption><code>--shadow-md</code><small>Menus e diálogos</small></figcaption></figure>
+      </div>
+      <h3>Ícones</h3>
+      <p>Traço de 2px, cor do texto ao lado (<code>currentColor</code>), tamanho da fonte. Nada de emoji ou caractere no lugar de ícone.</p>
+      <ul class="sg-icons">
+        {icons.map((i) => <li><span class={`ico i-${i}`} aria-hidden="true"></span><code>i-{i}</code></li>)}
+      </ul>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-comp">
+      <h2 id="sg-comp">Componentes</h2>
+      <h3>Botões</h3>
+      <div class="sg-row">
+        <button class="btn btn-primary" type="button">Comprimir tudo</button>
+        <button class="btn btn-outline" type="button">Limpar</button>
+        <button class="btn btn-primary" type="button" disabled>Desabilitado</button>
+        <button class="btn btn-outline" type="button" disabled>Desabilitado</button>
+      </div>
+      <h3>Escolha de opção</h3>
+      <div class="format-toggle sg-row" role="group" aria-label="Formato de exemplo">
+        <button class="fmt-btn active" type="button">WebP</button>
+        <button class="fmt-btn" type="button">JPEG</button>
+        <button class="fmt-btn" type="button">PNG</button>
+        <button class="fmt-btn" type="button" disabled>AVIF</button>
+      </div>
+      <h3>Campos</h3>
+      <div class="sg-fields">
+        <div class="control-group">
+          <label for="sg-w">Largura em pixels</label>
+          <input type="number" id="sg-w" value="1200" inputmode="numeric">
+          <small class="field-hint">A altura segue a proporção.</small>
+        </div>
+        <div class="control-group">
+          <label for="sg-q">Qualidade</label>
+          <input type="range" id="sg-q" min="10" max="100" value="80">
+        </div>
+        <div class="control-group">
+          <label for="sg-sel">Unidade</label>
+          <select id="sg-sel"><option>KB</option><option selected>MB</option></select>
+        </div>
+      </div>
+      <h3>Números da ferramenta</h3>
+      <div class="stats-bar sg-stats">
+        <div class="stat"><div class="stat-label">Arquivos</div><div class="stat-value">12</div></div>
+        <div class="stat"><div class="stat-label">Tamanho original</div><div class="stat-value">18,42&nbsp;MB</div></div>
+        <div class="stat"><div class="stat-label">Novo tamanho</div><div class="stat-value">4,07&nbsp;MB</div></div>
+        <div class="stat"><div class="stat-label">Economia total</div><div class="stat-value">14,35&nbsp;MB (78%)</div></div>
+      </div>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-mov">
+      <h2 id="sg-mov">Movimento</h2>
+      <p>Uma curva (<code>--ease</code>) e três durações: <code>--dur-fast</code> 150ms para resposta, <code>--dur-base</code> 250ms para abrir, <code>--dur-slow</code> 400ms para troca de tema. Só cor, opacidade e transform. Com movimento reduzido, nada anda.</p>
+      <button class="btn btn-outline sg-move" type="button">Passe o mouse ou foque</button>
+    </section>
+
+    <section class="sg-sec" aria-labelledby="sg-texto">
+      <h2 id="sg-texto">Texto</h2>
+      <ul class="sg-copy">
+        <li>Diz o que a ferramenta faz com os substantivos do usuário: imagem, PDF, KB, foto 3x4.</li>
+        <li>Sem exclamação, sem travessão, sem promessa que não dá para conferir.</li>
+        <li>Botões dizem a ação: <strong>Comprimir tudo</strong>, <strong>Baixar ZIP</strong>.</li>
+        <li>Erro diz o que houve e o que fazer: <em>Este arquivo não é uma imagem. Use PNG, JPEG, WebP ou HEIC.</em></li>
+        <li>Número com unidade junta (323,3&nbsp;KB) e no formato brasileiro.</li>
+      </ul>
+    </section>
+  </div>
+  <script is:inline src="/js/style-guide.js"></script>
+</Base>

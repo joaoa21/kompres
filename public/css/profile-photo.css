@@ -1,6 +1,6 @@
 /* Foto de perfil redonda: prévia quadrada com a moldura circular desenhada no canvas. */
 .profile-tool { --pf-accent: var(--accent); }
-html.light .profile-tool { --pf-accent: #3d7000; }
+html.light .profile-tool { --pf-accent: var(--accent-ink); }
 
 /* ---------- coluna de ajustes ---------- */
 
