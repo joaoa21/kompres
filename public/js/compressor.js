@@ -176,9 +176,9 @@ kompres.register('compressor', (signal, document) => {
 
   function handleFiles(files) {
     const generation = inputGeneration;
-    const validFiles = files.filter((file) => ['image/png', 'image/webp', 'image/jpeg', 'image/svg+xml'].includes(fileType(file)));
+    const validFiles = files.filter((file) => ['image/png', 'image/webp', 'image/jpeg', 'image/svg+xml', 'image/heic'].includes(fileType(file)));
     const skipped = files.length - validFiles.length;
-    setStatus(skipped ? `${skipped} ${skipped === 1 ? 'arquivo ignorado' : 'arquivos ignorados'}: use PNG, JPG, WebP ou SVG.` : '', skipped > 0);
+    setStatus(skipped ? `${skipped} ${skipped === 1 ? 'arquivo ignorado' : 'arquivos ignorados'}: use PNG, JPG, WebP, HEIC ou SVG.` : '', skipped > 0);
     fileInput.value = '';
     if (!validFiles.length) return;
 
@@ -188,10 +188,11 @@ kompres.register('compressor', (signal, document) => {
 
     validFiles.forEach((file) => {
       const id = `${Date.now()}-${Math.random()}`;
-      const add = (previewUrl, svgText = null) => {
+      const add = (previewUrl, svgText = null, source = null) => {
         images.push({
           id,
           file,
+          source, // HEIC: o que o navegador sabe desenhar (o próprio arquivo no Safari, um PNG nos outros)
           previewUrl,
           svgText,
           compressed: null,
@@ -204,6 +205,24 @@ kompres.register('compressor', (signal, document) => {
         updateStats();
         checkLowRes(previewUrl);
       };
+
+      if (fileType(file) === 'image/heic') {
+        // HEIC: decodifica antes de entrar na lista. Fora do Safari baixa o conversor na primeira vez.
+        if (!window.heic2any) setStatus('Preparando o conversor de HEIC… (só na primeira vez)');
+        kompres.heicToBlob(file).then(({ blob }) => {
+          if (generation !== inputGeneration) return;
+          setStatus('');
+          add(URL.createObjectURL(blob), null, blob);
+          loaded();
+        }, (error) => {
+          if (generation !== inputGeneration) return;
+          setStatus(error?.message === 'heic-load'
+            ? 'Não foi possível baixar o conversor de HEIC. Verifique a conexão e tente de novo.'
+            : `"${file.name}" não abriu: o HEIC pode estar corrompido.`, true);
+          loaded();
+        });
+        return;
+      }
 
       if (fileType(file) !== 'image/svg+xml') {
         // A miniatura aponta para o próprio arquivo (object URL): um data URL guardaria na
@@ -384,7 +403,7 @@ kompres.register('compressor', (signal, document) => {
   async function classify(image) {
     if (image.svgText) return;
     let bitmap;
-    try { bitmap = await createImageBitmap(image.file); } catch { return; }
+    try { bitmap = await createImageBitmap(image.source || image.file); } catch { return; }
     try {
       const side = Math.min(128, bitmap.width, bitmap.height);
       if (side < 32) return;
@@ -626,7 +645,7 @@ kompres.register('compressor', (signal, document) => {
     if (code === 'size') {
       note.innerHTML = 'Esta imagem é grande demais para o navegador processar. <a href="/resizer/" data-ah-label="Abrir redimensionador" style="color:inherit;text-decoration:underline">Reduza as dimensões no redimensionador</a> e tente de novo.';
     } else if (code === 'decode') {
-      note.textContent = 'Não foi possível abrir este arquivo. Ele pode estar corrompido ou não ser uma imagem PNG, JPG, WebP ou SVG válida.';
+      note.textContent = 'Não foi possível abrir este arquivo. Ele pode estar corrompido ou não ser uma imagem PNG, JPG, WebP, HEIC ou SVG válida.';
     } else if (code === 'avif-load') {
       note.textContent = 'Não foi possível carregar o codificador AVIF. Verifique a conexão e tente de novo, ou escolha outro formato.';
     } else if (code === 'webp-load') {
@@ -883,11 +902,12 @@ kompres.register('compressor', (signal, document) => {
 
   // Alguns sistemas não informam o tipo do .svg; a extensão resolve.
   function fileType(file) {
+    if (kompres.isHeic(file)) return 'image/heic'; // também image/heif e arquivos sem tipo (Windows)
     return file.type || (/\.svg$/i.test(file.name) ? 'image/svg+xml' : '');
   }
 
   function stripExtension(name) {
-    return name.replace(/\.(png|webp|jpe?g|svg)$/i, '');
+    return name.replace(/\.(png|webp|jpe?g|svg|hei[cf])$/i, '');
   }
 
   /* ── SVG ── */
@@ -1006,7 +1026,7 @@ kompres.register('compressor', (signal, document) => {
   async function openSource(image) {
     let element = null;
     if (!image.svgText && typeof createImageBitmap === 'function') {
-      try { element = await createImageBitmap(image.file, { imageOrientation: 'from-image' }); }
+      try { element = await createImageBitmap(image.source || image.file, { imageOrientation: 'from-image' }); }
       catch { element = null; } // tenta pelo <img> antes de dizer que o arquivo não abre
     }
     const bitmap = !!element;

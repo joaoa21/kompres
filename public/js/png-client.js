@@ -77,3 +77,35 @@ function encodeWebpWasm(pixels, quality) {
   webpQueue = job.catch(() => {});
   return job;
 }
+
+/* HEIC (fotos do iPhone). O Safari abre direto; nos outros navegadores usamos a heic2any,
+ * baixada só quando chega o primeiro HEIC (~1 MB) e compartilhada entre as ferramentas. */
+kompres.isHeic = (file) => /^image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+
+let heic2anyPromise = null;
+kompres.loadHeic2any = () => {
+  if (window.heic2any) return Promise.resolve(window.heic2any);
+  heic2anyPromise ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    script.async = true;
+    script.onload = () => (window.heic2any ? resolve(window.heic2any) : reject(new Error('heic2any ausente')));
+    script.onerror = () => reject(new Error('Falha ao baixar o conversor'));
+    document.head.append(script);
+  }).catch((error) => { heic2anyPromise = null; throw error; }); // permite tentar de novo
+  return heic2anyPromise;
+};
+
+/** Devolve um Blob que o navegador sabe desenhar: o próprio arquivo, se ele abre HEIC, ou um PNG
+ * (sem perdas) feito pela heic2any. HEIC com várias imagens: fica a primeira. Erros: 'heic-load'
+ * (sem conexão para baixar o conversor) ou 'heic-decode' (arquivo que não abre). */
+kompres.heicToBlob = async (file) => {
+  try { (await createImageBitmap(file)).close(); return { blob: file, frames: 1 }; } catch { /* sem suporte nativo */ }
+  let heic2any;
+  try { heic2any = await kompres.loadHeic2any(); } catch { throw new Error('heic-load'); }
+  let output;
+  try { output = await heic2any({ blob: file, toType: 'image/png', multiple: true }); } catch { throw new Error('heic-decode'); }
+  const blobs = Array.isArray(output) ? output : [output];
+  if (!blobs[0]) throw new Error('heic-decode');
+  return { blob: blobs[0], frames: blobs.length };
+};

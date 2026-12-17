@@ -5,24 +5,8 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 (() => {
-  const HEIC2ANY_URL = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-  let heic2anyPromise = null; // compartilhado entre visitas à página: baixa uma vez por sessão
-
-  /** Carrega a heic2any sob demanda. Usa o `document` real, pois o script vai no <head>. */
-  function loadHeic2any() {
-    if (window.heic2any) return Promise.resolve(window.heic2any);
-    if (!heic2anyPromise) {
-      heic2anyPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = HEIC2ANY_URL;
-        script.async = true;
-        script.onload = () => (window.heic2any ? resolve(window.heic2any) : reject(new Error('heic2any ausente')));
-        script.onerror = () => reject(new Error('Falha ao baixar o conversor'));
-        document.head.append(script);
-      }).catch((error) => { heic2anyPromise = null; throw error; }); // permite tentar de novo
-    }
-    return heic2anyPromise;
-  }
+  // A heic2any é carregada pelo helper comum (png-client.js), compartilhado com o compressor.
+  const loadHeic2any = () => kompres.loadHeic2any();
 
   kompres.register('heic', (signal, document) => {
     const fileInput = document.getElementById('heicInput');
