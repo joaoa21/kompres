@@ -164,7 +164,12 @@
     if (anchor) noteDownload(anchor);
   }, true);
 
-  const carried = (path) => batch.filter((file) => willCarry(path, file));
+  // O currículo leva uma foto só: a última baixada.
+  const RESUME_PATH = '/criar-curriculo/';
+  const carried = (path) => {
+    const files = batch.filter((file) => willCarry(path, file));
+    return path === RESUME_PATH ? files.slice(-1) : files;
+  };
 
   function refreshHints() {
     document.querySelectorAll('.done-next a').forEach((link) => {
@@ -204,7 +209,18 @@
       link.setAttribute('data-ah-label', `Depois de baixar: ${label}`);
       link.append(Object.assign(document.createElement('strong'), { textContent: label }), document.createElement('small'));
       // O arquivo baixado segue para a ferramenta escolhida.
-      link.addEventListener('click', () => { const files = carried(link.pathname); pending = files.length ? files : null; });
+      link.addEventListener('click', (event) => {
+        const files = carried(link.pathname);
+        // O Criar currículo não tem área de envio: a foto vai pelo mesmo caminho do botão "Usar no currículo".
+        if (link.pathname === RESUME_PATH && files.length && kompres.downloads?.toResume) {
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          const from = document.querySelector('[data-to-resume]')?.dataset.toResume || '';
+          kompres.downloads.toResume(files[0], from).catch(() => window.location.assign(link.href));
+          return;
+        }
+        pending = files.length ? files : null;
+      });
       list.append(link);
     });
     if (!next.length) list.remove();
