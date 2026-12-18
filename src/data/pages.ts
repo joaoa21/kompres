@@ -243,9 +243,9 @@ export const pages = {
   },
   fotoLattes: {
     path: '/foto-curriculo-lattes/',
-    updated: '2026-12-07',
+    updated: '2026-12-18',
     title: 'Foto do Currículo Lattes: reduza para 70 KB grátis | Kompres',
-    description: 'Deixe a foto do Currículo Lattes com até 70 KB em um clique. O limite já vem configurado. Grátis, direto no navegador e sem enviar a sua foto.',
+    description: 'Deixe a foto do Currículo Lattes com até 70 KB e veja como colocar a foto na plataforma, passo a passo. Grátis, no navegador e sem enviar a sua foto.',
     name: 'Foto do Currículo Lattes (70 KB)',
     appName: 'Kompres Foto para o Lattes',
     group: 'image',

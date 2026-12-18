@@ -1656,6 +1656,19 @@ html.light .control-group label.fmt-btn:has(input:checked) { color: var(--accent
 
 /* Conteúdo útil e rastreável, integrado ao tema. */
 [hidden] { display: none !important; }
+/* Passo a passo: resposta direta abaixo da ferramenta (vetorizar, foto do Lattes). */
+.howto { margin-top: clamp(56px, 6vw, 88px); max-width: 1000px; scroll-margin-top: var(--space-6); }
+.howto h2 { font: 700 clamp(1.4rem, 3vw, 2rem)/1.15 var(--font-head); letter-spacing: -.03em; }
+.howto h3 { margin-top: var(--space-8); font: 600 var(--fs-lead)/1.3 var(--font-head); }
+.howto p, .howto-steps { max-width: 80ch; }
+.howto p { margin-top: var(--space-4); color: var(--muted); line-height: 1.75; }
+.howto strong { color: var(--text); }
+.howto a { color: var(--accent); }
+html.light .howto a { color: var(--accent-ink); }
+.howto-steps { margin-top: var(--space-4); padding: 0; list-style: none; counter-reset: howto; display: grid; gap: var(--space-3); }
+.howto-steps li { counter-increment: howto; position: relative; padding-left: var(--space-10); color: var(--muted); line-height: 1.6; }
+.howto-steps li::before { content: counter(howto); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--accent-dim); color: var(--text); font: 700 var(--fs-ui)/1 var(--font-text); }
+
 .guide { margin-block: clamp(96px, 10vw, 144px) 64px; max-width: 1000px; }
 .guide h2 { font-family: var(--font-head); font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: var(--space-6); }
 .guide details { border-bottom: 1px solid var(--border); padding: var(--space-5) 0; }
