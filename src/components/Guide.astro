@@ -10,5 +10,5 @@ const { title, faqs } = Astro.props;
 <ToolsGallery />
 <section class="guide page" aria-labelledby="guide-title">
   <h2 id="guide-title">{title}</h2>
-  {faqs.map(({ q, a }) => <details><summary>{q}</summary><p set:html={a} /></details>)}
+  {faqs.map(({ q, a }) => <details class="t-acc" data-open="false"><summary>{q}</summary><div class="t-acc-panel"><div class="t-acc-panel-inner"><p set:html={a} /></div></div></details>)}
 </section>

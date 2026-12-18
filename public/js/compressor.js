@@ -372,7 +372,12 @@ kompres.register('compressor', (signal, document) => {
     frame.addEventListener('pointerdown', (event) => { if (event.button !== 0) return; dragging = true; try { frame.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ } follow(event); event.preventDefault(); range.focus({ preventScroll: true }); });
     frame.addEventListener('pointermove', (event) => { if (dragging) follow(event); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => frame.addEventListener(type, () => { dragging = false; }));
-    const close = () => { dialog.close(); before.removeAttribute('src'); after.removeAttribute('src'); compare.opener?.focus(); };
+    const close = () => {
+      dialog.close();
+      // As imagens saem depois da animação de fechar, para a janela não ficar vazia enquanto some.
+      setTimeout(() => { if (!dialog.open) { before.removeAttribute('src'); after.removeAttribute('src'); } }, 200);
+      compare.opener?.focus();
+    };
     dialog.querySelector('.cmp-close').addEventListener('click', close);
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
     dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });   // clique fora da janela
@@ -988,13 +993,16 @@ kompres.register('compressor', (signal, document) => {
     svgGroup.classList.toggle('hidden', !(svgGroup.dataset.always || images.some((image) => image.svgText)));
   }
 
+  // Placar: os números trocam com uma transição discreta (motion.js).
+  const setStat = (el, value) => (kompres.motion ? kompres.motion.setNumber(el, value) : (el.textContent = value));
+
   function updateStats() {
     if (!images.length) {
       statsBar.hidden = true;
-      statCount.textContent = '0';
-      statOriginal.textContent = '—';
-      statNew.textContent = '—';
-      statSaved.textContent = '—';
+      setStat(statCount, '0');
+      setStat(statOriginal, '—');
+      setStat(statNew, '—');
+      setStat(statSaved, '—');
       return;
     }
 
@@ -1006,17 +1014,17 @@ kompres.register('compressor', (signal, document) => {
     const savedPercent = doneImages.length ? calculateSavingPercent(originalDone, totalNew) : 0;
 
     statsBar.hidden = false;
-    statCount.textContent = images.length;
-    statOriginal.textContent = formatBytes(totalOriginal);
+    setStat(statCount, images.length);
+    setStat(statOriginal, formatBytes(totalOriginal));
 
     if (!doneImages.length) {
-      statNew.textContent = 'aguardando';
-      statSaved.textContent = 'aguardando';
+      setStat(statNew, 'aguardando');
+      setStat(statSaved, 'aguardando');
       return;
     }
 
-    statNew.textContent = formatBytes(totalNew);
-    statSaved.textContent = `${formatSignedBytes(saved)} (${savedPercent}%)`;
+    setStat(statNew, formatBytes(totalNew));
+    setStat(statSaved, `${formatSignedBytes(saved)} (${savedPercent}%)`);
   }
 
   /* ── Decodificar uma vez, codificar quantas vezes precisar ── */
