@@ -602,7 +602,7 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
   display: inline-block;
   margin-top: var(--space-2);
   font-size: var(--fs-small);
-  opacity: 0.75;
+  opacity: 0.9; /* 4,5:1 nos dois temas */
 }
 
 .drop-zone p {
