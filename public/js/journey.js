@@ -86,7 +86,8 @@
     if (rule.includes('pdf')) {
       // Juntar precisa de pelo menos dois arquivos.
       const merge = document.querySelector('#pdfControls')?.dataset.mode === 'merge';
-      return { pdf: true, urls: merge ? [SAMPLE_PDF, SAMPLE_PDF] : [SAMPLE_PDF] };
+      // Comprovantes: dois arquivos, para a ordem e o índice fazerem sentido.
+      return { pdf: true, urls: merge || pagePath() === '/pdf/comprovantes-lattes/' ? [SAMPLE_PDF, SAMPLE_PDF] : [SAMPLE_PDF] };
     }
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };

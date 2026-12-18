@@ -26,7 +26,7 @@ const menuKeys: Menu[] = [
     columns: [
       { title: 'Organizar', keys: ['pdfMerge', 'pdfSplit', 'pdfOrganize', 'pdfRemove', 'pdfRotate'] },
       { title: 'Otimizar e editar', keys: ['pdfCompress', 'pdfCompress1mb', 'pdfSign', 'pdfNumber', 'pdfWatermark', 'pdfCrop'] },
-      { title: 'Criar PDF', keys: ['resumeBuilder', 'pdfFromImages', 'pngToPdf', 'svgToPdf'] },
+      { title: 'Criar PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfFromImages', 'pngToPdf', 'svgToPdf'] },
       { title: 'Converter de PDF', keys: ['pdfToImages', 'pdfToText'] },
     ],
   },

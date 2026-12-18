@@ -596,5 +596,5 @@
     return joinPages(pages, !!options.separatePages);
   }
 
-  scope.KompresPDF = { parsePages, parsePageGroups, fail, explainError, PASSWORD_MSG, MEMORY_MSG, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, crop, layoutText, joinPages, extractText, mirror };
+  scope.KompresPDF = { parsePages, parsePageGroups, fail, explainError, PASSWORD_MSG, MEMORY_MSG, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, encodable, crop, layoutText, joinPages, extractText, mirror };
 })(window);

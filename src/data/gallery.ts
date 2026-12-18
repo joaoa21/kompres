@@ -12,7 +12,7 @@ export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
-  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'vector';
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'proofs' | 'vector';
 
 export interface Art {
   kind: ArtKind;
@@ -74,6 +74,7 @@ export const artFor: Record<PageKey, Art> = {
   pdfToText: a('pdfToText', 'O texto de dentro do PDF, pronto para copiar.'),
   pngToSvg: a('vector', 'Os pixels viram formas lisas, que ampliam sem serrilhar. Coruja do Twemoji (CC BY 4.0).', 'PNG', 'SVG'),
   resumeBuilder: a('resume', 'Seus dados viram um currículo em PDF, pronto para enviar.'),
+  lattesProofs: a('proofs', 'Certificados e diplomas viram um PDF só, com índice e números.'),
   pdfSign: a('sign','Desenhe sua assinatura e coloque onde precisar.'),
   pdfNumber: a('number', 'Cada página ganha o seu número.'),
   pdfWatermark: a('pdfWatermark', 'Um texto ou logo atravessa todas as páginas.'),
@@ -170,6 +171,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pdfRemove', 'Remover páginas', 'Tire o que não precisa ir junto', 'excluir apagar deletar tirar paginas'),
       card('pdfRotate', 'Girar PDF', 'Endireite páginas que vieram de lado', 'virar rotacionar deitado de lado'),
       card('resumeBuilder', 'Criar currículo', 'Preencha e baixe pronto em PDF', 'curriculo cv modelo fazer montar emprego vaga primeiro emprego com foto simples pdf'),
+      card('lattesProofs', 'Comprovantes do Lattes', 'Certificados em um PDF numerado', 'lattes comprovante certificado diploma mestrado doutorado edital indice curriculo'),
       card('pdfSign', 'Assinar PDF', 'Desenhe a assinatura e coloque na página', 'assinatura assinar contrato documento rubrica'),
       card('pdfNumber', 'Numerar páginas', 'Coloque o número em cada página', 'numeracao numero pagina rodape'),
       card('pdfWatermark', "Marca d'água no PDF", 'Texto ou logo em todas as páginas', 'confidencial carimbo logo rascunho'),

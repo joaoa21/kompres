@@ -1,0 +1,43 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Guide from '../../../components/Guide.astro';
+import ProofsTool from '../../../components/tools/ProofsTool.astro';
+import { pages } from '../../../data/pages';
+import { PDF_LIBS } from '../../../data/libs';
+---
+<Base page={pages.lattesProofs} section="pdf" activeTool="lattesProofs" tool="proofs" styles={['/css/pdf-tools.css', '/css/proofs.css']}>
+  <Hero
+    title="Comprovantes do Lattes"
+    highlight="em um PDF só."
+    text="O edital pede os comprovantes do currículo em um arquivo único? Solte certificados, diplomas e declarações, separe por grupo e baixe o PDF com índice e tudo numerado, sem enviar nada a servidores."
+  />
+  <ProofsTool />
+  <section class="page howto" aria-labelledby="howto-title" data-ah-label="Como organizar comprovantes do Lattes">
+    <h2 id="howto-title">Como organizar os comprovantes do Lattes</h2>
+    <p>Cada seleção tem a sua regra. Antes de montar o arquivo, procure no edital a parte de análise de currículo e a tabela de pontuação.</p>
+    <ol class="howto-steps">
+      <li><strong>Separe o que pontua.</strong> Alguns programas pedem só os comprovantes das atividades que serão avaliadas.</li>
+      <li><strong>Adicione os arquivos.</strong> PDFs e fotos podem entrar juntos. O Kompres sugere um grupo pelo nome de cada arquivo.</li>
+      <li><strong>Siga a ordem do edital.</strong> Renomeie os grupos com os itens da tabela, arraste os comprovantes e dê um título claro a cada um.</li>
+      <li><strong>Monte e confira.</strong> Baixe o PDF, veja se tudo está legível e compare com o currículo.</li>
+      <li><strong>Veja o tamanho.</strong> Se passar do limite do sistema de inscrição, use o <a href="/pdf/comprimir/" data-ah-label="Comprovantes: comprimir PDF">compressor de PDF</a>.</li>
+    </ol>
+  </section>
+  <Guide
+    title="Dúvidas sobre comprovantes do Lattes"
+    faqs={[
+      { q: 'Em que ordem colocar os comprovantes do Lattes?', a: 'Na ordem que o edital pedir. Um <a href="https://pos.uel.br/ppga/wp-content/uploads/2025/09/FORMULARIO-DE-AVALIACAO-DO-LATTES.docx" rel="noopener">formulário da UEL</a>, por exemplo, pede um PDF único na ordem dos itens avaliados. Sem uma ordem definida, siga as seções do próprio currículo. Os grupos iniciais desta página fazem isso.' },
+      { q: 'Como numerar os comprovantes?', a: 'O número sai no alto de cada página, como "Comprovante 1", e também no índice. Escolha entre numeração seguida (1, 2, 3) e por grupo (1.1, 1.2, 2.1). Se o edital exigir os números da tabela de pontuação, escreva o item no nome do grupo ou no título do comprovante.' },
+      { q: 'O número pode cobrir alguma parte do documento?', a: 'Não. O Kompres abre uma faixa branca acima e abaixo de cada página e escreve nela. Assinaturas, carimbos e códigos de autenticação continuam visíveis. Por isso as páginas ficam um pouco mais altas que as originais.' },
+      { q: 'Posso misturar PDF e foto de certificado?', a: 'Sim. Cada foto em JPG, PNG ou WebP vira uma página A4, em pé ou deitada conforme a imagem. Fotos do iPhone em HEIC precisam passar antes por <a href="/converter/heic-para-jpg/">HEIC para JPG</a>.' },
+      { q: 'E se o arquivo passar do limite do edital?', a: 'Mantenha marcada a opção Deixar as fotos mais leves, que reduz fotos grandes de celular. Se o PDF ainda ficar pesado, <a href="/pdf/comprimir/">comprima o PDF</a>: depois do download, o aviso na tela leva o arquivo para lá.' },
+      { q: 'A assinatura digital dos documentos continua válida?', a: 'O desenho da assinatura pode continuar aparecendo, mas a validação eletrônica não é mantida quando arquivos são juntados em um PDF novo. Se o edital exigir documentos com assinatura verificável, guarde os originais e envie-os como o edital indicar.' },
+      { q: 'O currículo Lattes entra no mesmo arquivo?', a: 'Depende do edital: alguns pedem o currículo antes dos comprovantes. Nesse caso, baixe o seu currículo em PDF na plataforma e use <a href="/pdf/">Juntar PDFs</a> para colocá-lo na frente do arquivo montado aqui. Os números das páginas do índice não contam as folhas do currículo.' },
+      { q: 'Meus documentos são enviados para algum servidor?', a: 'Não. A leitura e a montagem acontecem no seu navegador. A lista não fica guardada: se você fechar a página, será preciso adicionar os arquivos de novo. O Kompres não tem vínculo com o CNPq.' },
+    ]}
+  />
+  {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
+  <script slot="scripts" is:inline src="/js/pdf-tools.js"></script>
+  <script slot="scripts" is:inline src="/js/proofs.js"></script>
+</Base>

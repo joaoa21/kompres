@@ -1,0 +1,52 @@
+---
+/** Comprovantes do Lattes em um PDF só (lógica em /js/proofs.js, estilos em /css/proofs.css). */
+---
+<section data-ah-label="Área da ferramenta" class="tool-section page2" id="ferramenta">
+  <div class="tool-header page-inner">
+    <div>
+      <h2>Organizar comprovantes</h2>
+      <p>Adicione os arquivos, confira os grupos e baixe um PDF com índice e comprovantes numerados.</p>
+    </div>
+  </div>
+
+  <div class="tool-workspace page-inner">
+    <div class="tool-side" data-ah-label="Coluna de ajustes">
+      <div class="controls page-inner proof-controls">
+        <div class="control-group">
+          <label for="proofTitle">Título do índice</label>
+          <input type="text" id="proofTitle" value="Comprovantes do Currículo Lattes" maxlength="160" autocomplete="off" data-ah-mask>
+        </div>
+        <div class="control-group">
+          <label for="proofPerson">Seu nome no índice (opcional)</label>
+          <input type="text" id="proofPerson" maxlength="160" autocomplete="name" data-ah-mask>
+        </div>
+        <div class="control-group">
+          <label for="proofNumbering">Numeração</label>
+          <select id="proofNumbering"><option value="sequence">Seguida: 1, 2, 3</option><option value="group">Por grupo: 1.1, 1.2, 2.1</option></select>
+        </div>
+        <div class="control-group proof-options" role="group" aria-labelledby="proofOptionsLabel">
+          <p id="proofOptionsLabel">No PDF</p>
+          <label class="pdf-check"><input type="checkbox" id="proofIndex" checked><span>Índice no começo</span></label>
+          <label class="pdf-check"><input type="checkbox" id="proofCovers" checked><span>Folha de rosto em cada grupo</span></label>
+          <label class="pdf-check"><input type="checkbox" id="proofStamp" checked><span>Número do comprovante no alto</span></label>
+          <label class="pdf-check"><input type="checkbox" id="proofPages" checked><span>Número da página no rodapé</span></label>
+          <label class="pdf-check"><input type="checkbox" id="proofLight" checked><span>Deixar as fotos mais leves</span></label>
+        </div>
+      </div>
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="proofBuild" disabled>Montar e baixar PDF</button>
+        <button class="btn btn-outline" id="proofClear" disabled>Limpar</button>
+      </div>
+    </div>
+    <div class="tool-main" data-ah-label="Lista de comprovantes">
+      <div class="drop-zone page-inner" id="proofDrop">
+        <input type="file" id="proofFile" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" multiple aria-label="Selecionar comprovantes em PDF ou foto">
+        <span class="drop-icon" aria-hidden="true"></span>
+        <p><strong>Arraste os comprovantes aqui</strong><br>ou clique para selecionar · PDF, JPG, PNG ou WebP<br><span class="drop-hint">Pode soltar vários de uma vez</span></p>
+      </div>
+      <p class="page-inner pdf-status" id="proofStatus" role="status" aria-live="polite" data-ah-mask hidden></p>
+      <div class="pdf-list page-inner proof-list" id="proofList" data-ah-mask></div>
+      <div class="page-inner proof-more"><button class="btn btn-outline" type="button" id="proofAddGroup" hidden>Novo grupo</button></div>
+    </div>
+  </div>
+</section>

@@ -96,6 +96,7 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('pdfToImages', 'PDF → imagens', 'Páginas em JPG ou PNG', 'fileImage', 'converter'),
     item('pdfToText', 'PDF → texto', 'Copie ou baixe o texto em .txt', 'fileText', 'converter'),
     item('resumeBuilder', 'Criar currículo', 'Preencha e baixe em PDF', 'fileUser', 'editar'),
+    item('lattesProofs', 'Comprovantes do Lattes', 'Certificados em um PDF numerado', 'fileText', 'organizar'),
     item('pdfSign', 'Assinar', 'Desenhe ou envie sua assinatura', 'pen', 'editar'),
     item('pdfWatermark', "Marca d'água", 'Texto ou imagem nas páginas', 'stamp', 'editar'),
     item('pdfNumber', 'Numerar', 'Números de página', 'hash', 'editar'),

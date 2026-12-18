@@ -349,6 +349,16 @@ export const pages = {
     appName: 'Kompres Organizar PDF',
     group: 'pdf',
   },
+  lattesProofs: {
+    path: '/pdf/comprovantes-lattes/',
+    updated: '2026-12-18',
+    title: 'Organizar comprovantes do Lattes em um PDF | Kompres',
+    description: 'Junte certificados, diplomas e declarações do Lattes em um PDF único, com índice, folhas de rosto e números. Grátis e sem enviar os arquivos.',
+    name: 'Comprovantes do Lattes',
+    appName: 'Kompres Comprovantes do Lattes',
+    group: 'pdf',
+    beta: true,
+  },
   pdfCrop: {
     path: '/pdf/recortar/',
     updated: '2026-10-26',
