@@ -125,6 +125,7 @@
 
   /** Setinha ao lado do botão com as formas de baixar. onPick() baixa na forma escolhida. */
   function attach({ signal, button, onPick }) {
+    kompres.motion?.watchLabel(button, signal); // texto novo do botão entra com uma transição curta
     const wrap = document.createElement('div');
     wrap.className = 'dl-split';
     button.before(wrap);
@@ -139,7 +140,7 @@
     const menu = document.createElement('div');
     menu.className = 'dl-menu';
     menu.setAttribute('role', 'menu');
-    menu.hidden = true;
+    let isOpen = false; // fechado, o menu fica invisível (sem foco) e anima ao abrir e fechar
     wrap.append(button, caret);
     // O menu vai direto no <body>: dentro da ferramenta, o desfoque de fundo (backdrop-filter)
     // muda a referência de posição de elementos fixos e o menu abriria fora da tela.
@@ -170,17 +171,27 @@
       menu.style.width = `${width}px`;
       menu.style.left = `${Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8)}px`;
       const below = rect.bottom + 6, height = menu.offsetHeight;
-      menu.style.top = `${below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 6) : below}px`;
+      const above = below + height > window.innerHeight - 8;
+      menu.style.top = `${above ? Math.max(8, rect.top - height - 6) : below}px`;
+      menu.dataset.origin = above ? 'bottom-right' : 'top-right'; // cresce a partir da setinha
     };
     const open = (on) => {
-      menu.hidden = !on;
+      if (on === isOpen) return;
+      isOpen = on;
       caret.setAttribute('aria-expanded', String(on));
-      if (on) { render(); place(); menu.querySelector('[aria-checked="true"]')?.focus(); }
+      if (!on) { menu.classList.remove('is-open'); return; }
+      render(); place();
+      // Parte da escala de "antes de abrir" (não da de fechar) e cresce até o tamanho normal.
+      menu.classList.add('is-opening');
+      void menu.offsetWidth;
+      menu.classList.remove('is-opening');
+      menu.classList.add('is-open');
+      menu.querySelector('[aria-checked="true"]')?.focus();
     };
-    const closeOnMove = (event) => { if (!menu.hidden && !menu.contains(event.target)) open(false); };
+    const closeOnMove = (event) => { if (isOpen && !menu.contains(event.target)) open(false); };
     window.addEventListener('scroll', closeOnMove, { signal, capture: true, passive: true });
     window.addEventListener('resize', () => open(false), { signal });
-    caret.addEventListener('click', () => open(menu.hidden));
+    caret.addEventListener('click', () => open(!isOpen));
     menu.addEventListener('click', (event) => {
       const item = event.target.closest('[data-mode]');
       if (!item) return;
@@ -195,7 +206,7 @@
       if (event.key === 'ArrowUp') { event.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
     });
     document.addEventListener('click', (event) => { if (!wrap.contains(event.target) && !menu.contains(event.target)) open(false); }, { signal });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) { open(false); caret.focus(); } }, { signal });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && isOpen) { open(false); caret.focus(); } }, { signal });
     // A setinha acompanha o botão principal (ativo ou não).
     const sync = () => { caret.disabled = button.disabled; if (button.disabled) open(false); };
     const observer = new MutationObserver(sync);

@@ -118,6 +118,16 @@
   --dur-fast: 150ms;
   --dur-base: 250ms;
   --dur-slow: 400ms;
+
+  /* Abrir e fechar (escala do transitions.dev): menus e janelas abrem crescendo um pouco e fecham
+     mais rápido do que abrem. Valores usados por menus, janelas, perguntas, placar e botões de formato. */
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1); /* abrir, fechar, deslizar, mudar de posição */
+  --dur-open: var(--dur-base);    /* menu ou janela abrindo, destaque deslizando */
+  --dur-close: var(--dur-fast);   /* menu ou janela fechando, troca de texto */
+  --dur-number: 450ms;            /* número do placar trocando */
+  --scale-menu: 0.97;             /* menu antes de abrir */
+  --scale-menu-close: 0.99;       /* menu fechando */
+  --scale-dialog: 0.96;           /* janela abrindo e fechando */
 }
 
 html.light {

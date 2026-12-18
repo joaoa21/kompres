@@ -250,8 +250,9 @@ const filters = [
                 <button type="button" class="btn btn-outline" id="edAdjustReset" disabled>Restaurar</button>
               </div>
               {adjustGroups.map((group) => (
-                <details class="control-group ed-sliders ed-group" open={group.open}>
+                <details class="control-group ed-sliders ed-group t-acc" open={group.open} data-open={group.open ? 'true' : 'false'} data-settled={group.open ? 'true' : undefined}>
                   <summary><span>{group.title}</span><span class="ed-group-count" hidden></span></summary>
+                  <div class="t-acc-panel"><div class="t-acc-panel-inner">
                   {group.sliders.map((s) => (
                     <div class="ed-slider" title={s.hint ?? undefined}>
                       <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label}</label>
@@ -260,6 +261,7 @@ const filters = [
                       {s.hint && <small class="field-hint sr-only">{s.hint}</small>}
                     </div>
                   ))}
+                  </div></div>
                 </details>
               ))}
               <p class="ed-note">Automático acerta luz e cor a partir da própria foto. Dois cliques no nome de um ajuste voltam só ele ao zero. Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>

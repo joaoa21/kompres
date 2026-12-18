@@ -159,9 +159,17 @@ html.light .nav-drop.open .nav-drop-btn { color: var(--accent-ink); }
   /* Ocupa a largura do cabeçalho e centraliza o cartão: fechado, não pode alargar a página. */
   position: absolute; left: 0; right: 0; top: 100%; z-index: 60; display: flex; justify-content: center;
   padding-top: var(--space-3); pointer-events: none;
-  visibility: hidden; opacity: 0; transition: opacity .16s var(--ease), visibility 0s linear .16s;
+  visibility: hidden; opacity: 0;
+  transition: opacity var(--dur-close) var(--ease-out-smooth), visibility 0s linear var(--dur-close);
 }
-.nav-drop.open .nav-panel { visibility: visible; opacity: 1; transition-delay: 0s; pointer-events: auto; }
+.nav-drop.open .nav-panel {
+  visibility: visible; opacity: 1; pointer-events: auto;
+  transition: opacity var(--dur-open) var(--ease-out-smooth), visibility 0s;
+}
+/* O cartão cresce a partir do botão do topo e fecha mais rápido do que abre. */
+.nav-panel .nav-panel-card { transform: scale(var(--scale-menu)); transform-origin: top center; transition: transform var(--dur-close) var(--ease-out-smooth); }
+.nav-drop.open .nav-panel-card { transform: scale(1); transition-duration: var(--dur-open); }
+@media (prefers-reduced-motion: reduce) { .nav-panel, .nav-panel .nav-panel-card { transition: none !important; } }
 .nav-panel-card {
   /* Três colunas equilibradas: os grupos descem um embaixo do outro (ex.: "Com IA" e "Criar"
      dividem a primeira), em vez de um grupo sozinho cair para uma segunda fileira. */
