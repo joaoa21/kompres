@@ -23,11 +23,8 @@ html.light .bg-tool, html.light #bgEditor { --bg-accent: var(--accent-ink); }
 .bg-card-actions button { flex: 1 1 auto; padding: var(--space-3); border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: var(--r-sm); cursor: pointer; font: .75rem var(--font-text); }
 @media (hover: hover) { .bg-card-actions button:hover:not(:disabled) { color: var(--bg-accent); border-color: var(--bg-accent); } }
 .bg-card button:disabled { opacity: .4; cursor: not-allowed; }
-/* Usar no currículo: linha inteira e destaque de botão principal (mesmo visual dos cartões do compressor). */
-.bg-card-actions .card-resume { flex: 1 1 100%; margin-top: 0; border: 0; background: var(--accent); color: var(--on-accent); font: 600 var(--fs-ui) var(--font-text); }
-@media (hover: hover) { .bg-card-actions .card-resume:hover:not(:disabled) { background: var(--accent-hover); color: var(--on-accent); } }
-html.light .bg-card-actions .card-resume { background: var(--accent-ink); color: var(--white); }
-@media (hover: hover) { html.light .bg-card-actions .card-resume:hover:not(:disabled) { background: var(--accent-ink-hover); color: var(--white); } }
+/* Criar um currículo com a foto: linha inteira, discreto, abaixo do botão de baixar. */
+.bg-card-actions .card-resume { flex: 1 1 100%; margin-top: 0; padding: var(--space-2); background: none; font: 500 var(--fs-small) var(--font-text); }
 #bgEditor { --bg-accent: var(--accent); margin: auto; padding: 0; width: min(1400px,calc(100vw - 32px)); max-width: none; height: min(900px,calc(100dvh - 32px)); max-height: none; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text); }
 #bgEditor[open] { display: flex; flex-direction: column; }
 #bgEditor::backdrop { background: var(--shade-7); }

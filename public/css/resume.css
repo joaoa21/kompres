@@ -120,6 +120,23 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
 @media (hover: hover) { .cv-add:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
 .cv-add:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 
+/* ── Foto trazida de outra página ── primeiro item da ferramenta, à vista na chegada. */
+.cv-brought {
+  display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-3);
+  border: 1px solid var(--cv-accent); border-radius: var(--r-md); background: var(--surface2);
+}
+.cv-brought[hidden], .cv-brought-file[hidden] { display: none; }
+.cv-brought img { width: 45px; height: 60px; flex: none; object-fit: cover; border-radius: var(--r-xs); }
+.cv-brought-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-ui); line-height: 1.4; }
+.cv-brought-text span { color: var(--muted); font-size: var(--fs-small); }
+.cv-brought-file {
+  flex: none; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--border-hover); border-radius: var(--r-sm);
+  color: var(--text); font: 500 var(--fs-ui) var(--font-text); text-decoration: none; transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+@media (hover: hover) { .cv-brought-file:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
+.cv-brought-file:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+.cv-brought .cv-icon-btn { flex: none; }
+
 /* ── Menu de cima ── as partes do currículo, como o menu de grupos do editor de fotos. */
 .cv-tabs {
   display: flex; gap: var(--space-1); margin-top: var(--space-4); padding: var(--space-1);
@@ -198,6 +215,9 @@ html.light .cv-tab.active svg { stroke: var(--cv-accent); }
 
 /* Celular e tablet: menu, campos, botão de baixar e, por último, a prévia. */
 @media (max-width: 900px) {
+  .cv-brought { flex-wrap: wrap; }
+  .cv-brought-text { flex: 1 1 0; }
+  .cv-brought-file { order: 1; flex: 1 1 100%; }
   .cv-tool .tool-workspace .cv-controls { order: 1; }
   .cv-tool .tool-workspace .action-bar { order: 2; }
   .cv-tool .tool-workspace .tool-status { order: 3; margin-block: var(--space-3) 0; }

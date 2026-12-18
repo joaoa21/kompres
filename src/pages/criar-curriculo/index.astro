@@ -40,6 +40,17 @@ const colors = [
   />
 
   <section data-ah-label="Área da ferramenta" class="tool-section page2 cv-tool">
+    <div class="cv-brought page-inner" id="cvBrought" role="status" data-ah-label="Aviso da foto trazida" hidden>
+      <img id="cvBroughtImg" alt="" width="45" height="60" data-ah-mask>
+      <div class="cv-brought-text">
+        <strong>Sua foto já está no currículo</strong>
+        <span>Agora preencha os seus dados para gerar o PDF.</span>
+      </div>
+      <a class="cv-brought-file dl-ico" id="cvBroughtFile" data-ah-label="Currículo: baixar só a foto" hidden>Baixar só a foto</a>
+      <button type="button" class="cv-icon-btn" id="cvBroughtClose" aria-label="Fechar aviso da foto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
     <div class="tool-header page-inner">
       <div>
         <h2>Seu currículo</h2>
