@@ -31,11 +31,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  /* "Usar no currículo" (foto do Lattes, foto 3x4): guarda a foto pronta, reduzida a no máximo
-   * 900 px de largura em JPEG, só neste navegador, e abre o Criar currículo, que a coloca no lugar
-   * da foto e apaga a cópia guardada. Nada é enviado. */
+  /* "Criar currículo com a foto" (foto do Lattes, foto 3x4): guarda a foto pronta, reduzida a
+   * no máximo 900 px de largura em JPEG, só neste navegador, e abre o Criar currículo, que a coloca no
+   * lugar da foto e apaga a cópia guardada. O arquivo original vai junto (se não for grande demais para
+   * o armazenamento), para quem só queria a foto baixá-la de lá. Nada é enviado. */
+  const RESUME_FILE_MAX = 1.5e6;
+  const toDataUrl = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
   const RESUME_PHOTO_KEY = 'kompres-foto-curriculo';
-  async function toResume(blob, from) {
+  async function toResume(blob, from, name = blob.name) {
     const bitmap = await createImageBitmap(blob);
     const scale = Math.min(1, 900 / bitmap.width);
     const canvas = document.createElement('canvas');
@@ -46,7 +54,13 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    localStorage.setItem(RESUME_PHOTO_KEY, JSON.stringify({ data: canvas.toDataURL('image/jpeg', 0.9), from }));
+    const photo = { data: canvas.toDataURL('image/jpeg', 0.9), from };
+    try {
+      const file = name && blob.size <= RESUME_FILE_MAX ? { name, data: await toDataUrl(blob) } : null;
+      localStorage.setItem(RESUME_PHOTO_KEY, JSON.stringify({ ...photo, file }));
+    } catch {
+      localStorage.setItem(RESUME_PHOTO_KEY, JSON.stringify(photo)); // sem espaço para os dois: vai só a foto
+    }
     window.location.assign('/criar-curriculo/');
   }
   function takeResumePhoto() {

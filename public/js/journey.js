@@ -211,7 +211,7 @@
       // O arquivo baixado segue para a ferramenta escolhida.
       link.addEventListener('click', (event) => {
         const files = carried(link.pathname);
-        // O Criar currículo não tem área de envio: a foto vai pelo mesmo caminho do botão "Usar no currículo".
+        // O Criar currículo não tem área de envio: a foto vai pelo mesmo caminho do botão "Criar currículo com a foto".
         if (link.pathname === RESUME_PATH && files.length && kompres.downloads?.toResume) {
           if (event.ctrlKey || event.metaKey || event.shiftKey) return;
           event.preventDefault();

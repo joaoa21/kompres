@@ -46,6 +46,7 @@ kompres.register('resume', (signal, document) => {
   const templates = { exp: $('cvExpTpl'), edu: $('cvEduTpl') };
   const statusLine = $('cvStatus'), caption = $('cvCaption'), pagesBox = $('cvPages'), pageCount = $('cvPageCount');
   const downloadBtn = $('cvDownload'), sampleBtn = $('cvSample'), clearBtn = $('cvClear');
+  const broughtBox = $('cvBrought'), broughtFile = $('cvBroughtFile');
   const photoInput = $('cvPhoto'), photoName = $('cvPhotoName'), photoRemove = $('cvPhotoRemove');
   const field = (name) => form.querySelector(`[data-cv="${name}"]`);
 
@@ -160,6 +161,7 @@ kompres.register('resume', (signal, document) => {
 
   function setPhoto(value) {
     photo = value;
+    broughtBox.hidden = true; // o aviso só vale para a foto trazida de outra página
     photoName.textContent = value ? value.name : 'Sem foto';
     photoRemove.hidden = !value;
     if (!value) photoInput.value = '';
@@ -614,13 +616,23 @@ kompres.register('resume', (signal, document) => {
   colorUi();
   schedule(0);
 
-  // Foto trazida pelo botão "Usar no currículo" (foto do Lattes ou foto 3x4).
+  // Foto trazida pelo botão "Criar currículo com a foto" (foto do Lattes ou foto 3x4). O aviso
+  // no topo também deixa baixar só a foto, para quem veio parar aqui sem querer um currículo.
+  on($('cvBroughtClose'), 'click', () => { broughtBox.hidden = true; });
   const brought = kompres.downloads?.takeResumePhoto?.();
   if (brought) {
     photoFromSource(brought.data).then((data) => {
       setPhoto({ data, name: brought.from ? `${brought.from} (trazida)` : 'Foto trazida' });
       openTab('dados');
-      notice = `A foto ${brought.from ? `que você preparou em ${brought.from} ` : ''}já está no currículo. Agora preencha os seus dados.`;
+      const file = brought.file?.data?.startsWith('data:image/') ? brought.file : null;
+      broughtFile.hidden = !file;
+      if (file) {
+        const url = URL.createObjectURL(new Blob([dataToBytes(file.data)], { type: file.data.slice(5, file.data.indexOf(';')) }));
+        broughtFile.href = url; broughtFile.download = file.name;
+        signal?.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });
+      }
+      $('cvBroughtImg').src = data;
+      broughtBox.hidden = false;
       schedule(0);
     }).catch(() => status('Não foi possível trazer a foto. Escolha o arquivo em Foto.', true));
   }

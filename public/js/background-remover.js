@@ -57,8 +57,9 @@ kompres.register('background', (signal, document) => {
         actions.append(original,edit,save);
         // Página da foto 3x4: a foto pronta pode seguir direto para o Criar currículo.
         if (document.querySelector('.bg-tool')?.dataset.preset === 'doc' && frame.mode === 'doc') {
-          const resume = document.createElement('button'); resume.className = 'card-resume'; resume.textContent = 'Usar no currículo'; resume.setAttribute('data-ah-label', 'Usar no currículo');
-          resume.onclick = () => kompres.downloads.toResume(item.outBlob || item.resultBlob, 'Foto 3x4').catch(() => alert('Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.'));
+          save.classList.add('is-main'); save.textContent = 'Baixar foto';
+          const resume = document.createElement('button'); resume.className = 'card-resume'; resume.textContent = 'Criar currículo com a foto'; resume.setAttribute('data-ah-label', 'Usar no currículo');
+          resume.onclick = () => kompres.downloads.toResume(item.outBlob || item.resultBlob, 'Foto 3x4', filename(item)).catch(() => alert('Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.'));
           actions.append(resume);
         }
         body.append(actions);

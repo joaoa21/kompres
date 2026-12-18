@@ -699,19 +699,21 @@ kompres.register('compressor', (signal, document) => {
     downloadButton.disabled = false;
     downloadButton.onclick = () => downloadBlob(blob, image.compressedName);
 
-    // Página da foto do currículo: a foto pronta pode seguir direto para o Criar currículo.
+    // Página da foto do currículo: baixar é o principal; a foto também pode seguir para o Criar currículo.
     const resumeFrom = document.querySelector('[data-to-resume]')?.dataset.toResume;
     if (resumeFrom) {
+      downloadButton.classList.add('is-main');
+      downloadButton.textContent = 'Baixar foto';
       let toResume = card.querySelector('.card-resume');
       if (!toResume) {
         toResume = document.createElement('button');
         toResume.type = 'button';
         toResume.className = 'card-resume';
         toResume.setAttribute('data-ah-label', 'Usar no currículo');
-        toResume.textContent = 'Usar no currículo';
+        toResume.textContent = 'Criar currículo com a foto';
         downloadButton.after(toResume);
       }
-      toResume.onclick = () => kompres.downloads.toResume(blob, resumeFrom).catch(() => setNote(image, 'Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.', true));
+      toResume.onclick = () => kompres.downloads.toResume(blob, resumeFrom, image.compressedName).catch(() => setNote(image, 'Não foi possível levar a foto. Baixe e escolha o arquivo no currículo.', true));
     }
 
     card.classList.add('done');
