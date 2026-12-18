@@ -17,16 +17,31 @@ import { pages } from '../../data/pages';
   intro="O modo Tamanho máx. já vem com 70 KB e saída em JPEG. Dá para trocar o limite e o formato."
   guideTitle="Como deixar a foto do Lattes com até 70 KB"
   faqs={[
-    { q: 'Qual o tamanho máximo da foto do Lattes?', a: 'Tutoriais de universidades, como o da <a href="https://www.ict.unesp.br/Home/pesquisa/escritoriodepesquisa/tutorial-curriculo-lattes.pdf" rel="noopener">Unesp</a>, indicam no máximo 70 KB. Essas regras podem mudar: se a plataforma mostrar outro limite, troque o número em Tamanho máximo por arquivo. O Kompres não tem vínculo com o CNPq.' },
+    { q: 'Qual o tamanho máximo da foto do Lattes?', a: 'A <a href="http://ajuda.cnpq.br/index.php/Tela_Inicial" rel="noopener" data-ah-label="Lattes: ajuda do CNPq">ajuda do CNPq</a> pede um arquivo JPG de até 70 KB, e tutoriais de universidades, como o da <a href="https://www.ict.unesp.br/Home/pesquisa/escritoriodepesquisa/tutorial-curriculo-lattes.pdf" rel="noopener">Unesp</a>, repetem o limite. Se a plataforma mostrar outro número, troque em Tamanho máximo por arquivo. O Kompres não tem vínculo com o CNPq.' },
     { q: 'Como reduzir a foto para 70 KB?', a: 'Arraste a foto para a área de envio. O limite de 70 KB já vem preenchido e a compressão começa sozinha: o Kompres procura a melhor qualidade que cabe nele. Depois, é só baixar o arquivo .jpg e enviar na plataforma.' },
     { q: 'Minha foto de celular tem vários MB. Vai caber?', a: 'Sim, mas só baixar a qualidade costuma não bastar. Nesse caso, o Kompres pergunta se pode reduzir as dimensões da imagem até caber. Numa foto de perfil isso quase não faz diferença, porque ela aparece pequena na tela.' },
-    { q: 'Como trocar a foto no Currículo Lattes?', a: 'Primeiro, comprima a foto aqui e baixe o arquivo .jpg. Depois, entre na Plataforma Lattes, abra a atualização do seu currículo e use a opção de alterar a foto, na área do topo, onde fica a imagem de perfil. Envie o arquivo baixado e salve. O caminho exato pode mudar quando o CNPq atualiza o sistema.' },
-    { q: 'JPG ou PNG: qual formato usar na foto do Lattes?', a: 'JPG. Numa foto de rosto, o JPG fica muitas vezes menor que o PNG com a mesma aparência, e é o formato mais aceito por formulários. Um PNG de foto dificilmente cabe em 70 KB sem reduzir muito as dimensões. Por isso esta página já vem com saída em JPEG.' },
-    { q: 'Qual tamanho em pixels a foto precisa ter?', a: 'A foto aparece pequena no currículo, então não precisa de muitos pixels: algo entre 300 e 500 px de largura já fica nítido e cabe com folga em 70 KB. Uma foto de celular tem 3.000 px ou mais, e é por isso que ela passa tanto do limite. Se quiser escolher a medida, use o <a href="/resizer/">redimensionador</a> antes.' },
+    { q: 'Como trocar a foto no Currículo Lattes?', a: 'O caminho é o mesmo de colocar a primeira foto: entre em Atualizar currículo, clique na foto atual, escolha o novo arquivo e envie. O <a href="#como-colocar-foto">passo a passo</a> está logo abaixo da ferramenta.' },
+    { q: 'JPG ou PNG: qual formato usar na foto do Lattes?', a: 'JPG, que é o formato pedido na ajuda do CNPq. Numa foto de rosto, ele também fica muitas vezes menor que o PNG com a mesma aparência. Por isso esta página já vem com saída em JPEG.' },
+    { q: 'Qual tamanho em pixels a foto precisa ter?', a: 'A <a href="http://ajuda.cnpq.br/index.php/Tela_Inicial" rel="noopener" data-ah-label="Lattes: ajuda do CNPq">ajuda do CNPq</a> recomenda uma foto vertical, na proporção 3x4, e cita 120 x 160 pixels como ideal. Essa página é de 2009: para a foto não ficar borrada nas telas de hoje, prefira algo entre 300 e 500 px de largura, que cabe com folga em 70 KB. Se o tamanho for outro, o sistema ajusta a foto. Para escolher a medida, use o <a href="/resizer/">redimensionador</a> antes.' },
     { q: 'Dá para comprimir a foto para o Lattes pelo celular?', a: 'Sim. A página funciona no navegador do celular: toque na área de envio, escolha a foto da galeria e baixe o resultado. Fotos do iPhone em HEIC podem ser convertidas antes em <a href="/converter/heic-para-jpg/">HEIC para JPG</a>.' },
     { q: 'Como deixar a foto adequada para o currículo?', a: 'Tutoriais recomendam uma foto discreta, de rosto. Se precisar, <a href="/recortar/">recorte a imagem</a> antes para centralizar o rosto e, se o fundo atrapalhar, use o <a href="/remover-fundo/">removedor de fundo</a>. Depois, traga o resultado para cá e comprima.' },
     { q: 'A plataforma diz que o arquivo ainda é grande. E agora?', a: 'Alguns sistemas contam 1 KB como 1.024 bytes e outros como 1.000. O Kompres usa 1.000, o valor mais rígido, então o arquivo cabe nos dois casos. Se ainda assim for recusado, confira a mensagem de erro: ela pode ser sobre o formato ou as dimensões, não sobre o peso.' },
     { q: 'Serve para outros limites de tamanho?', a: 'Sim. Troque o número neste campo ou use a página de <a href="/comprimir-imagem-para-100kb/">comprimir imagem por tamanho</a>, com botões de 50 KB a 2 MB.' },
     { q: 'A minha foto é enviada para algum servidor?', a: 'Não. A compressão acontece no seu navegador e a foto não sai do seu dispositivo.' },
   ]}
-/>
+>
+  {/* Responde "como colocar foto no Lattes". Formato, peso e proporção: ajuda do CNPq. Envio do currículo: TechTudo e UFU. */}
+  <section class="page howto" id="como-colocar-foto" aria-labelledby="howto-title" data-ah-label="Como colocar foto no Lattes">
+    <h2 id="howto-title">Como colocar foto no Currículo Lattes</h2>
+    <p>A foto precisa ser um arquivo <strong>JPG de até 70&nbsp;KB</strong>, de preferência vertical, na proporção 3x4. É o que pede a <a href="http://ajuda.cnpq.br/index.php/Tela_Inicial" rel="noopener" data-ah-label="Lattes: ajuda do CNPq">ajuda do CNPq</a>.</p>
+    <ol class="howto-steps">
+      <li><strong>Enquadre o rosto.</strong> A ferramenta de <a href="/remover-fundo/foto-3x4/" data-ah-label="Lattes: passo foto 3x4">foto 3x4</a> corta na proporção certa e deixa o fundo branco. Se a sua foto já está boa, pule este passo.</li>
+      <li><strong>Reduza para 70&nbsp;KB.</strong> Coloque a foto <a href="#ferramenta" data-ah-label="Lattes: passo comprimir">no compressor desta página</a> e toque em Baixar foto. O arquivo já sai em JPG.</li>
+      <li><strong>Entre no Lattes.</strong> Em <a href="https://lattes.cnpq.br/" rel="noopener" data-ah-label="Lattes: abrir plataforma">lattes.cnpq.br</a>, escolha Atualizar currículo e acesse a sua conta.</li>
+      <li><strong>Envie a foto.</strong> Clique no espaço da foto, selecione o arquivo que você baixou e confirme o envio.</li>
+      <li><strong>Publique a atualização.</strong> Se houver alterações pendentes, clique em Enviar, aceite a declaração e escolha Enviar ao CNPq. Depois, abra o seu currículo público e confira a foto.</li>
+    </ol>
+    <p>Vai usar o currículo em uma seleção? Junte também os <a href="/pdf/comprovantes-lattes/" data-ah-label="Lattes: organizar comprovantes">comprovantes do Lattes em um PDF</a>, com índice e numeração.</p>
+    <p>Os nomes dos botões podem mudar quando o CNPq atualiza a plataforma.</p>
+  </section>
+</CompressorPage>

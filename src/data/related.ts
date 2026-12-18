@@ -142,9 +142,14 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('fotoLattes', 'Foto do Currículo Lattes com até 70 KB'),
   ],
   fotoLattes: [
-    r('cropImage', 'Centralize o rosto antes de comprimir'),
+    r('lattesProofs', 'Vai disputar uma vaga? Junte os comprovantes'),
     r('background', 'Troque um fundo poluído por um liso'),
     r('resumeBuilder', 'Precisa do currículo comum? Monte em PDF'),
+  ],
+  lattesProofs: [
+    r('pdfCompress', 'Passou do limite do edital? Comprima o PDF'),
+    r('pdfMerge', 'Junte o currículo na frente dos comprovantes'),
+    r('fotoLattes', 'Deixe a foto do Lattes com até 70 KB'),
   ],
   pdfMerge: [
     r('pdfCompress', 'O PDF juntado ficou grande? Comprima'),

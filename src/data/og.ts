@@ -56,6 +56,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   pngToPdf: { headline: 'PNG para PDF', subline: 'Prints e imagens em um PDF, na ordem que quiser.', icon: 'images' },
   svgToPdf: { headline: 'SVG para PDF', subline: 'Logos e ilustrações em PDF, em alta resolução.', icon: 'images' },
   resumeBuilder: { headline: 'Criar currículo em PDF', subline: 'Preencha, veja a prévia e baixe. Grátis, sem cadastro e sem enviar seus dados.', icon: 'fileUser' },
+  lattesProofs: { headline: 'Comprovantes do Lattes em um PDF', subline: 'Certificados e diplomas em um PDF único, com índice e numeração.', icon: 'fileText' },
   pdfSign: { headline: 'Assinar PDF', subline: 'Desenhe ou envie sua assinatura e posicione na página.', icon: 'pen' },
   profilePhoto: { headline: 'Foto de perfil redonda', subline: 'Recorte circular para WhatsApp, Instagram e LinkedIn.', icon: 'userCircle' },
   qrCode: { headline: 'Gerador de QR Code', subline: 'Link, texto, Wi-Fi ou WhatsApp, em PNG ou SVG, sem validade.', icon: 'qr' },

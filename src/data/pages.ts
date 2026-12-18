@@ -243,9 +243,9 @@ export const pages = {
   },
   fotoLattes: {
     path: '/foto-curriculo-lattes/',
-    updated: '2026-12-07',
+    updated: '2026-12-18',
     title: 'Foto do Currículo Lattes: reduza para 70 KB grátis | Kompres',
-    description: 'Deixe a foto do Currículo Lattes com até 70 KB em um clique. O limite já vem configurado. Grátis, direto no navegador e sem enviar a sua foto.',
+    description: 'Deixe a foto do Currículo Lattes com até 70 KB e veja como colocar a foto na plataforma, passo a passo. Grátis, no navegador e sem enviar a sua foto.',
     name: 'Foto do Currículo Lattes (70 KB)',
     appName: 'Kompres Foto para o Lattes',
     group: 'image',
@@ -348,6 +348,16 @@ export const pages = {
     name: 'Organizar páginas de PDF',
     appName: 'Kompres Organizar PDF',
     group: 'pdf',
+  },
+  lattesProofs: {
+    path: '/pdf/comprovantes-lattes/',
+    updated: '2026-12-18',
+    title: 'Organizar comprovantes do Lattes em um PDF | Kompres',
+    description: 'Junte certificados, diplomas e declarações do Lattes em um PDF único, com índice, folhas de rosto e números. Grátis e sem enviar os arquivos.',
+    name: 'Comprovantes do Lattes',
+    appName: 'Kompres Comprovantes do Lattes',
+    group: 'pdf',
+    beta: true,
   },
   pdfCrop: {
     path: '/pdf/recortar/',
