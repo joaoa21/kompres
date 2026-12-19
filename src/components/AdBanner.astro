@@ -1,0 +1,26 @@
+---
+/** Banner da Ziga no topo. Fechar esconde neste navegador; o script logo abaixo o remove
+ *  antes de a página aparecer, para o conteúdo não pular. */
+import ZigaLogo from './ZigaLogo.astro';
+import { anuncio } from '../data/anuncio';
+---
+<aside class="ad-banner page" id="ad-banner" aria-label="Anúncio" data-ad={anuncio.id} data-ah-label="Banner da Ziga">
+  <a href={anuncio.url} target="_blank" rel="noopener" data-ah-label="Banner: Ziga" data-ah-evento="clicou_banner_ziga">
+    <img class="ad-photo" src="/img/anuncio/ziga.webp" alt="" width="1000" height="350" loading="lazy" decoding="async">
+    <ZigaLogo />
+    <span class="ad-text"><strong>{anuncio.title}</strong><span>{anuncio.text}</span></span>
+    <span class="ad-cta">{anuncio.cta}</span>
+  </a>
+  <button type="button" class="ad-close" aria-label="Fechar anúncio" data-ah-label="Banner: fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</aside>
+<script is:inline>
+  (() => {
+    const ad = document.getElementById('ad-banner'), key = 'kompres-anuncio';
+    try { if (localStorage.getItem(key) === ad.dataset.ad) { ad.remove(); return; } } catch {}
+    ad.querySelector('.ad-close').addEventListener('click', () => {
+      try { localStorage.setItem(key, ad.dataset.ad); } catch {}
+      ad.remove();
+      document.querySelector('.brand')?.focus({ preventScroll: true });
+    });
+  })();
+</script>

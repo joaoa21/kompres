@@ -94,7 +94,7 @@
 
   // ── Depois do download: uma linha no painel "Arquivo baixado" (journey.js), uma vez por visita ──
   function addToDoneBar(bar) {
-    if (!dialog() || bar.querySelector('.done-support, .done-ad')) return; // um pedido por vez: com anúncio, o Pix fica para o próximo download
+    if (!dialog() || bar.querySelector('.done-support')) return;
     try { if (sessionStorage.getItem(TOAST_KEY)) return; sessionStorage.setItem(TOAST_KEY, '1'); } catch { return; }
     const row = document.createElement('div');
     row.className = 'done-support';
