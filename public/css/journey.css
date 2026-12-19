@@ -317,9 +317,9 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
 /* Com arquivos na tela, o convite some (mesma condição que encolhe a área de arrastar). */
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .sample-btn { display: none; }
 
-/* ── Banner próprio no topo (AdBanner.astro) ──
+/* ── Banner próprio abaixo do menu (AdBanner.astro) ──
    As cores são da peça, não do site: preto, branco e cinza da Ziga, iguais nos dois temas. */
-.ad-banner { margin-top: var(--space-4); }
+.ad-banner { margin-top: var(--space-6); }
 .ad-banner > a {
   position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--space-5);
   min-height: 92px; padding: var(--space-3) 64px var(--space-3) var(--space-6); border-radius: var(--r-lg);
@@ -345,7 +345,7 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
 /* Abaixo de 1024 px a foto sairia atrás do texto. */
 @media (max-width: 1023px) { .ad-photo { display: none; } }
 @media (max-width: 767px) {
-  .ad-banner { margin-top: var(--space-3); }
+  .ad-banner { margin-top: var(--space-5); }
   .ad-banner > a { gap: var(--space-3); min-height: 72px; padding: var(--space-3) 48px var(--space-3) var(--space-4); border-radius: var(--r-md); }
   .ad-banner .ziga-logo { height: 22px; }
   .ad-text strong { font-size: var(--fs-ui); }

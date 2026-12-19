@@ -181,8 +181,8 @@ if (page) {
 </head>
 <body data-tools={['theme', tool, 'selects', 'colors'].filter(Boolean).join(' ')} data-page={page?.path} data-page-name={page?.name}>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
-  {mostraAnuncio(page?.path) && <AdBanner />}
   <SiteHeader section={section} />
+  {mostraAnuncio(page?.path) && <AdBanner />}
 
   <main id="main">
     {noscriptNote && <noscript><p class="page tool-note">Ative o JavaScript para processar arquivos. As instruções abaixo continuam disponíveis.</p></noscript>}

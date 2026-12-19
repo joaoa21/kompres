@@ -1,4 +1,4 @@
-/** Banner próprio no topo das páginas (AdBanner.astro). O Kompres não tem anúncios de terceiros. */
+/** Banner próprio abaixo do menu (AdBanner.astro). O Kompres não tem anúncios de terceiros. */
 import type { PageKey } from './pages';
 import { pages } from './pages';
 
