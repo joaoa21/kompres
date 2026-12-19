@@ -1,4 +1,4 @@
-/* Criar GIF (/criar-gif/): imagens, um trecho de vídeo ou um GIF pronto viram os quadros de um GIF animado.
+/* Criar GIF (/criar-gif/) e Vídeo para GIF (/converter/video-para-gif/, data-mode="video"): imagens, um trecho de vídeo ou um GIF pronto viram os quadros de um GIF animado.
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta.
  * A prévia toca os quadros num canvas; o GIF é codificado com gifenc num Web Worker
@@ -18,7 +18,12 @@ kompres.register('gif-maker', (signal, document) => {
   const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartNum = $('gifVideoStartNum'), vEndNum = $('gifVideoEndNum');
   const vOk = $('gifVideoOk'), vPlay = $('gifVideoPlay'), vCancel = $('gifVideoCancel');
 
-  const MAX_FRAMES = 60;
+  // Página Vídeo para GIF: só vídeo, e quadros suficientes para 15 s a 10 por segundo.
+  const videoOnly = document.querySelector('.gif-tool').dataset.mode === 'video';
+  const MAX_FRAMES = videoOnly ? 150 : 60;
+  const FIRST_CLIP_SECONDS = videoOnly ? 5 : 15; // trecho já marcado ao abrir: curto, para o GIF não nascer pesado
+  // Memória dos quadros de vídeo: 60 quadros verticais de 800 px. Com mais quadros, cada um é guardado menor.
+  const CLIP_PIXELS = 6.8e7, MIN_FRAME_PIXELS = 2.5e5;
   const MAX_SOURCE_PIXELS = 1.5e6;  // cada foto é guardada reduzida: 60 fotos de 12 MP não cabem na memória
   const MAX_VIDEO_WIDTH = 800;      // maior largura de saída: quadro de vídeo maior que isso só gastaria memória
   const MAX_CLIP_SECONDS = 15;
@@ -120,7 +125,6 @@ kompres.register('gif-maker', (signal, document) => {
 
   function disposeFrame(frame) {
     frame.bitmap.close();
-    URL.revokeObjectURL(frame.thumbUrl);
   }
 
   /* ---------- entrada ---------- */
@@ -142,10 +146,11 @@ kompres.register('gif-maker', (signal, document) => {
     if (signal.aborted || !files.length) return;
     const mine = epoch;
     const stale = () => signal.aborted || mine !== epoch;
-    const usable = files.filter((file) => isImage(file) || isGif(file) || isVideo(file));
+    const usable = files.filter((file) => isVideo(file) || (!videoOnly && (isImage(file) || isGif(file))));
     const rejected = files.length - usable.length;
     const infos = [], notes = [];
-    if (rejected) notes.push(rejected === 1 ? '1 arquivo não é imagem, GIF nem vídeo e foi ignorado.' : `${rejected} arquivos não são imagem, GIF nem vídeo e foram ignorados.`);
+    if (rejected && videoOnly) notes.push('Esta página recebe vídeo (MP4, MOV ou WebM). Para fotos e GIF pronto, use a página Criar GIF.');
+    else if (rejected) notes.push(rejected === 1 ? '1 arquivo não é imagem, GIF nem vídeo e foi ignorado.' : `${rejected} arquivos não são imagem, GIF nem vídeo e foram ignorados.`);
 
     let failed = 0;
     for (let i = 0; i < usable.length; i++) {
@@ -193,8 +198,8 @@ kompres.register('gif-maker', (signal, document) => {
   }
 
   // Guarda uma cópia reduzida da fonte (imagem, quadro de GIF ou de vídeo) e gera a miniatura e o cartão.
-  async function makeFrame(source, sourceWidth, sourceHeight, name, { maxWidth = Infinity, checkAlpha = true } = {}) {
-    const factor = Math.min(1, Math.sqrt(MAX_SOURCE_PIXELS / (sourceWidth * sourceHeight)), maxWidth / sourceWidth);
+  async function makeFrame(source, sourceWidth, sourceHeight, name, { maxWidth = Infinity, maxPixels = MAX_SOURCE_PIXELS, checkAlpha = true } = {}) {
+    const factor = Math.min(1, Math.sqrt(maxPixels / (sourceWidth * sourceHeight)), maxWidth / sourceWidth);
     const width = Math.max(1, Math.round(sourceWidth * factor)), height = Math.max(1, Math.round(sourceHeight * factor));
     let bitmap;
     if (factor < 1 || !(source instanceof ImageBitmap)) {
@@ -209,7 +214,7 @@ kompres.register('gif-maker', (signal, document) => {
       bitmap = await createImageBitmap(source);
     }
     try {
-      const thumbUrl = URL.createObjectURL(await thumbnail(bitmap));
+      const thumbUrl = thumbnail(bitmap);
       const frame = { id: nextId++, name, bitmap, width, height, thumbUrl, el: null, delay: null, focus: { x: 0.5, y: 0.5 }, alpha: checkAlpha && hasTransparency(bitmap) };
       frame.el = buildCard(frame);
       return frame;
@@ -239,7 +244,10 @@ kompres.register('gif-maker', (signal, document) => {
     const c = thumb.getContext('2d');
     c.fillStyle = '#fff'; c.fillRect(0, 0, thumb.width, thumb.height);
     c.drawImage(bitmap, 0, 0, thumb.width, thumb.height);
-    return new Promise((resolve, reject) => thumb.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('miniatura'))), 'image/jpeg', 0.8));
+    // toDataURL, e não toBlob: o Chrome deixa o toBlob para quando está ocioso e cada quadro podia esperar 1 s.
+    const url = thumb.toDataURL('image/jpeg', 0.8);
+    thumb.width = thumb.height = 0;
+    return url;
   }
 
   function buildCard(frame) {
@@ -403,7 +411,7 @@ kompres.register('gif-maker', (signal, document) => {
       vStart.max = vEnd.max = max;
       vStart.value = 0;
       // Começa com um trecho que cabe inteiro no limite de quadros, para não abrir já com aviso.
-      vEnd.value = Math.min(max, MAX_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(2);
+      vEnd.value = Math.min(max, FIRST_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(2);
       vMeta.textContent = `${file.name} · ${num(duration, 1)} s`;
       setPanelLocked(false);
       vPanel.hidden = false;
@@ -504,6 +512,8 @@ kompres.register('gif-maker', (signal, document) => {
       await openVideo(video, url);
       let useCallback = typeof video.requestVideoFrameCallback === 'function', misses = 0;
       const last = Math.max(0, video.duration - 0.01);
+      const used = frames.reduce((sum, frame) => sum + frame.width * frame.height, 0);
+      const maxPixels = Math.min(MAX_SOURCE_PIXELS, Math.max(MIN_FRAME_PIXELS, (CLIP_PIXELS - used) / choice.count));
       for (let i = 0; i < choice.count; i++) {
         if (stale() || extracting.cancelled) return;
         setStatus(`Extraindo quadro ${i + 1} de ${choice.count} do vídeo…`);
@@ -511,7 +521,7 @@ kompres.register('gif-maker', (signal, document) => {
         const confirmed = await seekTo(video, time, useCallback);
         // Se o callback não veio duas vezes, este navegador não o dispara aqui: segue só com o `seeked`.
         if (useCallback && !confirmed && ++misses >= 2) useCallback = false;
-        const frame = await makeFrame(video, video.videoWidth, video.videoHeight, `${file.name} · ${num(time, 1)} s`, { maxWidth: MAX_VIDEO_WIDTH, checkAlpha: false });
+        const frame = await makeFrame(video, video.videoWidth, video.videoHeight, `${file.name} · ${num(time, 1)} s`, { maxWidth: MAX_VIDEO_WIDTH, maxPixels, checkAlpha: false });
         if (stale()) { disposeFrame(frame); return; }
         added.push(frame);
         addFrame(frame);
@@ -1087,7 +1097,7 @@ kompres.register('gif-maker', (signal, document) => {
   }
 
   function updateUI() {
-    runBtn.disabled = busy || !frames.length;
+    runBtn.disabled = busy || !!extracting || !frames.length; // durante a extração o GIF sairia incompleto
     runBtn.textContent = busy ? 'Criando GIF…' : 'Criar e baixar GIF';
     clearBtn.disabled = !frames.length;
     stage.classList.toggle('is-busy', busy);

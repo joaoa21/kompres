@@ -119,7 +119,12 @@ export const related: Record<PageKey, RelatedItem[]> = {
   gifMaker: [
     r('resize', 'Fotos menores geram um GIF mais leve'),
     r('cropImage', 'Deixe todas as fotos na mesma proporção'),
-    r('compress', 'Comprima as fotos antes de montar o GIF'),
+    r('videoToGif', 'Tem um vídeo? Transforme um trecho em GIF'),
+  ],
+  videoToGif: [
+    r('gifMaker', 'Monte um GIF com fotos, na ordem que quiser'),
+    r('joinImages', 'Junte fotos lado a lado em uma imagem só'),
+    r('compress', 'Deixe as suas fotos mais leves para enviar'),
   ],
   jpgToPng: [
     r('background', 'Quer fundo transparente? Remova o fundo'),

@@ -1,0 +1,40 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Guide from '../../../components/Guide.astro';
+import GifTool from '../../../components/tools/GifTool.astro';
+import { pages } from '../../../data/pages';
+---
+<Base page={pages.videoToGif} section="image" activeTool="videoToGif" tool="gif-maker" styles={['/css/gif-maker.css?v=2']}>
+  <Hero
+    title="Converter vídeo para GIF,"
+    highlight="só o trecho que interessa."
+    text="Abra um MP4, MOV ou WebM, marque o início e o fim e baixe o GIF, sem marca d’água. A conversão acontece no seu navegador: o vídeo não é enviado a nenhum servidor."
+  />
+
+  <GifTool
+    video
+    heading="Conversor de vídeo para GIF"
+    intro="Escolha um trecho de até 15 segundos, confira a prévia, ajuste a velocidade e a largura e baixe o GIF."
+  />
+
+  <Guide
+    title="Como transformar um vídeo em GIF"
+    faqs={[
+      { q: 'Como converter um vídeo em GIF?', a: 'Arraste o vídeo para a página ou clique para escolher o arquivo. Marque o <strong>Início</strong> e o <strong>Fim</strong> do trecho, arrastando os controles ou digitando os segundos, e clique em <strong>Usar este trecho</strong>. A prévia já mostra o GIF em movimento. Ajuste a velocidade, a largura e as cores, se quiser, e clique em <strong>Criar e baixar GIF</strong>.' },
+      { q: 'Quais formatos de vídeo são aceitos?', a: 'MP4, MOV e WebM, desde que o seu navegador consiga tocar o arquivo. Alguns vídeos de iPhone são gravados em HEVC (H.265) e não abrem em todos os navegadores. Se isso acontecer, tente outro navegador ou converta o vídeo para MP4 comum (H.264).' },
+      { q: 'Qual é a duração máxima do GIF?', a: 'O vídeo pode ser longo, mas o trecho vai até <strong>15 segundos</strong> e o GIF aceita até <strong>150 quadros</strong>. Com 5 ou 10 quadros por segundo cabem os 15 segundos; com 15, cabem 10 segundos. Se o trecho passar do limite, a ferramenta avisa antes de converter.' },
+      { q: 'Quantos quadros por segundo devo usar?', a: '<strong>10</strong> serve para a maioria dos vídeos. Use <strong>15</strong> em cenas com movimento rápido, como esportes e dança, e <strong>5</strong> em gravações de tela ou quando o arquivo precisa ser bem leve.' },
+      { q: 'Por que o GIF fica mais pesado que o vídeo?', a: 'O vídeo guarda só o que muda entre um quadro e outro, com uma compressão moderna. O GIF é um formato antigo, com até 256 cores e uma compressão simples, e por isso poucos segundos podem passar de vários megabytes.' },
+      { q: 'Como deixar o GIF mais leve?', a: 'Encurte o trecho, que é o que mais ajuda. Depois, diminua a <strong>largura</strong> para 320 px, use 5 quadros por segundo e reduza as <strong>cores</strong> para 128 ou 64. O tamanho do arquivo aparece assim que o GIF fica pronto, então dá para ajustar e criar de novo.' },
+      { q: 'Dá para acelerar o GIF ou deixar em câmera lenta?', a: 'Sim. O <strong>Tempo por quadro</strong> já vem no ritmo do vídeo. Diminua para acelerar e aumente para deixar mais lento. A prévia muda na hora.' },
+      { q: 'O GIF fica com som?', a: 'Não. O formato GIF não guarda áudio, então só a imagem é convertida. Se o som for importante, envie o vídeo.' },
+      { q: 'Posso tirar um pedaço do meio do trecho?', a: 'Sim. Depois de escolher o trecho, abra <strong>Editar quadro a quadro</strong>, abaixo da prévia. Ali você remove quadros, muda a ordem e define quanto tempo cada um fica na tela.' },
+      { q: 'Dá para converter um vídeo do YouTube ou do Instagram pelo link?', a: 'Não. A ferramenta trabalha com arquivos que já estão no seu celular ou computador e não baixa vídeos da internet.' },
+      { q: 'E se eu quiser fazer um GIF com fotos?', a: 'Use a página <a href="/criar-gif/">Criar GIF</a>. Nela, cada foto vira um quadro, e você escolhe a ordem e o tempo de cada uma.' },
+      { q: 'O meu vídeo é enviado para algum servidor?', a: 'Não. O vídeo é lido e convertido pelo seu próprio navegador e não sai do seu dispositivo. Só o código do codificador de GIF é baixado de uma CDN pública na hora de criar o arquivo.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/gif-maker.js?v=3"></script>
+</Base>

@@ -12,7 +12,7 @@ export type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'
-  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'proofs' | 'vector';
+  | 'merge' | 'split' | 'organize' | 'remove' | 'pdfRotate' | 'sign' | 'number' | 'pdfWatermark' | 'pdfCrop' | 'resume' | 'proofs' | 'vector' | 'videoGif';
 
 export interface Art {
   kind: ArtKind;
@@ -53,6 +53,7 @@ export const artFor: Record<PageKey, Art> = {
   svgToPng: a('svg', 'O desenho vetorial vira uma imagem comum, na largura que quiser.'),
   pngToIco: a('favicon', 'Sua imagem vira o ícone que aparece na aba do site.'),
   gifMaker: a('gif', 'Várias fotos em sequência viram uma animação.'),
+  videoToGif: a('videoGif', 'Você escolhe um trecho do vídeo e ele vira um GIF.', 'MP4', 'GIF'),
   profilePhoto: a('circle', 'A foto fica redonda, pronta para o perfil.'),
   qrCode: a('qr', 'Um link ou texto vira um código para apontar a câmera.'),
   splitImage: a('grid', 'Uma imagem larga vira as páginas do carrossel.'),
@@ -149,6 +150,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pngToSvg', 'PNG para SVG', 'Vetorize logos e desenhos', 'vetorizar vetor vetorizacao imagem jpg para svg logo cricut silhouette laser corel illustrator dxf eps'),
       card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
       card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
+      card('videoToGif', 'Vídeo para GIF', 'Escolha um trecho e baixe animado', 'mp4 mov webm converter video em gif transformar animado trecho'),
       card('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi vira código', 'qrcode qr codigo link wifi whatsapp pix cardapio'),
       card('pdfFromImages', 'Imagens para PDF', 'Fotos e documentos escaneados num PDF', 'jpg png foto para pdf converter transformar escanear documento'),
       card('pdfToImages', 'PDF para imagens', 'Cada página vira uma foto JPG ou PNG', 'converter pdf em jpg png foto transformar'),

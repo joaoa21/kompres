@@ -77,6 +77,7 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('heicToJpg', 'HEIC para JPG/PNG', 'Fotos do iPhone em JPG ou PNG', 'phone', 'converter'),
     item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow', 'converter'),
     item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film', 'converter'),
+    item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film', 'converter'),
     item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle', 'editar'),
     item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type', 'editar'),
     item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns', 'editar'),

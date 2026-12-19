@@ -10,7 +10,7 @@ const pair = art.photo ? [`/img/exemplo/${art.photo}.webp`, `/img/exemplo/${art.
 const load = eager ? 'eager' : 'lazy';
 const src = { retrato: '/img/exemplo/retrato.webp', recorte: '/img/exemplo/recorte.webp', cachorro: '/img/exemplo/cachorro.webp', praia: '/img/exemplo/praia.webp' };
 // Ilustrações montadas no centro, sobre o fundo verde claro (as demais cobrem o quadro com a foto).
-const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resume', 'proofs', 'resize', 'circle', 'qr', 'collage'].includes(kind);
+const centered = ['rotate', 'convert', 'svg', 'favicon', 'gif', 'videoGif', 'imgToPdf', 'pdfToImg', 'pdfToText', 'pdfCompress', 'merge', 'split', 'organize', 'remove', 'pdfRotate', 'sign', 'number', 'pdfWatermark', 'pdfCrop', 'resume', 'proofs', 'resize', 'circle', 'qr', 'collage'].includes(kind);
 const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>';
 ---
 <div class:list={['art', `art-${kind}`, { 'art-c': centered }]} aria-hidden="true" data-impeccable-ignore="hard-offset-shadow repeating-stripes-gradient low-contrast">
@@ -70,6 +70,11 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
     <img class="art-fan art-fan2" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">
     <img class="art-fan art-fan3" src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420">
     <span class="art-tag art-ok art-b">GIF</span>
+  </>}
+  {kind === 'videoGif' && <>
+    <span class="art-mini"><img src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420"><i class="art-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></i><b>{from}</b></span>
+    <span class="art-sign">→</span>
+    <span class="art-mini"><img src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420"><b class="art-ok">{to}</b></span>
   </>}
   {kind === 'imgToPdf' && <>
     <span class="art-mini"><img src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420"><b>{from}</b></span>

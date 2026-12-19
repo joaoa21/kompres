@@ -138,6 +138,21 @@ html.light .gif-video-hint.warn { color: var(--danger-ink); }
 .gif-queue-head h3 { font: 600 var(--fs-body) var(--font-head); color: var(--text); margin: 0; }
 .gif-queue-head small { font-size: var(--fs-caption); color: var(--muted); line-height: 1.5; }
 
+/* Vídeo para GIF: a lista de quadros fica recolhida; no Criar GIF o invólucro não cria caixa. */
+.gif-frames-open { display: contents; }
+.controls-gif .control-group[hidden] { display: none; }
+.gif-frames { border-top: 1px solid var(--border); }
+.gif-frames summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px;
+  font: 600 var(--fs-body) var(--font-head); color: var(--text); cursor: pointer; list-style: none;
+}
+.gif-frames summary::-webkit-details-marker { display: none; }
+.gif-frames summary:focus-visible { outline: 2px solid var(--gif-accent); outline-offset: 2px; border-radius: var(--r-xs); }
+.gif-frames summary .ico { transform: rotate(90deg); transition: transform var(--dur-fast) var(--ease); }
+.gif-frames[open] summary .ico { transform: rotate(-90deg); }
+@media (hover: hover) { .gif-frames summary:hover { color: var(--gif-accent); } }
+.gif-frames .gif-queue-head { margin-bottom: var(--space-4); }
+
 /* ── Fila de quadros ─────────────────────────────────────────────── */
 .gif-queue-wrap { position: relative; }
 .gif-queue {
