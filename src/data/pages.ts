@@ -198,11 +198,20 @@ export const pages = {
   },
   gifMaker: {
     path: '/criar-gif/',
-    updated: '2026-12-16',
+    updated: '2026-12-19',
     title: 'Criar GIF com fotos e imagens online grátis | Kompres',
     description: 'Junte fotos em um GIF animado: escolha a ordem, a velocidade e o tamanho. Direto no navegador, grátis, sem marca d’água e sem upload.',
     name: 'Criar GIF',
     appName: 'Kompres Criar GIF',
+    group: 'image',
+  },
+  videoToGif: {
+    path: '/converter/video-para-gif/',
+    updated: '2026-12-19',
+    title: 'Converter vídeo para GIF online grátis | Kompres',
+    description: 'Transforme MP4, MOV ou WebM em GIF: escolha um trecho de até 15 s, a velocidade e o tamanho. Grátis, sem marca d’água e sem enviar o vídeo.',
+    name: 'Vídeo para GIF',
+    appName: 'Kompres Vídeo para GIF',
     group: 'image',
   },
   jpgToPng: {

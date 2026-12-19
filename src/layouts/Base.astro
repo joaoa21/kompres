@@ -7,6 +7,8 @@ import { indexedPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import SupportDialog from '../components/SupportDialog.astro';
+import AdBanner from '../components/AdBanner.astro';
+import { mostraAnuncio } from '../data/anuncio';
 import { apoioAtivo } from '../data/apoio';
 import { ClientRouter } from 'astro:transitions';
 import type { PageInfo } from '../data/pages';
@@ -180,6 +182,7 @@ if (page) {
 <body data-tools={['theme', tool, 'selects', 'colors'].filter(Boolean).join(' ')} data-page={page?.path} data-page-name={page?.name}>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <SiteHeader section={section} />
+  {mostraAnuncio(page?.path) && <AdBanner />}
 
   <main id="main">
     {noscriptNote && <noscript><p class="page tool-note">Ative o JavaScript para processar arquivos. As instruções abaixo continuam disponíveis.</p></noscript>}

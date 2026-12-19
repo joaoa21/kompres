@@ -37,6 +37,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   heicToJpg: { headline: 'HEIC para JPG/PNG', subline: 'Fotos do iPhone em JPG, PNG ou WebP, em lote.', icon: 'phone' },
   pngToIco: { headline: 'Favicon ICO', subline: 'Ícone de site em vários tamanhos, a partir de PNG ou SVG.', icon: 'appWindow' },
   gifMaker: { headline: 'Criar GIF', subline: 'Junte fotos em um GIF animado, com ordem e velocidade.', icon: 'film' },
+  videoToGif: { headline: 'Vídeo para GIF', subline: 'Escolha um trecho de até 15 segundos e baixe em GIF, sem enviar o vídeo.', icon: 'film' },
   jpgToPng: { headline: 'JPG para PNG', subline: 'Converta em lote, sem perder qualidade a cada edição.', icon: 'convert' },
   pngToWebp: { headline: 'PNG para WebP', subline: 'Imagens mais leves para sites, com transparência.', icon: 'convert' },
   compress100kb: { headline: 'Comprimir imagem para 100 KB', subline: 'Ou 50 KB, 200 KB, 1 MB: no limite do formulário, em um clique.', icon: 'shrink' },

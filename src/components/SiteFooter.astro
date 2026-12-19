@@ -1,11 +1,12 @@
 ---
 /** Rodapé com todas as ferramentas, separadas por assunto. Links internos em todas as páginas
  *  ajudam o Google a entender a estrutura do site (e a montar sitelinks). */
+import ZigaLogo from './ZigaLogo.astro';
 import { pages, allPages, tagOf, type PageKey } from '../data/pages';
 
 const columns: { title: string; keys: PageKey[] }[] = [
   { title: 'Editar imagens', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage', 'background', 'bgSwap', 'bgProduct', 'bgDoc', 'bgLogo', 'rotateImage', 'cropImage', 'watermarkImage', 'fotoDatada', 'blurImage', 'removeMetadata', 'profilePhoto', 'textOnImage', 'editor'] },
-  { title: 'Converter e criar', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'gifMaker', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'splitImage', 'joinImages', 'qrCode'] },
+  { title: 'Converter e criar', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'gifMaker', 'videoToGif', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'splitImage', 'joinImages', 'qrCode'] },
   { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
   { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
 ];
@@ -42,7 +43,7 @@ const current = Astro.url.pathname;
     </div>
     <div class="footer-bottom">
       <p>© Kompres - Todos os direitos reservados.</p>
-      <p class="creator">Criado por&nbsp;<a href="https://joaoa.com.br" target="_blank" rel="noopener">João Alberto<span>.</span></a></p>
+      <p class="creator">Feito pela <a href="https://zigaweb.com/" target="_blank" rel="noopener" aria-label="Ziga, criação de sites (abre em nova aba)" data-ah-label="Ziga no rodapé"><ZigaLogo /></a></p>
     </div>
   </footer>
 </div>

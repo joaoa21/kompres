@@ -89,6 +89,7 @@
       // Comprovantes: dois arquivos, para a ordem e o índice fazerem sentido.
       return { pdf: true, urls: merge || pagePath() === '/pdf/comprovantes-lattes/' ? [SAMPLE_PDF, SAMPLE_PDF] : [SAMPLE_PDF] };
     }
+    if (rule.startsWith('video/')) return { pdf: false, video: true, urls: ['/exemplos/video-exemplo.mp4'], thumb: 'praia' };
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
       // Remover metadados: a foto de exemplo precisa ter o que remover (GPS, data e aparelho de teste).
@@ -118,6 +119,7 @@
           const response = await fetch(url);
           if (!response.ok) throw new Error(String(response.status));
           const blob = await response.blob();
+          if (sample.video) return new File([blob], 'video-exemplo.mp4', { type: 'video/mp4' });
           const name = `${sample.pdf ? 'documento' : 'foto'}-exemplo${index ? `-${index + 1}` : ''}.${sample.pdf ? 'pdf' : 'jpg'}`;
           return new File([blob], name, { type: sample.pdf ? 'application/pdf' : 'image/jpeg' });
         }));
