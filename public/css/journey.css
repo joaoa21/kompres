@@ -318,23 +318,67 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .sample-btn { display: none; }
 
 /* ── Banner próprio abaixo do menu (AdBanner.astro) ──
-   As cores são da peça, não do site: preto, branco e cinza da Ziga, iguais nos dois temas. */
-.ad-banner { margin-top: var(--space-6); }
+   Cores e fontes são da peça, não do Kompres: preto e branco da Ziga, iguais nos dois temas. Só os
+   sites dentro das fitas aparecem nas cores deles.
+   As fitas seguem a diagonal de 45° do Z. Tudo roda duas vezes (24 s) e para na primeira cena,
+   para não distrair quem está usando a ferramenta. */
+@font-face { font-family: 'Ziga Titulo'; src: url('/fonts/ziga-titulo.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Ziga Texto'; src: url('/fonts/ziga-texto.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
+.ad-banner { --ad-h: 92px; --ad-ciclo: 12s; margin-top: var(--space-6); }
 .ad-banner > a {
-  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--space-5);
-  min-height: 92px; padding: var(--space-3) 64px var(--space-3) var(--space-6); border-radius: var(--r-lg);
-  border: 1px solid var(--light-2); background: oklch(0.13 0 0); color: var(--white); text-decoration: none;
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--space-5);
+  height: var(--ad-h); padding: 0 64px 0 var(--space-6); border-radius: var(--r-lg);
+  background: oklch(0.13 0 0); color: var(--white);
+  font-family: 'Ziga Texto', var(--font-text); text-decoration: none;
 }
-.ad-photo {
-  position: absolute; z-index: -1; right: 130px; top: -8px; width: 440px; height: auto;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 72%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 72%, transparent);
+.ad-banner > a::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--light-2); border-radius: var(--r-lg); pointer-events: none; }
+.ad-banner .ziga-logo { flex: none; height: 30px; margin-right: var(--space-3); }
+.ad-text { flex: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.ad-text strong { display: flex; gap: .25em; font: 500 1.625rem/1.2 'Ziga Titulo', var(--font-text); letter-spacing: -.03em; white-space: nowrap; }
+.ad-apoio { font-size: var(--fs-ui); line-height: 1.4; color: var(--light-5); white-space: nowrap; }
+
+/* Troca de cena: os textos ficam empilhados na mesma célula e sobem um no lugar do outro. */
+.ad-troca { display: grid; overflow: hidden; overflow: clip; padding-bottom: .2em; margin-bottom: -.2em; } /* folga para o g e o p não serem cortados */
+.ad-troca > span { grid-area: 1 / 1; animation: ad-cena-1 var(--ad-ciclo) linear 2 both; }
+.ad-troca > span:nth-child(2) { animation-name: ad-cena-2; }
+.ad-troca > span:nth-child(3) { animation-name: ad-cena-3; }
+.ad-apoio > span { animation-delay: 60ms; }
+@keyframes ad-cena-1 {
+  0%, 29% { transform: none; opacity: 1; animation-timing-function: var(--ease-out-smooth); }
+  33.3% { transform: translateY(-105%); opacity: 0; }
+  33.4%, 95.7% { transform: translateY(105%); opacity: 0; animation-timing-function: var(--ease-out-smooth); }
+  100% { transform: none; opacity: 1; }
 }
-.ad-banner .ziga-logo { flex: none; height: 30px; }
-.ad-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ad-text strong { font: 600 var(--fs-lead)/1.25 var(--font-text); letter-spacing: -.01em; text-wrap: balance; }
-.ad-text span { font-size: var(--fs-ui); line-height: 1.4; color: var(--light-5); }
-.ad-cta { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--r-pill); background: var(--white); color: var(--ink-dark); font: 600 var(--fs-ui) var(--font-text); transition: background-color var(--dur-fast) var(--ease); }
+@keyframes ad-cena-2 {
+  0%, 29% { transform: translateY(105%); opacity: 0; animation-timing-function: var(--ease-out-smooth); }
+  33.3%, 62.3% { transform: none; opacity: 1; animation-timing-function: var(--ease-out-smooth); }
+  66.6%, 100% { transform: translateY(-105%); opacity: 0; }
+}
+@keyframes ad-cena-3 {
+  0%, 62.3% { transform: translateY(105%); opacity: 0; animation-timing-function: var(--ease-out-smooth); }
+  66.6%, 95.7% { transform: none; opacity: 1; animation-timing-function: var(--ease-out-smooth); }
+  100% { transform: translateY(-105%); opacity: 0; }
+}
+
+/* Cada fita é um recorte a 45° (deslocamento igual à altura) com sites rolando dentro. As margens
+   negativas aproveitam o vão que a diagonal deixa ao lado do título e do botão. */
+.ad-fitas { flex: 1; min-width: 0; height: 100%; margin: 0 calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-8)); display: flex; }
+.ad-fitas > span {
+  flex: 1 1 0; min-width: 0; height: 100%; overflow: hidden;
+  clip-path: polygon(var(--ad-h) 0, 100% 0, calc(100% - var(--ad-h)) 100%, 0 100%);
+  animation: ad-fita-entra .7s var(--ease-out-smooth) both;
+}
+.ad-fitas > span + span { margin-left: calc(var(--space-2) - var(--ad-h)); }
+.ad-fitas > span:nth-child(2) { animation-delay: 80ms; }
+.ad-fitas > span:nth-child(3) { animation-delay: 160ms; }
+.ad-fitas img { display: block; width: 100%; height: auto; animation: ad-rola var(--ad-ciclo) ease-in-out 2 alternate both; }
+.ad-fitas > span:nth-child(2) img { animation-name: ad-rola-volta; }
+@keyframes ad-fita-entra { from { opacity: 0; transform: translate(calc(var(--ad-h) / 2), calc(var(--ad-h) / -2)); } to { opacity: 1; transform: none; } }
+@keyframes ad-fita-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ad-rola { from { transform: none; } to { transform: translateY(calc(-100% + var(--ad-h))); } }
+@keyframes ad-rola-volta { from { transform: translateY(calc(-100% + var(--ad-h))); } to { transform: none; } }
+
+.ad-cta { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--r-pill); background: var(--white); color: var(--ink-dark); font-size: var(--fs-ui); font-weight: 600; white-space: nowrap; transition: background var(--dur-fast) var(--ease); }
 .ad-close { position: absolute; top: 50%; right: var(--space-2); transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--light-5); cursor: pointer; }
 .ad-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @media (hover: hover) {
@@ -342,21 +386,39 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
   .ad-close:hover { color: var(--white); background: var(--light-2); }
 }
 .ad-banner > a:focus-visible, .ad-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Abaixo de 1024 px a foto sairia atrás do texto. */
-@media (max-width: 1023px) { .ad-photo { display: none; } }
-@media (max-width: 767px) {
-  .ad-banner { margin-top: var(--space-5); }
-  .ad-banner > a { gap: var(--space-3); min-height: 72px; padding: var(--space-3) 48px var(--space-3) var(--space-4); border-radius: var(--r-md); }
-  .ad-banner .ziga-logo { height: 22px; }
-  .ad-text strong { font-size: var(--fs-ui); }
-  .ad-text span { display: none; }
-  /* A faixa inteira é o link: no celular a chamada vira texto, abaixo do título. */
-  .ad-banner > a { display: grid; grid-template-columns: auto 1fr; row-gap: 2px; align-content: center; }
-  .ad-banner .ziga-logo { grid-row: 1 / 3; }
-  .ad-text { align-self: end; }
-  .ad-cta { justify-self: start; align-self: start; min-height: 0; padding: 0; background: none; color: var(--light-5); font-weight: 500; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1239px) { .ad-fitas > span:first-child { display: none; } .ad-fitas > span:nth-child(2) { margin-left: 0; } }
+/* Tablet e celular: só o símbolo da Ziga e "Ver preços" embaixo do texto, para sobrar lugar para os sites. */
+@media (max-width: 1023px) {
+  .ad-banner > a { display: grid; grid-template-columns: auto 1fr; align-content: center; gap: 2px var(--space-4); padding: 0 64px 0 var(--space-5); }
+  .ad-banner .ziga-logo { grid-row: 1 / 3; align-self: center; width: 32px; height: 32px; margin-right: var(--space-1); }
+  .ad-text { gap: 0; }
+  .ad-text strong { font-size: 1.375rem; }
+  .ad-cta { justify-self: start; min-height: 0; padding: 0; background: none; color: var(--white); font-size: var(--fs-small); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
   .ad-banner > a:hover .ad-cta { background: none; }
-  .ad-close { right: 2px; }
+}
+/* Tablet: duas fitas grandes, do fim do título mais longo ("uma landing page?") até antes do X. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ad-banner { --ad-h: 104px; }
+  .ad-fitas { position: absolute; inset: 0 var(--space-3) 0 auto; width: min(100% - 336px, 560px); margin: 0; }
+}
+/* Celular: texto e X em cima; embaixo, duas fitas de borda a borda. */
+@media (max-width: 767px) {
+  .ad-banner { --ad-h: 76px; margin-top: var(--space-5); }
+  .ad-banner > a { height: auto; gap: 2px var(--space-3); padding: var(--space-3) 0 0 var(--space-4); border-radius: var(--r-md); }
+  .ad-banner > a::after { border-radius: var(--r-md); }
+  .ad-text strong { font-size: 1.0625rem; }
+  .ad-apoio { display: none; }
+  .ad-fitas { grid-row: 3; grid-column: 1 / -1; height: var(--ad-h); margin: 10px 0 0 calc(-1 * var(--space-4)); }
+  .ad-fitas > span { animation-name: ad-fita-aparece; } /* deslizando, passaria por cima do texto */
+  .ad-fitas > span:nth-child(2) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--ad-h)) 100%, 0 100%); }
+  .ad-fitas > span:nth-child(3) { clip-path: polygon(var(--ad-h) 0, 100% 0, 100% 100%, 0 100%); }
+  .ad-close { top: 10px; transform: none; }
+}
+@media (max-width: 374px) { .ad-text strong { font-size: .9375rem; } }
+@media (max-width: 349px) { .ad-text strong { flex-direction: column; gap: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ad-banner :is(.ad-troca > span, .ad-fitas > span, .ad-fitas img) { animation: none; }
+  .ad-troca > span:not(:first-child) { display: none; }
 }
 
 /* ── Aviso depois do download ── */
