@@ -1043,25 +1043,23 @@ html.light .footer-col a[aria-current="page"] { color: var(--accent-ink); }
 .creator {
   display: inline-flex;
   align-items: center;
-  gap: 0;
+  gap: var(--space-2);
   line-height: 1;
 }
 
-/* Assinatura com a marca do portfólio (joaoa.com.br): Instrument Sans e ponto final translúcido */
+/* Crédito com o logo da Ziga (zigaweb.com), na cor do tema. A área de toque passa do desenho. */
 .creator a {
   display: inline-flex;
-  align-items: baseline;
-  line-height: 1;
-  font-family: 'Instrument Sans', sans-serif;
-  font-weight: 700;
-  text-decoration: none;
+  align-items: center;
+  min-height: 44px;
+  margin-block: calc(var(--space-3) * -1);
   color: var(--footer-link);
-  font-size: var(--fs-body);
-  letter-spacing: -0.02em;
 }
 
-.creator a span {
-  opacity: 0.35;
+.ziga-logo { display: block; width: auto; height: 24px; }
+@media (hover: hover) {
+  .creator a { transition: opacity var(--dur-fast) var(--ease); }
+  .creator a:hover { opacity: .7; }
 }
 
 /* Página 404: títulos acima dos cartões de imagem e de PDF */
