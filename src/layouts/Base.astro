@@ -7,6 +7,8 @@ import { indexedPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import SupportDialog from '../components/SupportDialog.astro';
+import ZigaAd from '../components/ZigaAd.astro';
+import { anuncioPaths } from '../data/anuncio';
 import { apoioAtivo } from '../data/apoio';
 import { ClientRouter } from 'astro:transitions';
 import type { PageInfo } from '../data/pages';
@@ -192,6 +194,7 @@ if (page) {
   <SiteFooter />
   <CookieBanner />
   {apoioAtivo && <SupportDialog />}
+  {page && anuncioPaths.has(page.path) && <ZigaAd />}
 
   {/* Bibliotecas externas da ferramenta (carregam antes do tema e do script da página). */}
   <slot name="libs" />

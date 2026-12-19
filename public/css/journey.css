@@ -347,6 +347,19 @@ html.cookie-ask .done-bar { bottom: 11.5rem; }
 .done-keep kbd { padding: 1px var(--space-2); border-radius: var(--r-xs); border: 1px solid var(--border-hover); background: var(--surface2); color: var(--text); font: 600 var(--fs-caption) var(--font-mono); }
 .done-install { min-height: 36px; padding: 0 var(--space-4); border-radius: var(--r-pill); border: 1px solid var(--border-hover); background: transparent; color: var(--text); font: 600 var(--fs-caption) var(--font-text); cursor: pointer; }
 @media (hover: hover) { .done-install:hover { border-color: var(--accent); } }
+/* Anúncio da Ziga no rodapé do aviso: quieto, sem o verde, para não disputar com o próximo passo. */
+.done-ad { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.done-ad .ziga-logo { flex: none; height: 22px; color: var(--footer-link); }
+.done-ad p { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-small); line-height: 1.4; color: var(--text); text-wrap: balance; }
+.done-ad small { display: block; font-size: var(--fs-caption); color: var(--muted); }
+.done-ad a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--border-hover); border-radius: var(--r-pill); color: var(--text); font: 600 var(--fs-small) var(--font-text); text-decoration: none; }
+.done-ad-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.done-ad-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (hover: hover) {
+  .done-ad a:hover { border-color: var(--text); }
+  .done-ad-close:hover { color: var(--text); background: var(--surface2); }
+}
+.done-ad a:focus-visible, .done-ad-close:focus-visible,
 .done-close:focus-visible, .done-next a:focus-visible, .done-install:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Baixar no cabeçalho da ferramenta (computador; movido por journey.js) ── */
@@ -424,6 +437,8 @@ html.light .use-btn.active { border-color: var(--accent-ink); color: var(--accen
   html.cookie-ask .done-bar { bottom: auto; top: 1rem; }
   .done-next { grid-template-columns: 1fr; }
   .done-next small { display: none; }
+  .done-ad { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2) var(--space-3); }
+  .done-ad a { grid-column: 1 / -1; grid-row: 2; }
 
   .related-list { grid-template-columns: 1fr; gap: var(--space-2); }
   .related-list a { flex-direction: row; align-items: center; gap: var(--space-3); padding: var(--space-3); }

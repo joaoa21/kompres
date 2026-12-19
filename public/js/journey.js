@@ -187,6 +187,25 @@
     document.querySelector('.done-bar')?.remove();
   }
 
+  // Anúncio da Ziga (ZigaAd.astro): uma vez por visita, e nunca mais neste navegador se a pessoa fechar.
+  const AD_KEY = 'kompres-anuncio-ziga';
+  function addAd(bar) {
+    const template = document.getElementById('ziga-ad');
+    if (!template) return;
+    try {
+      if (localStorage.getItem(AD_KEY) || sessionStorage.getItem(AD_KEY)) return;
+      sessionStorage.setItem(AD_KEY, '1');
+    } catch { return; }
+    const ad = template.content.firstElementChild.cloneNode(true);
+    ad.querySelector('.done-ad-close').addEventListener('click', () => {
+      try { localStorage.setItem(AD_KEY, 'fechado'); } catch {}
+      bar.querySelector('.done-close').focus();
+      ad.remove();
+    });
+    bar.append(ad);
+    window.trackik?.evento?.('viu_anuncio_ziga');
+  }
+
   function showBar() {
     if (shows >= MAX_SHOWS || document.querySelector('.done-bar')) return;
     shows++;
@@ -245,6 +264,7 @@
     }
 
     bar.querySelector('.done-close').addEventListener('click', () => { shows = MAX_SHOWS; closeBar(); });
+    addAd(bar);
     document.body.append(bar);
     refreshHints();
     // Some sozinho se a pessoa não estiver com o mouse ou o foco nele.
