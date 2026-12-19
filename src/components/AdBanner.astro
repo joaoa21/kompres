@@ -16,12 +16,15 @@ import { anuncio } from '../data/anuncio';
     </span>
     <span class="ad-cta">{anuncio.cta}</span>
   </a>
-  <button type="button" class="ad-close" aria-label="Fechar anúncio" data-ah-label="Banner: fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <button type="button" class="ad-close" aria-label="Fechar anúncio" data-ah-label="Banner: fechar" data-ah-evento="fechou_banner_ziga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
 </aside>
 <script is:inline data-astro-rerun>
   (() => {
     const ad = document.getElementById('ad-banner'), key = 'kompres-anuncio';
     try { if (localStorage.getItem(key) === ad.dataset.ad) { ad.remove(); return; } } catch {}
+    // Trackik: quem viu. Quem ignorou = viu, menos quem clicou ou fechou (metas contam visitas, não páginas).
+    const viu = () => window.trackik?.evento?.('viu_banner_ziga');
+    if (window.trackik) viu(); else window.addEventListener('load', viu, { once: true });
     ad.querySelector('.ad-close').addEventListener('click', () => {
       try { localStorage.setItem(key, ad.dataset.ad); } catch {}
       ad.remove();
