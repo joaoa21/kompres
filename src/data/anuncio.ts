@@ -15,7 +15,7 @@ export const anuncio = {
   ],
   cta: 'Ver preços',
   /** Com utm_, o site da Ziga pula a animação de abertura. */
-  url: 'https://zigaweb.com/?utm_source=kompres&utm_medium=banner#servicos',
+  url: 'https://zigaweb.com/?utm_source=kompres&utm_medium=banner',
 };
 
 /** Sem banner: páginas em que o próximo passo do próprio Kompres importa mais. */
