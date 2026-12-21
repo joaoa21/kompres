@@ -28,7 +28,7 @@ typography:
   families: { head: "Syne", text: "Inter", mono: "DM Mono" }
   scale:
     display: "clamp(2.8rem, 1.6rem + 4.2vw, 5.2rem)"
-    h1: "clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem)"
+    h1: "clamp(2rem, 1.4rem + 2.6vw, 3.6rem)"
     h2: "clamp(1.45rem, 1rem + 1.6vw, 2.2rem)"
     h3: "1.5rem"
     h4: "1.25rem"
@@ -132,6 +132,9 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Não: DM Mono em rótulos e textos; ela é só para dados.
 - Não: cor fora da rampa; gradiente entre matizes; sombra colorida.
 - Não: exclamação, travessão ou promessa que não dá para conferir.
+- Faça: topo de página (`Hero.astro`) com `title` + `highlight` somando até uns 42 caracteres, sem ponto final. Eles correm numa frase só, equilibrada pelo `text-wrap: balance` (nunca `<br>`): até 2 linhas no desktop e 3 no celular.
+- Faça: texto de apoio do topo (`text`) com até 125 caracteres (3 linhas no desktop). O detalhe vai para o guia da página. No celular o topo fica alinhado à esquerda, como o cabeçalho da ferramenta.
+- Faça: separador `·` preso ao trecho anterior com espaço que não quebra (`selecionar · PNG`), para a linha nunca começar com ele.
 
 ## Exceções registradas (detector impeccable, 17/12/2026)
 

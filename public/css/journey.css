@@ -132,16 +132,16 @@ html.light .beta-tag { background: var(--accent-ink); color: var(--white); }
 
 /* ── Topo: título à esquerda, ilustração à direita; a ferramenta vem logo abaixo ── */
 .hero-with-art {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 400px); gap: clamp(32px, 5vw, 72px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 400px); gap: var(--space-block);
   align-items: center; justify-content: normal; text-align: left;
-  padding-block: clamp(40px, 6vw, 80px) clamp(40px, 5vw, 64px);
+  padding-block: var(--space-block);
 }
 .hero-with-art .hero-content { max-width: none; margin: 0; text-align: left; }
-.hero-with-art h1 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); line-height: 1.05; letter-spacing: -0.04em; }
-.hero-with-art .hero-text { max-width: 600px; margin: 20px 0 0; font-size: 1.05rem; line-height: 1.6; }
+.hero-with-art h1 { font-size: var(--fs-h1); line-height: 1.05; letter-spacing: -0.04em; }
+.hero-with-art .hero-text { max-width: 60ch; margin: var(--space-5) 0 0; font-size: var(--fs-lead); line-height: 1.6; }
 .hero-art { margin: 0; }
-.hero-art .art { border-radius: 16px; border: 1px solid var(--border); }
-.hero-art figcaption { margin-top: 12px; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.hero-art .art { border-radius: var(--r-lg); border: 1px solid var(--border); }
+.hero-art figcaption { margin-top: var(--space-3); font-size: var(--fs-small); line-height: 1.45; color: var(--muted); }
 
 /* ── Cabeçalho: botão "Todas as ferramentas" ── */
 .nav-all { gap: var(--space-2); }
@@ -485,10 +485,9 @@ html.light .use-btn.active { border-color: var(--accent-ink); color: var(--accen
   main > noscript, main > .tool-note { order: 0; }
   main > .tool-section { order: 1; }
   .hero-with-art { display: contents; }
-  .hero-with-art .hero-content { order: 0; width: min(1180px, calc(100% - 32px)); margin: 40px auto 32px; text-align: center; }
-  .hero-with-art h1 { font-size: clamp(2rem, 8.6vw, 3rem); }
-  .hero-with-art .hero-text { margin: 16px auto 0; font-size: .98rem; }
-  .hero-art { order: 2; width: min(520px, calc(100% - 32px)); margin: 32px auto 0; text-align: center; }
+  .hero-with-art .hero-content { order: 0; width: min(1180px, calc(100% - 32px)); margin: var(--space-10) auto var(--space-8); text-align: left; }
+  .hero-with-art .hero-text { margin: var(--space-4) 0 0; font-size: var(--fs-body); }
+  .hero-art { order: 2; width: min(520px, calc(100% - 32px)); margin: var(--space-8) auto 0; text-align: center; }
   /* A barra de usos vem depois da área de arrastar e rola de lado. */
   .tool-topbar { order: 1; flex-direction: column; align-items: stretch; gap: var(--space-2); padding-block: 0 var(--space-2); border-bottom: 0; }
   /* A faixa esmaece na ponta direita para mostrar que rola; o respiro no fim deixa o último botão sair do esmaecido. */

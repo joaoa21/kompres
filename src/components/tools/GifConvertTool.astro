@@ -10,8 +10,8 @@ const { mode, heading, intro } = Astro.props;
 const accept = mode === 'sticker' ? 'image/gif,image/png,image/jpeg,image/webp,.gif' : 'image/gif,.gif';
 const run = { mp4: 'Converter e baixar MP4', compress: 'Comprimir e baixar GIF', sticker: 'Criar e baixar figurinha' }[mode];
 const dropText = mode === 'sticker'
-  ? { strong: 'Arraste um GIF ou uma foto aqui', sub: 'ou clique para selecionar · GIF, PNG, JPG, WebP' }
-  : { strong: 'Arraste um GIF aqui', sub: 'ou clique para selecionar · um GIF animado por vez' };
+  ? { strong: 'Arraste um GIF ou uma foto aqui', sub: 'ou clique para selecionar · GIF, PNG, JPG, WebP' }
+  : { strong: 'Arraste um GIF aqui', sub: 'ou clique para selecionar · um GIF animado por vez' };
 const widthsCompress = [
   { value: '0', label: 'Original' },
   { value: '480', label: '480 px' },

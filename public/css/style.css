@@ -51,7 +51,7 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 /* Parágrafos sem palavra sozinha na última linha; nas ferramentas, algarismos de largura fixa
    para os números (KB, %, px) não pularem enquanto mudam. */
-p, li, figcaption { text-wrap: pretty; }
+p, li, figcaption, small, .field-hint { text-wrap: pretty; }
 .tool-section, .stats-bar { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { p, li { hyphens: auto; -webkit-hyphens: auto; } }
 
@@ -262,11 +262,13 @@ html.light .theme-knob {
 
 .hero h1 {
   font-family: var(--font-head);
-  font-size: clamp(2.8rem, 6vw, 5.2rem);
+  font-size: var(--fs-display);
   line-height: 1;
   letter-spacing: -0.04em;
 }
 
+/* Título e destaque correm juntos numa frase só, equilibrada pelo text-wrap: balance do h1
+   (sem <br>): no máximo 2 linhas no desktop e 3 no celular, sem palavra sozinha no fim. */
 .hero h1 span {
   color: var(--accent);
 }
@@ -1221,12 +1223,11 @@ html.light .cookie-btn.primary {
   }
 
   .hero h1 {
-    font-size: clamp(2.6rem, 11vw, 4rem);
     letter-spacing: -0.03em;
   }
 
   .hero-text {
-    font-size: var(--fs-ui);
+    font-size: var(--fs-body);
   }
 
   /* minmax(0, 1fr): a coluna não cresce além da tela por causa de botões largos. */
@@ -1282,7 +1283,7 @@ html.light .cookie-btn.primary {
 
 @media (max-width: 400px) {
   .hero h1 {
-    font-size: 2.4rem;
+    font-size: var(--fs-h1);
   }
 
   .stats-bar {

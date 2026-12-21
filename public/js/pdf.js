@@ -670,7 +670,7 @@ kompres.register('pdf', (signal, document) => {
     fileInput.accept = imageMode ? 'image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg,.png,.webp,.svg' : 'application/pdf,.pdf'; fileInput.multiple = !single;
     fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG, PNG, WebP ou SVG' : 'Selecionar arquivos PDF');
     downloadBtn.classList.toggle('hidden', mode === 'text'); // no modo texto, os botões ficam junto do resultado
-    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : 'PDF'}`;
+    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : 'PDF'}`;
     invalidateResults(); refresh();
     if (window.updateAllRangeFills) window.updateAllRangeFills();
   }
