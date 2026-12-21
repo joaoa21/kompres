@@ -237,7 +237,7 @@ export const pages = {
     updated: '2026-12-21',
     title: 'Figurinha animada para WhatsApp: GIF em figurinha | Kompres',
     description: 'Transforme um GIF ou uma foto em figurinha do WhatsApp: WebP de 512 × 512 px dentro do limite de 500 KB. Grátis e sem enviar o arquivo.',
-    name: 'Figurinha animada para WhatsApp',
+    name: 'Figurinha para WhatsApp',
     appName: 'Kompres Figurinha para WhatsApp',
     group: 'image',
     beta: true,
