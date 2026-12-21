@@ -1824,6 +1824,8 @@ button:disabled { cursor: not-allowed; }
 
   /* Sem arquivos: a área de arrastar ocupa a coluna inteira. */
   .tool-main > .drop-zone, .tool-main > .crop-area { flex: 1; margin-bottom: 0; }
+  /* ...e vai até o fim da coluna de ajustes quando ela é mais alta, para as duas terminarem juntas. */
+  .tool-workspace:not(:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden]))) .tool-main { align-self: stretch; }
   .tool-main > .crop-area > .drop-zone { min-height: 560px; }
 
   /* Com arquivos: a coluna vira um palco para a pré-visualização. */
@@ -2156,10 +2158,10 @@ html.light .lowres-hint a { color: var(--accent-ink); }
 @media (min-width: 901px) and (max-height: 800px) {
   .tool-header { padding-block: var(--space-4) var(--space-4); }
   .tool-workspace { margin-top: var(--space-4); }
-  .tool-main { min-height: 440px; }
+  /* Sem altura mínima própria: vazia, a área de soltar fica da altura da coluna de ajustes ou do seu conteúdo
+     (ícone, texto e convite centralizados), o que cabe na primeira tela. */
+  .tool-main { min-height: 0; }
   .tool-main > .crop-area > .drop-zone { min-height: 440px; }
-  /* Vazia, a área de soltar mostra o ícone e o texto perto do topo, que é o que cabe na tela. */
-  .tool-workspace:not(:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden]))) .tool-main .drop-zone { justify-content: flex-start; padding-top: var(--space-10); }
 }
 
 /* Ícones pequenos em traço, desenhados com máscara: herdam a cor do texto (currentColor) e o tamanho da fonte.

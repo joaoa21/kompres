@@ -111,7 +111,7 @@
 
   function addSampleButton({ signal, zone, onFiles, accept }) {
     const sample = sampleFor(accept);
-    if (!sample || zone.parentElement?.querySelector('.sample-btn')) return;
+    if (!sample || zone.querySelector('.sample-btn')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'sample-btn';
@@ -135,7 +135,9 @@
       }
       button.disabled = false;
     }, { signal });
-    zone.after(button);
+    // Dentro da área de soltar, logo abaixo do texto: ícone, texto e convite formam um bloco só, centralizado.
+    // Em ferramentas como o Recortar, a zona recebida envolve a área de soltar; o convite vai para dentro dela.
+    (zone.matches('.drop-zone') ? zone : zone.querySelector('.drop-zone') || zone).append(button);
     // Chegou arquivo (por qualquer caminho, inclusive o seletor do próprio campo): o convite some.
     const hide = () => { button.hidden = true; };
     zone.addEventListener('kompres:files', hide, { signal });

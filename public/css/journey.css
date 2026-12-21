@@ -297,12 +297,12 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
 .related-text small { margin-top: var(--space-1); font-size: var(--fs-small); line-height: 1.4; color: var(--muted); }
 .gallery + .guide { margin-top: 0; }
 
-/* ── "Teste com um exemplo", logo abaixo da área de arrastar ── */
+/* ── "Teste com um exemplo", dentro da área de arrastar, logo abaixo do texto ── */
 .sample-btn {
-  /* Fica por cima da base da área de arrastar (que tem 1.5rem de margem embaixo). */
+  /* Acima do campo de arquivo invisível que cobre a área, para o clique ir para o botão. */
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: center; gap: var(--space-2); align-self: center;
-  min-height: 46px; margin: calc(-1.5rem - 46px - 18px) auto calc(1.5rem + 18px); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
+  min-height: 46px; margin: var(--space-6) auto 0; padding: var(--space-2) var(--space-5) var(--space-2) var(--space-2);
   border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font: 600 var(--fs-ui) var(--font-text); cursor: pointer; transition: border-color .18s var(--ease);
 }
@@ -313,7 +313,6 @@ html.light .gallery-card[aria-current] { border-color: var(--accent-ink); }
 .sample-btn[hidden] { display: none; }
 .sample-btn img, .sample-btn .sample-doc { flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .sample-btn .sample-doc { display: grid; place-items: center; background: var(--pdf-red); color: var(--white); font: 700 .6rem var(--font-text); }
-.tool-workspace .sample-btn { order: 4; }
 /* Com arquivos na tela, o convite some (mesma condição que encolhe a área de arrastar). */
 .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .bg-cards > *, .tool-stage:not([hidden])) .sample-btn { display: none; }
 
@@ -504,9 +503,7 @@ html.light .use-btn.active { border-color: var(--accent-ink); color: var(--accen
   .use-btn { flex: none; min-height: 44px; }
   .use-sep { flex: none; }
   .use-hint { margin-left: 0; }
-  .tool-workspace .sample-btn { order: 0; }
-  /* Tela estreita: o convite fica abaixo da área de arrastar, sem cobrir o texto dela. */
-  .sample-btn { margin: -0.6rem auto var(--space-6); font-size: var(--fs-small); text-align: left; }
+  .sample-btn { margin-top: var(--space-4); font-size: var(--fs-small); text-align: left; }
 }
 
 @media (max-width: 768px) {
