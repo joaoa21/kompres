@@ -123,6 +123,8 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - `.card-remove` e demais botões de ícone usam `.ico` (máscara SVG, `currentColor`), nunca caractere.
 - Ícones: `.ico .i-x`, `i-check`, `i-rotate-cw`, `i-chevron-left`, `i-chevron-right`, `i-grip`, `i-camera`, `i-undo`.
 
+- Rodapé (`SiteFooter.astro`): marca numa linha, ferramentas em colunas por assunto com até 11 links. Nome comprido ganha `short` no `pages.ts`. No celular cada assunto é um `<details class="t-acc" data-acc="mobile">`, fechado; em tela larga fica sempre aberto (`motion.js`).
+
 ## Do's and Don'ts
 
 - Faça: números em pt-BR (`323,3 KB`) com espaço que não quebra antes da unidade.

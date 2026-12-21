@@ -952,9 +952,9 @@ html.light .progress-fill {
   padding: 0 0 1.8rem;
 }
 
-/* Rodapé: marca e cookies à esquerda, todas as ferramentas em colunas por assunto */
+/* Rodapé: marca e cookies em cima, todas as ferramentas em colunas por assunto embaixo */
 .site-footer {
-  margin-top: 5rem;
+  margin-top: var(--space-section);
   padding-top: var(--space-12);
   border-top: 1px solid var(--border);
   color: var(--muted);
@@ -962,10 +962,11 @@ html.light .progress-fill {
   font-size: var(--fs-ui);
 }
 
-.footer-top {
+.footer-about {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) 3.4fr;
-  gap: var(--space-12);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
 }
 
 .footer-brand {
@@ -979,11 +980,7 @@ html.light .progress-fill {
   text-decoration: none;
 }
 
-.footer-about p {
-  margin: var(--space-3) 0 var(--space-4);
-  max-width: 260px;
-  line-height: 1.6;
-}
+.footer-about p { margin: 0; line-height: 1.6; }
 
 .footer-cookies {
   padding: 0;
@@ -998,10 +995,13 @@ html.light .progress-fill {
 
 @media (hover: hover) { .footer-cookies:hover { color: var(--text); } }
 
+/* Cada coluna fica com a largura do próprio texto: os nomes cabem numa linha só. */
 .footer-tools {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-8);
+  grid-template-columns: repeat(7, auto);
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-4);
+  margin-top: var(--space-10);
 }
 
 .footer-col-title {
@@ -1010,7 +1010,9 @@ html.light .progress-fill {
   font-family: var(--font-text);
   font-size: var(--fs-small);
   font-weight: 600;
+  list-style: none;
 }
+.footer-col-title::-webkit-details-marker { display: none; }
 
 .footer-col ul {
   list-style: none;
@@ -1073,11 +1075,21 @@ html.light .footer-col a[aria-current="page"] { color: var(--accent-ink); }
   color: var(--text);
 }
 
-@media (max-width: 1024px) {
-  .footer-top { grid-template-columns: 1fr; gap: 36px; }
-  .footer-about p { max-width: none; }
-  .footer-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
-  .footer-col ul { gap: var(--space-3); }
+@media (min-width: 1201px) { .footer-col li { white-space: nowrap; } }
+@media (max-width: 1200px) {
+  .footer-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Celular: marca, texto e cookies empilhados; cada assunto abre ao tocar. */
+@media (max-width: 767px) {
+  .footer-about { grid-template-columns: 1fr; justify-items: start; gap: var(--space-4); }
+  .footer-tools { grid-template-columns: 1fr; gap: 0; margin-top: var(--space-6); border-top: 1px solid var(--border); }
+  .footer-col { border-bottom: 1px solid var(--border); }
+  .footer-col-title {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 48px; margin: 0; font-size: var(--fs-ui); cursor: pointer;
+  }
+  .footer-col ul { gap: var(--space-3); padding-bottom: var(--space-4); }
 }
 
 #cookie-banner {
@@ -1695,9 +1707,10 @@ html.light .howto .howto-next .btn { color: var(--white); }
 .guide summary::-webkit-details-marker { display: none; }
 @media (hover: hover) { .guide summary:hover { color: var(--accent); } }
 @media (hover: hover) { html.light .guide summary:hover { color: var(--accent-ink); } }
-.guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-xs); }
-/* "+" à direita que gira e vira "×" quando a pergunta está aberta. */
-.guide summary::after {
+.guide summary:focus-visible, .footer-col-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-xs); }
+/* "+" à direita que gira e vira "×" quando está aberto (perguntas e, no celular, o rodapé). */
+.guide summary::after,
+.footer-col-title::after {
   content: ''; flex-shrink: 0; width: 14px; height: 14px;
   background:
     linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
@@ -1705,7 +1718,9 @@ html.light .howto .howto-next .btn { color: var(--white); }
   opacity: .6;
   transition: transform var(--dur-open) var(--ease-out-smooth), opacity var(--dur-open) var(--ease-out-smooth);
 }
-.guide details[data-open="true"] summary::after { transform: rotate(45deg); opacity: 1; }
+.guide details[data-open="true"] summary::after,
+.footer-col[data-open="true"] .footer-col-title::after { transform: rotate(45deg); opacity: 1; }
+@media (min-width: 768px) { .footer-col-title::after { display: none; } }
 .guide p { color: var(--muted); line-height: 1.85; max-width: 80ch; margin-top: var(--space-3); }
 
 /* Accordion (transitions.dev): a resposta abre e fecha deslizando em todos os navegadores,

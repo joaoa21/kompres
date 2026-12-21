@@ -19,6 +19,7 @@
     if (!summary) return;
     const details = summary.parentElement;
     event.preventDefault();
+    if (details.dataset.acc === 'mobile' && !narrow.matches) return;
     clearTimeout(details._accTimer);
     if (details.dataset.open !== 'true') {
       details.open = true;
@@ -40,6 +41,23 @@
     if (details.open && details.dataset.open !== 'true') { details.dataset.open = 'true'; details.dataset.settled = 'true'; }
     if (!details.open && details.dataset.open === 'true') { details.dataset.open = 'false'; delete details.dataset.settled; }
   }, true);
+
+  /* Acordeão só no celular (<details data-acc="mobile">, como no rodapé): em tela larga fica
+   * sempre aberto e o título vira texto comum, fora da ordem do teclado. */
+  const narrow = window.matchMedia('(max-width: 767px)');
+  function syncMobileAccordions() {
+    document.querySelectorAll('details[data-acc="mobile"]').forEach((details) => {
+      const open = !narrow.matches;
+      clearTimeout(details._accTimer);
+      details.open = open;
+      details.dataset.open = String(open);
+      details.toggleAttribute('data-settled', open);
+      if (open) details.dataset.settled = 'true';
+      details.querySelector('summary').tabIndex = open ? -1 : 0;
+    });
+  }
+  narrow.addEventListener('change', syncMobileAccordions);
+  document.addEventListener('astro:page-load', syncMobileAccordions);
 
   /* ── Número que muda sem chamar atenção (placar): só os dígitos que mudaram trocam,
    * subindo quando o valor cresce e descendo quando diminui. Texto sem número (—,

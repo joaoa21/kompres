@@ -2,11 +2,14 @@
 /** Rodapé com todas as ferramentas, separadas por assunto. Links internos em todas as páginas
  *  ajudam o Google a entender a estrutura do site (e a montar sitelinks). */
 import ZigaLogo from './ZigaLogo.astro';
-import { pages, allPages, tagOf, type PageKey } from '../data/pages';
+import { pages, allPages, tagOf, type PageInfo, type PageKey } from '../data/pages';
 
 const columns: { title: string; keys: PageKey[] }[] = [
-  { title: 'Editar imagens', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage', 'background', 'bgSwap', 'bgProduct', 'bgDoc', 'bgLogo', 'rotateImage', 'cropImage', 'watermarkImage', 'fotoDatada', 'blurImage', 'removeMetadata', 'profilePhoto', 'textOnImage', 'editor'] },
-  { title: 'Converter e criar', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'gifMaker', 'videoToGif', 'gifToMp4', 'compressGif', 'whatsappSticker', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'splitImage', 'joinImages', 'qrCode'] },
+  { title: 'Comprimir e ajustar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'upscaleImage', 'cropImage', 'rotateImage'] },
+  { title: 'Fundo e fotos', keys: ['background', 'bgSwap', 'bgProduct', 'bgDoc', 'bgLogo', 'fotoDatada', 'profilePhoto'] },
+  { title: 'Editar', keys: ['editor', 'watermarkImage', 'blurImage', 'textOnImage', 'removeMetadata', 'splitImage', 'joinImages', 'qrCode'] },
+  { title: 'Converter', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp'] },
+  { title: 'GIF e vídeo', keys: ['gifMaker', 'videoToGif', 'gifToMp4', 'compressGif', 'whatsappSticker'] },
   { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
   { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
 ];
@@ -16,31 +19,33 @@ const missing = allPages.filter((page) => !listed.has(page.path));
 if (missing.length) throw new Error(`SiteFooter: sem coluna para ${missing.map((page) => page.path).join(', ')}`);
 
 const current = Astro.url.pathname;
+const label = (page: PageInfo) => page.short ?? page.name;
 ---
 <div class="footer-wrap">
   <footer class="site-footer" data-ah-label="Rodapé">
-    <div class="footer-top">
-      <div class="footer-about">
-        <a class="footer-brand" href="/" aria-label="Kompres - Página inicial">
-          <img src="/favicon.svg" alt="" width="28" height="28">
-          <span>Kompres</span>
-        </a>
-        <p>Ferramentas grátis de imagem e PDF. Tudo acontece no seu navegador: seus arquivos não são enviados.</p>
-        <button type="button" class="footer-cookies" onclick="showCookiePreferences()">Preferências de cookies</button>
-      </div>
-      <nav class="footer-tools" aria-label="Todas as ferramentas">
-        {columns.map(({ title, keys }) => (
-          <div class="footer-col">
-            <p class="footer-col-title">{title}</p>
+    <div class="footer-about">
+      <a class="footer-brand" href="/" aria-label="Kompres - Página inicial">
+        <img src="/favicon.svg" alt="" width="28" height="28">
+        <span>Kompres</span>
+      </a>
+      <p>Ferramentas grátis de imagem e PDF. Tudo acontece no seu navegador: seus arquivos não são enviados.</p>
+      <button type="button" class="footer-cookies" onclick="showCookiePreferences()">Preferências de cookies</button>
+    </div>
+    <nav class="footer-tools" aria-label="Todas as ferramentas">
+      {/* Abertos no HTML; no celular o motion.js fecha cada assunto (data-acc="mobile"). */}
+      {columns.map(({ title, keys }) => (
+        <details class="footer-col t-acc" data-acc="mobile" data-open="true" data-settled="true" open>
+          <summary class="footer-col-title">{title}</summary>
+          <div class="t-acc-panel"><div class="t-acc-panel-inner">
             <ul aria-label={title}>
               {keys.map((key) => (
-                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{pages[key].name}{tagOf(pages[key]) && <span class="beta-tag">{tagOf(pages[key])}</span>}</a></li>
+                <li><a href={pages[key].path} aria-current={pages[key].path === current ? 'page' : undefined}>{label(pages[key])}{tagOf(pages[key]) && <span class="beta-tag">{tagOf(pages[key])}</span>}</a></li>
               ))}
             </ul>
-          </div>
-        ))}
-      </nav>
-    </div>
+          </div></div>
+        </details>
+      ))}
+    </nav>
     <div class="footer-bottom">
       <p>© Kompres - Todos os direitos reservados.</p>
       <p class="creator">Feito pela <a href="https://zigaweb.com/" target="_blank" rel="noopener" aria-label="Ziga, criação de sites (abre em nova aba)" data-ah-label="Ziga no rodapé"><ZigaLogo /></a></p>
