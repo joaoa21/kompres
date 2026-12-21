@@ -1,12 +1,11 @@
 /* Editor de imagens (beta): trilho de ferramentas, painel da ferramenta e área da imagem.
-   Só variáveis de tema; o destaque em texto e borda vira #3d7000 no tema claro. */
-.editor-tool { --ed-accent: var(--accent); padding-bottom: 28px; }
-html.light .editor-tool { --ed-accent: #346100; }
+   Só variáveis de tema; o destaque em texto e borda é --accent-text. */
+.editor-tool { padding-bottom: 28px; }
 
 .editor-tool svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .editor-tool button:focus-visible,
 .editor-tool input:focus-visible,
-.editor-tool textarea:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.editor-tool textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .ed-beta {
   display: inline-block; vertical-align: middle; margin-left: var(--space-2); padding: .22rem var(--space-2);
@@ -27,10 +26,9 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-tool svg { width: 22px; height: 22px; }
 @media (hover: hover) { .ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); } }
-.ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-tool[aria-selected="true"] { color: var(--accent-text); background: var(--accent-dim); border-color: var(--accent-text); }
 .ed-tool:disabled { opacity: .45; cursor: not-allowed; }
 /* Linha fina entre os grupos de ferramentas (em pé na faixa do celular, deitada na coluna do computador). */
-.ed-rail-sep { flex: none; align-self: stretch; width: 1px; margin: var(--space-2) .15rem; background: var(--border-hover); }
 
 /* ── Painel da ferramenta ── */
 .ed-panels { min-width: 0; }
@@ -60,7 +58,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-group[data-open="true"] > summary::after { transform: rotate(45deg); }
 .ed-group .t-acc-panel-inner > :last-child { margin-bottom: var(--space-3); } /* dentro do miolo, que encolhe até zero ao fechar */
 .ed-group-count {
-  min-width: 20px; padding: .1rem var(--space-1); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--ed-accent);
+  min-width: 20px; padding: .1rem var(--space-1); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--accent-text);
   font: 600 var(--fs-caption)/1.3 var(--font-mono); text-align: center;
 }
 .ed-slider .field-hint { margin-top: .2rem; }
@@ -87,8 +85,8 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .ed-icon-btn svg { width: 20px; height: 20px; }
-@media (hover: hover) { .ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); } }
-.ed-icon-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+@media (hover: hover) { .ed-icon-btn:hover { color: var(--accent-text); border-color: var(--accent-text); } }
+.ed-icon-btn.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 /* Adesivos: grade de emojis do sistema. */
 .ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-1); }
 .ed-emoji {
@@ -96,7 +94,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   font: 1.35rem/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
-@media (hover: hover) { .ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); } }
+@media (hover: hover) { .ed-emoji:hover { border-color: var(--accent-text); background: var(--accent-dim); } }
 .editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .editor-tool .ed-panel .ed-grid-2 .fmt-btn { min-width: 0; min-height: 44px; }
 
@@ -107,14 +105,14 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-lock svg { width: 18px; height: 18px; }
-.ed-lock[aria-pressed="true"] { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-lock[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 
 .editor-tool textarea {
   width: 100%; min-height: 4.2rem; padding: var(--space-3) var(--space-3); resize: vertical;
   border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
   font: .9rem/1.4 var(--font-text);
 }
-.editor-tool textarea:focus { border-color: var(--ed-accent); }
+.editor-tool textarea:focus { border-color: var(--accent-text); }
 
 .ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .editor-tool .ed-color-row label { margin: 0; }
@@ -124,14 +122,14 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .editor-tool input[type="color"]:disabled { opacity: .4; cursor: not-allowed; }
 .editor-tool .control-group .ed-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
-.ed-check input { width: 18px; height: 18px; accent-color: var(--ed-accent); }
+.ed-check input { width: 18px; height: 18px; accent-color: var(--accent-text); }
 
 /* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
 .ed-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .editor-tool #edBgPick { width: 100%; min-height: 44px; }
 
 .ed-progress {
-  padding: var(--space-3) var(--space-3); border-left: 2px solid var(--ed-accent); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: var(--space-3) var(--space-3); border-left: 2px solid var(--accent-text); border-radius: 0 var(--r-sm) var(--r-sm) 0;
   background: var(--surface); color: var(--text); font-size: var(--fs-small); line-height: 1.5;
 }
 
@@ -160,9 +158,9 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-bar-btn svg { width: 18px; height: 18px; }
-@media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); } }
+@media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .ed-bar-btn:disabled { opacity: .4; cursor: not-allowed; }
-.ed-bar-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-bar-btn.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 .ed-zoom { display: flex; }
 .ed-zoom { align-items: stretch; }
 .ed-zoom .ed-bar-btn { border-radius: 0; margin-left: -1px; }
@@ -215,7 +213,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-shade { position: absolute; inset: 0; background: var(--shade-6); }
 .ed-crop {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none;
-  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
+  outline: 1px solid var(--accent-text); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-crop:focus-visible { outline-width: 2px; }
@@ -233,7 +231,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-handle { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .ed-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
+  background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
 .ed-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
@@ -252,7 +250,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   border: 1px dashed var(--light-5); border-radius: 3px; box-shadow: 0 0 0 1px var(--shade-4);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.ed-text.selected, .ed-obj.selected { border: 2px solid var(--ed-accent); }
+.ed-text.selected, .ed-obj.selected { border: 2px solid var(--accent-text); }
 .editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
 /* Alças da caixa selecionada: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
@@ -260,12 +258,12 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-text.selected .ed-text-grip, .ed-obj.selected .ed-text-grip { display: flex; }
 .ed-text-grip::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
+  background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
 .ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
 .ed-text-rotate::after { border-radius: 50%; }
-.ed-text.selected::before, .ed-obj.selected:not(.ed-obj-line)::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+.ed-text.selected::before, .ed-obj.selected:not(.ed-obj-line)::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--accent-text); pointer-events: none; }
 /* Linha e seta: uma alça redonda em cada ponta, no lugar das de tamanho e giro. */
 .ed-obj-end { top: 50%; margin-top: -16px; cursor: crosshair; }
 .ed-obj-end::after { border-radius: 50%; }
@@ -303,7 +301,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-sm); background: var(--surface2); }
 @media (hover: hover) { .ed-filter:hover { color: var(--text); border-color: var(--border-hover); } }
-.ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-filter.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 .ed-warn { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm); color: var(--text); }
 
 /* ── Computador: trilho em coluna ao lado do painel ── */
@@ -317,7 +315,6 @@ html.light .editor-tool { --ed-accent: #346100; }
   }
   .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
   .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
-  .ed-rail-sep { width: auto; height: 1px; margin: .2rem var(--space-2); }
 }
 
 /* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
@@ -373,7 +370,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   appearance: textfield; -moz-appearance: textfield;
 }
 .ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+.ed-num:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 /* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
 .ed-group input[type="range"]::-webkit-slider-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
 .ed-group input[type="range"]::-moz-range-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
@@ -402,11 +399,11 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .ed-cat:hover { color: var(--text); background: var(--surface2); } }
-.ed-cat.active { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-cat.active { color: var(--accent-text); background: var(--accent-dim); border-color: var(--accent-text); }
 /* No claro, o verde sobre o fundo tingido fica abaixo de 4,5:1: o texto vai para --text e o verde fica no ícone e na borda. */
 html.light .ed-cat.active { color: var(--text); }
-html.light .ed-cat.active svg { stroke: var(--ed-accent); }
-.ed-cat:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+html.light .ed-cat.active svg { stroke: var(--accent-text); }
+.ed-cat:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }
 .ed-tool[hidden] { display: none; }
 @media (max-width: 900px) {

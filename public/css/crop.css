@@ -1,6 +1,5 @@
 /* Recortar imagem: área de edição com caixa de recorte, alças e sombra fora da seleção. */
-.crop-tool { --crop-accent: var(--accent); padding-bottom: 28px; }
-html.light .crop-tool { --crop-accent: var(--accent-ink); }
+.crop-tool { padding-bottom: 28px; }
 
 .controls-crop { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
 .controls-crop .format-toggle { flex-wrap: wrap; }
@@ -10,8 +9,8 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
 /* Destaque de arrastar vale para a área pontilhada e para o editor. */
 .crop-area { margin-bottom: var(--space-6); }
 .crop-area .drop-zone { margin-bottom: 0; }
-.crop-area.drag-over .crop-frame { border-color: var(--crop-accent); border-style: dashed; }
-.crop-area.drag-over .drop-zone { border-color: var(--crop-accent); background: var(--accent-dim); }
+.crop-area.drag-over .crop-frame { border-color: var(--accent-text); border-style: dashed; }
+.crop-area.drag-over .drop-zone { border-color: var(--accent-text); background: var(--accent-dim); }
 
 .crop-meta {
   display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
@@ -22,7 +21,7 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
   margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
 }
-@media (hover: hover) { .crop-meta .crop-change:hover:not(:disabled) { color: var(--crop-accent); border-color: var(--crop-accent); } }
+@media (hover: hover) { .crop-meta .crop-change:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .crop-meta .crop-change:disabled { opacity: .4; cursor: not-allowed; }
 
 /* O quadro centraliza a prévia e deixa folga para as alças que saem da imagem. */
@@ -37,7 +36,7 @@ html.light .crop-tool { --crop-accent: var(--accent-ink); }
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   border-radius: 2px;
 }
-.crop-stage:focus-visible { outline: 2px solid var(--crop-accent); outline-offset: 6px; }
+.crop-stage:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; }
 .crop-stage canvas {
   display: block; max-width: 100%;
   background-color: var(--white);
@@ -49,7 +48,7 @@ html.light .crop-shade { background: var(--shade-5); }
 
 .crop-box {
   position: absolute; left: 0; top: 0; box-sizing: border-box;
-  outline: 1px solid var(--crop-accent); outline-offset: -1px;
+  outline: 1px solid var(--accent-text); outline-offset: -1px;
   box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; will-change: transform, width, height;
 }
@@ -69,7 +68,7 @@ html.light .crop-shade { background: var(--shade-5); }
 .crop-box.circle::before { border-radius: 50%; }
 .crop-box.circle::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  border: 1.5px solid var(--crop-accent); box-shadow: 0 0 0 1px var(--shade-4);
+  border: 1.5px solid var(--accent-text); box-shadow: 0 0 0 1px var(--shade-4);
 }
 /* Ícone do botão Círculo e formato de saída travado (no círculo sai sempre PNG). */
 .controls-crop .fmt-btn:has(.crop-circle-icon) { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
@@ -83,7 +82,7 @@ html.light .crop-shade { background: var(--shade-5); }
 }
 .crop-handle::after {
   content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: var(--white); border: 2px solid var(--crop-accent); box-shadow: 0 1px 4px var(--shade-5);
+  background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }
 .crop-box.dragging .crop-handle::after { transform: scale(1.15); }

@@ -1,11 +1,8 @@
 /* Texto em imagem: painel de estilo do texto e prévia com caixas arrastáveis.
    Complementa style.css (variáveis de tema, .control-group, .fmt-btn, .btn, .tool-stage). */
 
-/* A letra de mão só era declarada na página de assinar PDF; aqui ela também é opção de fonte. */
+/* Letra de mão, uma das opções de fonte. */
 @font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
-
-.ti-tool { --ti-accent: var(--accent); }
-html.light .ti-tool { --ti-accent: var(--accent-ink); }
 
 /* ── Painel ─────────────────────────────────────────────────────── */
 .controls-ti { grid-template-columns: repeat(3, 1fr); }
@@ -18,12 +15,12 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 .controls-ti .ti-toggles { margin-top: var(--space-2); }
 .controls-ti .control-group > .ti-toggles:first-of-type:nth-child(2) { margin-top: 0; }
 .controls-ti .fmt-btn:has(input:disabled), .controls-ti .ti-preset:disabled { opacity: .45; cursor: not-allowed; }
-.controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
-@media (hover: hover) { .ti-preset:hover:not(:disabled) { border-color: var(--ti-accent); color: var(--ti-accent); } }
+.controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: hover) { .ti-preset:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); } }
 
 /* Rótulo com o valor do controle deslizante à direita ("Tamanho ...... 7%"). */
 .control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.control-group .range-head .range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--ti-accent); }
+.control-group .range-head .range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-text); }
 .controls-ti input[type="range"] { margin-block: var(--space-4) var(--space-2); }
 .controls-ti input[type="range"]:disabled, .controls-ti textarea:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -35,7 +32,7 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   padding: var(--space-3) var(--space-4); font: inherit; font-size: var(--fs-body); line-height: 1.4; outline: none;
   transition: border-color var(--dur-fast);
 }
-.controls-ti textarea:focus { border-color: var(--ti-accent); }
+.controls-ti textarea:focus { border-color: var(--accent-text); }
 
 /* Cor: seletor do navegador, com atalhos ou o controle deslizante ao lado. */
 .ti-color-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
@@ -46,7 +43,7 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   transition: border-color var(--dur-fast);
 }
 @media (hover: hover) { .ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); } }
-.ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
+.ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .ti-color-row input[type="color"]:disabled, .ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
 .ti-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .ti-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
@@ -61,7 +58,7 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   background: var(--c); border: 1px solid var(--border-hover);
   transition: border-color var(--dur-fast);
 }
-@media (hover: hover) { .ti-swatch:hover:not(:disabled)::before { border-color: var(--ti-accent); } }
+@media (hover: hover) { .ti-swatch:hover:not(:disabled)::before { border-color: var(--accent-text); } }
 
 /* ── Palco ──────────────────────────────────────────────────────── */
 .ti-stage[hidden] { display: none !important; }
@@ -79,9 +76,9 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   background: var(--surface2); color: var(--text); cursor: pointer;
   transition: border-color var(--dur-fast), color var(--dur-fast);
 }
-@media (hover: hover) { .ti-icon-btn:hover:not(:disabled) { color: var(--ti-accent); border-color: var(--ti-accent); } }
+@media (hover: hover) { .ti-icon-btn:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 @media (hover: hover) { .ti-icon-btn[data-act="delete"]:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); } }
-.ti-icon-btn:focus-visible { outline: 2px solid var(--ti-accent); outline-offset: 2px; }
+.ti-icon-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .ti-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Folga ao redor da imagem para as alças que saem da borda. */
@@ -114,8 +111,8 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
   outline: 1px dashed transparent; outline-offset: 2px;
 }
 @media (hover: hover) { .ti-box:hover { outline-color: var(--light-5); box-shadow: 0 0 0 1px var(--shade-4); } }
-.ti-box.selected { outline: 1.5px dashed var(--ti-accent); box-shadow: 0 0 0 1px var(--shade-5); }
-.ti-box:focus-visible { outline: 2px solid var(--ti-accent); }
+.ti-box.selected { outline: 1.5px dashed var(--accent-text); box-shadow: 0 0 0 1px var(--shade-5); }
+.ti-box:focus-visible { outline: 2px solid var(--accent-text); }
 .ti-box.dragging { cursor: grabbing; }
 
 /* Alças: área de toque de 32 px (44 px no celular) com um círculo menor dentro. Só no texto selecionado. */
@@ -130,14 +127,14 @@ html.light .ti-tool { --ti-accent: var(--accent-ink); }
 .ti-handle::after {
   content: ''; box-sizing: border-box; width: 16px; height: 16px;
   border: 2px solid var(--white); border-radius: 50%;
-  background: var(--ti-accent); box-shadow: 0 1px 4px var(--shade-5);
+  background: var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ti-resize { right: calc(var(--hit) / -2 - 2px); bottom: calc(var(--hit) / -2 - 2px); cursor: nwse-resize; }
 /* Girar: acima do centro, ligada à caixa por um traço. */
 .ti-rotate { left: 50%; top: calc(var(--hit) * -1 - 10px); margin-left: calc(var(--hit) / -2); cursor: grab; }
 .ti-rotate::before {
   content: ''; position: absolute; left: 50%; top: 50%; width: 1.5px; height: calc(var(--hit) / 2 + 10px);
-  margin-left: -.75px; background: var(--ti-accent);
+  margin-left: -.75px; background: var(--accent-text);
 }
 .ti-rotate::after { position: relative; }
 .ti-box.dragging .ti-rotate { cursor: grabbing; }

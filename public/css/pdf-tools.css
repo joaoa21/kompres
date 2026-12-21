@@ -7,8 +7,7 @@
 #pdfControls input[type="text"] { border: 1px solid var(--border); border-radius: var(--r-xs); padding: var(--space-3); background: var(--surface2); color: var(--text); font: inherit; }
 .pdf-field-hint { display: block; margin-top: var(--space-3); color: var(--muted); font-size: var(--fs-caption); line-height: 1.5; }
 .pdf-status { color: var(--muted); font-size: var(--fs-ui); line-height: 1.6; margin-block: var(--space-4); }
-.pdf-status.error { color: var(--danger); }
-html.light .pdf-status.error { color: var(--danger-ink); }
+.pdf-status.error { color: var(--danger-text); }
 .pdf-outputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); margin-bottom: var(--space-8); max-height: 420px; overflow-y: auto; }
 .pdf-output { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
 .pdf-output > div { min-width: 0; }
@@ -22,8 +21,7 @@ html.light .pdf-status.error { color: var(--danger-ink); }
 .pdf-row-pages { display: flex; flex-direction: column; gap: var(--space-1); flex: 0 0 9.5rem; min-width: 0; color: var(--muted); font-size: var(--fs-caption); }
 .pdf-row-pages input { width: 100%; min-width: 0; height: 2.75rem; box-sizing: border-box; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--r-xs); background: var(--surface2); color: var(--text); font: inherit; font-size: var(--fs-small); transition: border-color var(--dur-fast); }
 @media (hover: hover) { .pdf-row-pages input:hover:not(:disabled) { border-color: var(--border-hover); } }
-.pdf-row-pages input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-html.light .pdf-row-pages input:focus-visible { outline-color: var(--accent-ink); }
+.pdf-row-pages input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .pdf-row-pages input[aria-invalid="true"] { border-color: var(--danger); }
 .pdf-row-pages input:disabled { opacity: .5; }
 @media (max-width: 768px) {
@@ -56,10 +54,8 @@ html.light .pdf-row-pages input:focus-visible { outline-color: var(--accent-ink)
 .pdf-file-field { position: relative; }
 .pdf-file-field input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .control-group label.pdf-file-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 2.9rem; box-sizing: border-box; margin: 0; padding: 0 var(--space-4); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-xs); color: var(--text); font-size: var(--fs-ui); text-transform: none; letter-spacing: 0; cursor: pointer; transition: border-color var(--dur-fast); }
-@media (hover: hover) { .control-group label.pdf-file-btn:hover { border-color: var(--accent); } }
-@media (hover: hover) { html.light .control-group label.pdf-file-btn:hover { border-color: var(--accent-ink); } }
-.pdf-file-field:has(input:focus-visible) .pdf-file-btn { outline: 2px solid var(--accent); outline-offset: 2px; }
-html.light .pdf-file-field:has(input:focus-visible) .pdf-file-btn { outline-color: var(--accent-ink); }
+@media (hover: hover) { .control-group label.pdf-file-btn:hover { border-color: var(--accent-text); } }
+.pdf-file-field:has(input:focus-visible) .pdf-file-btn { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .pdf-file-field:has(input:disabled) .pdf-file-btn { opacity: .5; pointer-events: none; }
 .pdf-file-name { overflow-wrap: anywhere; }
 .pdf-file-name.has-file { color: var(--text); }
@@ -75,22 +71,19 @@ html.light .pdf-file-field:has(input:focus-visible) .pdf-file-btn { outline-colo
 /* Compact, opt-in stronger compression. */
 .pdf-compression-option { margin-block: 0 var(--space-6); }
 .pdf-compression-option label { display: flex; align-items: center; gap: var(--space-2); width: fit-content; cursor: pointer; color: var(--text); font-size: var(--fs-ui); line-height: 1.5; }
-.pdf-compression-option input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pdf-compression-option input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
 .pdf-compression-option p { margin: var(--space-1) 0 0 28px; color: var(--muted); font-size: var(--fs-small); line-height: 1.6; }
-html.light .pdf-compression-option input { accent-color: var(--accent-ink); }
 
 /* PDF para texto: caixa "Separar páginas" e área com o texto extraído. */
 .control-group label.pdf-check { display: flex; align-items: center; gap: var(--space-2); width: fit-content; margin: 0; color: var(--text); font-size: var(--fs-ui); line-height: 1.5; text-transform: none; letter-spacing: 0; cursor: pointer; }
-.pdf-check input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-html.light .pdf-check input { accent-color: var(--accent-ink); }
+.pdf-check input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
 .pdf-check:has(input:disabled) { opacity: .5; cursor: default; }
 .tool-workspace .pdf-text-result { order: 8; }
 .pdf-text-result { margin-block: var(--space-1) var(--space-8); min-width: 0; }
 .pdf-text-result[hidden] { display: none; }
 .pdf-text-result > label { display: block; margin-bottom: var(--space-2); color: var(--muted); font-size: var(--fs-small); }
 .pdf-text-result textarea { display: block; width: 100%; box-sizing: border-box; min-height: 420px; resize: vertical; padding: var(--space-4); background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); font: inherit; font-size: var(--fs-ui); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.pdf-text-result textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-html.light .pdf-text-result textarea:focus-visible { outline-color: var(--accent-ink); }
+.pdf-text-result textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .pdf-text-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 @media (max-width: 600px) {
   .pdf-text-result textarea { min-height: 320px; }
@@ -116,10 +109,8 @@ html.light .pdf-text-result textarea:focus-visible { outline-color: var(--accent
 .wm-nav { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .wm-page-label { min-width: 8.5em; text-align: center; color: var(--text); font: .8rem var(--font-mono); }
 .wm-nav-btn { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: var(--fs-h4); line-height: 1; cursor: pointer; }
-@media (hover: hover) { .wm-nav-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); } }
-@media (hover: hover) { html.light .wm-nav-btn:hover:not(:disabled) { color: var(--accent-ink); border-color: var(--accent-ink); } }
-.wm-nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-html.light .wm-nav-btn:focus-visible { outline-color: var(--accent-ink); }
+@media (hover: hover) { .wm-nav-btn:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
+.wm-nav-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .wm-nav-btn:disabled { opacity: .35; cursor: not-allowed; }
 
 /* Folga ao redor da página para a alça que sai da borda. */

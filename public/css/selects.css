@@ -1,6 +1,5 @@
 /* Shared dropdowns. Native selects remain the source of values. */
-.kompres-select { position: relative; --select-green: var(--accent); }
-html.light .kompres-select { --select-green: var(--accent-ink); }
+.kompres-select { position: relative; --select-green: var(--accent-text); }
 .kompres-select.is-open { z-index: 20; }
 .kompres-select-trigger { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 52px; padding: var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font: 500 var(--fs-ui)/1.5 var(--font-text); text-align: left; cursor: pointer; transition: border-color 180ms var(--ease), background 180ms var(--ease), box-shadow 180ms var(--ease); }
 .kompres-select-trigger span { min-width: 0; overflow-wrap: anywhere; }

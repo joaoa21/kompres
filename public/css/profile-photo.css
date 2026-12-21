@@ -1,6 +1,4 @@
 /* Foto de perfil redonda: prévia quadrada com a moldura circular desenhada no canvas. */
-.profile-tool { --pf-accent: var(--accent); }
-html.light .profile-tool { --pf-accent: var(--accent-ink); }
 
 /* ---------- coluna de ajustes ---------- */
 
@@ -9,7 +7,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
 .pf-unit { color: var(--muted); font: .8rem var(--font-mono); flex-shrink: 0; }
 .profile-tool .size-presets .fmt-btn { font-family: inherit; white-space: nowrap; }
 .profile-tool .size-presets .fmt-btn:focus-visible,
-.pf-change:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+.pf-change:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* Rótulo com o valor do controle à direita ("Zoom ...... 120%").
    Seletores com mais peso para vencer `.control-group label` do style.css. */
@@ -18,7 +16,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
   font-size: var(--fs-small); color: var(--muted); margin-bottom: 0;
 }
 .profile-tool .control-group .range-val, .pf-zoom .range-val {
-  font-family: var(--font-mono); font-size: var(--fs-small); color: var(--pf-accent);
+  font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-text);
 }
 .profile-tool input[type="range"] { margin-block: var(--space-4) var(--space-2); }
 .profile-tool input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
@@ -32,7 +30,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
   border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer;
 }
 @media (hover: hover) { .pf-color-row input[type="color"]:hover { border-color: var(--border-hover); } }
-.pf-color-row input[type="color"]:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+.pf-color-row input[type="color"]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .pf-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .pf-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
 .pf-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
@@ -59,7 +57,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
   background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
   transition: color var(--dur-fast), border-color var(--dur-fast);
 }
-@media (hover: hover) { .pf-change:hover:not(:disabled) { color: var(--pf-accent); border-color: var(--pf-accent); } }
+@media (hover: hover) { .pf-change:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .pf-change:disabled { opacity: .4; cursor: not-allowed; }
 
 .pf-frame { display: flex; justify-content: center; }
@@ -70,7 +68,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .pf-circle.dragging { cursor: grabbing; }
-.pf-circle:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 4px; }
+.pf-circle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
 /* Quadriculado por baixo: mostra onde a foto é transparente. */
 .pf-circle canvas {
   display: block; width: 100%; height: 100%;

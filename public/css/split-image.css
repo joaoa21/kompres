@@ -1,13 +1,12 @@
 /* Dividir imagem: prévia com a área usada, linhas de corte numeradas e miniaturas das partes. */
-.split-tool { --split-accent: var(--accent); padding-bottom: 28px; }
-html.light .split-tool { --split-accent: var(--accent-ink); }
+.split-tool { padding-bottom: 28px; }
 
 /* ── Ajustes ── */
 .controls-split { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .controls-split .format-toggle { flex-wrap: wrap; }
 .controls-split .fmt-btn { flex: 1 1 auto; min-width: 3rem; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
-.controls-split button.fmt-btn:focus-visible { outline: 2px solid var(--split-accent); outline-offset: 2px; }
-.controls-split .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--split-accent); outline-offset: 2px; }
+.controls-split button.fmt-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.controls-split .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* Bloco do modo escolhido (número de partes ou colunas × linhas), dentro do grupo "Modo". */
 .split-sub { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
@@ -19,7 +18,7 @@ html.light .split-tool { --split-accent: var(--accent-ink); }
   display: flex; align-items: center; gap: var(--space-2); min-height: 44px;
   margin: var(--space-2) 0 0; color: var(--text); font-size: var(--fs-ui); cursor: pointer;
 }
-.split-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--split-accent); cursor: pointer; }
+.split-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
 
 /* ── Prévia ── */
 .split-stage { margin-bottom: var(--space-6); min-width: 0; }
@@ -37,7 +36,7 @@ html.light .split-tool { --split-accent: var(--accent-ink); }
   position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 2px;
 }
-.split-view:focus-visible { outline: 2px solid var(--split-accent); outline-offset: 6px; }
+.split-view:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; }
 /* Só bloqueia a rolagem por toque quando há o que arrastar. */
 .split-view.movable { cursor: grab; touch-action: none; }
 .split-view.movable.dragging { cursor: grabbing; }
@@ -53,7 +52,7 @@ html.light .split-shade { background: var(--shade-5); }
 /* Área usada: grade com uma célula por parte. */
 .split-frame {
   position: absolute; left: 0; top: 0; box-sizing: border-box; display: grid;
-  outline: 2px solid var(--split-accent); outline-offset: -1px;
+  outline: 2px solid var(--accent-text); outline-offset: -1px;
   pointer-events: none; will-change: transform;
 }
 /* Linha clara com sombra escura por dentro: aparece sobre qualquer foto. */

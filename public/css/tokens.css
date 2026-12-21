@@ -24,6 +24,10 @@
   --danger: oklch(0.712 0.181 22.8);
   --danger-ink: oklch(0.489 0.173 26.5);
 
+  /* Destaque e erro como texto, borda ou contorno: cada tema já usa o tom que tem contraste. */
+  --accent-text: var(--accent);
+  --danger-text: var(--danger);
+
   --tool-shadow: none;
   --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.25);
   --shadow-md: 0 8px 24px oklch(0 0 0 / 0.28);
@@ -144,6 +148,8 @@ html.light {
   --accent-dim: oklch(0.65 0.17 128 / 0.14);
   --accent-ink: oklch(0.45 0.13 133.6);  /* um pouco mais escuro no claro: 5:1 sobre --bg */
   --danger: oklch(0.53 0.20 25.9);
+  --accent-text: var(--accent-ink);
+  --danger-text: var(--danger-ink);
   --tool-shadow: 0 8px 24px oklch(0 0 0 / 0.06);
   --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.12);
   --shadow-md: 0 8px 24px oklch(0 0 0 / 0.10);

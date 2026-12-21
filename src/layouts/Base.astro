@@ -1,7 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import ToolsGallery from '../components/ToolsGallery.astro';
-import type { ToolKey } from '../data/tools';
 import { ogSlug, ogCards } from '../data/og';
 import { indexedPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -19,8 +18,6 @@ interface Props {
   /** Título de páginas fora do registro (ex.: 404, que não é indexada). */
   title?: string;
   section: 'image' | 'pdf';
-  /** Ferramenta da página (mantido para as páginas existentes; a navegação agora é a galeria no fim). */
-  activeTool?: ToolKey;
   /** Ferramenta montada nesta página (nome registrado em /js/*.js via kompres.register). */
   tool?: string;
   /** CSS extra da ferramenta, depois de style.css. */
@@ -114,8 +111,7 @@ if (page) {
     } catch {
       if (!matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('light');
     }
-    // Aviso de cookies já no primeiro desenho da página (antes, esperava todos os scripts e
-    // aparecia tarde, o que atrasava o carregamento medido pelo Google). privacy.js segue cuidando dele.
+    // Aviso de cookies já no primeiro desenho da página; privacy.js segue cuidando dele.
     try { if (!localStorage.getItem('kompres-cookies')) document.documentElement.classList.add('cookie-ask'); } catch {}
     // Chegou por transição entre ferramentas: sem animação de entrada no que já estava na tela.
     addEventListener('pagereveal', (event) => { if (event.viewTransition) document.documentElement.classList.add('vt-nav'); });

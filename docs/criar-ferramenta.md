@@ -20,7 +20,7 @@ Projeto: `C:\Users\joaoa\OneDrive\Área de Trabalho\Arquivos\Dev\kompres` — As
 Use como modelo `src/pages/girar/index.astro` (ferramenta de imagem em lote) ou `src/pages/recortar/index.astro` (editor de uma imagem). Estrutura obrigatória:
 
 ```astro
-<Base page={pages.CHAVE} section="image|pdf" activeTool="CHAVE" tool="<nome>" styles={['/css/<nome>.css?v=1']}>
+<Base page={pages.CHAVE} section="image|pdf" tool="<nome>" styles={['/css/<nome>.css?v=1']}>
   <Hero title="..." highlight="..." text="..." />            <!-- único h1; a ilustração ao lado vem de gallery.ts -->
   <section class="tool-section page2">
     <div class="tool-header page-inner"><div><h2>...</h2><p>...</p></div></div>
@@ -44,7 +44,7 @@ Use como modelo `src/pages/girar/index.astro` (ferramenta de imagem em lote) ou 
 - O CSS compartilhado já faz: no desktop (≥901px) duas colunas (ajustes à esquerda, pré-visualização grande à direita); no celular uma coluna. Quando há `.image-grid > *` ou `.tool-stage:not([hidden])`, a área de arrastar vira um botão "+" verde e a coluna da direita vira um "palco". Não recrie isso.
 - Classes prontas em `style.css`: `.control-group` (com `<label>`), `.format-toggle` + `.fmt-btn` (rádios dentro de `label.fmt-btn`), `.field-hint`, `.btn`, `.btn-primary`, `.btn-outline`, `.image-grid`, `.image-card`, `.card-thumb-wrap`, `.card-thumb`, `.card-body`, `.card-name`, `.card-remove`, `.card-download`, `.stats-bar`, `.hidden`. `input[type=range]` já é estilizado (o preenchimento verde é automático).
 - Processamento automático ao soltar os arquivos e ao mudar ajustes (quando fizer sentido), como em `public/js/rotate.js` / `resizer.js`.
-- CSS próprio em `public/css/<nome>.css`, só variáveis de tema (`--bg --surface --surface2 --border --border-hover --accent --accent-dim --text --muted`); tema claro via `html.light` (destaque como texto/borda: `#3d7000`). Precisa funcionar no celular (≤768px) e sem rolagem horizontal.
+- CSS próprio em `public/css/<nome>.css`, só variáveis de tema (`--bg --surface --surface2 --border --border-hover --accent --accent-dim --text --muted`); destaque como texto ou borda: `--accent-text`, que já troca com o tema. Precisa funcionar no celular (≤768px) e sem rolagem horizontal.
 - Acessibilidade: `aria-label` em botões só com ícone, foco visível, textos de status em `role="status"`.
 - Sem bibliotecas além das indicadas na tarefa. Código limpo, comentários curtos em português explicando o porquê.
 

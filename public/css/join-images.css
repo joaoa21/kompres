@@ -1,7 +1,5 @@
 /* Juntar imagens (/juntar-imagens/): ajustes da montagem, prévia e lista de fotos reordenável.
    Complementa style.css; usa só as variáveis de tema. */
-.join-tool { --join-accent: var(--accent); }
-html.light .join-tool { --join-accent: var(--accent-ink); }
 
 /* ── Ajustes ─────────────────────────────────────────────────────── */
 .controls-join { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -12,7 +10,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
   text-align: center; line-height: 1.25; cursor: pointer;
 }
 .controls-join .fmt-btn:has(input:focus-visible),
-.controls-join button.fmt-btn:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 2px; }
+.controls-join button.fmt-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* Opção travada (JPG com fundo transparente). */
 .controls-join .fmt-btn:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
@@ -28,7 +26,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
 
 /* Rótulo com o valor atual à direita ("Margem externa ...... 20 px"). */
 .control-group .join-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.control-group .join-range-head .join-range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--join-accent); }
+.control-group .join-range-head .join-range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-text); }
 .control-group .join-range-next { margin-top: var(--space-4); }
 /* Altura maior para o dedo acertar o controle no celular. */
 .controls-join input[type="range"] { margin-block: var(--space-4) var(--space-2); }
@@ -40,7 +38,7 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
   transition: border-color var(--dur-fast);
 }
 @media (hover: hover) { .join-color-row input[type="color"]:hover { border-color: var(--border-hover); } }
-.join-color-row input[type="color"]:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 2px; }
+.join-color-row input[type="color"]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .join-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .join-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
 .join-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
@@ -123,9 +121,9 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
   transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .join-item-btn svg { width: 1.2rem; height: 1.2rem; }
-@media (hover: hover) { .join-item-btn:hover:not(:disabled) { border-color: var(--join-accent); color: var(--join-accent); } }
+@media (hover: hover) { .join-item-btn:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); } }
 .join-item-btn:disabled, .join-item-remove:disabled { opacity: .3; cursor: not-allowed; }
-.join-item-btn:focus-visible, .join-item-remove:focus-visible { outline: 2px solid var(--join-accent); outline-offset: 1px; }
+.join-item-btn:focus-visible, .join-item-remove:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 .join-grip {
   flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center;
   min-height: 44px; color: var(--muted); cursor: grab; touch-action: none; border-radius: var(--r-sm);
@@ -137,9 +135,9 @@ html.light .join-tool { --join-accent: var(--accent-ink); }
 /* Cópia que segue o ponteiro e barra que indica onde a foto vai entrar. */
 .join-ghost {
   position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92; list-style: none;
-  border-color: var(--join-accent); box-shadow: 0 10px 28px var(--shade-4);
+  border-color: var(--accent-text); box-shadow: 0 10px 28px var(--shade-4);
 }
-.join-drop-indicator { position: absolute; width: 3px; border-radius: 3px; background: var(--join-accent); pointer-events: none; }
+.join-drop-indicator { position: absolute; width: 3px; border-radius: 3px; background: var(--accent-text); pointer-events: none; }
 .join-drop-indicator[hidden] { display: none; }
 
 /* Gerando o arquivo: a lista fica travada até terminar. */

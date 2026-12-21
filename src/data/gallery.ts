@@ -8,7 +8,7 @@
  */
 import { pages, tagOf, type PageKey } from './pages';
 
-export type ArtKind =
+type ArtKind =
   | 'compress' | 'resize' | 'upscale' | 'background' | 'crop' | 'rotate' | 'blur' | 'watermark'
   | 'convert' | 'svg' | 'favicon' | 'gif' | 'imgToPdf' | 'pdfToImg' | 'pdfToText' | 'pdfCompress'
   | 'circle' | 'qr' | 'grid' | 'collage' | 'text' | 'editor'

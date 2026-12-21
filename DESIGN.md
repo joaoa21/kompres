@@ -70,7 +70,7 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - O claro e o escuro usam a mesma rampa; só a luminosidade (L) muda.
 - Três papéis de texto: `--text`, `--muted` e, para o discreto, `--muted` em tamanho `small`.
 - `--accent` (verde-limão) só para ação principal, seleção e o número que importa. Sobre ele, texto `--on-accent`.
-- No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro).
+- No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro). Em texto, borda e contorno use `--accent-text` (e `--danger-text` para erro): eles já trocam com o tema, sem regra `html.light`.
 - `--danger` só para erro e remover.
 - Bordas são fios (`--border`); sombras só para o que flutua (menus, diálogos).
 - Cores fixas, que não mudam com o tema: `--white`, `--black`, `--ink-dark`, `--chip-dark`, `--paper-*`, `--checker`, `--pdf-red`.

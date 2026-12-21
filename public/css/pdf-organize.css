@@ -19,8 +19,7 @@
 .org-blank .org-thumb img { outline: 1px solid var(--border-hover); }
 
 .org-status { color: var(--muted); font-size: var(--fs-ui); line-height: 1.6; margin-block: var(--space-4); }
-.org-status.error { color: var(--danger); }
-html.light .org-status.error { color: var(--danger-ink); }
+.org-status.error { color: var(--danger-text); }
 
 /* ── Grade ── */
 .org-grid {
@@ -84,11 +83,10 @@ html.light .org-status.error { color: var(--danger-ink); }
   width: 22px;
   height: 22px;
   border: 2px solid var(--border-hover);
-  border-top-color: var(--accent);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: org-spin 1s linear infinite;
 }
-html.light .org-thumb::before { border-top-color: var(--accent-ink); }
 .org-card.loaded .org-thumb::before, .org-card.thumb-error .org-thumb::before { display: none; }
 .org-card.thumb-error .org-thumb::after {
   content: 'Sem prévia';
@@ -126,14 +124,13 @@ html.light .org-thumb::before { border-top-color: var(--accent-ink); }
   bottom: 6px;
   padding: .15rem var(--space-2);
   background: var(--accent-dim);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-text);
   border-radius: var(--r-xs);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   line-height: 1.2;
 }
-html.light .org-rot { color: var(--accent-ink); border-color: var(--accent-ink); }
 
 .org-meta { display: flex; justify-content: space-between; align-items: baseline; padding-inline: .1rem; }
 .org-num { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--muted); }
@@ -153,8 +150,7 @@ html.light .org-rot { color: var(--accent-ink); border-color: var(--accent-ink);
   cursor: pointer;
   transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast), transform var(--dur-fast);
 }
-@media (hover: hover) { .org-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); } }
-@media (hover: hover) { html.light .org-btn:hover:not(:disabled) { border-color: var(--accent-ink); color: var(--accent-ink); } }
+@media (hover: hover) { .org-btn:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); background: var(--accent-dim); } }
 @media (hover: hover) { .org-btn-x:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: transparent; } }
 .org-btn:disabled { opacity: .3; cursor: default; }
 .org-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -164,13 +160,12 @@ html.light .org-rot { color: var(--accent-ink); border-color: var(--accent-ink);
   position: absolute;
   width: 4px;
   margin-left: -2px;
-  background: var(--accent);
+  background: var(--accent-text);
   border-radius: 2px;
   box-shadow: 0 0 0 3px var(--accent-dim);
   pointer-events: none;
   z-index: 2;
 }
-html.light .org-indicator { background: var(--accent-ink); }
 .org-indicator[hidden] { display: none; }
 
 /* Miniatura que segue o ponteiro durante o arrasto. */

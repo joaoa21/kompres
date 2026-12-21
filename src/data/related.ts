@@ -10,7 +10,7 @@ export interface RelatedItem { key: PageKey; text: string }
 
 const r = (key: PageKey, text: string): RelatedItem => ({ key, text });
 
-export const related: Record<PageKey, RelatedItem[]> = {
+const related: Record<PageKey, RelatedItem[]> = {
   compress: [
     r('resize', 'Diminua a largura e a altura, não só o peso'),
     r('compress100kb', 'Precisa caber num limite? Escolha 100 KB, 200 KB ou 1 MB'),
