@@ -1788,9 +1788,7 @@ button:disabled { cursor: not-allowed; }
 }
 
 @media (min-width: 901px) {
-  /* Quadro mais largo para caber a coluna de ajustes e uma pré-visualização grande. */
-  .tool-section.page2:has(> .tool-workspace) { width: min(1680px, calc(100% - 48px)); }
-  .tool-section.page2:has(> .tool-workspace) > .page-inner { width: calc(100% - 40px); }
+  /* O quadro da ferramenta fica na mesma largura do resto da página (.page2, 1180 px). */
 
   .tool-workspace {
     display: grid;
