@@ -14,7 +14,8 @@ kompres.register('gif-tools', (signal, document) => {
   const runBtn = $('gtRun'), clearBtn = $('gtClear'), statusLine = $('gtStatus');
   const before = $('gtBefore'), beforeInfo = $('gtBeforeInfo');
   const afterBox = $('gtAfterBox'), afterImg = $('gtAfter'), afterVideo = $('gtAfterVideo'), afterInfo = $('gtAfterInfo');
-  const doneBox = $('gtDone'), doneText = $('gtDoneText'), shareBtn = $('gtShare'), againBtn = $('gtAgain');
+  // Depois de baixar: enviar direto ou baixar de novo (ShareDone.astro + share-done.js).
+  const done = kompres.shareDone({ signal, box: $('gtDone'), onError: () => setStatus('Não deu para abrir o compartilhamento. O arquivo já está na pasta de downloads.', true) });
 
   const GIFUCT = 'https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/+esm';
   const MP4_MUXER = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm';
@@ -61,12 +62,10 @@ kompres.register('gif-tools', (signal, document) => {
       source = { file, url: URL.createObjectURL(file), ...opened };
       before.src = source.url;
       const seconds = source.frames.reduce((sum, f) => sum + f.delay, 0) / 1000;
-      beforeInfo.textContent = source.animated
-        ? `${size(file.size)} · ${source.width} × ${source.height} px · ${source.frames.length} quadros · ${num(seconds, 1)} s`
-        : `${size(file.size)} · ${source.width} × ${source.height} px`;
+      kompres.files.metaLine(beforeInfo, [size(file.size), `${source.width} × ${source.height} px`,
+        source.animated && `${source.frames.length} quadros`, source.animated && `${num(seconds, 1)} s`]);
       if (mode === 'mp4') suggestRepeats(seconds);
       stage.hidden = false;
-      $('gtHint').hidden = true;
       setStatus(opened.note || '');
     } catch (err) {
       console.error(err);
@@ -370,7 +369,7 @@ kompres.register('gif-tools', (signal, document) => {
   async function runTool() {
     if (busy || !source) return;
     const mine = ++job;
-    busy = true; hideDone(); update();
+    busy = true; done.hide(); update();
     try {
       const made = await (mode === 'mp4' ? toMp4(mine) : mode === 'compress' ? compressGif(mine) : toSticker(mine));
       if (!made || mine !== job) return;
@@ -380,13 +379,13 @@ kompres.register('gif-tools', (signal, document) => {
       }
       result = made;
       showAfter(made);
-      download(made.blob, made.name);
+      kompres.files.download(made.blob, made.name);
       const saved = 1 - made.blob.size / source.file.size;
       const summary = mode === 'sticker'
         ? `Figurinha criada: ${size(made.blob.size)}. O download começou.`
         : `${mode === 'mp4' ? 'MP4 criado' : 'GIF comprimido'}: ${size(made.blob.size)}${saved > 0.01 ? `, ${num(saved * 100, 0)}% menor que o GIF` : ''}. O download começou.`;
       setStatus([summary, ...(made.notes || [])].join(' '));
-      showDone(made);
+      done.show(made.blob, made.name, DONE_TEXT);
     } catch (err) {
       if (mine !== job) return;
       console.error(err);
@@ -402,37 +401,15 @@ kompres.register('gif-tools', (signal, document) => {
     afterUrl = URL.createObjectURL(made.blob);
     if (afterVideo) { afterVideo.src = afterUrl; afterVideo.play?.().catch(() => {}); }
     else afterImg.src = afterUrl;
-    afterInfo.textContent = `${size(made.blob.size)} · ${made.info}`;
+    kompres.files.metaLine(afterInfo, [size(made.blob.size), ...made.info.split(' · ')]);
     afterBox.hidden = false;
   }
 
-  const fileOf = (made) => new File([made.blob], made.name, { type: made.blob.type });
-  const canShare = (file) => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } };
-  function showDone(made) {
-    shareBtn.hidden = !canShare(fileOf(made));
-    const where = mode === 'sticker'
-      ? (shareBtn.hidden
-        ? 'A figurinha foi para a pasta de downloads. No celular Android, compartilhe o arquivo com o WhatsApp para enviar como figurinha.'
-        : 'A figurinha foi para a pasta de downloads. Toque em Enviar e escolha o WhatsApp para mandar como figurinha.')
-      : (shareBtn.hidden ? 'O arquivo foi para a pasta de downloads.' : 'O arquivo foi para a pasta de downloads. Também dá para mandar direto para uma conversa.');
-    doneText.textContent = where;
-    doneBox.hidden = false;
-  }
-  function hideDone() { doneBox.hidden = true; }
-  shareBtn.addEventListener('click', async () => {
-    if (!result) return;
-    try { await navigator.share({ files: [fileOf(result)] }); }
-    catch (err) { if (err?.name !== 'AbortError') setStatus('Não deu para abrir o compartilhamento. O arquivo já está na pasta de downloads.', true); }
-  }, { signal });
-  againBtn.addEventListener('click', () => { if (result) download(result.blob, result.name); }, { signal });
-
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
+  const DONE_TEXT = mode === 'sticker'
+    ? { share: 'A figurinha foi para a pasta de downloads. Toque em Enviar e escolha o WhatsApp para mandar como figurinha.',
+        noShare: 'A figurinha foi para a pasta de downloads. No celular Android, compartilhe o arquivo com o WhatsApp para enviar como figurinha.' }
+    : { share: 'O arquivo foi para a pasta de downloads. Também dá para mandar direto para uma conversa.',
+        noShare: 'O arquivo foi para a pasta de downloads.' };
 
   function clearSource() {
     source?.frames.forEach((frame) => frame.bitmap.close());
@@ -441,8 +418,7 @@ kompres.register('gif-tools', (signal, document) => {
     source = null; result = null; afterUrl = '';
     before.removeAttribute('src');
     if (afterVideo) afterVideo.removeAttribute('src'); else afterImg.removeAttribute('src');
-    afterBox.hidden = true; stage.hidden = true; hideDone();
-    $('gtHint').hidden = false;
+    afterBox.hidden = true; stage.hidden = true; done.hide();
   }
 
   function update() {
@@ -454,7 +430,7 @@ kompres.register('gif-tools', (signal, document) => {
   runBtn.addEventListener('click', runTool, { signal });
   clearBtn.addEventListener('click', () => { job++; clearSource(); setStatus(); update(); }, { signal });
   // Mudou um ajuste depois de converter: o resultado mostrado deixa de valer.
-  root.addEventListener('change', (event) => { if (event.target.matches('input[type="radio"]') && result) { afterBox.hidden = true; hideDone(); result = null; } }, { signal });
+  root.addEventListener('change', (event) => { if (event.target.matches('input[type="radio"]') && result) { afterBox.hidden = true; done.hide(); result = null; } }, { signal });
   signal.addEventListener('abort', () => { job++; clearSource(); });
   update();
 });

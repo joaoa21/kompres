@@ -2,6 +2,8 @@
 /** Criar GIF (gif-maker.js): fotos, vídeo ou GIF pronto. Com `video`, é a página Vídeo para GIF:
  *  recebe só vídeo, aceita o trecho inteiro de 15 s e deixa a lista de quadros recolhida. */
 interface Props { heading: string; intro: string; video?: boolean }
+import OptionGroup from './OptionGroup.astro';
+import ShareDone from './ShareDone.astro';
 const { heading, intro, video = false } = Astro.props;
 
 const widths = [320, 480, 640, 800];
@@ -71,41 +73,19 @@ const Frames = video ? 'details' : 'div';
           <button type="button" class="gif-link" id="gifDelayReset" hidden>Usar o tempo geral em todos os quadros</button>
         </div>
 
-        <div class="control-group">
-          <label>Velocidade</label>
-          <div class="format-toggle" role="group" aria-label="Velocidade da animação">
-            {speeds.map((o) => (
-              <label class="fmt-btn"><input type="radio" name="gifSpeed" value={o.value} checked={o.value === '1'}>{o.label}</label>
-            ))}
-          </div>
-          <small class="field-hint">Vale para todos os quadros, inclusive os que têm tempo próprio.</small>
-        </div>
+        <OptionGroup label="Velocidade" name="gifSpeed" options={speeds} checked="1" ariaLabel="Velocidade da animação"
+          hint="Vale para todos os quadros, inclusive os que têm tempo próprio." />
 
-        <div class="control-group">
-          <label>Sentido</label>
-          <div class="format-toggle" role="group" aria-label="Sentido da animação">
-            {directions.map((o, i) => (
-              <label class="fmt-btn"><input type="radio" name="gifDirection" value={o.value} checked={i === 0}>{o.label}</label>
-            ))}
-          </div>
-          <small class="field-hint">Vai e volta toca até o fim e volta ao começo, sem parar.</small>
-        </div>
+        <OptionGroup label="Sentido" name="gifDirection" options={directions} ariaLabel="Sentido da animação"
+          hint="Vai e volta toca até o fim e volta ao começo, sem parar." />
 
         <div class="control-group gif-text-group">
           <label for="gifText">Texto no GIF</label>
           <input type="text" id="gifText" maxlength="80" autocomplete="off" placeholder="Escreva uma frase ou escolha abaixo" data-ah-label="Texto no GIF" data-ah-mask>
           <div class="gif-chips" id="gifTextChips" aria-label="Modelos de texto"></div>
           <div class="gif-text-row">
-            <div class="format-toggle" role="group" aria-label="Posição do texto">
-              {textPositions.map((o) => (
-                <label class="fmt-btn"><input type="radio" name="gifTextPos" value={o.value} checked={o.value === 'bottom'}>{o.label}</label>
-              ))}
-            </div>
-            <div class="format-toggle" role="group" aria-label="Tamanho do texto">
-              {textSizes.map((o) => (
-                <label class="fmt-btn"><input type="radio" name="gifTextSize" value={o.value} checked={o.value === 'm'}>{o.label}</label>
-              ))}
-            </div>
+            <OptionGroup name="gifTextPos" options={textPositions} checked="bottom" ariaLabel="Posição do texto" />
+            <OptionGroup name="gifTextSize" options={textSizes} checked="m" ariaLabel="Tamanho do texto" />
             <label class="gif-color-row gif-text-color">
               <input type="color" id="gifTextColor" value="#ffffff" aria-label="Cor do texto">
               <span>Cor do texto</span>
@@ -122,15 +102,8 @@ const Frames = video ? 'details' : 'div';
           <small class="field-hint" id="gifSizeHint">A altura segue a proporção do primeiro quadro.</small>
         </div>
 
-        <div class="control-group" hidden={video}>
-          <label>Enquadramento</label>
-          <div class="format-toggle" role="group" aria-label="Enquadramento das imagens">
-            {fits.map((f, i) => (
-              <label class="fmt-btn"><input type="radio" name="gifFit" value={f.value} checked={i === 0}>{f.label}</label>
-            ))}
-          </div>
-          <small class="field-hint">Com bordas mostra a foto inteira, com faixas de fundo quando o formato é outro. Sem bordas preenche o quadro todo e corta as sobras.</small>
-        </div>
+        <OptionGroup label="Enquadramento" name="gifFit" options={fits} ariaLabel="Enquadramento das imagens" hidden={video}
+          hint="Com bordas mostra a foto inteira, com faixas de fundo quando o formato é outro. Sem bordas preenche o quadro todo e corta as sobras." />
 
         <div class="control-group" hidden={video}>
           <label for="gifBg">Cor de fundo</label>
@@ -147,24 +120,10 @@ const Frames = video ? 'details' : 'div';
           <small class="field-hint" id="gifBgHint">Preenche as faixas do modo Com bordas e as áreas transparentes das imagens.</small>
         </div>
 
-        <div class="control-group">
-          <label>Repetir</label>
-          <div class="format-toggle" role="group" aria-label="Repetição da animação">
-            {repeats.map((r, i) => (
-              <label class="fmt-btn"><input type="radio" name="gifRepeat" value={r.value} checked={i === 0}>{r.label}</label>
-            ))}
-          </div>
-        </div>
+        <OptionGroup label="Repetir" name="gifRepeat" options={repeats} ariaLabel="Repetição da animação" />
 
-        <div class="control-group">
-          <label>Cores</label>
-          <div class="format-toggle gif-colors" role="group" aria-label="Número de cores do GIF">
-            {colors.map((c, i) => (
-              <label class="fmt-btn"><input type="radio" name="gifColors" value={c.value} checked={i === 0}>{c.label}</label>
-            ))}
-          </div>
-          <small class="field-hint">Menos cores = arquivo menor, com degradês mais marcados.</small>
-        </div>
+        <OptionGroup label="Cores" name="gifColors" options={colors} ariaLabel="Número de cores do GIF" toggleClass="gif-colors"
+          hint="Menos cores = arquivo menor, com degradês mais marcados." />
       </div>
 
       <div class="action-bar page-inner">
@@ -230,16 +189,7 @@ const Frames = video ? 'details' : 'div';
 
         <div class="gif-body" id="gifBody" hidden>
         <!-- Depois de criar (gif-maker.js): mandar direto para uma conversa ou baixar de novo. -->
-        <div class="gif-done" id="gifDone" role="status" hidden>
-          <p id="gifDoneText"></p>
-          <div class="gif-done-actions">
-            <button type="button" class="btn btn-primary" id="gifShare" data-ah-label="Compartilhar GIF" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/></svg>
-              Enviar no WhatsApp ou outro app
-            </button>
-            <button type="button" class="btn btn-outline" id="gifAgain" data-ah-label="Baixar GIF de novo">Baixar de novo</button>
-          </div>
-        </div>
+        <ShareDone id="gifDone" what="GIF" />
         <div class="gif-player">
           <button type="button" class="gif-play" id="gifPlay" aria-label="Tocar prévia">
             <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -285,5 +235,16 @@ const Frames = video ? 'details' : 'div';
       <button type="button" class="gif-link" id="gifRecentClear" data-ah-label="Apagar todos os GIFs guardados">Apagar todos</button>
     </div>
     <ul class="gif-recent-list" data-ah-mask></ul>
+    <template id="gifRecentItem">
+      <li class="gif-recent-item">
+        <img alt="GIF criado" loading="lazy" decoding="async">
+        <span class="gif-recent-meta"></span>
+        <span class="gif-recent-actions">
+          <button type="button" class="btn btn-outline" data-act="download" data-ah-label="Baixar GIF guardado">Baixar</button>
+          <button type="button" class="btn btn-outline" data-act="share" data-ah-label="Enviar GIF guardado" hidden>Enviar</button>
+          <button type="button" class="gif-recent-remove" data-act="remove" data-ah-label="Apagar GIF guardado" aria-label="Apagar este GIF"><span class="ico i-x" aria-hidden="true"></span></button>
+        </span>
+      </li>
+    </template>
   </div>
 </section>

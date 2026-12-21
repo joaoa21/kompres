@@ -1,0 +1,17 @@
+---
+/** Aviso depois do download: "Enviar no WhatsApp ou outro app" (só onde o aparelho compartilha
+ *  arquivos) e "Baixar de novo". Comportamento em /js/share-done.js (kompres.shareDone), que acha
+ *  as peças pelos data-done-*. Usado pelo Criar GIF e pelas ferramentas de GIF. */
+interface Props { id: string; /** O que é enviado, para o Trackik: "GIF", "MP4", "figurinha". */ what: string }
+const { id, what } = Astro.props;
+---
+<div class="share-done" id={id} role="status" hidden>
+  <p data-done-text></p>
+  <div class="share-done-actions">
+    <button type="button" class="btn btn-primary" data-done-share data-ah-label={`Compartilhar ${what}`} hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/></svg>
+      Enviar no WhatsApp ou outro app
+    </button>
+    <button type="button" class="btn btn-outline" data-done-again data-ah-label={`Baixar ${what} de novo`}>Baixar de novo</button>
+  </div>
+</div>

@@ -1661,6 +1661,10 @@ html.light .control-group label.fmt-btn:has(input:checked) { color: var(--accent
 .howto p, .howto-steps { max-width: 80ch; }
 .howto p { margin-top: var(--space-4); color: var(--muted); line-height: 1.75; }
 .howto strong { color: var(--text); }
+/* Link no meio de um texto (perguntas frequentes, apresentação das ferramentas): cor de destaque,
+   como no "Como fazer". :where() deixa a regra sem peso, então a de cada componente vence. */
+:where(p, li, small) a:where(:not([class])) { color: var(--accent); text-underline-offset: 3px; }
+:where(html.light) :where(p, li, small) a:where(:not([class])) { color: var(--accent-ink); }
 .howto a { color: var(--accent); }
 html.light .howto a { color: var(--accent-ink); }
 .howto-steps { margin-top: var(--space-4); padding: 0; list-style: none; counter-reset: howto; display: grid; gap: var(--space-3); }

@@ -66,16 +66,6 @@
       : date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   };
   const fileOf = (item) => new File([item.blob], 'kompres-animado.gif', { type: 'image/gif' });
-  const canShare = (file) => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } };
-
-  function download(item) {
-    const url = URL.createObjectURL(item.blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = 'kompres-animado.gif';
-    link.setAttribute('data-ah-label', 'Baixar GIF guardado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  }
 
   async function render() {
     const box = document.getElementById('gifRecent');
@@ -89,24 +79,16 @@
     items.forEach((item) => {
       const url = URL.createObjectURL(item.blob);
       urls.push(url);
-      const li = document.createElement('li');
-      li.className = 'gif-recent-item';
-      li.innerHTML = `
-        <img alt="GIF criado" loading="lazy" decoding="async">
-        <span class="gif-recent-meta"></span>
-        <span class="gif-recent-actions">
-          <button type="button" class="btn btn-outline" data-act="download" data-ah-label="Baixar GIF guardado">Baixar</button>
-          <button type="button" class="btn btn-outline" data-act="share" data-ah-label="Enviar GIF guardado" hidden>Enviar</button>
-          <button type="button" class="gif-recent-remove" data-act="remove" data-ah-label="Apagar GIF guardado" aria-label="Apagar este GIF"><span class="ico i-x" aria-hidden="true"></span></button>
-        </span>`;
+      // Cartão: <template id="gifRecentItem"> no GifTool.astro.
+      const li = document.getElementById('gifRecentItem').content.firstElementChild.cloneNode(true);
       li.querySelector('img').src = url;
-      li.querySelector('.gif-recent-meta').textContent = `${fmtDate(item.created)} · ${fmtSize(item.size)}`;
-      li.querySelector('[data-act="share"]').hidden = !canShare(fileOf(item));
+      kompres.files.metaLine(li.querySelector('.gif-recent-meta'), [fmtDate(item.created), fmtSize(item.size)]);
+      li.querySelector('[data-act="share"]').hidden = !kompres.files.canShare(fileOf(item));
       li.addEventListener('click', async (event) => {
         const act = event.target.closest('[data-act]')?.dataset.act;
-        if (act === 'download') download(item);
+        if (act === 'download') kompres.files.download(item.blob, 'kompres-animado.gif');
         else if (act === 'remove') remove(item.id);
-        else if (act === 'share') { try { await navigator.share({ files: [fileOf(item)] }); } catch {} }
+        else if (act === 'share') { try { await kompres.files.share(fileOf(item)); } catch {} }
       });
       list.append(li);
     });

@@ -1,0 +1,36 @@
+---
+/** Grupo de opções de uma ferramenta (botões de escolha única do .format-toggle), com rótulo e
+ *  dica opcionais. Usado pelos GIFs (GifTool, GifConvertTool); a mesma marcação das outras
+ *  ferramentas, então herda os estilos de style.css. Sem `label`, sai só a fileira de botões. */
+interface Option { value: string | number; label: string }
+interface Props {
+  name: string;
+  options: Option[];
+  /** Valor marcado de início; sem ele, o primeiro. */
+  checked?: string | number;
+  label?: string;
+  /** Nome para leitores de tela do grupo de botões. */
+  ariaLabel: string;
+  hint?: string;
+  hintId?: string;
+  /** Classe extra da fileira (ex.: gif-colors). */
+  toggleClass?: string;
+  hidden?: boolean;
+}
+const { name, options, checked = options[0]?.value, label, ariaLabel, hint, hintId, toggleClass, hidden } = Astro.props;
+const toggleClasses = ['format-toggle', toggleClass];
+const isChecked = (o: Option) => String(o.value) === String(checked);
+---
+{label ? (
+  <div class="control-group" hidden={hidden}>
+    <label>{label}</label>
+    <div class:list={toggleClasses} role="group" aria-label={ariaLabel}>
+      {options.map((o) => <label class="fmt-btn"><input type="radio" name={name} value={o.value} checked={isChecked(o)} />{o.label}</label>)}
+    </div>
+    {hint && <small class="field-hint" id={hintId}>{hint}</small>}
+  </div>
+) : (
+  <div class:list={toggleClasses} role="group" aria-label={ariaLabel} hidden={hidden}>
+    {options.map((o) => <label class="fmt-btn"><input type="radio" name={name} value={o.value} checked={isChecked(o)} />{o.label}</label>)}
+  </div>
+)}

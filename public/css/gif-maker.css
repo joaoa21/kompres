@@ -90,18 +90,21 @@ html.light .gif-tool { --gif-accent: var(--accent-ink); }
 @keyframes gif-tap { 0% { opacity: 0; transform: scale(.85); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .gif-tap.show { animation-duration: 1ms; } }
 
-/* Depois de criar: enviar direto ou baixar de novo. */
-.gif-done {
+/* Linha de metadados (kompres.files.metaLine): cada trecho inteiro, quebra só entre eles. */
+.meta-part { white-space: nowrap; }
+
+/* Depois de baixar: enviar direto ou baixar de novo (ShareDone.astro, também nas ferramentas de GIF). */
+.share-done {
   display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
   border: 1px solid var(--gif-accent); border-radius: var(--r-md); background: var(--surface);
 }
-.gif-done[hidden] { display: none; }
-.gif-done p { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--text); }
-.gif-done-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.gif-done-actions .btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); }
-.gif-done-actions .btn[hidden] { display: none; }
-.gif-done-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 600px) { .gif-done-actions .btn { flex: 1 1 100%; justify-content: center; } }
+.share-done[hidden] { display: none; }
+.share-done p { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--text); }
+.share-done-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.share-done-actions .btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); }
+.share-done-actions .btn[hidden] { display: none; }
+.share-done-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { .share-done-actions .btn { flex: 1 1 100%; justify-content: center; } }
 
 /* ── Palco ───────────────────────────────────────────────────────── */
 /* No celular os itens da ferramenta seguem `order` (style.css): o palco vai depois dos botões. */
@@ -334,7 +337,7 @@ html.light .gif-frame.current .gif-frame-num { color: var(--white); }
   border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface);
 }
 .gif-recent-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-xs); background: var(--surface2); }
-.gif-recent-meta { font: .72rem var(--font-mono); color: var(--muted); }
+.gif-recent-meta { font: var(--fs-caption) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
 .gif-recent-actions { display: flex; align-items: center; gap: var(--space-1); }
 .gif-recent-actions .btn { flex: 1 1 0; min-height: 40px; padding: 0 var(--space-2); font-size: var(--fs-small); }
 .gif-recent-actions .btn[hidden] { display: none; }

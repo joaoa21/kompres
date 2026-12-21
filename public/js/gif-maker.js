@@ -20,7 +20,8 @@ kompres.register('gif-maker', (signal, document) => {
   // Texto sobre o GIF, velocidade e sentido.
   const textInput = $('gifText'), textColor = $('gifTextColor'), textChips = $('gifTextChips'), tapIcon = $('gifTap');
   // Depois de criar: compartilhar e baixar de novo.
-  const doneBox = $('gifDone'), shareBtn = $('gifShare'), againBtn = $('gifAgain'), doneText = $('gifDoneText');
+  // Depois de criar: enviar direto (WhatsApp, Instagram, e-mail) ou baixar de novo (share-done.js).
+  const done = kompres.shareDone({ signal, box: $('gifDone'), onError: () => setStatus('Não deu para abrir o compartilhamento. O GIF já está na pasta de downloads.', true) });
 
   // Página Vídeo para GIF: só vídeo, e quadros suficientes para 15 s a 10 por segundo.
   const videoOnly = document.querySelector('.gif-tool').dataset.mode === 'video';
@@ -1148,7 +1149,7 @@ kompres.register('gif-maker', (signal, document) => {
     const unique = frames.slice();
     const list = sequence(unique.length, s.direction).map((i) => unique[i]);
     const delays = list.map((frame) => playDelay(frame, s));
-    hideDone();
+    done.hide();
     busy = true; refresh();
     const work = document.createElement('canvas');
     work.width = width; work.height = height;
@@ -1181,9 +1182,12 @@ kompres.register('gif-maker', (signal, document) => {
       const { bytes } = await encoder.send({ type: 'finish' });
       if (job !== jobId) return;
       const blob = new Blob([bytes], { type: 'image/gif' });
-      download(blob, FILE_NAME);
+      kompres.files.download(blob, FILE_NAME);
       setStatus(`GIF criado: ${formatBytes(blob.size)} · ${list.length} ${list.length === 1 ? 'quadro' : 'quadros'} · ${width} × ${height} px. O download começou.`);
-      showDone(blob);
+      done.show(blob, FILE_NAME, {
+        share: 'O GIF foi para a pasta de downloads. Também dá para mandar direto para uma conversa.',
+        noShare: 'O GIF foi para a pasta de downloads. Para mandar no WhatsApp, anexe o arquivo na conversa.',
+      });
       kompres.recentGifs?.save(blob, { width, height, frames: list.length });
     } catch (err) {
       if (job !== jobId) return;
@@ -1199,35 +1203,6 @@ kompres.register('gif-maker', (signal, document) => {
         busy = false; refresh();
       }
     }
-  }
-
-  /* Depois de criar: enviar direto (WhatsApp, Instagram, e-mail) pelo menu de compartilhar do
-     aparelho, quando o navegador aceita compartilhar arquivos, ou baixar de novo. */
-  let lastBlob = null;
-  const canShareFile = (file) => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } };
-  function showDone(blob) {
-    lastBlob = blob;
-    const file = new File([blob], FILE_NAME, { type: 'image/gif' });
-    shareBtn.hidden = !canShareFile(file);
-    doneText.textContent = shareBtn.hidden
-      ? 'O GIF foi para a pasta de downloads. Para mandar no WhatsApp, anexe o arquivo na conversa.'
-      : 'O GIF foi para a pasta de downloads. Também dá para mandar direto para uma conversa.';
-    doneBox.hidden = false;
-  }
-  function hideDone() { doneBox.hidden = true; }
-  shareBtn.addEventListener('click', async () => {
-    if (!lastBlob) return;
-    const file = new File([lastBlob], FILE_NAME, { type: 'image/gif' });
-    try { await navigator.share({ files: [file] }); }
-    catch (err) { if (err?.name !== 'AbortError') setStatus('Não deu para abrir o compartilhamento. O GIF já está na pasta de downloads.', true); }
-  }, { signal });
-  againBtn.addEventListener('click', () => { if (lastBlob) download(lastBlob, FILE_NAME); }, { signal });
-
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   function cancelJob() {
@@ -1250,7 +1225,7 @@ kompres.register('gif-maker', (signal, document) => {
     frames.forEach(disposeFrame);
     frames = [];
     queue.replaceChildren();
-    current = 0; seqPos = 0; lastBlob = null; hideDone(); playing = true;
+    current = 0; seqPos = 0; done.hide(); playing = true;
     clearTimeout(timer);
     setStatus();
     refresh();

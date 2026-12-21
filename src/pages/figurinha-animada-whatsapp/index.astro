@@ -5,7 +5,7 @@ import Guide from '../../components/Guide.astro';
 import GifConvertTool from '../../components/tools/GifConvertTool.astro';
 import { pages } from '../../data/pages';
 ---
-<Base page={pages.whatsappSticker} section="image" activeTool="whatsappSticker" tool="gif-tools" styles={['/css/gif-maker.css?v=3', '/css/gif-tools.css?v=1']}>
+<Base page={pages.whatsappSticker} section="image" activeTool="whatsappSticker" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
   <Hero
     title="Figurinha animada para WhatsApp"
     highlight="a partir de um GIF ou de uma foto."
@@ -30,5 +30,6 @@ import { pages } from '../../data/pages';
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/gif-tools.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/gif-tools.js?v=2"></script>
 </Base>
