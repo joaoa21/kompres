@@ -117,14 +117,29 @@ export const related: Record<PageKey, RelatedItem[]> = {
     r('cropImage', 'Deixe o logo quadrado'),
   ],
   gifMaker: [
-    r('resize', 'Fotos menores geram um GIF mais leve'),
-    r('cropImage', 'Deixe todas as fotos na mesma proporção'),
-    r('videoToGif', 'Tem um vídeo? Transforme um trecho em GIF'),
+    r('whatsappSticker', 'Transforme o GIF em figurinha do WhatsApp'),
+    r('gifToMp4', 'Vai postar no Instagram? Converta para MP4'),
+    r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),
   ],
   videoToGif: [
+    r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),
+    r('whatsappSticker', 'Transforme o GIF em figurinha do WhatsApp'),
     r('gifMaker', 'Monte um GIF com fotos, na ordem que quiser'),
-    r('joinImages', 'Junte fotos lado a lado em uma imagem só'),
-    r('compress', 'Deixe as suas fotos mais leves para enviar'),
+  ],
+  gifToMp4: [
+    r('compressGif', 'Precisa continuar em GIF? Deixe mais leve'),
+    r('gifMaker', 'Monte outro GIF com fotos, com texto por cima'),
+    r('videoToGif', 'O caminho contrário: trecho de vídeo em GIF'),
+  ],
+  compressGif: [
+    r('whatsappSticker', 'Transforme o GIF em figurinha do WhatsApp'),
+    r('gifToMp4', 'MP4 fica ainda menor e o Instagram aceita'),
+    r('gifMaker', 'Monte outro GIF com fotos, com texto por cima'),
+  ],
+  whatsappSticker: [
+    r('gifMaker', 'Monte o GIF com fotos e texto antes'),
+    r('videoToGif', 'Um trecho de vídeo também vira GIF'),
+    r('compressGif', 'GIF muito pesado? Comprima primeiro'),
   ],
   jpgToPng: [
     r('background', 'Quer fundo transparente? Remova o fundo'),

@@ -5,7 +5,7 @@ import Guide from '../../../components/Guide.astro';
 import GifTool from '../../../components/tools/GifTool.astro';
 import { pages } from '../../../data/pages';
 ---
-<Base page={pages.videoToGif} section="image" activeTool="videoToGif" tool="gif-maker" styles={['/css/gif-maker.css?v=2']}>
+<Base page={pages.videoToGif} section="image" activeTool="videoToGif" tool="gif-maker" styles={['/css/gif-maker.css?v=4']}>
   <Hero
     title="Converter vídeo para GIF,"
     highlight="só o trecho que interessa."
@@ -36,5 +36,7 @@ import { pages } from '../../../data/pages';
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/gif-maker.js?v=3"></script>
+  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/gif-maker.js?v=5"></script>
+  <script slot="scripts" is:inline src="/js/recent-gifs.js?v=2"></script>
 </Base>

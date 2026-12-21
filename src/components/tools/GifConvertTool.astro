@@ -1,0 +1,102 @@
+---
+/** GIF para MP4, Comprimir GIF e Figurinha animada para WhatsApp (gif-tools.js).
+ *  Recebem um GIF pronto (a figurinha também aceita uma foto), mostram o antes e o depois
+ *  e baixam o resultado. Tudo no navegador. */
+interface Props { mode: 'mp4' | 'compress' | 'sticker'; heading: string; intro: string }
+import OptionGroup from './OptionGroup.astro';
+import ShareDone from './ShareDone.astro';
+const { mode, heading, intro } = Astro.props;
+
+const accept = mode === 'sticker' ? 'image/gif,image/png,image/jpeg,image/webp,.gif' : 'image/gif,.gif';
+const run = { mp4: 'Converter e baixar MP4', compress: 'Comprimir e baixar GIF', sticker: 'Criar e baixar figurinha' }[mode];
+const dropText = mode === 'sticker'
+  ? { strong: 'Arraste um GIF ou uma foto aqui', sub: 'ou clique para selecionar · GIF, PNG, JPG, WebP' }
+  : { strong: 'Arraste um GIF aqui', sub: 'ou clique para selecionar · um GIF animado por vez' };
+const widthsCompress = [
+  { value: '0', label: 'Original' },
+  { value: '480', label: '480 px' },
+  { value: '360', label: '360 px' },
+  { value: '240', label: '240 px' },
+];
+const colorsCompress = ['256', '128', '64', '32'].map((c) => ({ value: c, label: c }));
+const repeats = [1, 2, 3, 5].map((r) => ({ value: r, label: `${r}×` }));
+const halves = [
+  { value: 'all', label: 'Todos' },
+  { value: 'half', label: 'Metade' },
+];
+const what = { mp4: 'MP4', compress: 'GIF comprimido', sticker: 'figurinha' }[mode];
+const widthsMp4 = [
+  { value: '0', label: 'Original' },
+  { value: '720', label: '720 px' },
+  { value: '480', label: '480 px' },
+];
+const fits = [
+  { value: 'fit', label: 'Inteira' },
+  { value: 'fill', label: 'Preencher' },
+];
+---
+<section data-ah-label="Área da ferramenta" class="tool-section page2 gif-tool gif-convert" data-mode={mode}>
+  <div class="tool-header page-inner">
+    <div>
+      <h2>{heading}</h2>
+      <p>{intro} Não tem GIF? <a href="/criar-gif/" data-ah-label="Sem GIF: criar com fotos">Crie&nbsp;um com&nbsp;fotos</a> ou <a href="/converter/video-para-gif/" data-ah-label="Sem GIF: criar com vídeo">com&nbsp;um&nbsp;vídeo</a>.</p>
+    </div>
+  </div>
+
+  <div class="tool-workspace page-inner">
+    <div class="tool-side" data-ah-label="Coluna de ajustes">
+      <div class="controls page-inner controls-gif">
+        {mode === 'compress' && <>
+          <OptionGroup label="Largura" name="gtWidth" options={widthsCompress} ariaLabel="Largura do GIF comprimido"
+            hint="Uma largura menor é o que mais reduz o arquivo." />
+          <OptionGroup label="Cores" name="gtColors" options={colorsCompress} checked="128" ariaLabel="Número de cores" toggleClass="gif-colors"
+            hint="Menos cores deixa o arquivo menor, com degradês mais marcados." />
+          <OptionGroup label="Quadros" name="gtFrames" options={halves} ariaLabel="Quadros mantidos"
+            hint="Metade tira um quadro sim, outro não. A animação dura o mesmo tempo, com movimento menos suave." />
+        </>}
+        {mode === 'mp4' && <>
+          <OptionGroup label="Repetições" name="gtRepeat" options={repeats} ariaLabel="Quantas vezes a animação se repete no vídeo"
+            hint="O vídeo não repete sozinho como o GIF. O Instagram pede pelo menos 3 segundos: a página já escolhe as repetições para chegar lá." />
+          <OptionGroup label="Largura" name="gtWidth" options={widthsMp4} ariaLabel="Largura do vídeo"
+            hint="O MP4 costuma sair bem menor que o GIF, mesmo na largura original." />
+        </>}
+        {mode === 'sticker' &&
+          <OptionGroup label="Enquadramento" name="gtFit" options={fits} ariaLabel="Enquadramento da figurinha"
+            hint="A figurinha é quadrada, de 512 × 512 px. Inteira deixa sobras transparentes; Preencher corta as bordas. O WhatsApp aceita até 500 KB (parada, 100 KB): a página ajusta a qualidade sozinha para caber." />}
+      </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="gtRun" disabled>{run}</button>
+        <button class="btn btn-outline" id="gtClear" disabled>Limpar</button>
+      </div>
+    </div>
+
+    <div class="tool-main" data-ah-label="Área de pré-visualização">
+      <p class="tool-status page-inner" id="gtStatus" role="status" aria-live="polite" hidden></p>
+
+      <div class="drop-zone page-inner" id="gtDrop">
+        <input type="file" id="gtFile" accept={accept} aria-label={mode === 'sticker' ? 'Selecionar GIF ou foto' : 'Selecionar GIF'}>
+        <span class="drop-icon" aria-hidden="true"></span>
+        <p><strong>{dropText.strong}</strong><br>{dropText.sub}</p>
+      </div>
+
+      <div class="tool-stage page-inner gif-stage" id="gtStage" hidden>
+        <ShareDone id="gtDone" what={what} />
+        <div class="gt-compare">
+          <figure class="gt-side">
+            <figcaption><span>Antes</span><span id="gtBeforeInfo" class="gt-info"></span></figcaption>
+            <div class="gt-view"><img id="gtBefore" alt="GIF original" data-ah-mask></div>
+          </figure>
+          <figure class="gt-side" id="gtAfterBox" hidden>
+            <figcaption><span>Depois</span><span id="gtAfterInfo" class="gt-info"></span></figcaption>
+            <div class:list={['gt-view', { 'gt-checker': mode === 'sticker' }]}>
+              {mode === 'mp4'
+                ? <video id="gtAfterVideo" muted loop playsinline autoplay aria-label="Vídeo MP4 gerado"></video>
+                : <img id="gtAfter" alt={mode === 'sticker' ? 'Figurinha gerada' : 'GIF comprimido'}>}
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

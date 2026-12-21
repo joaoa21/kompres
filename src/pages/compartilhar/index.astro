@@ -1,0 +1,15 @@
+---
+/** Destino do "Compartilhar" do celular com o Kompres instalado (share_target do manifest e
+ *  public/sw.js). Mostra o que chegou e as ferramentas que recebem esses arquivos; o arquivo
+ *  segue junto para a escolhida (share-target.js). Fora do Google e do sitemap. */
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Arquivos recebidos | Kompres" section="image" tool="share-target" styles={['/css/share-target.css?v=1']}>
+  <section class="share-page page" data-ah-label="Arquivos compartilhados">
+    <h1>O que fazer com os arquivos?</h1>
+    <p class="share-lead" id="shareLead" role="status" aria-live="polite">Abrindo os arquivos compartilhados…</p>
+    <ul class="share-thumbs" id="shareThumbs" data-ah-mask></ul>
+    <div class="share-tools" id="shareTools"></div>
+  </section>
+  <script slot="scripts" is:inline src="/js/share-target.js?v=1"></script>
+</Base>

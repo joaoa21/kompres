@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Guide from '../../../components/Guide.astro';
+import GifConvertTool from '../../../components/tools/GifConvertTool.astro';
+import { pages } from '../../../data/pages';
+---
+<Base page={pages.gifToMp4} section="image" activeTool="gifToMp4" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
+  <Hero
+    title="Converter GIF para MP4"
+    highlight="para postar no Instagram e no status."
+    text="O Instagram não aceita GIF e o WhatsApp mostra vídeo melhor que GIF pesado. Solte o GIF, escolha quantas vezes ele repete e baixe um MP4 bem menor, sem marca d’água. A conversão acontece no seu navegador: o arquivo não sai do aparelho."
+  />
+
+  <GifConvertTool
+    mode="mp4"
+    heading="Conversor de GIF para MP4"
+    intro="Cada quadro do GIF vira um quadro do vídeo, com o mesmo tempo. A página já escolhe as repetições para o vídeo ter pelo menos 3 segundos."
+  />
+
+  <Guide
+    title="Como converter GIF em vídeo MP4"
+    faqs={[
+      { q: 'Como converter um GIF em MP4 online e grátis?', a: '1) Solte o GIF na página ou toque na área pontilhada para escolher o arquivo. 2) Confira em <strong>Repetições</strong> quantas vezes a animação se repete no vídeo (a página já sugere o mínimo para chegar a 3 segundos) e, se quiser, uma <strong>Largura</strong> menor. 3) Toque em <strong>Converter e baixar MP4</strong>. O vídeo aparece ao lado do GIF original, com o tamanho de cada um, e o download começa sozinho. Não precisa de cadastro e não há marca d’água.' },
+      { q: 'Por que o Instagram não aceita GIF?', a: 'O Instagram só recebe fotos (JPG, PNG) e vídeos (MP4, MOV) no feed, nos Reels e nos Stories; um GIF enviado como arquivo vira uma imagem parada ou é recusado. Convertido em MP4, o GIF entra como vídeo e anima normalmente. Vídeos do feed e dos Reels precisam ter pelo menos 3 segundos, por isso a página repete a animação até chegar lá.' },
+      { q: 'O MP4 fica menor que o GIF?', a: 'Quase sempre, e muitas vezes bem menor. O GIF guarda cada quadro quase inteiro e com no máximo 256 cores; o MP4 (H.264) guarda só o que muda de um quadro para o outro e tem cores completas. Um GIF de 5 MB costuma virar um vídeo de algumas centenas de KB. A página mostra o tamanho de antes e de depois para você comparar.' },
+      { q: 'Dá para mandar o MP4 no WhatsApp ou colocar no status?', a: 'Sim. No celular, depois de converter, toque em <strong>Enviar no WhatsApp ou outro app</strong> para abrir o menu de compartilhar com o vídeo já anexado. Para o status, salve o vídeo e escolha-o na galeria. O WhatsApp aceita GIF também, mas um GIF pesado demora para carregar e às vezes chega parado; o MP4 abre rápido.' },
+      { q: 'E a transparência do GIF?', a: 'Vídeo MP4 não tem transparência. As áreas transparentes do GIF ficam brancas no vídeo. Se o GIF precisa continuar com fundo vazado, mantenha em GIF e use o <a href="/comprimir-gif/">compressor de GIF</a> para deixá-lo mais leve.' },
+      { q: 'Funciona no celular e no iPhone?', a: 'Funciona nos navegadores que geram vídeo pelo próprio aparelho: Chrome e Edge no computador e no Android, e Safari recente no iPhone e no Mac. Se o seu navegador não conseguir, a página avisa. Tudo é feito no aparelho, sem enviar o GIF para servidor; só o código que monta o arquivo MP4 é baixado de uma CDN pública na hora de converter.' },
+      { q: 'Quero o contrário: transformar vídeo em GIF', a: 'Use o <a href="/converter/video-para-gif/">conversor de vídeo para GIF</a>: você escolhe um trecho de até 15 segundos e baixa em GIF. Para montar um GIF com fotos, com texto por cima, use o <a href="/criar-gif/">Criar GIF</a>.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/gif-tools.js?v=2"></script>
+</Base>

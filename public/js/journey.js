@@ -10,7 +10,10 @@
   const SAMPLE_PDF = '/exemplos/documento-exemplo.pdf';
   // Páginas de PDF que recebem imagens (as outras de /pdf/ recebem PDF).
   const IMAGE_TO_PDF = ['/pdf/jpg-para-pdf/', '/pdf/png-para-pdf/', '/pdf/svg-para-pdf/'];
+  // Páginas que recebem um GIF pronto.
+  const GIF_PAGES = ['/criar-gif/', '/converter/gif-para-mp4/', '/comprimir-gif/', '/figurinha-animada-whatsapp/'];
   const RECENT_KEY = 'kompres-recentes';
+  const USES_KEY = 'kompres-usos';   // downloads feitos neste aparelho: o convite para instalar vem do segundo em diante
   const MAX_SHOWS = 2;        // vezes que o aviso de download aparece por visita à página
 
   let pending = null;         // arquivos a entregar na ferramenta que vai abrir
@@ -37,6 +40,7 @@
   function willCarry(path, file) {
     if (isPdf(file)) return path.startsWith('/pdf/') && !IMAGE_TO_PDF.includes(path);
     if (!/^image\//.test(file.type)) return false;
+    if (file.type === 'image/gif') return GIF_PAGES.includes(path);
     if (IMAGE_TO_PDF.includes(path)) return /jpeg|png|svg/.test(file.type);
     if (path.startsWith('/pdf/') || path === '/converter/heic-para-jpg/') return false;
     return /jpeg|png|webp/.test(file.type);
@@ -89,6 +93,7 @@
       // Comprovantes: dois arquivos, para a ordem e o índice fazerem sentido.
       return { pdf: true, urls: merge || pagePath() === '/pdf/comprovantes-lattes/' ? [SAMPLE_PDF, SAMPLE_PDF] : [SAMPLE_PDF] };
     }
+    if (rule.startsWith('image/gif')) return { pdf: false, gif: true, urls: ['/exemplos/gif-exemplo.gif'], thumb: 'praia' };
     if (rule.startsWith('video/')) return { pdf: false, video: true, urls: ['/exemplos/video-exemplo.mp4'], thumb: 'praia' };
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
@@ -106,7 +111,7 @@
 
   function addSampleButton({ signal, zone, onFiles, accept }) {
     const sample = sampleFor(accept);
-    if (!sample || zone.parentElement?.querySelector('.sample-btn')) return;
+    if (!sample || zone.querySelector('.sample-btn')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'sample-btn';
@@ -120,6 +125,7 @@
           if (!response.ok) throw new Error(String(response.status));
           const blob = await response.blob();
           if (sample.video) return new File([blob], 'video-exemplo.mp4', { type: 'video/mp4' });
+          if (sample.gif) return new File([blob], 'gif-exemplo.gif', { type: 'image/gif' });
           const name = `${sample.pdf ? 'documento' : 'foto'}-exemplo${index ? `-${index + 1}` : ''}.${sample.pdf ? 'pdf' : 'jpg'}`;
           return new File([blob], name, { type: sample.pdf ? 'application/pdf' : 'image/jpeg' });
         }));
@@ -129,7 +135,9 @@
       }
       button.disabled = false;
     }, { signal });
-    zone.after(button);
+    // Dentro da área de soltar, logo abaixo do texto: ícone, texto e convite formam um bloco só, centralizado.
+    // Em ferramentas como o Recortar, a zona recebida envolve a área de soltar; o convite vai para dentro dela.
+    (zone.matches('.drop-zone') ? zone : zone.querySelector('.drop-zone') || zone).append(button);
     // Chegou arquivo (por qualquer caminho, inclusive o seletor do próprio campo): o convite some.
     const hide = () => { button.hidden = true; };
     zone.addEventListener('kompres:files', hide, { signal });
@@ -141,9 +149,10 @@
     const href = anchor.href || '', name = anchor.download || '';
     if (!href.startsWith('blob:')) return;
     const now = Date.now();
-    if (now - batchAt > 4000) batch = [];
+    const fresh = now - batchAt > 4000;
+    if (fresh) batch = [];
     batchAt = now;
-    rememberPage();
+    rememberPage(fresh);
     // ZIP não segue para outra ferramenta; os demais ficam guardados para o próximo passo.
     if (!/\.zip$/i.test(name)) {
       fetch(href).then((response) => response.blob()).then((blob) => {
@@ -229,14 +238,19 @@
     if (!next.length) list.remove();
 
     const keep = bar.querySelector('.done-keep');
-    const standalone = matchMedia('(display-mode: standalone)').matches;
-    if (installEvent && !standalone) {
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const returning = uses() >= 2;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (installEvent && !standalone && returning) {
       keep.innerHTML = '<span>Vai precisar de novo?</span><button type="button" class="done-install" data-ah-label="Instalar aplicativo">Instalar o Kompres neste aparelho</button>';
       keep.querySelector('button').addEventListener('click', async () => {
         const prompt = installEvent; installEvent = null;
         try { await prompt.prompt(); } catch {}
         keep.remove();
       });
+    } else if (ios && !standalone && returning) {
+      // iPhone e iPad não têm botão de instalar: o caminho é pelo menu Compartilhar do Safari.
+      keep.innerHTML = '<span>Vai precisar de novo? No Safari, toque em <strong>Compartilhar</strong> e em <strong>Adicionar à Tela de Início</strong>: o Kompres fica como um app.</span>';
     } else if (!standalone && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const key = /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
       keep.innerHTML = `<span>Vai precisar de novo? Aperte <kbd>${key}</kbd> + <kbd>D</kbd> para salvar o Kompres nos favoritos.</span>`;
@@ -260,7 +274,12 @@
     catch { return []; }
   }
   /** Conta como "usou" quando a pessoa baixa um resultado. */
-  function rememberPage() {
+  function uses() {
+    try { return Number(localStorage.getItem(USES_KEY)) || 0; } catch { return 0; }
+  }
+  function rememberPage(fresh) {
+    // Um lote de downloads seguidos conta como um uso só.
+    if (fresh) { try { localStorage.setItem(USES_KEY, String(uses() + 1)); } catch {} }
     const path = pagePath();
     if (!path) return;
     try { localStorage.setItem(RECENT_KEY, JSON.stringify([path, ...readRecent().filter((item) => item !== path)].slice(0, 5))); } catch {}
@@ -396,5 +415,14 @@
     }, { signal });
   };
 
-  kompres.journey = { attach };
+  /** Arquivos que chegaram por fora (o "Compartilhar" do celular, em /compartilhar/) seguem
+   *  para a próxima ferramenta aberta, como no "Próximo passo". */
+  function carry(files) { pending = files?.length ? files : null; }
+
+  // Service worker só para receber arquivos compartilhados com o app instalado (public/sw.js).
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }, { once: true });
+  }
+
+  kompres.journey = { attach, carry };
 })();
