@@ -17,6 +17,10 @@ kompres.register('gif-maker', (signal, document) => {
   const vPanel = $('gifVideo'), vEl = $('gifVideoEl'), vMeta = $('gifVideoMeta'), vHint = $('gifVideoHint');
   const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartNum = $('gifVideoStartNum'), vEndNum = $('gifVideoEndNum');
   const vOk = $('gifVideoOk'), vPlay = $('gifVideoPlay'), vCancel = $('gifVideoCancel');
+  // Texto sobre o GIF, velocidade e sentido.
+  const textInput = $('gifText'), textColor = $('gifTextColor'), textChips = $('gifTextChips'), tapIcon = $('gifTap');
+  // Depois de criar: compartilhar e baixar de novo.
+  const doneBox = $('gifDone'), shareBtn = $('gifShare'), againBtn = $('gifAgain'), doneText = $('gifDoneText');
 
   // Página Vídeo para GIF: só vídeo, e quadros suficientes para 15 s a 10 por segundo.
   const videoOnly = document.querySelector('.gif-tool').dataset.mode === 'video';
@@ -70,8 +74,77 @@ kompres.register('gif-maker', (signal, document) => {
     transparent: frames.some((frame) => frame.alpha) && checked('gifBgMode') === 'transparent',
     repeat: checked('gifRepeat') === 'once' ? -1 : 0, // gifenc: 0 = sempre, -1 = sem bloco de repetição (toca uma vez)
     colors: Number(checked('gifColors')),
+    speed: Number(checked('gifSpeed')),       // multiplica o tempo de todos os quadros (2 = mais lenta)
+    direction: checked('gifDirection'),       // forward, reverse ou bounce (vai e volta)
+    text: textInput.value.trim(),
+    textPos: checked('gifTextPos'),
+    textSize: checked('gifTextSize'),
+    textColor: textColor.value,
   });
   const backdrop = (s) => (s.transparent ? null : s.bg);
+
+  // Ordem em que os quadros tocam: normal, de trás pra frente ou vai e volta (sem repetir as pontas).
+  function sequence(count, direction) {
+    const forward = Array.from({ length: count }, (_, i) => i);
+    if (direction === 'reverse') return forward.reverse();
+    if (direction === 'bounce' && count > 2) return [...forward, ...forward.slice(1, -1).reverse()];
+    return forward;
+  }
+  // Tempo que o quadro fica na tela, já com a velocidade escolhida.
+  const playDelay = (frame, s) => roundDelay(frameDelay(frame, s.delay) * s.speed);
+
+  /* Texto sobre o GIF: letra grossa com contorno, para ler sobre qualquer foto. */
+  const TEXT_SIZES = { s: 0.075, m: 0.105, l: 0.145 };
+  function contrastOf(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#111111' : '#ffffff';
+  }
+  function wrapLines(context, text, maxWidth) {
+    const lines = [];
+    for (const paragraph of text.split(/\n/)) {
+      let line = '';
+      for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+        const next = line ? `${line} ${word}` : word;
+        if (line && context.measureText(next).width > maxWidth) { lines.push(line); line = word; } else line = next;
+      }
+      if (line) lines.push(line);
+    }
+    return lines.slice(0, 4);
+  }
+  function drawText(context, width, height, s) {
+    if (!s.text) return;
+    let size = Math.round(Math.min(width, height * 1.3) * TEXT_SIZES[s.textSize]);
+    const pad = Math.round(Math.min(width, height) * 0.05);
+    context.save();
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.lineJoin = 'round';
+    let lines;
+    // Diminui a letra até o texto caber em até 4 linhas.
+    for (;;) {
+      context.font = `800 ${size}px Inter, "Segoe UI", Arial, sans-serif`;
+      lines = wrapLines(context, s.text, width - pad * 2);
+      const widest = Math.max(...lines.map((line) => context.measureText(line).width));
+      if ((widest <= width - pad * 2 && lines.length * size * 1.15 <= height * 0.45) || size <= 12) break;
+      size = Math.max(12, Math.round(size * 0.9));
+    }
+    const lineHeight = size * 1.15, block = lineHeight * lines.length;
+    const top = s.textPos === 'top' ? pad : s.textPos === 'middle' ? (height - block) / 2 : height - pad - block;
+    context.lineWidth = Math.max(2, size * 0.18);
+    context.strokeStyle = contrastOf(s.textColor);
+    context.fillStyle = s.textColor;
+    lines.forEach((line, i) => {
+      const y = top + lineHeight * (i + 0.5);
+      context.strokeText(line, width / 2, y);
+      context.fillText(line, width / 2, y);
+    });
+    context.restore();
+  }
+  // Quadro como vai para o GIF: foto, fundo e texto.
+  function drawComposite(context, frame, width, height, s) {
+    drawFrame(context, frame, width, height, s.fit, backdrop(s));
+    drawText(context, width, height, s);
+  }
 
   // O GIF guarda o tempo em centésimos de segundo: arredonda para 10 ms, como o arquivo vai ficar.
   const roundDelay = (ms) => Math.min(MAX_DELAY, Math.max(MIN_DELAY, Math.round(ms / 10) * 10));
@@ -789,12 +862,13 @@ kompres.register('gif-maker', (signal, document) => {
     const s = settings();
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     if (frames.length) {
-      drawFrame(ctx, frames[current], width, height, s.fit, backdrop(s));
+      drawComposite(ctx, frames[current], width, height, s);
       if (s.transparent) hardenAlpha(ctx, width, height);
     }
     canvas.classList.toggle('is-transparent', s.transparent);
+    canvas.classList.toggle('can-tap', frames.length > 0);
     counter.textContent = frames.length ? `Quadro ${current + 1} de ${frames.length}` : '';
-    const loop = frames.reduce((sum, frame) => sum + frameDelay(frame, s.delay), 0) / 1000;
+    const loop = sequence(frames.length, s.direction).reduce((sum, i) => sum + playDelay(frames[i], s), 0) / 1000;
     info.textContent = frames.length ? `${width} × ${height} px · ${num(loop, 2)} s por volta` : '';
     sizeHint.textContent = frames.length
       ? `Altura: ${height} px, pela proporção do primeiro quadro.`
@@ -802,7 +876,7 @@ kompres.register('gif-maker', (signal, document) => {
     updateFitNote(width, height, s.fit);
     updatePan();
     const own = frames.filter((frame) => frame.delay != null).length;
-    delayHint.textContent = `${num(1000 / s.delay, 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
+    delayHint.textContent = `${num(1000 / roundDelay(s.delay * s.speed), 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
       + (own ? ` ${own === 1 ? '1 quadro tem' : `${own} quadros têm`} tempo próprio e não ${own === 1 ? 'segue' : 'seguem'} este controle.` : '');
     delayReset.hidden = !own;
     bgHex.textContent = s.bg.toUpperCase();
@@ -852,29 +926,35 @@ kompres.register('gif-maker', (signal, document) => {
   function updatePan() {
     const can = !busy && !!overflow();
     canvas.classList.toggle('can-pan', can);
-    canvas.tabIndex = can ? 0 : -1;
+    canvas.tabIndex = frames.length ? 0 : -1;
+    const tap = frames.length < 2 ? 'Toque para adicionar mais fotos' : `Toque para ${playing ? 'pausar' : 'tocar'}`;
+    canvas.title = tap;
     canvas.setAttribute('aria-label', can
-      ? `Prévia do GIF. Arraste ou use as setas para escolher a parte da foto do quadro ${current + 1} que aparece`
-      : 'Prévia animada do GIF');
+      ? `Prévia do GIF. ${tap}. Arraste ou use as setas para escolher a parte da foto do quadro ${current + 1} que aparece`
+      : `Prévia animada do GIF. ${tap}`);
   }
   function moveFocus(over, dx, dy) {
     // Arrastar a foto para a direita mostra mais da esquerda: o foco anda ao contrário do gesto.
     if (over.x) over.frame.focus.x = clamp01(over.frame.focus.x - dx / over.x);
     if (over.y) over.frame.focus.y = clamp01(over.frame.focus.y - dy / over.y);
   }
-  let pan = null; // { pointerId, over, x, y }
+  /* Toque na prévia: toca ou pausa (com um quadro só, abre a escolha de mais fotos).
+     No modo Sem bordas, arrastar escolhe o corte; um toque sem arrastar continua tocando ou pausando. */
+  let pan = null; // { pointerId, over, x, y, startX, startY, moved }
   canvas.addEventListener('pointerdown', (event) => {
+    if (busy || event.button !== 0 || !frames.length) return;
     const over = overflow();
-    if (!over || busy || event.button !== 0) return;
-    event.preventDefault();
-    playing = false;
-    pan = { pointerId: event.pointerId, over, x: event.clientX, y: event.clientY };
+    if (over) event.preventDefault();
+    pan = { pointerId: event.pointerId, over, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
     try { canvas.setPointerCapture(event.pointerId); } catch { /* segue pelos eventos do próprio canvas */ }
-    canvas.classList.add('panning');
-    refresh();
   }, { signal });
   canvas.addEventListener('pointermove', (event) => {
-    if (!pan || event.pointerId !== pan.pointerId) return;
+    if (!pan || event.pointerId !== pan.pointerId || !pan.over) return;
+    if (!pan.moved) {
+      if (Math.hypot(event.clientX - pan.startX, event.clientY - pan.startY) < 6) return;
+      pan.moved = true; playing = false;
+      canvas.classList.add('panning');
+    }
     const ratio = canvas.width / canvas.getBoundingClientRect().width; // a prévia pode estar reduzida na tela
     moveFocus(pan.over, (event.clientX - pan.x) * ratio, (event.clientY - pan.y) * ratio);
     pan.x = event.clientX; pan.y = event.clientY;
@@ -882,11 +962,23 @@ kompres.register('gif-maker', (signal, document) => {
   }, { signal });
   const endPan = (event) => {
     if (!pan || event.pointerId !== pan.pointerId) return;
+    const tapped = event.type === 'pointerup' && !pan.moved && Math.hypot(event.clientX - pan.startX, event.clientY - pan.startY) < 10;
     pan = null;
     canvas.classList.remove('panning');
+    if (tapped) tapPreview();
   };
   canvas.addEventListener('pointerup', endPan, { signal });
   canvas.addEventListener('pointercancel', endPan, { signal });
+
+  function tapPreview() {
+    if (frames.length < 2) { fileInput.click(); return; }
+    togglePlay();
+    // Sinal rápido no meio da prévia de que o toque funcionou.
+    tapIcon.classList.toggle('is-playing', playing);
+    tapIcon.classList.remove('show');
+    void tapIcon.offsetWidth;
+    tapIcon.classList.add('show');
+  }
   canvas.addEventListener('dblclick', () => {
     const over = overflow();
     if (!over || busy) return;
@@ -894,6 +986,7 @@ kompres.register('gif-maker', (signal, document) => {
     refresh();
   }, { signal });
   canvas.addEventListener('keydown', (event) => {
+    if ((event.key === ' ' || event.key === 'Enter') && frames.length && !busy) { event.preventDefault(); tapPreview(); return; }
     const over = overflow();
     if (!over || busy) return;
     const step = event.shiftKey ? 0.25 : 0.05;
@@ -921,33 +1014,72 @@ kompres.register('gif-maker', (signal, document) => {
     playBtn.setAttribute('aria-label', playing ? 'Pausar prévia' : 'Tocar prévia');
   }
 
+  // A prévia anda pela mesma sequência que o GIF vai ter (normal, ao contrário ou vai e volta).
+  let seqPos = 0;
   function schedule() {
     clearTimeout(timer);
     if (!playing || frames.length < 2) return;
-    timer = setTimeout(step, frameDelay(frames[current])); // cada quadro fica o seu tempo
+    timer = setTimeout(step, playDelay(frames[current], settings())); // cada quadro fica o seu tempo
   }
 
   function step() {
-    // "Uma vez": a prévia para no último quadro, como o GIF vai fazer.
-    if (checked('gifRepeat') === 'once' && current === frames.length - 1) { playing = false; refresh(); return; }
-    current = (current + 1) % frames.length;
+    const s = settings(), seq = sequence(frames.length, s.direction);
+    const at = seq[seqPos] === current ? seqPos : Math.max(0, seq.indexOf(current));
+    // "Uma vez": a prévia para no último quadro da sequência, como o GIF vai fazer.
+    if (checked('gifRepeat') === 'once' && at === seq.length - 1) { playing = false; refresh(); return; }
+    seqPos = (at + 1) % seq.length;
+    current = seq[seqPos];
     refresh();
   }
 
-  playBtn.addEventListener('click', () => {
+  function togglePlay() {
     if (frames.length < 2) return;
     playing = !playing;
-    if (playing && checked('gifRepeat') === 'once' && current === frames.length - 1) current = 0;
+    if (playing && checked('gifRepeat') === 'once') {
+      const seq = sequence(frames.length, checked('gifDirection'));
+      if (current === seq[seq.length - 1]) { seqPos = 0; current = seq[0]; }
+    }
     refresh();
-  }, { signal });
+  }
+  playBtn.addEventListener('click', togglePlay, { signal });
 
   // Ajustes atualizam a prévia na hora.
   delayInput.addEventListener('input', () => { setGeneralDelay(Number(delayInput.value)); refresh(); }, { signal });
   numberField(delayNum, parseMs, (ms) => { setGeneralDelay(ms || generalDelay); refresh(); });
   bgInput.addEventListener('input', refresh, { signal });
   widthSelect.addEventListener('change', refresh, { signal });
-  document.querySelectorAll('input[name="gifFit"], input[name="gifRepeat"], input[name="gifColors"], input[name="gifBgMode"]')
+  document.querySelectorAll('input[name="gifFit"], input[name="gifRepeat"], input[name="gifColors"], input[name="gifBgMode"], input[name="gifSpeed"], input[name="gifDirection"], input[name="gifTextPos"], input[name="gifTextSize"]')
     .forEach((input) => input.addEventListener('change', refresh, { signal }));
+  textInput.addEventListener('input', refresh, { signal });
+  textColor.addEventListener('input', refresh, { signal });
+
+  // Modelos de texto: a data mais próxima vem primeiro.
+  const TEMPLATES = [
+    { text: 'Feliz Natal', month: 12, day: 25 },
+    { text: 'Feliz Ano Novo', month: 1, day: 1 },
+    { text: 'Feliz Dia das Mães', month: 5, day: 10 },
+    { text: 'Feliz Dia dos Pais', month: 8, day: 9 },
+    { text: 'Feliz Dia dos Namorados', month: 6, day: 12 },
+    { text: 'Feliz aniversário' },
+    { text: 'Bom dia' },
+    { text: 'Parabéns' },
+  ];
+  function daysUntil({ month, day }) {
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let date = new Date(now.getFullYear(), month - 1, day);
+    if (date < today) date = new Date(now.getFullYear() + 1, month - 1, day);
+    return (date - today) / 864e5;
+  }
+  const dated = TEMPLATES.filter((t) => t.month).sort((a, b) => daysUntil(a) - daysUntil(b));
+  [...dated.slice(0, 3), ...TEMPLATES.filter((t) => !t.month)].forEach(({ text }) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'gif-chip';
+    chip.textContent = text;
+    chip.setAttribute('data-ah-label', `Modelo de texto: ${text}`);
+    chip.addEventListener('click', () => { textInput.value = text; refresh(); }, { signal });
+    textChips.append(chip);
+  });
 
   /* ---------- criar o GIF ---------- */
 
@@ -992,7 +1124,7 @@ kompres.register('gif-maker', (signal, document) => {
     const samples = new Uint8Array(Math.ceil(total / step) * list.length * 4);
     let o = 0;
     list.forEach((frame, i) => {
-      drawFrame(work, frame, width, height, s.fit, backdrop(s));
+      drawComposite(work, frame, width, height, s);
       const data = work.getImageData(0, 0, width, height).data;
       // Começa cada quadro num deslocamento diferente para não amostrar sempre as mesmas colunas.
       for (let p = i % step; p < total; p += step) {
@@ -1010,9 +1142,13 @@ kompres.register('gif-maker', (signal, document) => {
   async function createGif() {
     if (busy || !frames.length) return;
     const job = ++jobId;
-    const list = frames.slice(), s = settings(), { width, height } = outputSize();
-    // Tempo de cada quadro, fixado agora: mudar um campo durante a criação não bagunça o arquivo.
-    const delays = list.map((frame) => frameDelay(frame, s.delay));
+    const s = settings(), { width, height } = outputSize();
+    // Quadros na ordem em que tocam (vai e volta repete os do meio) e o tempo de cada um, fixados
+    // agora: mudar um campo durante a criação não bagunça o arquivo.
+    const unique = frames.slice();
+    const list = sequence(unique.length, s.direction).map((i) => unique[i]);
+    const delays = list.map((frame) => playDelay(frame, s));
+    hideDone();
     busy = true; refresh();
     const work = document.createElement('canvas');
     work.width = width; work.height = height;
@@ -1020,7 +1156,7 @@ kompres.register('gif-maker', (signal, document) => {
     try {
       setStatus('Preparando as cores…');
       await new Promise((resolve) => setTimeout(resolve)); // mostra o status antes do trabalho síncrono
-      const samples = collectSamples(list, width, height, s, wctx);
+      const samples = collectSamples(unique, width, height, s, wctx);
       if (job !== jobId) return;
       const start = { type: 'start', samples, colors: s.colors, repeat: s.repeat, transparent: s.transparent };
       encoder = null;
@@ -1037,7 +1173,7 @@ kompres.register('gif-maker', (signal, document) => {
       for (let i = 0; i < list.length; i++) {
         if (job !== jobId) return;
         setStatus(`Criando GIF: quadro ${i + 1} de ${list.length}…`);
-        drawFrame(wctx, list[i], width, height, s.fit, backdrop(s));
+        drawComposite(wctx, list[i], width, height, s);
         const pixels = wctx.getImageData(0, 0, width, height).data;
         await encoder.send({ type: 'frame', pixels, width, height, delay: delays[i] }, [pixels.buffer]);
       }
@@ -1047,6 +1183,8 @@ kompres.register('gif-maker', (signal, document) => {
       const blob = new Blob([bytes], { type: 'image/gif' });
       download(blob, FILE_NAME);
       setStatus(`GIF criado: ${formatBytes(blob.size)} · ${list.length} ${list.length === 1 ? 'quadro' : 'quadros'} · ${width} × ${height} px. O download começou.`);
+      showDone(blob);
+      kompres.recentGifs?.save(blob, { width, height, frames: list.length });
     } catch (err) {
       if (job !== jobId) return;
       console.error(err);
@@ -1062,6 +1200,28 @@ kompres.register('gif-maker', (signal, document) => {
       }
     }
   }
+
+  /* Depois de criar: enviar direto (WhatsApp, Instagram, e-mail) pelo menu de compartilhar do
+     aparelho, quando o navegador aceita compartilhar arquivos, ou baixar de novo. */
+  let lastBlob = null;
+  const canShareFile = (file) => { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } };
+  function showDone(blob) {
+    lastBlob = blob;
+    const file = new File([blob], FILE_NAME, { type: 'image/gif' });
+    shareBtn.hidden = !canShareFile(file);
+    doneText.textContent = shareBtn.hidden
+      ? 'O GIF foi para a pasta de downloads. Para mandar no WhatsApp, anexe o arquivo na conversa.'
+      : 'O GIF foi para a pasta de downloads. Também dá para mandar direto para uma conversa.';
+    doneBox.hidden = false;
+  }
+  function hideDone() { doneBox.hidden = true; }
+  shareBtn.addEventListener('click', async () => {
+    if (!lastBlob) return;
+    const file = new File([lastBlob], FILE_NAME, { type: 'image/gif' });
+    try { await navigator.share({ files: [file] }); }
+    catch (err) { if (err?.name !== 'AbortError') setStatus('Não deu para abrir o compartilhamento. O GIF já está na pasta de downloads.', true); }
+  }, { signal });
+  againBtn.addEventListener('click', () => { if (lastBlob) download(lastBlob, FILE_NAME); }, { signal });
 
   function download(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -1090,7 +1250,7 @@ kompres.register('gif-maker', (signal, document) => {
     frames.forEach(disposeFrame);
     frames = [];
     queue.replaceChildren();
-    current = 0; playing = true;
+    current = 0; seqPos = 0; lastBlob = null; hideDone(); playing = true;
     clearTimeout(timer);
     setStatus();
     refresh();

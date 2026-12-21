@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import GifConvertTool from '../../components/tools/GifConvertTool.astro';
+import { pages } from '../../data/pages';
+---
+<Base page={pages.whatsappSticker} section="image" activeTool="whatsappSticker" tool="gif-tools" styles={['/css/gif-maker.css?v=3', '/css/gif-tools.css?v=1']}>
+  <Hero
+    title="Figurinha animada para WhatsApp"
+    highlight="a partir de um GIF ou de uma foto."
+    text="Solte um GIF e baixe a figurinha no formato que o WhatsApp usa: WebP quadrado de 512 × 512 px, dentro do limite de 500 KB. Uma foto vira figurinha parada. Grátis e feito no seu navegador, sem enviar o arquivo."
+  />
+
+  <GifConvertTool
+    mode="sticker"
+    heading="Criador de figurinha para WhatsApp"
+    intro="O GIF é colocado num quadrado de 512 px com fundo transparente. Se passar do limite, a página baixa a qualidade sozinha até caber."
+  />
+
+  <Guide
+    title="Como fazer figurinha animada para WhatsApp"
+    faqs={[
+      { q: 'Como transformar um GIF em figurinha do WhatsApp?', a: '1) Solte o GIF na página ou toque na área pontilhada para escolher o arquivo (uma foto PNG, JPG ou WebP também serve, e vira figurinha parada). 2) Escolha o enquadramento: <strong>Inteira</strong> mostra a imagem toda com sobras transparentes; <strong>Preencher</strong> ocupa o quadrado e corta as bordas. 3) Toque em <strong>Criar e baixar figurinha</strong>. Sai um arquivo WebP de 512 × 512 px. No celular, toque em <strong>Enviar no WhatsApp ou outro app</strong> e escolha a conversa.' },
+      { q: 'Quais são as regras de figurinha do WhatsApp?', a: 'A figurinha é uma imagem WebP quadrada de 512 × 512 px. A animada pode ter até 500 KB e até 10 segundos; a parada, até 100 KB. A página segue essas medidas: quando o GIF é longo, usa os primeiros 10 segundos; quando o arquivo passa do limite, baixa a qualidade e, se ainda não couber, usa metade dos quadros, avisando o que fez.' },
+      { q: 'Como mandar a figurinha no WhatsApp e salvar nas favoritas?', a: 'O jeito muda de aparelho para aparelho. No Android, compartilhar o arquivo WebP com o WhatsApp costuma enviá-lo como figurinha; depois de enviada, toque nela na conversa e escolha <strong>Adicionar às favoritas</strong> para usar de novo. No iPhone e no WhatsApp Web, o arquivo pode chegar como imagem, dependendo da versão. Esta ferramenta está em teste: se no seu aparelho a figurinha chegar como imagem, mande o próprio GIF, que o WhatsApp também mostra animado.' },
+      { q: 'Como fazer uma figurinha animada com fotos ou com um vídeo?', a: 'Monte primeiro o GIF: com fotos, no <a href="/criar-gif/">Criar GIF</a>, que também põe texto por cima (Feliz aniversário, Bom dia, Parabéns); com um vídeo, no <a href="/converter/video-para-gif/">Vídeo para GIF</a>. Use uma largura pequena e poucos segundos, porque a figurinha tem limite de 500 KB. Depois solte o GIF aqui.' },
+      { q: 'A figurinha fica com fundo transparente?', a: 'Fica, onde o GIF ou a foto já eram transparentes e nas sobras do modo Inteira. A prévia mostra um quadriculado nessas áreas. Para tirar o fundo de uma foto antes, use o <a href="/remover-fundo/">removedor de fundo</a> e depois solte o PNG aqui.' },
+      { q: 'O arquivo é enviado para algum servidor?', a: 'Não. A figurinha é montada pelo seu próprio navegador e o arquivo não sai do seu aparelho. Em navegadores que não geram WebP sozinhos (como o Safari), um codificador de WebP é baixado de uma CDN pública na hora de criar.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/gif-tools.js?v=1"></script>
+</Base>

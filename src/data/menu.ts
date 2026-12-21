@@ -14,10 +14,10 @@ const menuKeys: Menu[] = [
     columns: [
       { title: 'Com IA', keys: ['background', 'upscaleImage'] },
       { title: 'Fundo da foto', keys: ['bgSwap', 'bgProduct', 'bgDoc', 'bgLogo'] },
-      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'pngToIco'] },
-      { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize'] },
+      { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'whatsappSticker', 'pngToIco'] },
+      { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'compressGif'] },
       { title: 'Editar', keys: ['editor', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'removeMetadata', 'watermarkImage', 'fotoDatada', 'textOnImage'] },
-      { title: 'Converter', keys: ['heicToJpg', 'videoToGif', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
+      { title: 'Converter', keys: ['heicToJpg', 'videoToGif', 'gifToMp4', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
       { title: 'Vetorizar', keys: ['pngToSvg'] },
     ],
   },

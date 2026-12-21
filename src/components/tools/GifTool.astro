@@ -23,6 +23,27 @@ const bgModes = [
   { value: 'transparent', label: 'Fundo transparente' },
 ];
 const videoFps = [5, 10, 15];
+// Velocidade: multiplica o tempo de todos os quadros (2 = cada quadro fica o dobro do tempo).
+const speeds = [
+  { value: '2', label: 'Lenta' },
+  { value: '1', label: 'Normal' },
+  { value: '0.5', label: 'Rápida' },
+];
+const directions = [
+  { value: 'forward', label: 'Normal' },
+  { value: 'reverse', label: 'De trás pra frente' },
+  { value: 'bounce', label: 'Vai e volta' },
+];
+const textPositions = [
+  { value: 'top', label: 'Em cima' },
+  { value: 'middle', label: 'No meio' },
+  { value: 'bottom', label: 'Embaixo' },
+];
+const textSizes = [
+  { value: 's', label: 'Pequeno' },
+  { value: 'm', label: 'Médio' },
+  { value: 'l', label: 'Grande' },
+];
 // Sem vídeo, a lista de quadros fica sempre aberta (a div não cria caixa: .gif-frames-open).
 const Frames = video ? 'details' : 'div';
 ---
@@ -48,6 +69,49 @@ const Frames = video ? 'details' : 'div';
             ? 'Já vem no ritmo do vídeo. Diminua para acelerar ou aumente para deixar em câmera lenta.'
             : 'Arraste o controle ou digite o tempo exato, de 20 a 10000 ms. Vale para todos os quadros; para um quadro ficar mais ou menos tempo, preencha o campo de segundos no cartão dele.'}</small>
           <button type="button" class="gif-link" id="gifDelayReset" hidden>Usar o tempo geral em todos os quadros</button>
+        </div>
+
+        <div class="control-group">
+          <label>Velocidade</label>
+          <div class="format-toggle" role="group" aria-label="Velocidade da animação">
+            {speeds.map((o) => (
+              <label class="fmt-btn"><input type="radio" name="gifSpeed" value={o.value} checked={o.value === '1'}>{o.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">Vale para todos os quadros, inclusive os que têm tempo próprio.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Sentido</label>
+          <div class="format-toggle" role="group" aria-label="Sentido da animação">
+            {directions.map((o, i) => (
+              <label class="fmt-btn"><input type="radio" name="gifDirection" value={o.value} checked={i === 0}>{o.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">Vai e volta toca até o fim e volta ao começo, sem parar.</small>
+        </div>
+
+        <div class="control-group gif-text-group">
+          <label for="gifText">Texto no GIF</label>
+          <input type="text" id="gifText" maxlength="80" autocomplete="off" placeholder="Escreva uma frase ou escolha abaixo" data-ah-label="Texto no GIF" data-ah-mask>
+          <div class="gif-chips" id="gifTextChips" aria-label="Modelos de texto"></div>
+          <div class="gif-text-row">
+            <div class="format-toggle" role="group" aria-label="Posição do texto">
+              {textPositions.map((o) => (
+                <label class="fmt-btn"><input type="radio" name="gifTextPos" value={o.value} checked={o.value === 'bottom'}>{o.label}</label>
+              ))}
+            </div>
+            <div class="format-toggle" role="group" aria-label="Tamanho do texto">
+              {textSizes.map((o) => (
+                <label class="fmt-btn"><input type="radio" name="gifTextSize" value={o.value} checked={o.value === 'm'}>{o.label}</label>
+              ))}
+            </div>
+            <label class="gif-color-row gif-text-color">
+              <input type="color" id="gifTextColor" value="#ffffff" aria-label="Cor do texto">
+              <span>Cor do texto</span>
+            </label>
+          </div>
+          <small class="field-hint">O texto aparece em todos os quadros, com contorno para dar para ler sobre qualquer foto.</small>
         </div>
 
         <div class="control-group">
@@ -165,6 +229,17 @@ const Frames = video ? 'details' : 'div';
         </div>
 
         <div class="gif-body" id="gifBody" hidden>
+        <!-- Depois de criar (gif-maker.js): mandar direto para uma conversa ou baixar de novo. -->
+        <div class="gif-done" id="gifDone" role="status" hidden>
+          <p id="gifDoneText"></p>
+          <div class="gif-done-actions">
+            <button type="button" class="btn btn-primary" id="gifShare" data-ah-label="Compartilhar GIF" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/></svg>
+              Enviar no WhatsApp ou outro app
+            </button>
+            <button type="button" class="btn btn-outline" id="gifAgain" data-ah-label="Baixar GIF de novo">Baixar de novo</button>
+          </div>
+        </div>
         <div class="gif-player">
           <button type="button" class="gif-play" id="gifPlay" aria-label="Tocar prévia">
             <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -176,6 +251,10 @@ const Frames = video ? 'details' : 'div';
 
         <div class="gif-preview">
           <canvas id="gifCanvas" width="480" height="360" role="img" aria-label="Prévia animada do GIF"></canvas>
+          <span class="gif-tap" id="gifTap" aria-hidden="true">
+            <svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          </span>
         </div>
         <!-- Aparece quando há quadros com formato diferente do GIF (gif-maker.js). -->
         <div class="gif-fit-note" id="gifFitNote" hidden>
@@ -187,7 +266,7 @@ const Frames = video ? 'details' : 'div';
           {video && <summary data-ah-label="Editar quadro a quadro"><span>Editar quadro a quadro</span><span class="ico i-chevron-right" aria-hidden="true"></span></summary>}
           <div class="gif-queue-head">
             {!video && <h3>Quadros</h3>}
-            <small>Arraste para mudar a ordem (no celular, pela alça de pontinhos) ou use as setas. Clique numa miniatura para vê-la na prévia. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
+            <small>Arraste para mudar a ordem (no celular, pela alça de pontinhos) ou use as setas. Clique numa miniatura para vê-la na prévia; toque na prévia para pausar ou tocar. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
           </div>
           <div class="gif-queue-wrap">
             <ol class="gif-queue" id="gifQueue" data-ah-mask></ol>
@@ -197,5 +276,14 @@ const Frames = video ? 'details' : 'div';
         </div>
       </div>
     </div>
+  </div>
+  <!-- Seus últimos GIFs (recent-gifs.js): guardados só neste navegador. -->
+  <div class="gif-recent page-inner" id="gifRecent" data-ah-label="Seus últimos GIFs" hidden>
+    <div class="gif-recent-head">
+      <h3>Seus últimos GIFs</h3>
+      <small>Ficam guardados só neste aparelho, no navegador, para baixar ou enviar de novo. Ninguém mais vê.</small>
+      <button type="button" class="gif-link" id="gifRecentClear" data-ah-label="Apagar todos os GIFs guardados">Apagar todos</button>
+    </div>
+    <ul class="gif-recent-list" data-ah-mask></ul>
   </div>
 </section>

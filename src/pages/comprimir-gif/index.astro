@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import GifConvertTool from '../../components/tools/GifConvertTool.astro';
+import { pages } from '../../data/pages';
+---
+<Base page={pages.compressGif} section="image" activeTool="compressGif" tool="gif-tools" styles={['/css/gif-maker.css?v=3', '/css/gif-tools.css?v=1']}>
+  <Hero
+    title="Comprimir GIF"
+    highlight="o mesmo GIF, com menos KB."
+    text="Diminua o tamanho de um GIF animado escolhendo a largura, o número de cores e se ficam todos os quadros. Veja o antes e o depois lado a lado, com o tamanho de cada um. Grátis, sem marca d’água e sem enviar o arquivo."
+  />
+
+  <GifConvertTool
+    mode="compress"
+    heading="Compressor de GIF"
+    intro="O GIF é aberto quadro a quadro e salvo de novo com os ajustes escolhidos. A animação continua com a mesma duração."
+  />
+
+  <Guide
+    title="Como deixar um GIF mais leve"
+    faqs={[
+      { q: 'Como comprimir um GIF online e grátis?', a: '1) Solte o GIF na página ou toque na área pontilhada para escolher o arquivo. 2) Escolha a <strong>Largura</strong> (Original, 480, 360 ou 240 px), as <strong>Cores</strong> (de 256 a 32) e os <strong>Quadros</strong> (Todos ou Metade). 3) Toque em <strong>Comprimir e baixar GIF</strong>. O resultado aparece ao lado do original, com o tamanho de cada um e quanto ficou menor. Se não ficar menor, a página avisa e não baixa nada.' },
+      { q: 'O que mais diminui o tamanho de um GIF?', a: 'Nesta ordem: a <strong>largura</strong> (passar de 800 para 400 px corta o arquivo para cerca de um quarto), o <strong>número de quadros</strong> (Metade tira um quadro sim, outro não, e a animação dura o mesmo tempo) e as <strong>cores</strong> (128 ou 64 costumam passar despercebidas em animações; 32 já marca os degradês). Fundo liso e pouco movimento também ajudam, porque o GIF comprime melhor áreas iguais.' },
+      { q: 'Qual o tamanho máximo de GIF para WhatsApp, e-mail e sites?', a: 'O WhatsApp aceita arquivos grandes, mas um GIF acima de alguns megabytes demora para carregar e às vezes chega parado; até 1 a 2 MB é confortável. Em e-mail, muitos provedores limitam anexos a 20 ou 25 MB, mas GIFs no corpo da mensagem ficam melhores abaixo de 1 MB. Em sites, quanto menor melhor: para animações maiores, um vídeo MP4 costuma ser 5 a 10 vezes menor (use o <a href="/converter/gif-para-mp4/">conversor de GIF para MP4</a>).' },
+      { q: 'Comprimir o GIF piora a qualidade?', a: 'Um pouco, e dá para controlar quanto. A largura menor reduz os detalhes; menos cores deixam os degradês em faixas; metade dos quadros deixa o movimento menos suave. Comece com 480 px e 128 cores, compare na tela com o original e só baixe mais se precisar. A transparência do GIF original é mantida.' },
+      { q: 'Meu GIF é muito grande para o WhatsApp como figurinha', a: 'A figurinha animada do WhatsApp tem limite de 500 KB e 512 × 512 px. Use direto a página <a href="/figurinha-animada-whatsapp/">Figurinha animada para WhatsApp</a>: ela já ajusta o tamanho e a qualidade para caber no limite.' },
+      { q: 'O GIF é enviado para algum servidor?', a: 'Não. O GIF é aberto e salvo de novo pelo seu próprio navegador e não sai do seu aparelho. Só o código do codificador de GIF é baixado de uma CDN pública na hora de comprimir.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/gif-tools.js?v=1"></script>
+</Base>
