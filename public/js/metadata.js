@@ -60,6 +60,7 @@
     for (const part of parts) { out.set(part, pos); pos += part.length; }
     return out;
   }
+  // Mesma conta do shared.js: esta parte também roda nos testes, sem ele.
   function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes}\u00a0B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
@@ -706,6 +707,7 @@ if (typeof kompres !== 'undefined') kompres.register('metadata', (signal, docume
   const fileInput = $('metaFiles'), dropZone = $('metaDrop'), stage = $('metaStage'), cards = $('metaCards');
   const keepIcc = $('metaKeepIcc'), keepDate = $('metaKeepDate');
   const downloadBtn = $('metaDownload'), clearBtn = $('metaClear'), statusLine = $('metaStatus'), summary = $('metaSummary');
+  const setStatus = kompres.statusOf(statusLine);
 
   const MAX_FILES = 20;
   const MAX_BYTES = 100 * 1024 * 1024;
@@ -719,9 +721,6 @@ if (typeof kompres !== 'undefined') kompres.register('metadata', (signal, docume
   let uid = 0, busy = false, saving = false, round = 0;
 
   const options = () => ({ keepIcc: keepIcc.checked, keepDate: keepDate.checked });
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
   function outputName(file, format) {
     const dot = file.name.lastIndexOf('.');
     const original = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : '';

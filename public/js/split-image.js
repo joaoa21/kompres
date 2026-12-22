@@ -4,6 +4,7 @@
  * Tudo é calculado em pixels inteiros da imagem original: as bordas das partes são
  * compartilhadas (o fim de uma é o começo da outra), então nada se perde nem se repete. */
 kompres.register('split-image', (signal, document) => {
+  const { formatBytes, clamp, canvasToBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('splitFile'), dropZone = $('splitDrop'), stage = $('splitStage');
   const view = $('splitView'), canvas = $('splitCanvas'), shade = $('splitShade'), frame = $('splitFrame');
@@ -13,6 +14,7 @@ kompres.register('split-image', (signal, document) => {
   const info = $('splitInfo'), help = $('splitHelp');
   const partsGrid = $('splitParts'), partsTitle = $('splitPartsTitle');
   const downloadBtn = $('splitDownload'), clearBtn = $('splitClear'), statusLine = $('splitStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const countButtons = [...document.querySelectorAll('[data-count]')];
   const gridButtons = [...document.querySelectorAll('[data-grid]')];
 
@@ -39,19 +41,9 @@ kompres.register('split-image', (signal, document) => {
   let loading = false, saving = false;
   let results = [];            // { name, blob, url, width, height }
 
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const cols = () => (mode === 'carousel' ? count : grid.cols);
   const rows = () => (mode === 'carousel' ? 1 : grid.rows);
-
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
 
   /* ---------- entrada ---------- */
 
@@ -357,7 +349,7 @@ kompres.register('split-image', (signal, document) => {
     ctx.drawImage(bitmap, part.sx, part.sy, part.sw, part.sh, 0, 0, part.width, part.height);
     try {
       if (mime === 'image/png') return { blob: await kompres.pngFromCanvas(out, 1), ext: 'png' };
-      const blob = await new Promise((resolve, reject) => out.toBlob((result) => (result ? resolve(result) : reject(new Error('Erro ao gerar imagem.'))), mime, 0.92));
+      const blob = await canvasToBlob(out, mime, 0.92);
       if (blob.type !== mime) return { blob: await kompres.pngFromCanvas(out, 1), ext: 'png' };
       return { blob, ext: mime === 'image/jpeg' ? 'jpg' : 'webp' };
     } finally { out.width = out.height = 0; } // devolve a memória do canvas logo

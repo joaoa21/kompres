@@ -4,6 +4,7 @@
  * O enquadramento é guardado em pixels da foto original (zoom + centro); a tela só o
  * exibe em escala, e o arquivo final é desenhado a partir do original. */
 kompres.register('profile-photo', (signal, document) => {
+  const { formatBytes, clamp } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('pfFile'), dropZone = $('pfDrop'), stage = $('pfStage');
   const circle = $('pfCircle'), canvas = $('pfCanvas');
@@ -13,6 +14,7 @@ kompres.register('profile-photo', (signal, document) => {
   const borderColor = $('pfBorderColor'), borderColorHex = $('pfBorderColorHex'), borderHint = $('pfBorderHint');
   const runBtn = $('pfRun'), centerBtn = $('pfCenter'), clearBtn = $('pfClear'), changeBtn = $('pfChange');
   const statusLine = $('pfStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const presetButtons = [...document.querySelectorAll('.profile-tool [data-size]')];
 
   const MIN_OUT = 64, MAX_OUT = 4096, DEFAULT_OUT = 640;
@@ -33,18 +35,9 @@ kompres.register('profile-photo', (signal, document) => {
   const pointers = new Map(); // dedos ou mouse sobre a prévia
   let pinch = null;   // { dist, zoom } no início do gesto de dois dedos
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const isRound = () => checked('pfFormat') === 'png';
   const hasBorder = () => isRound() && checked('pfBorder') === 'on';
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
   function outSize() {
     const value = Math.round(Number(sizeInput.value));
     return Number.isFinite(value) && value > 0 ? clamp(value, MIN_OUT, MAX_OUT) : DEFAULT_OUT;

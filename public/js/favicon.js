@@ -39,9 +39,11 @@ kompres.icoFromPngs = (images) => {
 };
 
 kompres.register('favicon', (signal, document) => {
+  const { formatBytes, escapeHtml, downloadBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('favFile'), dropZone = $('favDrop'), stage = $('favStage'), previews = $('favPreviews');
   const statusLine = $('favStatus'), downloadBtn = $('favDownload'), zipBtn = $('favZip'), clearBtn = $('favClear');
+  const setStatus = kompres.statusOf(statusLine);
   const colorRow = $('favColorRow'), colorInput = $('favColor'), colorValue = $('favColorValue');
   const paddingInput = $('favPadding'), radiusInput = $('favRadius');
   const snippetBox = $('favSnippet'), copyBtn = $('favCopy');
@@ -56,9 +58,6 @@ kompres.register('favicon', (signal, document) => {
   let frame = 0;      // requestAnimationFrame pendente da prévia
   let generation = 0; // descarta carregamentos antigos quando chega outra imagem
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const selectedSizes = () => [...document.querySelectorAll('input[name="favSize"]:checked')].map((input) => Number(input.value)).sort((a, b) => a - b);
   const isSvg = (file) => file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
@@ -67,11 +66,6 @@ kompres.register('favicon', (signal, document) => {
     canvas.width = width; canvas.height = height;
     return canvas;
   };
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
 
   /* ---------- entrada ---------- */
 
@@ -304,7 +298,7 @@ kompres.register('favicon', (signal, document) => {
 
   downloadBtn.addEventListener('click', () => run(downloadBtn, 'Baixar favicon.ico', async (opts) => {
     const ico = await buildIco(opts);
-    download(ico, 'favicon.ico');
+    downloadBlob(ico, 'favicon.ico');
     return `favicon.ico com ${selectedSizes().join(', ')} px · ${formatBytes(ico.size)}.`;
   }));
 
@@ -332,11 +326,10 @@ kompres.register('favicon', (signal, document) => {
     }, null, 2));
     zip.file('instalar.html', installPage());
     const blob = await zip.generateAsync({ type: 'blob' });
-    download(blob, 'favicon-kompres.zip');
+    downloadBlob(blob, 'favicon-kompres.zip');
     return `Pacote com 7 arquivos · ${formatBytes(blob.size)}.`;
   }));
 
-  const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   function installPage() {
     return `<!doctype html>
 <html lang="pt-BR">
@@ -367,13 +360,6 @@ kompres.register('favicon', (signal, document) => {
 </body>
 </html>
 `;
-  }
-
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   /* ---------- trecho de HTML ---------- */

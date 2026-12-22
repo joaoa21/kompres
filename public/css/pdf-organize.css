@@ -56,7 +56,7 @@
   overflow: hidden;
   cursor: grab;
 }
-.org-grid.is-dragging .org-thumb, .org-grabbing, .org-grabbing * { cursor: grabbing !important; }
+.org-grid.is-dragging, .org-grid.is-dragging * { cursor: grabbing !important; }
 .org-thumb img {
   position: absolute;
   inset: 0;

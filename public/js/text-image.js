@@ -4,10 +4,12 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('text-image', (signal, document) => {
+  const { clamp, decodeImage, canvasToBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('tiFile');
   const dropZone = $('tiDrop');
   const statusLine = $('tiStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const stage = $('tiStage');
   const previewWrap = $('tiPreview');
   const canvas = $('tiCanvas');
@@ -77,12 +79,7 @@ kompres.register('text-image', (signal, document) => {
   let gesture = null;
   const els = new Map(); // id da caixa → elemento arrastável sobre a prévia
 
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const current = () => boxes.find((box) => box.id === selectedId) || null;
-
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
 
   /* ── Entrada ── */
 
@@ -96,7 +93,7 @@ kompres.register('text-image', (signal, document) => {
     const file = valid[0];
     const token = ++loadToken;
     let source;
-    try { source = await decode(file); }
+    try { source = await decodeImage(file); }
     catch { if (token === loadToken) setStatus('Não foi possível abrir esta imagem.', true); return; }
     if (token !== loadToken || signal.aborted) { source.close?.(); return; }
 
@@ -134,18 +131,6 @@ kompres.register('text-image', (signal, document) => {
     syncAll();
     await Promise.all(boxes.map(ensureFont));
     refresh();
-  }
-
-  /** Decodifica a imagem já na orientação certa (EXIF); cai para <img> se o navegador não aceitar a opção. */
-  async function decode(file) {
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* tenta abaixo */ }
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida.')); };
-      img.src = url;
-    });
   }
 
   function releaseImage() {
@@ -578,7 +563,7 @@ kompres.register('text-image', (signal, document) => {
    *  Navegador sem WebP no canvas (Safari antigo) recebe PNG para não perder o arquivo. */
   async function encode(source, mimeType) {
     if (mimeType === 'image/png') return { blob: await kompres.pngFromCanvas(source, 1), extension: 'png' };
-    const blob = await new Promise((resolve, reject) => source.toBlob((result) => (result ? resolve(result) : reject(new Error('Erro ao gerar imagem.'))), mimeType, 0.92));
+    const blob = await canvasToBlob(source, mimeType, 0.92);
     if (blob.type !== mimeType) return { blob: await kompres.pngFromCanvas(source, 1), extension: 'png' };
     return { blob, extension: mimeType === 'image/jpeg' ? 'jpg' : 'webp' };
   }

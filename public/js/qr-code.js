@@ -3,6 +3,7 @@
  * é redesenhado a cada tecla. A biblioteca qrcode-generator só calcula a matriz de quadradinhos;
  * o SVG (prévia e download) e o PNG (canvas, sem suavização) são desenhados aqui a partir dela. */
 kompres.register('qr-code', (signal, document) => {
+  const { canvasToBlob } = kompres;
   const QR_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
   // Maior conteúdo que cabe num QR Code (versão 40, modo byte), por nível de correção.
   const CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 };
@@ -16,6 +17,7 @@ kompres.register('qr-code', (signal, document) => {
   const check = (name, value) => { document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
 
   const statusLine = $('qrStatus'), frame = $('qrFrame'), preview = $('qrPreview');
+  const setStatus = kompres.statusOf(statusLine);
   const caption = $('qrCaption'), contentLine = $('qrContentLine');
   const pngBtn = $('qrDownloadPng'), svgBtn = $('qrDownloadSvg'), clearBtn = $('qrClear');
   const colorDark = $('qrColorDark'), colorLight = $('qrColorLight'), contrastLine = $('qrContrast');
@@ -201,10 +203,6 @@ kompres.register('qr-code', (signal, document) => {
     margin: Math.min(10, Math.max(0, Number(marginInput.value) || 0)), pixels: size,
   });
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-
   function showEmpty(qrcode, opts, text) {
     current = null;
     pngBtn.disabled = svgBtn.disabled = true;
@@ -370,8 +368,6 @@ kompres.register('qr-code', (signal, document) => {
 
   /* ---------- downloads ---------- */
 
-  const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG'))), 'image/png'));
-
   on(pngBtn, 'click', async () => {
     if (!current) return;
     pngBtn.disabled = true;
@@ -381,7 +377,7 @@ kompres.register('qr-code', (signal, document) => {
       // O otimizador do site deixa o PNG menor; se falhar, vale o do navegador. Em imagens
       // grandes ele demoraria, e o PNG de poucas cores do navegador já sai leve.
       if (canvas.width <= 1024 && typeof kompres.pngFromCanvas === 'function') { try { blob = await kompres.pngFromCanvas(canvas, 1); } catch { blob = null; } }
-      if (!(blob instanceof Blob)) blob = await toBlob(canvas);
+      if (!(blob instanceof Blob)) blob = await canvasToBlob(canvas);
       canvas.width = canvas.height = 0; // libera a memória do canvas grande
       await kompres.downloads.saveFiles([{ name: 'qr-code-kompres.png', blob }]);
     } catch {

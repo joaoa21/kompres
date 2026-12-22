@@ -8,8 +8,10 @@
  * (a IA só trata o RGB). O resultado pronto fica guardado como PNG sem perdas (Blob), que
  * ocupa bem menos memória do que um canvas por foto. */
 kompres.register('upscale', (signal, document) => {
+  const { formatBytes, canvasToBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('upFile'), dropZone = $('upDrop'), stage = $('upStage'), statusLine = $('upStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const runBtn = $('upRun'), cancelBtn = $('upCancel'), clearBtn = $('upClear'), downloadBtn = $('upDownload');
   const zoomBtn = $('upZoom'), addBtn = $('upAdd'), reduceBtn = $('upReduce');
   const frame = $('upFrame'), viewer = $('upViewer'), scrollBox = $('upScroll'), compare = $('upCompare'), handle = $('upHandle');
@@ -53,13 +55,6 @@ kompres.register('upscale', (signal, document) => {
 
   const fmt = (n) => n.toLocaleString('pt-BR');
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  function formatBytes(bytes) {
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
   function formatTime(seconds) {
     if (seconds < 60) return `${seconds < 10 ? seconds.toFixed(1).replace('.', ',') : Math.round(seconds)} s`;
     const m = Math.floor(seconds / 60), s = Math.round(seconds % 60);
@@ -74,9 +69,6 @@ kompres.register('upscale', (signal, document) => {
   }
   // Zerar o tamanho devolve a memória do canvas na hora, sem esperar o coletor de lixo.
   function free(c) { if (c) c.width = c.height = 0; }
-  function toBlob(c, type, quality) {
-    return new Promise((resolve, reject) => c.toBlob((b) => b ? resolve(b) : reject(new Error('blob')), type, quality));
-  }
   function drawScaled(source, target) {
     const ctx = target.getContext('2d');
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -436,7 +428,7 @@ kompres.register('upscale', (signal, document) => {
     finished.finishing = true;
     const seconds = (performance.now() - finished.start) / 1000;
     let blob = null;
-    try { blob = await toBlob(finished.canvas, 'image/png'); } catch { /* tratado abaixo */ }
+    try { blob = await canvasToBlob(finished.canvas, 'image/png'); } catch { /* tratado abaixo */ }
     // Cancelaram, removeram a foto ou saíram da página enquanto o PNG era gerado.
     if (signal.aborted || job !== finished) { free(finished.canvas); return; }
     job = null;
@@ -613,7 +605,7 @@ kompres.register('upscale', (signal, document) => {
         // PNG otimizado; se o otimizador falhar, o PNG sem perdas já guardado serve.
         try { blob = await kompres.pngFromCanvas(out, 1); } catch { blob = source; }
       } else {
-        blob = await toBlob(out, MIME[format], 0.92);
+        blob = await canvasToBlob(out, MIME[format], 0.92);
         // Navegador sem suporte ao formato devolve PNG: melhor avisar do que trocar a extensão.
         if (blob.type !== MIME[format]) throw new Error('formato');
       }

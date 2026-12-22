@@ -23,14 +23,6 @@
   }
   function setMode(mode) { try { localStorage.setItem(KEY, mode); } catch {} }
 
-  function saveBlob(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = name; a.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  }
-
   /* "Criar currículo com a foto" (foto do Lattes, foto 3x4): guarda a foto pronta, reduzida a
    * no máximo 900 px de largura em JPEG, só neste navegador, e abre o Criar currículo, que a coloca no
    * lugar da foto e apaga a cópia guardada. O arquivo original vai junto (se não for grande demais para
@@ -104,7 +96,7 @@
   /** Salva os arquivos na forma escolhida. Devolve 'single', 'separate', 'folder', 'zip' ou 'cancelled'. */
   async function saveFiles(files, { zipName = 'kompres.zip', mode = getMode(), store = false } = {}) {
     if (!files.length) return 'cancelled';
-    if (files.length === 1) { saveBlob(files[0].blob, files[0].name); return 'single'; }
+    if (files.length === 1) { kompres.downloadBlob(files[0].blob, files[0].name); return 'single'; }
     const list = uniqueNames(files);
     if (mode === 'folder' && canFolder) {
       let dir;
@@ -123,12 +115,12 @@
       const zip = new JSZip();
       // Imagens já são comprimidas: STORE gera o ZIP bem mais rápido sem aumentar o tamanho.
       list.forEach((file) => zip.file(file.name, file.blob, store ? { compression: 'STORE' } : undefined));
-      saveBlob(await zip.generateAsync({ type: 'blob' }), zipName);
+      kompres.downloadBlob(await zip.generateAsync({ type: 'blob' }), zipName);
       return 'zip';
     }
     // Separados: um intervalo curto entre eles evita que o navegador descarte downloads.
     for (let i = 0; i < list.length; i++) {
-      saveBlob(list[i].blob, list[i].name);
+      kompres.downloadBlob(list[i].blob, list[i].name);
       if (i < list.length - 1) await sleep(350);
     }
     return 'separate';

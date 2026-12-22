@@ -4,12 +4,14 @@
  * página do seu arquivo de origem; nada sai do navegador. `document` é restrito à
  * página e `signal` aborta ao navegar. */
 kompres.register('pdf-organize', (signal, document) => {
+  const { downloadBlob } = kompres;
   const field = (id) => document.getElementById(id);
   const fileInput = field('orgFile');
   const addInput = field('orgAddFile');
   const dropZone = field('orgDrop');
   const grid = field('orgGrid');
   const statusEl = field('orgStatus');
+  const setStatus = kompres.statusOf(statusEl);
   const applyBtn = field('orgApply');
   const addBtn = field('orgAdd');
   const blankBtn = field('orgBlank');
@@ -38,20 +40,8 @@ kompres.register('pdf-organize', (signal, document) => {
 
   /* ── Utilidades ── */
 
-  function setStatus(message = '', error = false) {
-    statusEl.textContent = message;
-    statusEl.hidden = !message;
-    statusEl.classList.toggle('error', error);
-  }
   function rotationOf(page) { return (((page.turns % 4) + 4) % 4) * 90; }
   const isPdf = (file) => /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
   async function releaseDoc(src) {
     const doc = src?.doc;
     if (!doc) return;
@@ -76,7 +66,7 @@ kompres.register('pdf-organize', (signal, document) => {
   }
   function undo() {
     if (!sources.length || busy || loading || !history.length) return;
-    endDrag();
+    reorder.cancel();
     restore(history.pop());
     setStatus();
     render();
@@ -320,133 +310,34 @@ kompres.register('pdf-organize', (signal, document) => {
     pages.splice(to, 0, moved);
   }
 
-  /* ── Arrastar para reordenar (Pointer Events: mouse e toque) ── */
+  /* ── Arrastar para reordenar ── */
 
-  let drag = null; // { pointerId, page, card, startX, startY, x, y, active, ghost, target, raf }
   const indicator = document.createElement('div');
   indicator.className = 'org-indicator';
   indicator.hidden = true;
   grid.append(indicator);
 
-  grid.addEventListener('pointerdown', (event) => {
-    if (busy || loading || drag || event.button !== 0) return;
-    const card = event.target.closest('.org-card');
-    if (!card || event.target.closest('button')) return;
-    const page = pageOf(card);
-    if (!page) return;
-    const onHandle = !!event.target.closest('.org-handle');
-    // No toque só a alça inicia o arrasto (ela tem touch-action: none); o resto da
-    // página continua rolando normalmente. Com mouse, a miniatura inteira serve.
-    if (!onHandle && (event.pointerType !== 'mouse' || !event.target.closest('.org-thumb'))) return;
-    event.preventDefault();
-    drag = { pointerId: event.pointerId, page, card, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false, ghost: null, target: null, raf: 0 };
-    try { card.setPointerCapture(event.pointerId); } catch { /* sem captura: o window ainda recebe os eventos */ }
-  }, { signal });
-
-  window.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    drag.x = event.clientX; drag.y = event.clientY;
-    if (!drag.active) {
-      if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 6) return;
-      startDrag();
-    }
-    event.preventDefault();
-    moveGhost();
-    updateTarget();
-  }, { signal });
-  window.addEventListener('pointerup', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const { active, target, page } = drag;
-    endDrag();
-    if (active && target) {
-      const from = pages.indexOf(page);
-      let to = target.position + (target.before ? 0 : 1);
-      if (to > from) to--;
-      if (from >= 0 && to !== from) { remember(); movePage(from, to); }
+  const reorder = kompres.reorder({
+    signal, box: grid, indicator, card: '.org-card', grip: '.org-handle', thumb: '.org-thumb',
+    cards: () => pages.map((page) => page.card), locked: () => busy || loading,
+    // Só a miniatura segue o ponteiro; o cartão original fica esmaecido no lugar.
+    ghost: (card) => {
+      const thumb = card.querySelector('.org-thumb');
+      const rect = thumb.getBoundingClientRect();
+      const copy = document.createElement('div');
+      copy.className = 'org-ghost';
+      copy.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`;
+      const img = thumb.querySelector('img').cloneNode();
+      img.style.transform = `rotate(${pageOf(card).turns * 90}deg)`;
+      copy.append(img);
+      document.body.append(copy);
+      return copy;
+    },
+    onEnd: (from, to) => {
+      if (to !== null && to !== from) { remember(); movePage(from, to); }
       render();
-    }
-  }, { signal });
-  window.addEventListener('pointercancel', (event) => {
-    if (drag && event.pointerId === drag.pointerId) endDrag();
-  }, { signal });
-
-  function startDrag() {
-    drag.active = true;
-    const thumb = drag.card.querySelector('.org-thumb');
-    const rect = thumb.getBoundingClientRect();
-    // Fantasma da miniatura que segue o ponteiro; o cartão original fica esmaecido no lugar.
-    const ghost = document.createElement('div');
-    ghost.className = 'org-ghost';
-    ghost.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`;
-    const img = thumb.querySelector('img').cloneNode();
-    img.style.transform = `rotate(${drag.page.turns * 90}deg)`;
-    ghost.append(img);
-    document.body.append(ghost);
-    drag.ghost = ghost;
-    drag.card.classList.add('dragging');
-    grid.classList.add('is-dragging');
-    document.body.classList.add('org-grabbing');
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  function moveGhost() {
-    if (drag.ghost) drag.ghost.style.transform = `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`;
-  }
-
-  /** Perto da borda da janela, rola a página sozinho (no toque ela não rola durante o arrasto). */
-  function autoScroll() {
-    if (!drag?.active) return;
-    const edge = 72, max = 16;
-    let dy = 0;
-    if (drag.y < edge) dy = -max * (1 - Math.max(0, drag.y) / edge);
-    else if (drag.y > window.innerHeight - edge) dy = max * (1 - Math.max(0, window.innerHeight - drag.y) / edge);
-    if (dy) { window.scrollBy(0, dy); updateTarget(); }
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  /** Decide onde a página entraria: antes ou depois do cartão mais próximo do ponteiro. */
-  function updateTarget() {
-    const ordered = pages.map((page) => page.card);
-    let target = null;
-    const hit = document.elementFromPoint(drag.x, drag.y)?.closest?.('.org-card');
-    if (hit && hit !== drag.card && grid.contains(hit)) {
-      const rect = hit.getBoundingClientRect();
-      target = { position: ordered.indexOf(hit), before: drag.x < rect.left + rect.width / 2, rect };
-    } else {
-      // Ponteiro num espaço entre cartões: usa o cartão da mesma linha mais próximo na horizontal.
-      let best = Infinity;
-      ordered.forEach((card, position) => {
-        if (card === drag.card) return;
-        const rect = card.getBoundingClientRect();
-        if (drag.y < rect.top || drag.y > rect.bottom) return;
-        const distance = Math.abs(drag.x - (rect.left + rect.width / 2));
-        if (distance < best) { best = distance; target = { position, before: drag.x < rect.left + rect.width / 2, rect }; }
-      });
-      if (!target && ordered.length > 1) {
-        const first = ordered.find((card) => card !== drag.card), last = [...ordered].reverse().find((card) => card !== drag.card);
-        if (drag.y < first.getBoundingClientRect().top) target = { position: ordered.indexOf(first), before: true, rect: first.getBoundingClientRect() };
-        else if (drag.y > last.getBoundingClientRect().bottom) target = { position: ordered.indexOf(last), before: false, rect: last.getBoundingClientRect() };
-      }
-    }
-    if (!target) { drag.target = null; indicator.hidden = true; return; }
-    drag.target = target;
-    const gridRect = grid.getBoundingClientRect();
-    const x = (target.before ? target.rect.left : target.rect.right) - gridRect.left;
-    indicator.hidden = false;
-    indicator.style.cssText = `left:${x}px;top:${target.rect.top - gridRect.top}px;height:${target.rect.height}px`;
-  }
-
-  function endDrag() {
-    if (!drag) return;
-    cancelAnimationFrame(drag.raf);
-    drag.ghost?.remove();
-    drag.card.classList.remove('dragging');
-    try { drag.card.releasePointerCapture(drag.pointerId); } catch { /* ponteiro já solto */ }
-    grid.classList.remove('is-dragging');
-    document.body.classList.remove('org-grabbing');
-    indicator.hidden = true;
-    drag = null;
-  }
+    },
+  });
 
   /* ── Ações gerais ── */
 
@@ -494,7 +385,7 @@ kompres.register('pdf-organize', (signal, document) => {
 
   async function clear(resetStatus = true) {
     generation++;
-    endDrag();
+    reorder.cancel();
     const open = sources;
     sources = []; pages = []; history = []; initial = null; loading = false;
     await Promise.all(open.map(releaseDoc));
@@ -512,7 +403,7 @@ kompres.register('pdf-organize', (signal, document) => {
     const kept = pages.filter((page) => !page.deleted);
     if (!kept.length) { setStatus('Todas as páginas foram excluídas. Restaure pelo menos uma antes de baixar.', true); return; }
     busy = true;
-    endDrag();
+    reorder.cancel();
     setStatus('Montando o PDF…');
     render();
     try {
@@ -548,7 +439,7 @@ kompres.register('pdf-organize', (signal, document) => {
       const bytes = await output.save({ useObjectStreams: true });
       if (signal.aborted || !sources.length) return;
       const name = (sources.find((src) => kept.some((page) => page.src === src)) || sources[0]).name;
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(name)}-organizado-kompres.pdf`);
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(name)}-organizado-kompres.pdf`);
       const removed = pages.length - kept.length;
       setStatus(`PDF pronto com ${kept.length} página${kept.length === 1 ? '' : 's'}${removed ? ` (${removed} removida${removed === 1 ? '' : 's'})` : ''}. O download começou.`);
     } catch (err) {
@@ -562,5 +453,5 @@ kompres.register('pdf-organize', (signal, document) => {
   updateButtons();
 
   // Ao sair da página: libera os documentos, as miniaturas e um arrasto em andamento.
-  signal.addEventListener('abort', () => { generation++; endDrag(); sources.forEach(releaseDoc); revokeUrls(); });
+  signal.addEventListener('abort', () => { generation++; sources.forEach(releaseDoc); revokeUrls(); });
 });

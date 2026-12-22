@@ -4,6 +4,7 @@
  * A prévia usa cópias reduzidas das fotos para ficar fluida; o download abre de novo cada
  * arquivo original, um por vez, para montar em resolução cheia sem guardar tudo na memória. */
 kompres.register('join-images', (signal, document) => {
+  const { formatBytes } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('joinFile'), dropZone = $('joinDrop'), stage = $('joinStage');
   const canvas = $('joinCanvas'), previewBox = $('joinPreview'), info = $('joinInfo');
@@ -13,6 +14,7 @@ kompres.register('join-images', (signal, document) => {
   const gapVal = $('joinGapVal'), marginVal = $('joinMarginVal'), radiusVal = $('joinRadiusVal');
   const bgInput = $('joinBg'), bgHex = $('joinBgHex'), widthInput = $('joinWidth'), sizeHint = $('joinSizeHint');
   const downloadBtn = $('joinDownload'), clearBtn = $('joinClear'), statusLine = $('joinStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const bgButtons = Array.from(document.querySelectorAll('[data-bg]'));
   const widthButtons = Array.from(document.querySelectorAll('[data-width]'));
   const formatRadios = Array.from(document.querySelectorAll('input[name="joinFormat"]'));
@@ -41,15 +43,6 @@ kompres.register('join-images', (signal, document) => {
   /* ---------- utilidades ---------- */
 
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
-  const num = (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${num(bytes / 1024)}\u00a0KB`;
-    return `${num(bytes / (1024 * 1024), 2)}\u00a0MB`;
-  }
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
   const settings = () => {
     const maxWidth = Math.round(Number(widthInput.value));
     return {
@@ -333,112 +326,12 @@ kompres.register('join-images', (signal, document) => {
     else if (act === 'remove') removeItem(index);
   }, { signal });
 
-  /* Arrastar para reordenar (Pointer Events). Mouse e caneta arrastam pela miniatura;
-     no toque só pela alça, para o dedo continuar rolando a página sobre as miniaturas. */
-  let drag = null; // { pointerId, el, index, startX, startY, x, y, active, ghost, target, raf }
-
-  queue.addEventListener('pointerdown', (event) => {
-    if (busy || drag || event.button !== 0 || event.target.closest('button')) return;
-    const card = event.target.closest('.join-item');
-    if (!card) return;
-    const onGrip = !!event.target.closest('.join-grip');
-    if (!onGrip && (event.pointerType === 'touch' || !event.target.closest('.join-item-thumb'))) return;
-    if (onGrip) event.preventDefault();
-    drag = {
-      pointerId: event.pointerId, el: card, index: items.findIndex((item) => String(item.id) === card.dataset.id),
-      startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false, ghost: null, target: null, raf: 0,
-    };
-    try { card.setPointerCapture(event.pointerId); } catch { /* sem captura: o window ainda recebe os eventos */ }
-  }, { signal });
-
-  window.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    drag.x = event.clientX; drag.y = event.clientY;
-    if (!drag.active) {
-      if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 6) return;
-      startDrag();
-    }
-    event.preventDefault();
-    drag.ghost.style.transform = `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`;
-    findTarget();
-  }, { signal, passive: false });
-
-  window.addEventListener('pointerup', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const { active, target, index } = drag;
-    endDrag();
-    if (!active || !target) return;
-    let to = target.before ? target.position : target.position + 1;
-    if (index < to) to--;
-    moveItem(index, to);
-  }, { signal });
-  window.addEventListener('pointercancel', (event) => { if (drag && event.pointerId === drag.pointerId) endDrag(); }, { signal });
-
-  function startDrag() {
-    drag.active = true;
-    const rect = drag.el.getBoundingClientRect();
-    const ghost = drag.el.cloneNode(true);
-    ghost.classList.add('join-ghost');
-    ghost.removeAttribute('data-id');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.querySelectorAll('button').forEach((button) => { button.tabIndex = -1; });
-    Object.assign(ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    queue.parentElement.append(ghost);
-    drag.ghost = ghost;
-    drag.el.classList.add('dragging');
-    queue.classList.add('is-dragging');
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  // Perto da borda da janela, rola a página para alcançar fotos fora da tela.
-  function autoScroll() {
-    if (!drag?.active) return;
-    const edge = 60, max = 14;
-    let dy = 0;
-    if (drag.y < edge) dy = -max * (1 - Math.max(0, drag.y) / edge);
-    else if (drag.y > window.innerHeight - edge) dy = max * (1 - Math.max(0, window.innerHeight - drag.y) / edge);
-    if (dy) { window.scrollBy(0, dy); findTarget(); }
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  // Encontra o cartão mais próximo do ponteiro na mesma linha e mostra a barra de inserção.
-  function findTarget() {
-    const cards = items.map((item) => item.el);
-    let target = null, best = Infinity;
-    cards.forEach((card, position) => {
-      if (card === drag.el) return;
-      const rect = card.getBoundingClientRect();
-      if (drag.y < rect.top - 8 || drag.y > rect.bottom + 8) return;
-      const center = rect.left + rect.width / 2, distance = Math.abs(drag.x - center);
-      if (distance < best) { best = distance; target = { position, before: drag.x < center, rect }; }
-    });
-    if (!target) {
-      const others = cards.filter((card) => card !== drag.el);
-      if (others.length) {
-        const first = others[0], last = others[others.length - 1];
-        if (drag.y < first.getBoundingClientRect().top) target = { position: cards.indexOf(first), before: true, rect: first.getBoundingClientRect() };
-        else if (drag.y > last.getBoundingClientRect().bottom) target = { position: cards.indexOf(last), before: false, rect: last.getBoundingClientRect() };
-      }
-    }
-    drag.target = target;
-    if (!target) { indicator.hidden = true; return; }
-    const wrap = queue.parentElement.getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(queue).columnGap) || 0;
-    const x = (target.before ? target.rect.left - gap / 2 : target.rect.right + gap / 2) - wrap.left;
-    Object.assign(indicator.style, { left: `${x - 1.5}px`, top: `${target.rect.top - wrap.top}px`, height: `${target.rect.height}px` });
-    indicator.hidden = false;
-  }
-
-  function endDrag() {
-    if (!drag) return;
-    cancelAnimationFrame(drag.raf);
-    drag.ghost?.remove();
-    drag.el.classList.remove('dragging');
-    try { drag.el.releasePointerCapture(drag.pointerId); } catch { /* já liberado */ }
-    queue.classList.remove('is-dragging');
-    indicator.hidden = true;
-    drag = null;
-  }
+  const reorder = kompres.reorder({
+    signal, box: queue, indicator, card: '.join-item', grip: '.join-grip', thumb: '.join-item-thumb',
+    cards: () => items.map((item) => item.el), locked: () => busy,
+    ghost: (card) => kompres.reorder.copy(card, 'join-ghost'),
+    onEnd: (from, to) => { if (to !== null) moveItem(from, to); },
+  });
 
   /* ---------- prévia ---------- */
 
@@ -599,7 +492,7 @@ kompres.register('join-images', (signal, document) => {
 
   function clearAll() {
     jobId++; busy = false;
-    endDrag();
+    reorder.cancel();
     items.forEach(release);
     items = [];
     queue.replaceChildren();
@@ -620,7 +513,6 @@ kompres.register('join-images', (signal, document) => {
   signal.addEventListener('abort', () => {
     jobId++; busy = false;
     cancelAnimationFrame(raf);
-    if (drag) { cancelAnimationFrame(drag.raf); drag.ghost?.remove(); drag = null; }
     items.forEach(release);
     items = [];
   });

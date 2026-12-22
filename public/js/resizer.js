@@ -2,6 +2,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('resizer', (signal, document) => {
+  const { formatBytes, escapeHtml } = kompres;
   const fileInput = document.getElementById('fileInput');
   const dropZone = document.getElementById('dropZone');
   const processBtn = document.getElementById('processBtn');
@@ -9,6 +10,7 @@ kompres.register('resizer', (signal, document) => {
   const clearBtn = document.getElementById('clearBtn');
   const previewList = document.getElementById('previewList');
   const statusLine = document.getElementById('resizer-status');
+  const setStatus = kompres.statusOf(statusLine);
   const groups = { width: document.getElementById('widthGroup'), height: document.getElementById('heightGroup'), percent: document.getElementById('percentGroup'), exact: document.getElementById('exactGroup') };
   const maxWidthInput = document.getElementById('maxWidth');
   const maxHeightInput = document.getElementById('maxHeight');
@@ -23,13 +25,11 @@ kompres.register('resizer', (signal, document) => {
   const statSaved = document.getElementById('statSaved');
 
   let imageData = [];
-  let busy = false;
-  let rerun = false; // configurações mudaram ou chegaram arquivos durante um processamento
+  const queue = kompres.batch({
+    signal, items: () => imageData,
+    work: (item) => resizeImage(item.file), onItem: () => { renderPreviews(); updateStats(); }, onChange: updateUI,
+  });
   let settingsTimer;
-
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
 
   fileInput.addEventListener('change', async (event) => {
     await handleFiles([...event.target.files]);
@@ -92,7 +92,7 @@ kompres.register('resizer', (signal, document) => {
     radio.dispatchEvent(new Event('change', { bubbles: true }));
   } });
 
-  processBtn.addEventListener('click', () => processImages(true));
+  processBtn.addEventListener('click', settingsChanged);
   downloadZipBtn.addEventListener('click', downloadAllAsZip);
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
   const dl = kompres.downloads.attach({ signal, button: downloadZipBtn, onPick: () => downloadAllAsZip() });
@@ -114,7 +114,7 @@ kompres.register('resizer', (signal, document) => {
     renderPreviews();
     updateStats();
     updateUI();
-    scheduleRun();
+    queue.schedule();
   }
 
   function getResizeMode() {
@@ -243,47 +243,9 @@ kompres.register('resizer', (signal, document) => {
   // Configuração mudou: descarta os resultados e refaz com a nova.
   function settingsChanged() {
     clearTimeout(settingsTimer);
-    imageData.forEach(item => {
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-      item.processed = null; item.downloadUrl = null; item.failed = false;
-    });
+    queue.discard();
     renderPreviews(); updateStats(); updateUI();
-    scheduleRun();
-  }
-
-  function scheduleRun() {
-    if (!imageData.length) return;
-    if (busy) { rerun = true; return; }
-    processImages();
-  }
-
-  const pendingItems = () => imageData.filter((item) => !item.processed && !item.failed);
-
-  async function processImages(force = false) {
-    if (busy) { rerun = true; return; }
-    if (force) imageData.forEach(item => { if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl); item.processed = null; item.downloadUrl = null; item.failed = false; });
-    if (!pendingItems().length) { updateUI(); return; }
-
-    busy = true;
-    updateUI();
-
-    do {
-      rerun = false;
-      for (const item of pendingItems()) {
-        if (!imageData.includes(item)) continue;
-        try {
-          const processed = await resizeImage(item.file);
-          if (!imageData.includes(item) || item.processed || rerun) continue; // removida ou configurações mudaram
-          item.processed = processed;
-          item.downloadUrl = URL.createObjectURL(processed.blob);
-        } catch { item.failed = true; }
-        renderPreviews();
-        updateStats();
-      }
-    } while (rerun);
-
-    busy = false;
-    updateUI();
+    queue.schedule();
   }
 
   async function resizeImage(file) {
@@ -327,15 +289,6 @@ kompres.register('resizer', (signal, document) => {
     });
   }
 
-  function downloadBlob(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
-
   async function downloadAllAsZip() {
     const done = imageData.filter((item) => item.processed);
     if (!done.length) return;
@@ -353,9 +306,7 @@ kompres.register('resizer', (signal, document) => {
     const item = imageData[index];
     if (!item) return;
 
-    if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
-    if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-
+    queue.release(item);
     imageData.splice(index, 1);
     renderPreviews();
     updateStats();
@@ -365,11 +316,7 @@ kompres.register('resizer', (signal, document) => {
   }
 
   function clearAll() {
-    imageData.forEach((item) => {
-      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-    });
-
+    imageData.forEach(queue.release);
     imageData = [];
     previewList.innerHTML = '';
     fileInput.value = '';
@@ -383,8 +330,8 @@ kompres.register('resizer', (signal, document) => {
     const hasImages = imageData.length > 0;
     const done = imageData.filter((item) => item.processed).length;
 
-    processBtn.disabled = busy || !hasImages;
-    processBtn.textContent = busy ? 'Processando…' : hasImages && !pendingItems().length ? 'Redimensionar novamente' : 'Redimensionar tudo';
+    processBtn.disabled = queue.busy || !hasImages;
+    processBtn.textContent = queue.busy ? 'Processando…' : hasImages && !queue.pending().length ? 'Redimensionar novamente' : 'Redimensionar tudo';
     clearBtn.disabled = !hasImages;
     downloadZipBtn.disabled = !done;
     dl.update(done);
@@ -433,31 +380,7 @@ kompres.register('resizer', (signal, document) => {
     return bytes >= 0 ? formatBytes(bytes) : `nenhuma (+${formatBytes(-bytes)})`;
   }
 
-  function formatBytes(bytes) {
-    if (bytes === 0) return '0\u00a0B';
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
-
-  function escapeHtml(value) {
-    return value
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
-
   updateUI();
 
-  // Saiu da página: libera os object URLs das prévias e resultados.
-  signal.addEventListener('abort', () => {
-    clearTimeout(settingsTimer);
-    imageData.forEach((item) => {
-      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-    });
-    imageData = [];
-  });
+  signal.addEventListener('abort', () => clearTimeout(settingsTimer));
 });
