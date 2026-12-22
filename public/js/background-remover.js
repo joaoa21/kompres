@@ -2,6 +2,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('background', (signal, document) => {
+  const { formatBytes, downloadBlob, canvasToBlob } = kompres;
   const $ = id => document.getElementById(id);
   let items = [], busy = false, uid = 0, worker, rejectJob, cancelled = false;
   // Fundo novo, igual para todas as imagens. O recorte transparente (resultBlob) fica guardado:
@@ -17,10 +18,7 @@ kompres.register('background', (signal, document) => {
   let quality = 'fast';   // 'fast' ou 'detail' (ver background-worker.js)
   const fileInput = $('bgFiles'), run = $('bgRun'), download = $('bgDownload'), clear = $('bgClear');
   function status(message = '', error = false) { $('bgStatus').textContent = message; $('bgStatus').hidden = !message; $('bgStatus').classList.toggle('error', error); }
-  function bytes(n) { return n < 1048576 ? `${(n/1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB` : `${(n/1048576).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`; }
   function filename(item) { return item.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0,140) + (item.outBlob && hasBackground() ? `-fundo-novo.${item.outExt}` : '-sem-fundo.png'); }
-  function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }
-  function canvasBlob(canvas) { return new Promise((resolve,reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Não foi possível salvar a imagem.')), 'image/png')); }
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
   let dl;
   function update() {
@@ -46,14 +44,14 @@ kompres.register('background', (signal, document) => {
       if (item.outUrl && frame.mode !== 'original') movable(img, item, () => showingOriginal);
       const body = document.createElement('div'); body.className = 'bg-card-body';
       const name = document.createElement('strong'); name.textContent = item.file.name;
-      const meta = document.createElement('small'); meta.textContent = item.error || `${item.outSize ? item.outSize[0] : item.width} × ${item.outSize ? item.outSize[1] : item.height} · ${bytes((item.outBlob || item.resultBlob)?.size || item.file.size)}`;
+      const meta = document.createElement('small'); meta.textContent = item.error || `${item.outSize ? item.outSize[0] : item.width} × ${item.outSize ? item.outSize[1] : item.height} · ${formatBytes((item.outBlob || item.resultBlob)?.size || item.file.size)}`;
       body.append(name, meta);
       if (item.resultBlob) {
         const actions = document.createElement('div'); actions.className = 'bg-card-actions';
         const original = document.createElement('button'); original.textContent = 'Ver original';
         original.setAttribute('aria-pressed','false'); original.onclick = () => { const show = original.getAttribute('aria-pressed') !== 'true'; showingOriginal = show; img.src = show ? item.originalUrl : (item.outUrl || item.resultUrl); original.textContent = show ? 'Ver resultado' : 'Ver original'; original.setAttribute('aria-pressed',String(show)); };
         const edit = document.createElement('button'); edit.textContent = 'Ajustar recorte'; edit.onclick = () => openEditor(item, edit);
-        const save = document.createElement('button'); save.className = 'dl-ico'; save.textContent = 'Baixar'; save.setAttribute('data-ah-label', 'Baixar resultado'); save.onclick = () => saveBlob(item.outBlob || item.resultBlob, filename(item));
+        const save = document.createElement('button'); save.className = 'dl-ico'; save.textContent = 'Baixar'; save.setAttribute('data-ah-label', 'Baixar resultado'); save.onclick = () => downloadBlob(item.outBlob || item.resultBlob, filename(item));
         actions.append(original,edit,save);
         // Página da foto 3x4: a foto pronta pode seguir direto para o Criar currículo.
         if (document.querySelector('.bg-tool')?.dataset.preset === 'doc' && frame.mode === 'doc') {
@@ -350,7 +348,7 @@ kompres.register('background', (signal, document) => {
         x.strokeRect(px - .5, py - .5, pw + 1, ph + 1);   // linha fina para guiar a tesoura
       }
       const blob = await encode(sheet, 'image/jpeg', 0.95, 'Não foi possível montar a folha.');
-      saveBlob(blob, `fotos-3x4-folha-${paper.name}.jpg`); status();
+      downloadBlob(blob, `fotos-3x4-folha-${paper.name}.jpg`); status();
     } catch (err) { status(err.message, true); }
     finally { busy = false; update(); }
   };
@@ -446,7 +444,7 @@ kompres.register('background', (signal, document) => {
   $('editorSave').onclick = async () => {
     if (!editing||saving) return; saving=true; endStroke(); const controls=[...dialog.querySelectorAll('button,input,select')]; controls.forEach(b=>b.disabled=true); $('editorStatus').textContent='Salvando ajustes…';
     try {
-      showOriginal=false; composite(); const result=await canvasBlob(canvas), alpha=await canvasBlob(mask);
+      showOriginal=false; composite(); const result=await canvasToBlob(canvas), alpha=await canvasToBlob(mask);
       URL.revokeObjectURL(editing.resultUrl); editing.resultBlob=result; editing.maskBlob=alpha; editing.box=null; editing.resultUrl=URL.createObjectURL(result); await compose(editing);
       saving=false; closeEditor(); render();
       // The previous opener was replaced while rendering.

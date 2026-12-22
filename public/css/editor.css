@@ -1,22 +1,21 @@
 /* Editor de imagens (beta): trilho de ferramentas, painel da ferramenta e área da imagem.
-   Só variáveis de tema; o destaque em texto e borda vira #3d7000 no tema claro. */
-.editor-tool { --ed-accent: var(--accent); padding-bottom: 28px; }
-html.light .editor-tool { --ed-accent: #346100; }
+   Só variáveis de tema; o destaque em texto e borda é --accent-text. */
+.editor-tool { padding-bottom: var(--space-8); }
 
 .editor-tool svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .editor-tool button:focus-visible,
 .editor-tool input:focus-visible,
-.editor-tool textarea:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.editor-tool textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .ed-beta {
-  display: inline-block; vertical-align: middle; margin-left: var(--space-2); padding: .22rem var(--space-2);
+  display: inline-block; vertical-align: middle; margin-left: var(--space-2); padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border-hover); border-radius: var(--r-pill);
   font: 500 var(--fs-caption)/1.2 var(--font-text); letter-spacing: 0; color: var(--muted);
 }
 
 /* ── Trilho de ferramentas ── */
 .ed-controls { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin-block: var(--space-4); }
-.ed-rail { display: flex; gap: var(--space-2); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.ed-rail { display: flex; gap: var(--space-2); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: var(--space-05); }
 .ed-rail::-webkit-scrollbar { display: none; }
 .ed-tool {
   flex: none; min-width: 78px; min-height: 62px; padding: var(--space-2) var(--space-2);
@@ -27,13 +26,12 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-tool svg { width: 22px; height: 22px; }
 @media (hover: hover) { .ed-tool:hover:not(:disabled) { color: var(--text); background: var(--surface2); } }
-.ed-tool[aria-selected="true"] { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-tool[aria-selected="true"] { color: var(--accent-text); background: var(--accent-dim); border-color: var(--accent-text); }
 .ed-tool:disabled { opacity: .45; cursor: not-allowed; }
 /* Linha fina entre os grupos de ferramentas (em pé na faixa do celular, deitada na coluna do computador). */
-.ed-rail-sep { flex: none; align-self: stretch; width: 1px; margin: var(--space-2) .15rem; background: var(--border-hover); }
 
 /* ── Painel da ferramenta ── */
-.ed-panels { min-width: 0; }
+.ed-panels { min-width: 0; overflow-wrap: anywhere; }
 .ed-panel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .ed-panel h3 { font: 600 var(--fs-body)/1.3 var(--font-head); color: var(--text); }
 .ed-note { color: var(--muted); font-size: var(--fs-small); line-height: 1.55; }
@@ -42,12 +40,11 @@ html.light .editor-tool { --ed-accent: #346100; }
 .editor-tool .control-group label + label,
 .editor-tool .control-group .format-toggle + label,
 .editor-tool .control-group .ed-color-row + label { margin-top: var(--space-3); }
-.ed-value { float: right; color: var(--text); font: .78rem var(--font-mono); }
+.ed-value { float: right; color: var(--text); font: var(--fs-small) var(--font-mono); }
 .editor-tool input[type="range"] { margin-block: var(--space-2); }
 .ed-slider + .ed-slider { margin-top: var(--space-4); }
 .ed-slider label { cursor: pointer; user-select: none; -webkit-user-select: none; }
 /* Grupos de ajustes (Luz, Cor, Efeitos): abrem e fecham; o número conta os ajustes mexidos. */
-.editor-tool .ed-group { padding-block: 0; }
 .ed-group > summary {
   display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; list-style: none;
   color: var(--text); font: 600 var(--fs-ui)/1.2 var(--font-text); user-select: none; -webkit-user-select: none;
@@ -60,12 +57,11 @@ html.light .editor-tool { --ed-accent: #346100; }
 .ed-group[data-open="true"] > summary::after { transform: rotate(45deg); }
 .ed-group .t-acc-panel-inner > :last-child { margin-bottom: var(--space-3); } /* dentro do miolo, que encolhe até zero ao fechar */
 .ed-group-count {
-  min-width: 20px; padding: .1rem var(--space-1); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--ed-accent);
+  min-width: 20px; padding: var(--space-05) var(--space-1); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--accent-text);
   font: 600 var(--fs-caption)/1.3 var(--font-mono); text-align: center;
 }
-.ed-slider .field-hint { margin-top: .2rem; }
+.ed-slider .field-hint { margin-top: var(--space-1); }
 
-.editor-tool .ed-panel .format-toggle { flex-wrap: wrap; }
 .editor-tool .ed-panel .format-toggle .fmt-btn { flex: 1 1 calc(33.333% - .5rem); min-width: 0; min-height: 40px; white-space: nowrap; }
 .ed-font-syne { font-family: var(--font-head); }
 .ed-font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
@@ -82,21 +78,21 @@ html.light .editor-tool { --ed-accent: #346100; }
 .editor-tool .control-group .field-hint + label { margin-top: var(--space-3); }
 .ed-icon-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
-  min-height: 60px; padding: var(--space-2) .2rem; border: 1px solid var(--border); border-radius: var(--r-sm);
+  min-height: 60px; padding: var(--space-2) var(--space-1); border: 1px solid var(--border); border-radius: var(--r-sm);
   background: var(--surface2); color: var(--text); font: 500 var(--fs-caption)/1.1 var(--font-text); cursor: pointer;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .ed-icon-btn svg { width: 20px; height: 20px; }
-@media (hover: hover) { .ed-icon-btn:hover { color: var(--ed-accent); border-color: var(--ed-accent); } }
-.ed-icon-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+@media (hover: hover) { .ed-icon-btn:hover { color: var(--accent-text); border-color: var(--accent-text); } }
+.ed-icon-btn.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 /* Adesivos: grade de emojis do sistema. */
 .ed-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--space-1); }
 .ed-emoji {
   min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--r-sm); background: var(--surface2);
-  font: 1.35rem/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
+  font: var(--fs-h4)/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
-@media (hover: hover) { .ed-emoji:hover { border-color: var(--ed-accent); background: var(--accent-dim); } }
+@media (hover: hover) { .ed-emoji:hover { border-color: var(--accent-text); background: var(--accent-dim); } }
 .editor-tool .ed-panel .ed-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .editor-tool .ed-panel .ed-grid-2 .fmt-btn { min-width: 0; min-height: 44px; }
 
@@ -107,31 +103,17 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-lock svg { width: 18px; height: 18px; }
-.ed-lock[aria-pressed="true"] { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
-
-.editor-tool textarea {
-  width: 100%; min-height: 4.2rem; padding: var(--space-3) var(--space-3); resize: vertical;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
-  font: .9rem/1.4 var(--font-text);
-}
-.editor-tool textarea:focus { border-color: var(--ed-accent); }
+.ed-lock[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 
 .ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .editor-tool .ed-color-row label { margin: 0; }
-.editor-tool input[type="color"] {
-  flex: none; width: 56px; height: 38px; padding: 3px; border: 1px solid var(--border-hover); border-radius: var(--r-sm);
-  background: var(--surface2); cursor: pointer;
-}
-.editor-tool input[type="color"]:disabled { opacity: .4; cursor: not-allowed; }
-.editor-tool .control-group .ed-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
-.ed-check input { width: 18px; height: 18px; accent-color: var(--ed-accent); }
 
 /* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
 .ed-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .editor-tool #edBgPick { width: 100%; min-height: 44px; }
 
 .ed-progress {
-  padding: var(--space-3) var(--space-3); border-left: 2px solid var(--ed-accent); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: var(--space-3) var(--space-3); border-left: 2px solid var(--accent-text); border-radius: 0 var(--r-sm) var(--r-sm) 0;
   background: var(--surface); color: var(--text); font-size: var(--fs-small); line-height: 1.5;
 }
 
@@ -160,11 +142,10 @@ html.light .editor-tool { --ed-accent: #346100; }
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .ed-bar-btn svg { width: 18px; height: 18px; }
-@media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--ed-accent); border-color: var(--ed-accent); } }
+@media (hover: hover) { .ed-bar-btn:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .ed-bar-btn:disabled { opacity: .4; cursor: not-allowed; }
-.ed-bar-btn.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
-.ed-zoom { display: flex; }
-.ed-zoom { align-items: stretch; }
+.ed-bar-btn.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
+.ed-zoom { display: flex; align-items: stretch; }
 .ed-zoom .ed-bar-btn { border-radius: 0; margin-left: -1px; }
 .ed-zoom .ed-bar-btn:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); margin-left: 0; }
 .ed-zoom .ed-bar-btn:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
@@ -208,14 +189,14 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 @keyframes ed-spin { to { transform: rotate(360deg); } }
 
-.ed-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: .76rem/1.5 var(--font-mono); color: var(--muted); }
+.ed-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--fs-caption)/1.5 var(--font-mono); color: var(--muted); }
 .ed-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 
 /* ── Recorte: sombra fora da seleção, caixa e alças ── */
 .ed-shade { position: absolute; inset: 0; background: var(--shade-6); }
 .ed-crop {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none;
-  outline: 1px solid var(--ed-accent); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
+  outline: 1px solid var(--accent-text); outline-offset: -1px; box-shadow: 0 0 0 1px var(--shade-4);
   cursor: move; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ed-crop:focus-visible { outline-width: 2px; }
@@ -232,8 +213,8 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* Alças: área de toque de 32 px, quadrado visível de 12 px. */
 .ed-handle { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .ed-handle::after {
-  content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
+  content: ''; width: 12px; height: 12px; border-radius: var(--r-xs);
+  background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
 .ed-handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
@@ -249,23 +230,23 @@ html.light .editor-tool { --ed-accent: #346100; }
 /* ── Texto, formas e imagens por cima: o desenho é do canvas; a caixa por cima só serve para arrastar ── */
 .ed-text, .ed-obj {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move;
-  border: 1px dashed var(--light-5); border-radius: 3px; box-shadow: 0 0 0 1px var(--shade-4);
+  border: 1px dashed var(--light-5); border-radius: var(--r-xs); box-shadow: 0 0 0 1px var(--shade-4);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.ed-text.selected, .ed-obj.selected { border: 2px solid var(--ed-accent); }
+.ed-text.selected, .ed-obj.selected { border: 2px solid var(--accent-text); }
 .editor-tool .ed-text:focus-visible, .editor-tool .ed-obj:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
 /* Alças da caixa selecionada: tamanho (canto de baixo, à direita) e giro (acima, no meio). */
 .ed-text-grip { display: none; position: absolute; width: 32px; height: 32px; align-items: center; justify-content: center; touch-action: none; }
 .ed-text.selected .ed-text-grip, .ed-obj.selected .ed-text-grip { display: flex; }
 .ed-text-grip::after {
-  content: ''; width: 12px; height: 12px; border-radius: 3px;
-  background: var(--white); border: 2px solid var(--ed-accent); box-shadow: 0 1px 4px var(--shade-5);
+  content: ''; width: 12px; height: 12px; border-radius: var(--r-xs);
+  background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
 }
 .ed-text-scale { right: -17px; bottom: -17px; cursor: nwse-resize; }
 .ed-text-rotate { left: 50%; top: -44px; margin-left: -16px; cursor: grab; }
 .ed-text-rotate::after { border-radius: 50%; }
-.ed-text.selected::before, .ed-obj.selected:not(.ed-obj-line)::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--ed-accent); pointer-events: none; }
+.ed-text.selected::before, .ed-obj.selected:not(.ed-obj-line)::before { content: ''; position: absolute; left: 50%; top: -28px; width: 1px; height: 26px; background: var(--accent-text); pointer-events: none; }
 /* Linha e seta: uma alça redonda em cada ponta, no lugar das de tamanho e giro. */
 .ed-obj-end { top: 50%; margin-top: -16px; cursor: crosshair; }
 .ed-obj-end::after { border-radius: 50%; }
@@ -303,7 +284,7 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-filter canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-sm); background: var(--surface2); }
 @media (hover: hover) { .ed-filter:hover { color: var(--text); border-color: var(--border-hover); } }
-.ed-filter.active { color: var(--ed-accent); border-color: var(--ed-accent); background: var(--accent-dim); }
+.ed-filter.active { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 .ed-warn { padding: var(--space-2) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm); color: var(--text); }
 
 /* ── Computador: trilho em coluna ao lado do painel ── */
@@ -317,7 +298,6 @@ html.light .editor-tool { --ed-accent: #346100; }
   }
   .ed-rail::-webkit-scrollbar { display: block; width: 6px; }
   .ed-tool { min-width: 0; width: 100%; min-height: 56px; }
-  .ed-rail-sep { width: auto; height: 1px; margin: .2rem var(--space-2); }
 }
 
 /* ── Celular e tablet: imagem, faixa de ferramentas rolável, painel e botão de baixar ── */
@@ -331,7 +311,7 @@ html.light .editor-tool { --ed-accent: #346100; }
   .editor-tool:not(.has-image) .ed-controls,
   .editor-tool:not(.has-image) .ed-action-bar { display: none; }
   .ed-viewport { height: min(54vh, 460px); min-height: 260px; padding: var(--space-3); }
-  .ed-rail { margin-inline: -4px; padding-inline: var(--space-1); }
+  .ed-rail { margin-inline: calc(-1 * var(--space-1)); padding-inline: var(--space-1); }
   .editor-tool .ed-panel .format-toggle .fmt-btn { min-height: 44px; }
 }
 @media (max-width: 600px) {
@@ -361,19 +341,18 @@ html.light .editor-tool { --ed-accent: #346100; }
    controle na linha de baixo, na largura toda. Os grupos são títulos simples, sem caixa em volta. */
 .editor-tool .ed-group { padding: 0; border: 0; border-radius: 0; background: none; }
 .editor-tool .ed-group + .ed-group { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
-.ed-group > summary { padding-inline: 0; }
 .ed-group[open] { padding-bottom: var(--space-2); }
 .ed-group .ed-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: var(--space-2); }
 .ed-group .ed-slider + .ed-slider { margin-top: var(--space-3); }
-.ed-group .ed-slider label { margin: 0; color: var(--text); font: .85rem var(--font-text); text-transform: none; letter-spacing: 0; }
+.ed-group .ed-slider label { margin: 0; color: var(--text); font: var(--fs-ui) var(--font-text); text-transform: none; letter-spacing: 0; }
 .ed-group .ed-slider input[type="range"] { grid-column: 1 / -1; margin: 0; }
 .ed-num {
   width: 3.4rem; height: 32px; padding: 0 var(--space-1); border: 1px solid var(--border-hover); border-radius: var(--r-sm);
-  background: var(--surface2); color: var(--text); font: .8rem var(--font-mono); text-align: center;
+  background: var(--surface2); color: var(--text); font: var(--fs-small) var(--font-mono); text-align: center;
   appearance: textfield; -moz-appearance: textfield;
 }
 .ed-num::-webkit-outer-spin-button, .ed-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.ed-num:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+.ed-num:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 /* Bolinha branca com contorno, como nos editores de foto: destaca do trecho pintado da trilha. */
 .ed-group input[type="range"]::-webkit-slider-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
 .ed-group input[type="range"]::-moz-range-thumb { background: var(--white); border: 1px solid var(--shade-3); box-shadow: 0 1px 3px var(--shade-4); }
@@ -402,13 +381,12 @@ html.light .editor-tool { --ed-accent: #346100; }
 }
 .ed-cat svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .ed-cat:hover { color: var(--text); background: var(--surface2); } }
-.ed-cat.active { color: var(--ed-accent); background: var(--accent-dim); border-color: var(--ed-accent); }
+.ed-cat.active { color: var(--accent-text); background: var(--accent-dim); border-color: var(--accent-text); }
 /* No claro, o verde sobre o fundo tingido fica abaixo de 4,5:1: o texto vai para --text e o verde fica no ícone e na borda. */
 html.light .ed-cat.active { color: var(--text); }
-html.light .ed-cat.active svg { stroke: var(--ed-accent); }
-.ed-cat:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+html.light .ed-cat.active svg { stroke: var(--accent-text); }
+.ed-cat:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }
-.ed-tool[hidden] { display: none; }
 @media (max-width: 900px) {
   .ed-cats { order: 3; }
   .editor-tool:not(.has-image) .ed-cats { display: none; }
@@ -422,7 +400,6 @@ html.light .ed-cat.active svg { stroke: var(--ed-accent); }
   .ed-panels { padding: var(--space-4) var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
   .ed-panels .ed-panel > h3:first-child { margin-top: 0; }
 }
-.ed-panels { overflow-wrap: anywhere; }
 
 /* Caixa do valor com a mesma largura em todos os ajustes (o navegador dimensionava pelo mínimo e máximo). */
 .editor-tool .ed-group input.ed-num { box-sizing: border-box; width: 3.6rem; min-width: 3.6rem; max-width: 3.6rem; flex: none; }
@@ -450,7 +427,7 @@ html.light .ed-cat.active svg { stroke: var(--ed-accent); }
   .editor-tool .ed-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-inline: 0; overflow: visible; }
   .ed-cat { min-width: 0; padding: 0 var(--space-1); gap: var(--space-1); font-size: var(--fs-caption); }
   /* Trilho: as ferramentas do grupo (no máximo quatro) dividem a largura, sem rolar para o lado. */
-  .ed-rail { margin-inline: 0; padding-inline: 2px; overflow-x: visible; }
+  .ed-rail { margin-inline: 0; padding-inline: var(--space-05); overflow-x: visible; }
   .ed-tool { flex: 1 1 0; min-width: 0; }
 }
 

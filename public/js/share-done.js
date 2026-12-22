@@ -1,17 +1,9 @@
 /* Peças comuns das ferramentas que entregam um arquivo pronto (GIFs, figurinha, MP4):
- *  - kompres.files.download(blob, nome): baixa sem sair da página;
  *  - kompres.files.canShare(file) / share(file): menu de compartilhar do aparelho (WhatsApp...);
  *  - kompres.shareDone({ signal, box, onError }): liga o aviso ShareDone.astro e devolve
  *    { show(blob, nome, textos), hide() }. textos = { share, noShare }: o que dizer com e sem
  *    o botão de enviar. */
 kompres.files = {
-  download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  },
   canShare(file) { try { return !!navigator.canShare?.({ files: [file] }); } catch { return false; } },
   /** true se abriu; false se a pessoa desistiu; lança erro se o aparelho recusou. */
   async share(file) {
@@ -41,7 +33,7 @@ kompres.shareDone = ({ signal, box, onError }) => {
     if (!current) return;
     try { await kompres.files.share(fileOf()); } catch { onError?.(); }
   }, { signal });
-  againBtn.addEventListener('click', () => { if (current) kompres.files.download(current.blob, current.name); }, { signal });
+  againBtn.addEventListener('click', () => { if (current) kompres.downloadBlob(current.blob, current.name); }, { signal });
   return {
     show(blob, name, messages) {
       current = { blob, name };

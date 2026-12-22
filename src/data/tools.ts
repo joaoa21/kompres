@@ -1,24 +1,17 @@
 /**
- * Nome curto, descrição de uma linha, categoria e ícone de cada ferramenta (usados no
+ * Nome curto, descrição de uma linha e ícone de cada ferramenta (usados no
  * "Próximo passo"). Os caminhos vêm do registro de páginas. Os cartões com ilustração
  * da galeria ficam em gallery.ts.
  */
 import { pages, type PageKey } from './pages';
 
-export type ToolKey = PageKey;
-
-/** Categorias do filtro acima dos cartões. */
-export type ToolCategory = 'otimizar' | 'editar' | 'converter' | 'organizar';
-export const categoryLabels: Record<ToolCategory, string> = {
-  otimizar: 'Otimizar', editar: 'Editar', converter: 'Converter', organizar: 'Organizar',
-};
+type ToolKey = PageKey;
 
 export interface ToolNavItem {
   key: ToolKey;
   href: string;
   label: string;
   description: string;
-  category: ToolCategory;
   /** Conteúdo de um <svg viewBox="0 0 24 24"> em traço (ícones Lucide, MIT). */
   icon: string;
 }
@@ -59,55 +52,51 @@ export const icons = {
   grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
 };
 
-const item = (key: ToolKey, label: string, description: string, icon: keyof typeof icons, category: ToolCategory): ToolNavItem =>
-  ({ key, href: pages[key].path, label, description, icon: icons[icon], category });
+const item = (key: ToolKey, label: string, description: string, icon: keyof typeof icons): ToolNavItem =>
+  ({ key, href: pages[key].path, label, description, icon: icons[icon] });
 
 export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
   image: [
-    item('compress', 'Comprimir e converter', 'Menos KB em WebP, PNG ou JPG', 'shrink', 'otimizar'),
-    item('resize', 'Redimensionar', 'Largura, altura ou medida exata', 'scaling', 'otimizar'),
-    item('upscaleImage', 'Melhorar com IA', 'Resolução 2x e mais nitidez', 'sparkles', 'otimizar'),
-    item('background', 'Remover fundo', 'Recorte com IA, PNG transparente', 'eraser', 'editar'),
-    item('rotateImage', 'Girar e espelhar', '90°, 180° ou espelho, em lote', 'flip', 'editar'),
-    item('cropImage', 'Recortar', 'Livre ou em proporções prontas', 'crop', 'editar'),
-    item('watermarkImage', "Marca d'água", 'Texto ou logo sobre as fotos', 'stamp', 'editar'),
-    item('blurImage', 'Desfocar', 'Esconda rostos, placas e dados', 'blur', 'editar'),
-    item('svgToPng', 'SVG para PNG', 'Na largura que quiser, transparente', 'convert', 'converter'),
-    item('pngToSvg', 'PNG para SVG', 'Vetorize com o Vetorik', 'penTool', 'converter'),
-    item('heicToJpg', 'HEIC para JPG/PNG', 'Fotos do iPhone em JPG ou PNG', 'phone', 'converter'),
-    item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow', 'converter'),
-    item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film', 'converter'),
-    item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film', 'converter'),
-    item('gifToMp4', 'GIF para MP4', 'O GIF vira vídeo para o Instagram', 'film', 'converter'),
-    item('compressGif', 'Comprimir GIF', 'O mesmo GIF, mais leve', 'shrink', 'otimizar'),
-    item('whatsappSticker', 'Figurinha para WhatsApp', 'GIF ou foto vira figurinha', 'film', 'converter'),
-    item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle', 'editar'),
-    item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type', 'editar'),
-    item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns', 'editar'),
-    item('joinImages', 'Juntar imagens', 'Lado a lado ou em grade', 'layout', 'editar'),
-    item('removeMetadata', 'Remover metadados', 'Tire GPS, data e dados da câmera', 'shield', 'editar'),
-    item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr', 'converter'),
-    item('editor', 'Editor de fotos', 'Várias edições na mesma imagem', 'sliders', 'editar'),
+    item('compress', 'Comprimir e converter', 'Menos KB em WebP, PNG ou JPG', 'shrink'),
+    item('resize', 'Redimensionar', 'Largura, altura ou medida exata', 'scaling'),
+    item('upscaleImage', 'Melhorar com IA', 'Resolução 2x e mais nitidez', 'sparkles'),
+    item('background', 'Remover fundo', 'Recorte com IA, PNG transparente', 'eraser'),
+    item('rotateImage', 'Girar e espelhar', '90°, 180° ou espelho, em lote', 'flip'),
+    item('cropImage', 'Recortar', 'Livre ou em proporções prontas', 'crop'),
+    item('watermarkImage', "Marca d'água", 'Texto ou logo sobre as fotos', 'stamp'),
+    item('blurImage', 'Desfocar', 'Esconda rostos, placas e dados', 'blur'),
+    item('svgToPng', 'SVG para PNG', 'Na largura que quiser, transparente', 'convert'),
+    item('pngToSvg', 'PNG para SVG', 'Vetorize com o Vetorik', 'penTool'),
+    item('heicToJpg', 'HEIC para JPG/PNG', 'Fotos do iPhone em JPG ou PNG', 'phone'),
+    item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow'),
+    item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film'),
+    item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film'),
+    item('gifToMp4', 'GIF para MP4', 'O GIF vira vídeo para o Instagram', 'film'),
+    item('compressGif', 'Comprimir GIF', 'O mesmo GIF, mais leve', 'shrink'),
+    item('whatsappSticker', 'Figurinha para WhatsApp', 'GIF ou foto vira figurinha', 'film'),
+    item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle'),
+    item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type'),
+    item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns'),
+    item('joinImages', 'Juntar imagens', 'Lado a lado ou em grade', 'layout'),
+    item('removeMetadata', 'Remover metadados', 'Tire GPS, data e dados da câmera', 'shield'),
+    item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr'),
+    item('editor', 'Editor de fotos', 'Várias edições na mesma imagem', 'sliders'),
   ],
   pdf: [
-    item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge', 'organizar'),
-    item('pdfSplit', 'Extrair / dividir', 'Salve só algumas páginas', 'split', 'organizar'),
-    item('pdfRemove', 'Remover páginas', 'Tire páginas do arquivo', 'fileMinus', 'organizar'),
-    item('pdfRotate', 'Girar', 'Gire ou espelhe as páginas', 'rotate', 'organizar'),
-    item('pdfOrganize', 'Organizar', 'Reordene, gire e exclua páginas', 'grid', 'organizar'),
-    item('pdfCompress', 'Comprimir', 'Reduza o tamanho do arquivo', 'fileDown', 'otimizar'),
-    item('pdfFromImages', 'Imagens → PDF', 'JPG e PNG viram páginas', 'images', 'converter'),
-    item('pdfToImages', 'PDF → imagens', 'Páginas em JPG ou PNG', 'fileImage', 'converter'),
-    item('pdfToText', 'PDF → texto', 'Copie ou baixe o texto em .txt', 'fileText', 'converter'),
-    item('resumeBuilder', 'Criar currículo', 'Preencha e baixe em PDF', 'fileUser', 'editar'),
-    item('lattesProofs', 'Comprovantes do Lattes', 'Certificados em um PDF numerado', 'fileText', 'organizar'),
-    item('pdfSign', 'Assinar', 'Desenhe ou envie sua assinatura', 'pen', 'editar'),
-    item('pdfWatermark', "Marca d'água", 'Texto ou imagem nas páginas', 'stamp', 'editar'),
-    item('pdfNumber', 'Numerar', 'Números de página', 'hash', 'editar'),
-    item('pdfCrop', 'Recortar', 'Corte as margens das páginas', 'crop', 'editar'),
+    item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge'),
+    item('pdfSplit', 'Extrair / dividir', 'Salve só algumas páginas', 'split'),
+    item('pdfRemove', 'Remover páginas', 'Tire páginas do arquivo', 'fileMinus'),
+    item('pdfRotate', 'Girar', 'Gire ou espelhe as páginas', 'rotate'),
+    item('pdfOrganize', 'Organizar', 'Reordene, gire e exclua páginas', 'grid'),
+    item('pdfCompress', 'Comprimir', 'Reduza o tamanho do arquivo', 'fileDown'),
+    item('pdfFromImages', 'Imagens → PDF', 'JPG e PNG viram páginas', 'images'),
+    item('pdfToImages', 'PDF → imagens', 'Páginas em JPG ou PNG', 'fileImage'),
+    item('pdfToText', 'PDF → texto', 'Copie ou baixe o texto em .txt', 'fileText'),
+    item('resumeBuilder', 'Criar currículo', 'Preencha e baixe em PDF', 'fileUser'),
+    item('lattesProofs', 'Comprovantes do Lattes', 'Certificados em um PDF numerado', 'fileText'),
+    item('pdfSign', 'Assinar', 'Desenhe ou envie sua assinatura', 'pen'),
+    item('pdfWatermark', "Marca d'água", 'Texto ou imagem nas páginas', 'stamp'),
+    item('pdfNumber', 'Numerar', 'Números de página', 'hash'),
+    item('pdfCrop', 'Recortar', 'Corte as margens das páginas', 'crop'),
   ],
 };
-
-export function groupOf(key: ToolKey): 'image' | 'pdf' {
-  return pages[key].group;
-}

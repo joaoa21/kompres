@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 // Ícones em traço: mostram a disposição das fotos em cada botão.
 const svg = (body: string) =>
@@ -33,133 +35,120 @@ const formats = [
   { value: 'png', label: 'PNG' },
 ];
 ---
-<Base page={pages.joinImages} section="image" activeTool="joinImages" tool="join-images" styles={['/css/join-images.css?v=1']}>
+<Base page={pages.joinImages} section="image" tool="join-images" styles={['/css/join-images.css?v=1']}>
   <Hero
-    title="Juntar imagens."
-    highlight="Duas ou mais fotos em uma só."
-    text="Para juntar duas fotos em uma, solte as imagens, escolha lado a lado, uma embaixo da outra ou em grade e ajuste o espaço e a cor do fundo. A prévia muda na hora e a montagem sai em JPG ou PNG. Tudo no navegador: as fotos não saem do seu aparelho."
+    title="Juntar imagens"
+    highlight="duas ou mais fotos em uma só"
+    text="Escolha lado a lado, uma embaixo da outra ou em grade e baixe em JPG ou PNG. As fotos não saem do seu aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 join-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Montagem de fotos</h2>
-        <p>Envie de 2 a 20 imagens. Elas entram na ordem da lista; mude a ordem pelas setas ou arrastando as miniaturas.</p>
+  <ToolSection heading="Montagem de fotos" class="join-tool"
+    intro="Envie de 2 a 20 imagens. Elas entram na ordem da lista; mude a ordem pelas setas ou arrastando as miniaturas.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-join">
+        <div class="control-group">
+          <label id="joinLayoutLabel">Disposição</label>
+          <div class="format-toggle join-layouts" role="group" aria-labelledby="joinLayoutLabel">
+            {layouts.map((l, i) => (
+              <label class="fmt-btn"><input type="radio" name="joinLayout" value={l.value} checked={i === 0}><span class="join-layout-icon" set:html={l.icon} />{l.label}</label>
+            ))}
+          </div>
+          <div class="join-cols" id="joinColsBox" hidden>
+            <span class="join-sub" id="joinColsLabel">Colunas da grade</span>
+            <div class="format-toggle join-cols-toggle" role="group" aria-labelledby="joinColsLabel">
+              {columns.map((c) => (
+                <label class="fmt-btn"><input type="radio" name="joinCols" value={c} checked={c === 2} data-ah-label={`Grade com ${c} colunas`}>{c}</label>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label id="joinFitLabel">Ajuste das fotos</label>
+          <div class="format-toggle join-fit" id="joinFitBox" role="group" aria-labelledby="joinFitLabel" hidden>
+            {fits.map((f, i) => (
+              <label class="fmt-btn"><input type="radio" name="joinFit" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint join-fit-hint" id="joinFitHint">Igualar a altura: todas as fotos ficam com a mesma altura, na proporção original e sem cortes.</small>
+        </div>
+
+        <div class="control-group">
+          <label for="joinGap" class="range-head">Espaço entre as fotos <span class="range-val" id="joinGapVal">0 px</span></label>
+          <input type="range" id="joinGap" data-ah-label="Espaço entre as fotos" min="0" max="80" step="1" value="0">
+          <label for="joinMargin" class="range-head">Margem externa <span class="range-val" id="joinMarginVal">0 px</span></label>
+          <input type="range" id="joinMargin" data-ah-label="Margem externa" min="0" max="80" step="1" value="0">
+          <label for="joinRadius" class="range-head">Cantos arredondados <span class="range-val" id="joinRadiusVal">Sem</span></label>
+          <input type="range" id="joinRadius" data-ah-label="Cantos arredondados" min="0" max="80" step="1" value="0">
+          <small class="field-hint">Os valores são em pixels da imagem final. O espaço, a margem e os cantos mostram a cor do fundo.</small>
+        </div>
+
+        <div class="control-group">
+          <label id="joinBgLabel">Cor do fundo</label>
+          <div class="format-toggle join-bg" role="group" aria-labelledby="joinBgLabel">
+            {backgrounds.map((b, i) => (
+              <button type="button" class:list={['fmt-btn', { active: i === 0 }]} data-bg={b.value} aria-pressed={i === 0 ? 'true' : 'false'}>{b.label}</button>
+            ))}
+          </div>
+          <div class="join-color-row">
+            <input type="color" id="joinBg" value="#ffffff" aria-label="Escolher outra cor de fundo">
+            <span class="join-color-hex" id="joinBgHex" aria-hidden="true">#FFFFFF</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="joinWidth">Largura máxima do resultado</label>
+          <div class="join-width-row">
+            <input type="number" id="joinWidth" min="200" max="16384" step="1" value="1920" placeholder="Original" inputmode="numeric">
+            <span class="join-unit" aria-hidden="true">px</span>
+          </div>
+          <div class="format-toggle join-widths" role="group" aria-label="Atalhos de largura">
+            {widths.map((w) => (
+              <button type="button" class:list={['fmt-btn', { active: w.value === '1920' }]} data-width={w.value} aria-pressed={w.value === '1920' ? 'true' : 'false'}>{w.label}</button>
+            ))}
+          </div>
+          <small class="field-hint" id="joinSizeHint">A altura acompanha. A montagem nunca é ampliada além do tamanho das fotos.</small>
+        </div>
+
+        <div class="control-group">
+          <label id="joinFormatLabel">Formato de saída</label>
+          <div class="format-toggle join-format" role="group" aria-labelledby="joinFormatLabel">
+            {formats.map((f, i) => (
+              <label class="fmt-btn"><input type="radio" name="joinFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">JPG (qualidade 92%) pesa menos e serve para fotos. PNG não perde nada e aceita fundo transparente.</small>
+        </div>
+      </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="joinDownload" disabled>Baixar imagem</button>
+        <button class="btn btn-outline" id="joinClear" disabled>Limpar</button>
+      </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="joinStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="joinDrop" inputId="joinFile" accept="image/png,image/jpeg,image/webp" multiple
+      label="Selecionar imagens para juntar" title="Arraste as imagens aqui" formats="PNG, JPG, WebP" />
+
+    <div class="tool-stage page-inner join-stage" id="joinStage" hidden>
+      <p class="join-info" id="joinInfo"></p>
+
+      <div class="join-preview" id="joinPreview">
+        <canvas id="joinCanvas" width="600" height="400" role="img" aria-label="Prévia da montagem"></canvas>
+      </div>
+
+      <div class="join-queue-head">
+        <h3>Fotos da montagem</h3>
+        <small>Use as setas para mudar a ordem ou arraste a miniatura (no celular, pela alça de seis pontos).</small>
+      </div>
+      <div class="join-queue-wrap">
+        <ol class="join-queue" id="joinQueue" data-ah-mask></ol>
+        <div class="join-drop-indicator" id="joinIndicator" hidden></div>
       </div>
     </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-join">
-          <div class="control-group">
-            <label id="joinLayoutLabel">Disposição</label>
-            <div class="format-toggle join-layouts" role="group" aria-labelledby="joinLayoutLabel">
-              {layouts.map((l, i) => (
-                <label class="fmt-btn"><input type="radio" name="joinLayout" value={l.value} checked={i === 0}><span class="join-layout-icon" set:html={l.icon} />{l.label}</label>
-              ))}
-            </div>
-            <div class="join-cols" id="joinColsBox" hidden>
-              <span class="join-sub" id="joinColsLabel">Colunas da grade</span>
-              <div class="format-toggle join-cols-toggle" role="group" aria-labelledby="joinColsLabel">
-                {columns.map((c) => (
-                  <label class="fmt-btn"><input type="radio" name="joinCols" value={c} checked={c === 2} data-ah-label={`Grade com ${c} colunas`}>{c}</label>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label id="joinFitLabel">Ajuste das fotos</label>
-            <div class="format-toggle join-fit" id="joinFitBox" role="group" aria-labelledby="joinFitLabel" hidden>
-              {fits.map((f, i) => (
-                <label class="fmt-btn"><input type="radio" name="joinFit" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint join-fit-hint" id="joinFitHint">Igualar a altura: todas as fotos ficam com a mesma altura, na proporção original e sem cortes.</small>
-          </div>
-
-          <div class="control-group">
-            <label for="joinGap" class="join-range-head">Espaço entre as fotos <span class="join-range-val" id="joinGapVal">0 px</span></label>
-            <input type="range" id="joinGap" data-ah-label="Espaço entre as fotos" min="0" max="80" step="1" value="0">
-            <label for="joinMargin" class="join-range-head join-range-next">Margem externa <span class="join-range-val" id="joinMarginVal">0 px</span></label>
-            <input type="range" id="joinMargin" data-ah-label="Margem externa" min="0" max="80" step="1" value="0">
-            <label for="joinRadius" class="join-range-head join-range-next">Cantos arredondados <span class="join-range-val" id="joinRadiusVal">Sem</span></label>
-            <input type="range" id="joinRadius" data-ah-label="Cantos arredondados" min="0" max="80" step="1" value="0">
-            <small class="field-hint">Os valores são em pixels da imagem final. O espaço, a margem e os cantos mostram a cor do fundo.</small>
-          </div>
-
-          <div class="control-group">
-            <label id="joinBgLabel">Cor do fundo</label>
-            <div class="format-toggle join-bg" role="group" aria-labelledby="joinBgLabel">
-              {backgrounds.map((b, i) => (
-                <button type="button" class:list={['fmt-btn', { active: i === 0 }]} data-bg={b.value} aria-pressed={i === 0 ? 'true' : 'false'}>{b.label}</button>
-              ))}
-            </div>
-            <div class="join-color-row">
-              <input type="color" id="joinBg" value="#ffffff" aria-label="Escolher outra cor de fundo">
-              <span class="join-color-hex" id="joinBgHex" aria-hidden="true">#FFFFFF</span>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label for="joinWidth">Largura máxima do resultado</label>
-            <div class="join-width-row">
-              <input type="number" id="joinWidth" min="200" max="16384" step="1" value="1920" placeholder="Original" inputmode="numeric">
-              <span class="join-unit" aria-hidden="true">px</span>
-            </div>
-            <div class="format-toggle join-widths" role="group" aria-label="Atalhos de largura">
-              {widths.map((w) => (
-                <button type="button" class:list={['fmt-btn', { active: w.value === '1920' }]} data-width={w.value} aria-pressed={w.value === '1920' ? 'true' : 'false'}>{w.label}</button>
-              ))}
-            </div>
-            <small class="field-hint" id="joinSizeHint">A altura acompanha. A montagem nunca é ampliada além do tamanho das fotos.</small>
-          </div>
-
-          <div class="control-group">
-            <label id="joinFormatLabel">Formato de saída</label>
-            <div class="format-toggle join-format" role="group" aria-labelledby="joinFormatLabel">
-              {formats.map((f, i) => (
-                <label class="fmt-btn"><input type="radio" name="joinFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">JPG (qualidade 92%) pesa menos e serve para fotos. PNG não perde nada e aceita fundo transparente.</small>
-          </div>
-        </div>
-
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="joinDownload" disabled>Baixar imagem</button>
-          <button class="btn btn-outline" id="joinClear" disabled>Limpar</button>
-        </div>
-      </div>
-
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="joinStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="joinDrop">
-          <input type="file" id="joinFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para juntar">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner join-stage" id="joinStage" hidden>
-          <p class="join-info" id="joinInfo"></p>
-
-          <div class="join-preview" id="joinPreview">
-            <canvas id="joinCanvas" width="600" height="400" role="img" aria-label="Prévia da montagem"></canvas>
-          </div>
-
-          <div class="join-queue-head">
-            <h3>Fotos da montagem</h3>
-            <small>Use as setas para mudar a ordem ou arraste a miniatura (no celular, pela alça de seis pontos).</small>
-          </div>
-          <div class="join-queue-wrap">
-            <ol class="join-queue" id="joinQueue" data-ah-mask></ol>
-            <div class="join-drop-indicator" id="joinIndicator" hidden></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como juntar imagens em uma só"
@@ -174,5 +163,6 @@ const formats = [
     ]}
   />
 
+  <script slot="scripts" is:inline src="/js/reorder.js"></script>
   <script slot="scripts" is:inline src="/js/join-images.js?v=1"></script>
 </Base>

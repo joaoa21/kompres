@@ -1,0 +1,29 @@
+---
+/* Área de upload de toda ferramenta. Arrastar em qualquer lugar, colar com Ctrl+V e o convite
+   "Teste com um exemplo" vêm do public/js/input.js. */
+interface Props {
+  id: string;
+  inputId: string;
+  accept: string;
+  /** Nome do campo para leitor de tela: "Selecionar imagens para girar". */
+  label: string;
+  /** Primeira linha: "Arraste as imagens aqui". */
+  title: string;
+  /** Depois de "ou clique para selecionar ·". */
+  formats: string;
+  hint?: string;
+  multiple?: boolean;
+  /** Dentro de outra caixa que já tem a largura da página. */
+  nested?: boolean;
+  textId?: string;
+}
+
+const {
+  id, inputId, accept, label, title, formats, hint = 'Também dá para colar com Ctrl+V', multiple = false, nested = false, textId,
+} = Astro.props;
+---
+<div class:list={['drop-zone', { 'page-inner': !nested }]} id={id}>
+  <input type="file" id={inputId} accept={accept} multiple={multiple ? '' : undefined} aria-label={label}>
+  <span class="drop-icon" aria-hidden="true"></span>
+  <p id={textId}><strong>{title}</strong><br>ou clique para selecionar&nbsp;· {formats}{hint && <><br><span class="drop-hint">{hint}</span></>}</p>
+</div>

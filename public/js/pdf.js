@@ -2,6 +2,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('pdf', (signal, document) => {
+  const { formatBytes, escapeHtml, downloadBlob, clamp } = kompres;
   /* ═══════════════════════════════════════════════
      Kompres PDF — ferramentas locais de PDF
      pdf-lib  → montagem/merge do PDF final
@@ -37,7 +38,7 @@ kompres.register('pdf', (signal, document) => {
   let outputs = [];
   let textResult = null; // modo PDF para texto: o texto extraído (string)
   const field = id => document.getElementById(id);
-  function setStatus(message = '', error = false) { const el = field('pdfStatus'); el.textContent = message; el.hidden = !message; el.classList.toggle('error', error); }
+  const setStatus = kompres.statusOf(field('pdfStatus'));
   const reorderable = () => mode === 'merge' || mode === 'images';
   let items = banks[bankKey()];     // { id, name, size, pages, data, thumbUrl, status, outBlob, outSize }
   let busy = false;
@@ -99,7 +100,6 @@ kompres.register('pdf', (signal, document) => {
     // O mesmo aviso de quando a pessoa mexe no campo: atualiza o rótulo e o estado dos resultados.
     qualityIn.dispatchEvent(new Event('input', { bubbles: true }));
   } });
-  function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   // Erro em texto claro: protegido por senha, corrompido, grande demais (KompresPDF.explainError) ou o texto reserva.
   const explain = (err, fallback, options) => window.KompresPDF ? KompresPDF.explainError(err, fallback, options) : (err?.message || fallback);
   // Dividir: o campo "A cada N páginas" só aparece nessa opção, e a dica do campo Páginas acompanha a escolha.
@@ -193,7 +193,6 @@ kompres.register('pdf', (signal, document) => {
   const wmMark = field('wmMark'), wmNotice = field('wmNotice'), wmPageLabel = field('wmPageLabel'), wmPrev = field('wmPrev'), wmNext = field('wmNext');
   const preview = { item: null, doc: null, page: 0, size: null, gen: 0, token: 0, task: null }; // size: página atual em pontos
   const MIN_W = .05, A4 = { W: 595.28, H: 841.89 };
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
   // Muda um <select> por código e avisa o seletor personalizado (selects.js) para redesenhar.
   function setSelect(id, value) { const el = field(id); el.value = value; el.dispatchEvent(new Event('kompres:sync')); }
@@ -499,7 +498,7 @@ kompres.register('pdf', (signal, document) => {
       const info = document.createElement('div'); const name = document.createElement('strong'); name.textContent = output.name;
       const size = document.createElement('small'); size.textContent = formatBytes(output.blob.size); info.append(name, size);
       const btn = document.createElement('button'); btn.className = 'btn btn-outline dl-ico'; btn.textContent = 'Baixar'; btn.disabled = busy;
-      btn.addEventListener('click', () => triggerDownload(output.blob, output.name)); row.append(info, btn); root.append(row);
+      btn.addEventListener('click', () => downloadBlob(output.blob, output.name)); row.append(info, btn); root.append(row);
     });
   }
 
@@ -528,7 +527,7 @@ kompres.register('pdf', (signal, document) => {
     if (!textResult || busy || !items[0]) return;
     // BOM + quebras CRLF: o Bloco de Notas abre com acentos e linhas certos.
     const blob = new Blob(['\uFEFF' + textResult.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
-    triggerDownload(blob, `${KompresPDF.safeBase(items[0].name)}-texto-kompres.txt`);
+    downloadBlob(blob, `${KompresPDF.safeBase(items[0].name)}-texto-kompres.txt`);
   });
   // Trocar "Separar páginas" refaz a extração na hora (é rápida e não muda o arquivo).
   field('rotateAngle')?.addEventListener('change', () => updateButtons());
@@ -546,26 +545,8 @@ kompres.register('pdf', (signal, document) => {
 
   /* ── Helpers ── */
 
-  function formatBytes(bytes) {
-    if (!bytes && bytes !== 0) return '—';
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
-
   function baseName(name) {
     return name.replace(/\.pdf$/i, '');
-  }
-
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename; a.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
   /* ── Entrada de arquivos ── */
@@ -670,7 +651,7 @@ kompres.register('pdf', (signal, document) => {
     fileInput.accept = imageMode ? 'image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg,.png,.webp,.svg' : 'application/pdf,.pdf'; fileInput.multiple = !single;
     fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG, PNG, WebP ou SVG' : 'Selecionar arquivos PDF');
     downloadBtn.classList.toggle('hidden', mode === 'text'); // no modo texto, os botões ficam junto do resultado
-    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : 'PDF'}`;
+    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : 'PDF'}`;
     invalidateResults(); refresh();
     if (window.updateAllRangeFills) window.updateAllRangeFills();
   }
@@ -838,7 +819,7 @@ kompres.register('pdf', (signal, document) => {
     }
     if (act === 'download') {
       const item = items[index];
-      if (item.outBlob) triggerDownload(item.outBlob, `${baseName(item.name)}-kompres.pdf`);
+      if (item.outBlob) downloadBlob(item.outBlob, `${baseName(item.name)}-kompres.pdf`);
       return;
     }
 
@@ -954,7 +935,7 @@ kompres.register('pdf', (signal, document) => {
   async function downloadAll() {
     if (busy) return;
     const files = downloadable(); if (!files.length) return;
-    if (files.length === 1) { triggerDownload(files[0].blob, files[0].name); return; }
+    if (files.length === 1) { downloadBlob(files[0].blob, files[0].name); return; }
     const how = dl ? kompres.downloads.getMode() : 'zip';
     const zipName = mode === 'compress' ? 'pdfs-comprimidos-kompres.zip' : `${KompresPDF.safeBase(items[0]?.name || 'arquivos')}-kompres.zip`;
     busy = true; setStatus(how === 'zip' ? 'Preparando o ZIP…' : how === 'folder' ? 'Escolha a pasta onde salvar os arquivos…' : `Baixando ${files.length} arquivos…`); refresh();

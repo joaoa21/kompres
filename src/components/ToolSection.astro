@@ -1,0 +1,41 @@
+---
+/* Caixa de toda ferramenta: cabeçalho, coluna de ajustes (slot "side") e área principal (slot padrão).
+   Slots opcionais: "intro" (quando o texto tem link), "top" (aviso acima do cabeçalho),
+   "before" (entre o cabeçalho e as colunas) e "after" (depois das colunas). Sem o slot "side", o conteúdo ocupa a caixa inteira. */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  heading: string;
+  intro?: string;
+  /** Etiqueta ao lado do título: "Beta", "Parceiro". */
+  tag?: string;
+  /** Ids do título e do texto, quando o script da página troca os dois. */
+  headingId?: string;
+  introId?: string;
+  /** Nome da área principal nas medições. */
+  mainLabel?: string;
+}
+
+const {
+  heading, intro, tag, headingId, introId, mainLabel = 'Área de pré-visualização', class: className, ...rest
+} = Astro.props;
+// Sem ajustes ao lado (PNG para SVG), a caixa não abre colunas.
+const columns = Astro.slots.has('side');
+---
+<section data-ah-label="Área da ferramenta" class:list={['tool-section page2', className]} {...rest}>
+  <slot name="top" />
+  <div class="tool-header page-inner">
+    <div>
+      <h2 id={headingId}>{heading}{tag && <span class="beta-tag">{tag}</span>}</h2>
+      <p id={introId}><slot name="intro">{intro}</slot></p>
+    </div>
+  </div>
+  <slot name="before" />
+  {columns ? (
+    <div class="tool-workspace page-inner">
+      <div class="tool-side" data-ah-label="Coluna de ajustes"><slot name="side" /></div>
+      <div class="tool-main" data-ah-label={mainLabel}><slot /></div>
+    </div>
+  ) : <slot />}
+  <slot name="after" />
+</section>

@@ -6,11 +6,11 @@ import GifTool from '../../components/tools/GifTool.astro';
 import { pages } from '../../data/pages';
 
 ---
-<Base page={pages.gifMaker} section="image" activeTool="gifMaker" tool="gif-maker" styles={['/css/gif-maker.css?v=4']}>
+<Base page={pages.gifMaker} section="image" tool="gif-maker" styles={['/css/gif-maker.css?v=4']}>
   <Hero
     title="Criar GIF com fotos"
-    highlight="na ordem e na velocidade que você quiser."
-    text="Junte fotos da galeria do celular ou do computador, um trecho de vídeo ou um GIF pronto. Mude a ordem, a velocidade e o sentido, escreva uma frase por cima (Feliz Natal, parabéns, bom dia) e mande direto no WhatsApp. Tudo no navegador: as fotos não saem do seu aparelho e o GIF sai sem marca d’água."
+    highlight="no ritmo que quiser"
+    text="Junte fotos, um trecho de vídeo ou um GIF, mude a ordem e a velocidade, escreva uma frase e mande no WhatsApp."
   />
 
   <GifTool
@@ -39,6 +39,7 @@ import { pages } from '../../data/pages';
   />
 
   <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/reorder.js"></script>
   <script slot="scripts" is:inline src="/js/gif-maker.js?v=5"></script>
   <script slot="scripts" is:inline src="/js/recent-gifs.js?v=2"></script>
 </Base>

@@ -5,11 +5,11 @@ import Guide from '../../../components/Guide.astro';
 import GifTool from '../../../components/tools/GifTool.astro';
 import { pages } from '../../../data/pages';
 ---
-<Base page={pages.videoToGif} section="image" activeTool="videoToGif" tool="gif-maker" styles={['/css/gif-maker.css?v=4']}>
+<Base page={pages.videoToGif} section="image" tool="gif-maker" styles={['/css/gif-maker.css?v=4']}>
   <Hero
     title="Converter vídeo para GIF,"
-    highlight="só o trecho que interessa."
-    text="Abra um MP4, MOV ou WebM, marque o início e o fim e baixe o GIF, sem marca d’água. A conversão acontece no seu navegador: o vídeo não é enviado a nenhum servidor."
+    highlight="só o trecho certo"
+    text="Abra um MP4, MOV ou WebM, marque o início e o fim e baixe o GIF sem marca d’água. O vídeo não sai do seu aparelho."
   />
 
   <GifTool
@@ -37,6 +37,7 @@ import { pages } from '../../../data/pages';
   />
 
   <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/reorder.js"></script>
   <script slot="scripts" is:inline src="/js/gif-maker.js?v=5"></script>
   <script slot="scripts" is:inline src="/js/recent-gifs.js?v=2"></script>
 </Base>

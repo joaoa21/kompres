@@ -6,38 +6,13 @@
 
 /* ── Ajustes ── */
 
-/* Os botões de tamanho e de modo escondem o input, mas ele continua focável pelo teclado. */
-.controls-favicon .fmt-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; }
-.controls-favicon .fmt-btn input {
-  display: block;
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-.controls-favicon .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.controls-favicon .fav-sizes { flex-wrap: wrap; }
 .controls-favicon .fav-sizes .fmt-btn { flex: 1 1 calc(33.333% - 0.34rem); min-width: 0; font-family: var(--font-mono); }
 
 .fav-color { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
-.fav-color[hidden] { display: none; }
-.fav-color input[type="color"] {
-  width: 44px;
-  height: 34px;
-  padding: 2px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-@media (hover: hover) { .fav-color input[type="color"]:hover { border-color: var(--border-hover); } }
 .fav-color span { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--muted); text-transform: uppercase; }
 
 /* ── Trecho de HTML ── */
 
-.fav-snippet[hidden] { display: none; }
 .fav-code {
   margin: 0 0 var(--space-2);
   padding: var(--space-3);
@@ -56,7 +31,6 @@
 
 /* ── Palco da prévia ── */
 
-.favicon-tool .tool-stage[hidden] { display: none; }
 .favicon-tool .tool-stage {
   display: flex;
   flex-direction: column;
@@ -68,10 +42,6 @@
   border: 1px solid var(--border);
   border-radius: var(--r-md);
 }
-
-.fav-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); min-width: 0; }
-.fav-meta strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.fav-meta span { color: var(--muted); font-size: var(--fs-small); }
 
 .fav-heading {
   margin: var(--space-1) 0 0;
@@ -98,7 +68,7 @@
 .fav-real { display: block; flex: none; max-width: 100%; height: auto; }
 .fav-zoom { display: block; flex: none; image-rendering: pixelated; }
 .fav-size figcaption {
-  padding: 0.15rem var(--space-2);
+  padding: var(--space-05) var(--space-2);
   background: var(--surface);
   border-radius: var(--r-xs);
   color: var(--muted);
@@ -140,5 +110,4 @@
    à direita do botão "+" que o CSS compartilhado põe no canto superior esquerdo. */
 @media (min-width: 901px) {
   .favicon-tool .tool-stage { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
-  .fav-meta { min-height: 52px; align-items: center; padding-left: var(--space-16); }
 }

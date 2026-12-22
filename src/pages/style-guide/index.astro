@@ -9,11 +9,12 @@ const neutrals = [
 ];
 const roles = [
   ['--text', 'Texto principal'], ['--muted', 'Texto secundário e dicas'], ['--accent', 'Ação principal, seleção'],
-  ['--accent-ink', 'Destaque sobre fundo claro'], ['--on-accent', 'Texto sobre o verde-limão'], ['--danger', 'Erro e remover'],
+  ['--accent-text', 'Destaque em texto e borda, nos dois temas'], ['--danger-text', 'Erro em texto, nos dois temas'], ['--accent-ink', 'Destaque sobre fundo claro'], ['--on-accent', 'Texto sobre o verde-limão'], ['--danger', 'Erro e remover'],
 ];
 const type = [
   ['--fs-display', 'Display', 'Comprimir imagem sem perder qualidade', 'head'],
   ['--fs-h1', 'H1', 'Remover fundo de imagem', 'head'],
+  ['--fs-h1-sm', 'H1 ao lado de ilustração', 'O que você quer fazer hoje?', 'head'],
   ['--fs-h2', 'H2', 'Compressor e conversor de imagens', 'head'],
   ['--fs-h3', 'H3', 'Perguntas frequentes', 'head'],
   ['--fs-h4', 'H4', 'Ajustes da compressão', 'text'],
@@ -23,9 +24,9 @@ const type = [
   ['--fs-small', 'Small', 'Localização (GPS) e outros dados da câmera são removidos do arquivo final.', 'text'],
   ['--fs-caption', 'Caption', 'PNG · WebP · JPEG · AVIF', 'text'],
 ];
-const spaces = ['1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
-const semantic = ['inline', 'tight', 'stack', 'group', 'block', 'section'];
-const radii = [['--r-xs', 'Selos'], ['--r-sm', 'Botões e campos'], ['--r-md', 'Cartões'], ['--r-lg', 'Painel da ferramenta'], ['--r-pill', 'Chaves e etiquetas']];
+const spaces = ['05', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+const semantic = ['inline', 'tight', 'stack', 'group', 'block', 'section-sm', 'section'];
+const radii = [['--r-xs', 'Selos'], ['--r-sm', 'Botões e campos'], ['--r-md', 'Cartões'], ['--r-lg', 'Painel da ferramenta no celular'], ['--r-xl', 'Painel da ferramenta no desktop'], ['--r-pill', 'Chaves e etiquetas']];
 const icons = ['x', 'check', 'rotate-cw', 'chevron-left', 'chevron-right', 'grip', 'camera', 'undo'];
 ---
 <Base title="Style guide | Kompres" section="image" noscriptNote={false} gallery={false} styles={['/css/style-guide.css']}>
@@ -111,13 +112,28 @@ const icons = ['x', 'check', 'rotate-cw', 'chevron-left', 'chevron-right', 'grip
           <small class="field-hint">A altura segue a proporção.</small>
         </div>
         <div class="control-group">
-          <label for="sg-q">Qualidade</label>
+          <label for="sg-q" class="range-head">Qualidade <span class="range-val">80%</span></label>
           <input type="range" id="sg-q" min="10" max="100" value="80">
         </div>
         <div class="control-group">
           <label for="sg-sel">Unidade</label>
           <select id="sg-sel"><option>KB</option><option selected>MB</option></select>
         </div>
+        <div class="control-group">
+          <label for="sg-t">Texto</label>
+          <input type="text" id="sg-t" placeholder="Nome, site ou @ do perfil">
+          <label class="check-row"><input type="checkbox" checked><span>Cortar as sobras transparentes</span></label>
+        </div>
+        <div class="control-group">
+          <label for="sg-c">Cor do fundo</label>
+          <input type="color" id="sg-c" value="#ffd7a8">
+        </div>
+      </div>
+      <h3>Arquivo aberto</h3>
+      <div class="file-meta">
+        <strong>foto-do-perfil.jpg</strong>
+        <span>1200 × 800 px · 323,3&nbsp;KB</span>
+        <button type="button" class="file-change">Trocar imagem</button>
       </div>
       <h3>Números da ferramenta</h3>
       <div class="stats-bar sg-stats">

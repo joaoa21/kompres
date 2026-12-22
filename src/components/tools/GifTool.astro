@@ -4,6 +4,8 @@
 interface Props { heading: string; intro: string; video?: boolean }
 import OptionGroup from './OptionGroup.astro';
 import ShareDone from './ShareDone.astro';
+import DropZone from '../DropZone.astro';
+import ToolSection from '../ToolSection.astro';
 const { heading, intro, video = false } = Astro.props;
 
 const widths = [320, 480, 640, 800];
@@ -48,203 +50,195 @@ const textSizes = [
 ];
 // Sem vídeo, a lista de quadros fica sempre aberta (a div não cria caixa: .gif-frames-open).
 const Frames = video ? 'details' : 'div';
+const videoTypes = 'video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov';
+const drop = video
+  ? { accept: videoTypes, label: 'Selecionar vídeo', title: 'Arraste um vídeo aqui', formats: 'MP4, MOV, WebM', hint: 'Pode ser longo: você escolhe um trecho de até 15 s' }
+  : {
+    accept: `image/png,image/jpeg,image/webp,image/gif,${videoTypes}`, multiple: true, label: 'Selecionar imagens, vídeo ou GIF',
+    title: 'Arraste imagens, um vídeo ou um GIF aqui', formats: 'PNG, JPG, WebP, GIF, MP4, WebM, MOV',
+    hint: 'Do vídeo você escolhe um trecho de até 15 s. Também dá para colar com Ctrl+V',
+  };
 ---
-<section data-ah-label="Área da ferramenta" class="tool-section page2 gif-tool" data-mode={video ? 'video' : undefined}>
-  <div class="tool-header page-inner">
-    <div>
-      <h2>{heading}</h2>
-      <p>{intro}</p>
+<ToolSection heading={heading} class="gif-tool" data-mode={video ? 'video' : undefined} intro={intro}>
+  <Fragment slot="side">
+    <div class="controls page-inner controls-gif">
+      <div class="control-group">
+        <div class="range-head gif-range-head">
+          <label for="gifDelay">Tempo por quadro</label>
+          <span class="gif-num"><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" id="gifDelayNum" data-ah-label="Tempo por quadro digitado" aria-label="Tempo por quadro, em milissegundos" value="500"><span aria-hidden="true">ms</span></span>
+        </div>
+        <input type="range" id="gifDelay" data-ah-label="Tempo por quadro" min="20" max="3000" step="10" value="500">
+        <small class="field-hint" id="gifDelayHint">Menos tempo deixa a animação mais rápida.</small>
+        <small class="field-hint">{video
+          ? 'Já vem no ritmo do vídeo. Diminua para acelerar ou aumente para deixar em câmera lenta.'
+          : 'Arraste o controle ou digite o tempo exato, de 20 a 10000 ms. Vale para todos os quadros; para um quadro ficar mais ou menos tempo, preencha o campo de segundos no cartão dele.'}</small>
+        <button type="button" class="gif-link" id="gifDelayReset" hidden>Usar o tempo geral em todos os quadros</button>
+      </div>
+
+      <OptionGroup label="Velocidade" name="gifSpeed" options={speeds} checked="1" ariaLabel="Velocidade da animação"
+        hint="Vale para todos os quadros, inclusive os que têm tempo próprio." />
+
+      <OptionGroup label="Sentido" name="gifDirection" options={directions} ariaLabel="Sentido da animação"
+        hint="Vai e volta toca até o fim e volta ao começo, sem parar." />
+
+      <div class="control-group gif-text-group">
+        <label for="gifText">Texto no GIF</label>
+        <input type="text" id="gifText" maxlength="80" autocomplete="off" placeholder="Escreva uma frase ou escolha abaixo" data-ah-label="Texto no GIF" data-ah-mask>
+        <div class="gif-chips" id="gifTextChips" aria-label="Modelos de texto"></div>
+        <div class="gif-text-row">
+          <OptionGroup name="gifTextPos" options={textPositions} checked="bottom" ariaLabel="Posição do texto" />
+          <OptionGroup name="gifTextSize" options={textSizes} checked="m" ariaLabel="Tamanho do texto" />
+          <label class="gif-color-row gif-text-color">
+            <input type="color" id="gifTextColor" value="#ffffff" aria-label="Cor do texto">
+            <span>Cor do texto</span>
+          </label>
+        </div>
+        <small class="field-hint">O texto aparece em todos os quadros, com contorno para dar para ler sobre qualquer foto.</small>
+      </div>
+
+      <div class="control-group">
+        <label for="gifWidth">Largura</label>
+        <select id="gifWidth">
+          {widths.map((w) => <option value={w} selected={w === 480}>{w} px</option>)}
+        </select>
+        <small class="field-hint" id="gifSizeHint">A altura segue a proporção do primeiro quadro.</small>
+      </div>
+
+      <OptionGroup label="Enquadramento" name="gifFit" options={fits} ariaLabel="Enquadramento das imagens" hidden={video}
+        hint="Com bordas mostra a foto inteira, com faixas de fundo quando o formato é outro. Sem bordas preenche o quadro todo e corta as sobras." />
+
+      <div class="control-group" hidden={video}>
+        <label for="gifBg">Cor de fundo</label>
+        <!-- Aparece só quando algum quadro tem transparência (gif-maker.js). -->
+        <div class="format-toggle gif-bg-modes" id="gifBgModes" role="group" aria-label="Tipo de fundo" hidden>
+          {bgModes.map((m, i) => (
+            <label class="fmt-btn"><input type="radio" name="gifBgMode" value={m.value} checked={i === 0}>{m.label}</label>
+          ))}
+        </div>
+        <div class="gif-color-row" id="gifColorRow">
+          <input type="color" id="gifBg" value="#ffffff">
+          <span class="gif-color-hex" id="gifBgHex" aria-hidden="true">#FFFFFF</span>
+        </div>
+        <small class="field-hint" id="gifBgHint">Preenche as faixas do modo Com bordas e as áreas transparentes das imagens.</small>
+      </div>
+
+      <OptionGroup label="Repetir" name="gifRepeat" options={repeats} ariaLabel="Repetição da animação" />
+
+      <OptionGroup label="Cores" name="gifColors" options={colors} ariaLabel="Número de cores do GIF" toggleClass="gif-colors"
+        hint="Menos cores = arquivo menor, com degradês mais marcados." />
     </div>
-  </div>
 
-  <div class="tool-workspace page-inner">
-    <div class="tool-side" data-ah-label="Coluna de ajustes">
-      <div class="controls page-inner controls-gif">
+    <div class="action-bar page-inner">
+      <button class="btn btn-primary" id="gifRun" disabled>Criar e baixar GIF</button>
+      <button class="btn btn-outline" id="gifClear" disabled>Limpar</button>
+    </div>
+  </Fragment>
+
+  <p class="tool-status page-inner" id="gifStatus" role="status" aria-live="polite" hidden></p>
+
+  <DropZone id="gifDrop" inputId="gifFile" {...drop} />
+
+  <div class="tool-stage page-inner gif-stage" id="gifStage" hidden>
+    <!-- Trecho do vídeo: aberto pelo gif-maker.js quando chega um arquivo de vídeo. -->
+    <div class="gif-video" id="gifVideo" hidden>
+      <div class="gif-video-head">
+        <h3>Escolha o trecho do vídeo</h3>
+        <small id="gifVideoMeta" data-ah-mask></small>
+      </div>
+      <div class="gif-video-view">
+        <video id="gifVideoEl" muted playsinline preload="auto" aria-label="Prévia do ponto escolhido no vídeo"></video>
+      </div>
+      <div class="gif-video-fields">
         <div class="control-group">
-          <div class="gif-range-head">
-            <label for="gifDelay">Tempo por quadro</label>
-            <span class="gif-num"><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" id="gifDelayNum" data-ah-label="Tempo por quadro digitado" aria-label="Tempo por quadro, em milissegundos" value="500"><span aria-hidden="true">ms</span></span>
+          <div class="range-head gif-range-head">
+            <label for="gifVideoStart">Início</label>
+            <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoStartNum" data-ah-label="Início do trecho digitado" aria-label="Início do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
           </div>
-          <input type="range" id="gifDelay" data-ah-label="Tempo por quadro" min="20" max="3000" step="10" value="500">
-          <small class="field-hint" id="gifDelayHint">Menos tempo deixa a animação mais rápida.</small>
-          <small class="field-hint">{video
-            ? 'Já vem no ritmo do vídeo. Diminua para acelerar ou aumente para deixar em câmera lenta.'
-            : 'Arraste o controle ou digite o tempo exato, de 20 a 10000 ms. Vale para todos os quadros; para um quadro ficar mais ou menos tempo, preencha o campo de segundos no cartão dele.'}</small>
-          <button type="button" class="gif-link" id="gifDelayReset" hidden>Usar o tempo geral em todos os quadros</button>
+          <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.01" value="0">
         </div>
-
-        <OptionGroup label="Velocidade" name="gifSpeed" options={speeds} checked="1" ariaLabel="Velocidade da animação"
-          hint="Vale para todos os quadros, inclusive os que têm tempo próprio." />
-
-        <OptionGroup label="Sentido" name="gifDirection" options={directions} ariaLabel="Sentido da animação"
-          hint="Vai e volta toca até o fim e volta ao começo, sem parar." />
-
-        <div class="control-group gif-text-group">
-          <label for="gifText">Texto no GIF</label>
-          <input type="text" id="gifText" maxlength="80" autocomplete="off" placeholder="Escreva uma frase ou escolha abaixo" data-ah-label="Texto no GIF" data-ah-mask>
-          <div class="gif-chips" id="gifTextChips" aria-label="Modelos de texto"></div>
-          <div class="gif-text-row">
-            <OptionGroup name="gifTextPos" options={textPositions} checked="bottom" ariaLabel="Posição do texto" />
-            <OptionGroup name="gifTextSize" options={textSizes} checked="m" ariaLabel="Tamanho do texto" />
-            <label class="gif-color-row gif-text-color">
-              <input type="color" id="gifTextColor" value="#ffffff" aria-label="Cor do texto">
-              <span>Cor do texto</span>
-            </label>
-          </div>
-          <small class="field-hint">O texto aparece em todos os quadros, com contorno para dar para ler sobre qualquer foto.</small>
-        </div>
-
         <div class="control-group">
-          <label for="gifWidth">Largura</label>
-          <select id="gifWidth">
-            {widths.map((w) => <option value={w} selected={w === 480}>{w} px</option>)}
-          </select>
-          <small class="field-hint" id="gifSizeHint">A altura segue a proporção do primeiro quadro.</small>
+          <div class="range-head gif-range-head">
+            <label for="gifVideoEnd">Fim</label>
+            <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoEndNum" data-ah-label="Fim do trecho digitado" aria-label="Fim do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
+          </div>
+          <input type="range" id="gifVideoEnd" data-ah-label="Fim do trecho" min="0" max="1" step="0.01" value="1">
         </div>
-
-        <OptionGroup label="Enquadramento" name="gifFit" options={fits} ariaLabel="Enquadramento das imagens" hidden={video}
-          hint="Com bordas mostra a foto inteira, com faixas de fundo quando o formato é outro. Sem bordas preenche o quadro todo e corta as sobras." />
-
-        <div class="control-group" hidden={video}>
-          <label for="gifBg">Cor de fundo</label>
-          <!-- Aparece só quando algum quadro tem transparência (gif-maker.js). -->
-          <div class="format-toggle gif-bg-modes" id="gifBgModes" role="group" aria-label="Tipo de fundo" hidden>
-            {bgModes.map((m, i) => (
-              <label class="fmt-btn"><input type="radio" name="gifBgMode" value={m.value} checked={i === 0}>{m.label}</label>
+        <div class="control-group">
+          <label>Quadros por segundo</label>
+          <div class="format-toggle" role="group" aria-label="Quadros por segundo extraídos do vídeo">
+            {videoFps.map((f) => (
+              <label class="fmt-btn"><input type="radio" name="gifVideoFps" value={f} checked={f === 10}>{f}</label>
             ))}
           </div>
-          <div class="gif-color-row" id="gifColorRow">
-            <input type="color" id="gifBg" value="#ffffff">
-            <span class="gif-color-hex" id="gifBgHex" aria-hidden="true">#FFFFFF</span>
-          </div>
-          <small class="field-hint" id="gifBgHint">Preenche as faixas do modo Com bordas e as áreas transparentes das imagens.</small>
         </div>
-
-        <OptionGroup label="Repetir" name="gifRepeat" options={repeats} ariaLabel="Repetição da animação" />
-
-        <OptionGroup label="Cores" name="gifColors" options={colors} ariaLabel="Número de cores do GIF" toggleClass="gif-colors"
-          hint="Menos cores = arquivo menor, com degradês mais marcados." />
       </div>
-
-      <div class="action-bar page-inner">
-        <button class="btn btn-primary" id="gifRun" disabled>Criar e baixar GIF</button>
-        <button class="btn btn-outline" id="gifClear" disabled>Limpar</button>
+      <p class="gif-video-hint" id="gifVideoHint" role="status" aria-live="polite"></p>
+      <div class="gif-video-actions">
+        <button type="button" class="btn btn-primary" id="gifVideoOk">Usar este trecho</button>
+        <button type="button" class="btn btn-outline" id="gifVideoPlay">Ver trecho</button>
+        <button type="button" class="btn btn-outline" id="gifVideoCancel" data-ah-label="Cancelar vídeo">Cancelar</button>
       </div>
     </div>
 
-    <div class="tool-main" data-ah-label="Área de pré-visualização">
-      <p class="tool-status page-inner" id="gifStatus" role="status" aria-live="polite" hidden></p>
+    <div class="gif-body" id="gifBody" hidden>
+    <!-- Depois de criar (gif-maker.js): mandar direto para uma conversa ou baixar de novo. -->
+    <ShareDone id="gifDone" what="GIF" />
+    <div class="gif-player">
+      <button type="button" class="gif-play" id="gifPlay" aria-label="Tocar prévia">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+      <span class="gif-counter" id="gifCounter">Quadro 1 de 1</span>
+      <span class="gif-info" id="gifInfo"></span>
+    </div>
 
-      <div class="drop-zone page-inner" id="gifDrop">
-        {video
-          ? <input type="file" id="gifFile" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" aria-label="Selecionar vídeo">
-          : <input type="file" id="gifFile" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" multiple aria-label="Selecionar imagens, vídeo ou GIF">}
-        <span class="drop-icon" aria-hidden="true"></span>
-        {video
-          ? <p><strong>Arraste um vídeo aqui</strong><br>ou clique para selecionar · MP4, MOV, WebM<br><span class="drop-hint">Pode ser longo: você escolhe um trecho de até 15 s</span></p>
-          : <p><strong>Arraste imagens, um vídeo ou um GIF aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP, GIF, MP4, WebM, MOV<br><span class="drop-hint">Do vídeo você escolhe um trecho de até 15 s. Também dá para colar com Ctrl+V</span></p>}
+    <div class="gif-preview">
+      <canvas id="gifCanvas" width="480" height="360" role="img" aria-label="Prévia animada do GIF"></canvas>
+      <span class="gif-tap" id="gifTap" aria-hidden="true">
+        <svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </span>
+    </div>
+    <!-- Aparece quando há quadros com formato diferente do GIF (gif-maker.js). -->
+    <div class="gif-fit-note" id="gifFitNote" hidden>
+      <span id="gifFitText"></span>
+      <button type="button" class="btn btn-outline" id="gifFitToggle"></button>
+    </div>
+
+    <Frames class={video ? 'gif-frames' : 'gif-frames-open'}>
+      {video && <summary data-ah-label="Editar quadro a quadro"><span>Editar quadro a quadro</span><span class="ico i-chevron-right" aria-hidden="true"></span></summary>}
+      <div class="gif-queue-head">
+        {!video && <h3>Quadros</h3>}
+        <small>Arraste para mudar a ordem (no celular, pela alça de pontinhos) ou use as setas. Clique numa miniatura para vê-la na prévia; toque na prévia para pausar ou tocar. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
       </div>
+      <div class="gif-queue-wrap">
+        <ol class="gif-queue" id="gifQueue" data-ah-mask></ol>
+        <div class="gif-drop-indicator" id="gifIndicator" hidden></div>
+      </div>
+    </Frames>
+    </div>
+  </div>
 
-      <div class="tool-stage page-inner gif-stage" id="gifStage" hidden>
-        <!-- Trecho do vídeo: aberto pelo gif-maker.js quando chega um arquivo de vídeo. -->
-        <div class="gif-video" id="gifVideo" hidden>
-          <div class="gif-video-head">
-            <h3>Escolha o trecho do vídeo</h3>
-            <small id="gifVideoMeta" data-ah-mask></small>
-          </div>
-          <div class="gif-video-view">
-            <video id="gifVideoEl" muted playsinline preload="auto" aria-label="Prévia do ponto escolhido no vídeo"></video>
-          </div>
-          <div class="gif-video-fields">
-            <div class="control-group">
-              <div class="gif-range-head">
-                <label for="gifVideoStart">Início</label>
-                <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoStartNum" data-ah-label="Início do trecho digitado" aria-label="Início do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
-              </div>
-              <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.01" value="0">
-            </div>
-            <div class="control-group">
-              <div class="gif-range-head">
-                <label for="gifVideoEnd">Fim</label>
-                <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoEndNum" data-ah-label="Fim do trecho digitado" aria-label="Fim do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
-              </div>
-              <input type="range" id="gifVideoEnd" data-ah-label="Fim do trecho" min="0" max="1" step="0.01" value="1">
-            </div>
-            <div class="control-group">
-              <label>Quadros por segundo</label>
-              <div class="format-toggle" role="group" aria-label="Quadros por segundo extraídos do vídeo">
-                {videoFps.map((f) => (
-                  <label class="fmt-btn"><input type="radio" name="gifVideoFps" value={f} checked={f === 10}>{f}</label>
-                ))}
-              </div>
-            </div>
-          </div>
-          <p class="gif-video-hint" id="gifVideoHint" role="status" aria-live="polite"></p>
-          <div class="gif-video-actions">
-            <button type="button" class="btn btn-primary" id="gifVideoOk">Usar este trecho</button>
-            <button type="button" class="btn btn-outline" id="gifVideoPlay">Ver trecho</button>
-            <button type="button" class="btn btn-outline" id="gifVideoCancel" data-ah-label="Cancelar vídeo">Cancelar</button>
-          </div>
-        </div>
-
-        <div class="gif-body" id="gifBody" hidden>
-        <!-- Depois de criar (gif-maker.js): mandar direto para uma conversa ou baixar de novo. -->
-        <ShareDone id="gifDone" what="GIF" />
-        <div class="gif-player">
-          <button type="button" class="gif-play" id="gifPlay" aria-label="Tocar prévia">
-            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
-          </button>
-          <span class="gif-counter" id="gifCounter">Quadro 1 de 1</span>
-          <span class="gif-info" id="gifInfo"></span>
-        </div>
-
-        <div class="gif-preview">
-          <canvas id="gifCanvas" width="480" height="360" role="img" aria-label="Prévia animada do GIF"></canvas>
-          <span class="gif-tap" id="gifTap" aria-hidden="true">
-            <svg class="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-            <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+  <Fragment slot="after">
+    <!-- Seus últimos GIFs (recent-gifs.js): guardados só neste navegador. -->
+    <div class="gif-recent page-inner" id="gifRecent" data-ah-label="Seus últimos GIFs" hidden>
+      <div class="gif-recent-head">
+        <h3>Seus últimos GIFs</h3>
+        <small>Ficam guardados só neste aparelho, no navegador, para baixar ou enviar de novo. Ninguém mais vê.</small>
+        <button type="button" class="gif-link" id="gifRecentClear" data-ah-label="Apagar todos os GIFs guardados">Apagar todos</button>
+      </div>
+      <ul class="gif-recent-list" data-ah-mask></ul>
+      <template id="gifRecentItem">
+        <li class="gif-recent-item">
+          <img alt="GIF criado" loading="lazy" decoding="async">
+          <span class="gif-recent-meta"></span>
+          <span class="gif-recent-actions">
+            <button type="button" class="btn btn-outline" data-act="download" data-ah-label="Baixar GIF guardado">Baixar</button>
+            <button type="button" class="btn btn-outline" data-act="share" data-ah-label="Enviar GIF guardado" hidden>Enviar</button>
+            <button type="button" class="gif-recent-remove" data-act="remove" data-ah-label="Apagar GIF guardado" aria-label="Apagar este GIF"><span class="ico i-x" aria-hidden="true"></span></button>
           </span>
-        </div>
-        <!-- Aparece quando há quadros com formato diferente do GIF (gif-maker.js). -->
-        <div class="gif-fit-note" id="gifFitNote" hidden>
-          <span id="gifFitText"></span>
-          <button type="button" class="btn btn-outline" id="gifFitToggle"></button>
-        </div>
-
-        <Frames class={video ? 'gif-frames' : 'gif-frames-open'}>
-          {video && <summary data-ah-label="Editar quadro a quadro"><span>Editar quadro a quadro</span><span class="ico i-chevron-right" aria-hidden="true"></span></summary>}
-          <div class="gif-queue-head">
-            {!video && <h3>Quadros</h3>}
-            <small>Arraste para mudar a ordem (no celular, pela alça de pontinhos) ou use as setas. Clique numa miniatura para vê-la na prévia; toque na prévia para pausar ou tocar. O campo em segundos muda o tempo só daquele quadro; vazio, vale o tempo geral.</small>
-          </div>
-          <div class="gif-queue-wrap">
-            <ol class="gif-queue" id="gifQueue" data-ah-mask></ol>
-            <div class="gif-drop-indicator" id="gifIndicator" hidden></div>
-          </div>
-        </Frames>
-        </div>
-      </div>
+        </li>
+      </template>
     </div>
-  </div>
-  <!-- Seus últimos GIFs (recent-gifs.js): guardados só neste navegador. -->
-  <div class="gif-recent page-inner" id="gifRecent" data-ah-label="Seus últimos GIFs" hidden>
-    <div class="gif-recent-head">
-      <h3>Seus últimos GIFs</h3>
-      <small>Ficam guardados só neste aparelho, no navegador, para baixar ou enviar de novo. Ninguém mais vê.</small>
-      <button type="button" class="gif-link" id="gifRecentClear" data-ah-label="Apagar todos os GIFs guardados">Apagar todos</button>
-    </div>
-    <ul class="gif-recent-list" data-ah-mask></ul>
-    <template id="gifRecentItem">
-      <li class="gif-recent-item">
-        <img alt="GIF criado" loading="lazy" decoding="async">
-        <span class="gif-recent-meta"></span>
-        <span class="gif-recent-actions">
-          <button type="button" class="btn btn-outline" data-act="download" data-ah-label="Baixar GIF guardado">Baixar</button>
-          <button type="button" class="btn btn-outline" data-act="share" data-ah-label="Enviar GIF guardado" hidden>Enviar</button>
-          <button type="button" class="gif-recent-remove" data-act="remove" data-ah-label="Apagar GIF guardado" aria-label="Apagar este GIF"><span class="ico i-x" aria-hidden="true"></span></button>
-        </span>
-      </li>
-    </template>
-  </div>
-</section>
+  </Fragment>
+</ToolSection>

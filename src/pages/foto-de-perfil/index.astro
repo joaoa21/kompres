@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 const sizes = [400, 640, 1080];
 const formats = [
@@ -17,107 +19,94 @@ const borders = [
 <Base
   page={pages.profilePhoto}
   section="image"
-  activeTool="profilePhoto"
+
   tool="profile-photo"
   styles={['/css/profile-photo.css?v=1']}
 >
   <Hero
     title="Foto de perfil redonda"
-    highlight="recorte circular grátis."
-    text="Envie uma foto, arraste para enquadrar o rosto dentro do círculo e baixe pronta para o perfil. Tudo acontece no navegador: a foto não sai do seu aparelho."
+    highlight="recorte circular grátis"
+    text="Envie uma foto, enquadre o rosto no círculo e baixe pronta para o perfil. A foto não sai do seu aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 profile-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Recorte circular para foto de perfil</h2>
-        <p>Solte uma foto, ajuste a posição e o zoom dentro do círculo e baixe no tamanho que escolher.</p>
+  <ToolSection heading="Recorte circular para foto de perfil" class="profile-tool"
+    intro="Solte uma foto, ajuste a posição e o zoom dentro do círculo e baixe no tamanho que escolher.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-profile">
+        <div class="control-group">
+          <label for="pfSize">Tamanho de saída</label>
+          <div class="pf-size-row">
+            <input type="number" id="pfSize" min="64" max="4096" step="1" value="640" inputmode="numeric" aria-describedby="pfSizeHint">
+            <span class="pf-unit" aria-hidden="true">px</span>
+          </div>
+          <div class="format-toggle size-presets" role="group" aria-label="Atalhos de tamanho">
+            {sizes.map((s) => (
+              <button type="button" class:list={['fmt-btn', { active: s === 640 }]} data-size={s} aria-pressed={s === 640 ? 'true' : 'false'}>{s} px</button>
+            ))}
+          </div>
+          <small class="field-hint" id="pfSizeHint">Largura e altura da foto final, em pixels (de 64 a 4096).</small>
+        </div>
+
+        <div class="control-group">
+          <label>Formato</label>
+          <div class="format-toggle" role="group" aria-label="Formato do arquivo">
+            {formats.map((f, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="pfFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint" id="pfFormatHint">Círculo com os cantos transparentes. Fica redondo em qualquer lugar que aceite PNG.</small>
+        </div>
+
+        <div class="control-group" id="pfBorderGroup">
+          <label>Borda em volta do círculo</label>
+          <div class="format-toggle" role="group" aria-label="Borda em volta do círculo">
+            {borders.map((b, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="pfBorder" value={b.value} checked={i === 0}>{b.label}</label>
+            ))}
+          </div>
+          <div class="pf-border-options" id="pfBorderOptions" hidden>
+            <label for="pfBorderWidth" class="range-head">Espessura <span class="range-val" id="pfBorderWidthVal">26 px</span></label>
+            <input type="range" id="pfBorderWidth" data-ah-label="Espessura da borda" min="1" max="10" value="4" step="1">
+            <div class="pf-color-row">
+              <label for="pfBorderColor">Cor da borda</label>
+              <input type="color" id="pfBorderColor" value="#ffffff">
+              <span class="pf-color-hex" id="pfBorderColorHex">#FFFFFF</span>
+            </div>
+          </div>
+          <small class="field-hint" id="pfBorderHint">Opcional. A borda entra só no PNG redondo.</small>
+        </div>
       </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="pfRun" disabled>Baixar foto</button>
+        <button class="btn btn-outline" id="pfCenter" disabled>Centralizar</button>
+        <button class="btn btn-outline" id="pfClear" disabled>Limpar</button>
+      </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="pfStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="pfDrop" inputId="pfFile" accept="image/png,image/jpeg,image/webp"
+      label="Selecionar foto para o perfil" title="Arraste a foto aqui" formats="PNG, JPG, WebP" />
+
+    <div class="tool-stage page-inner pf-stage" id="pfStage" hidden>
+      <div class="file-meta">
+        <strong id="pfName" data-ah-mask></strong>
+        <span id="pfDims"></span>
+        <button type="button" class="file-change" id="pfChange">Trocar foto</button>
+      </div>
+      <div class="pf-frame">
+        <div class="pf-circle" id="pfCircle" tabindex="0" role="application" aria-label="Enquadramento da foto. Arraste para mover a foto dentro do círculo; use as setas do teclado para mover e as teclas mais e menos para o zoom.">
+          <canvas id="pfCanvas" width="1" height="1" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <div class="pf-zoom">
+        <label for="pfZoom" class="range-head">Zoom <span class="range-val" id="pfZoomVal">100%</span></label>
+        <input type="range" id="pfZoom" data-ah-label="Zoom" min="100" max="400" value="100" step="1">
+      </div>
+      <small class="field-hint pf-help">Arraste a foto para enquadrar. O zoom também funciona com a roda do mouse ou com dois dedos na tela.</small>
     </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-profile">
-          <div class="control-group">
-            <label for="pfSize">Tamanho de saída</label>
-            <div class="pf-size-row">
-              <input type="number" id="pfSize" min="64" max="4096" step="1" value="640" inputmode="numeric" aria-describedby="pfSizeHint">
-              <span class="pf-unit" aria-hidden="true">px</span>
-            </div>
-            <div class="format-toggle size-presets" role="group" aria-label="Atalhos de tamanho">
-              {sizes.map((s) => (
-                <button type="button" class:list={['fmt-btn', { active: s === 640 }]} data-size={s} aria-pressed={s === 640 ? 'true' : 'false'}>{s} px</button>
-              ))}
-            </div>
-            <small class="field-hint" id="pfSizeHint">Largura e altura da foto final, em pixels (de 64 a 4096).</small>
-          </div>
-
-          <div class="control-group">
-            <label>Formato</label>
-            <div class="format-toggle" role="group" aria-label="Formato do arquivo">
-              {formats.map((f, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="pfFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint" id="pfFormatHint">Círculo com os cantos transparentes. Fica redondo em qualquer lugar que aceite PNG.</small>
-          </div>
-
-          <div class="control-group" id="pfBorderGroup">
-            <label>Borda em volta do círculo</label>
-            <div class="format-toggle" role="group" aria-label="Borda em volta do círculo">
-              {borders.map((b, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="pfBorder" value={b.value} checked={i === 0}>{b.label}</label>
-              ))}
-            </div>
-            <div class="pf-border-options" id="pfBorderOptions" hidden>
-              <label for="pfBorderWidth" class="range-head">Espessura <span class="range-val" id="pfBorderWidthVal">26 px</span></label>
-              <input type="range" id="pfBorderWidth" data-ah-label="Espessura da borda" min="1" max="10" value="4" step="1">
-              <div class="pf-color-row">
-                <label for="pfBorderColor">Cor da borda</label>
-                <input type="color" id="pfBorderColor" value="#ffffff">
-                <span class="pf-color-hex" id="pfBorderColorHex">#FFFFFF</span>
-              </div>
-            </div>
-            <small class="field-hint" id="pfBorderHint">Opcional. A borda entra só no PNG redondo.</small>
-          </div>
-        </div>
-
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="pfRun" disabled>Baixar foto</button>
-          <button class="btn btn-outline" id="pfCenter" disabled>Centralizar</button>
-          <button class="btn btn-outline" id="pfClear" disabled>Limpar</button>
-        </div>
-      </div>
-
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="pfStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="pfDrop">
-          <input type="file" id="pfFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar foto para o perfil">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste a foto aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner pf-stage" id="pfStage" hidden>
-          <div class="pf-meta">
-            <strong id="pfName" data-ah-mask></strong>
-            <span id="pfDims"></span>
-            <button type="button" class="pf-change" id="pfChange">Trocar foto</button>
-          </div>
-          <div class="pf-frame">
-            <div class="pf-circle" id="pfCircle" tabindex="0" role="application" aria-label="Enquadramento da foto. Arraste para mover a foto dentro do círculo; use as setas do teclado para mover e as teclas mais e menos para o zoom.">
-              <canvas id="pfCanvas" width="1" height="1" aria-hidden="true"></canvas>
-            </div>
-          </div>
-          <div class="pf-zoom">
-            <label for="pfZoom" class="range-head">Zoom <span class="range-val" id="pfZoomVal">100%</span></label>
-            <input type="range" id="pfZoom" data-ah-label="Zoom" min="100" max="400" value="100" step="1">
-          </div>
-          <small class="field-hint pf-help">Arraste a foto para enquadrar. O zoom também funciona com a roda do mouse ou com dois dedos na tela.</small>
-        </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como fazer uma foto de perfil redonda"

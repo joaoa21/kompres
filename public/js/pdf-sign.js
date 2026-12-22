@@ -4,11 +4,13 @@
  * texto de verdade, em Helvetica. Um PDF por vez; nada sai do navegador.
  * `document` é restrito à página e `signal` aborta ao navegar para outra. */
 kompres.register('pdf-sign', (signal, document) => {
+  const { downloadBlob, clamp, canvasToBlob } = kompres;
   const field = (id) => document.getElementById(id);
   const fileInput = field('signFile');
   const dropZone = field('signDrop');
   const stage = field('signStage');
   const statusEl = field('signStatus');
+  const setStatus = kompres.statusOf(statusEl);
   const view = field('signView');
   const pageEl = field('signPage');
   const canvas = field('signCanvas');
@@ -82,12 +84,6 @@ kompres.register('pdf-sign', (signal, document) => {
 
   /* ── Utilidades ── */
 
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-  function setStatus(message = '', error = false) {
-    statusEl.textContent = message;
-    statusEl.hidden = !message;
-    statusEl.classList.toggle('error', error);
-  }
   function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
   function today() {
     return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -95,16 +91,6 @@ kompres.register('pdf-sign', (signal, document) => {
   function hexToRgb(hex) {
     const n = parseInt(hex.slice(1), 16);
     return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
-  }
-  function canvasBlob(source) {
-    return new Promise((resolve, reject) => source.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Falha ao gerar o PNG.')), 'image/png'));
-  }
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
   function syncToggle(name) {
     document.querySelectorAll(`input[name="${name}"]`).forEach((input) => input.closest('.fmt-btn')?.classList.toggle('active', input.checked));
@@ -421,7 +407,7 @@ kompres.register('pdf-sign', (signal, document) => {
       return null;
     }
     c = fitCanvas(c, ASSET_MAX);
-    const url = URL.createObjectURL(await canvasBlob(c));
+    const url = URL.createObjectURL(await canvasToBlob(c));
     const asset = { canvas: c, ratio: c.width / c.height, url, color: mode === 'image' ? INKS.black : INKS[ink], png: null };
     assets.push(asset);
     return asset;
@@ -438,7 +424,7 @@ kompres.register('pdf-sign', (signal, document) => {
     asset.png ||= (async () => {
       let blob;
       try { blob = await kompres.pngFromCanvas(asset.canvas, 1); }
-      catch { blob = await canvasBlob(asset.canvas); }
+      catch { blob = await canvasToBlob(asset.canvas); }
       return new Uint8Array(await blob.arrayBuffer());
     })();
     return asset.png;
@@ -1216,7 +1202,7 @@ kompres.register('pdf-sign', (signal, document) => {
       }
       const bytes = await doc.save({ useObjectStreams: true });
       if (signal.aborted || !source) return;
-      triggerDownload(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-${signCount ? 'assinado' : 'preenchido'}-kompres.pdf`);
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-${signCount ? 'assinado' : 'preenchido'}-kompres.pdf`);
       const parts = [];
       if (signCount) parts.push(plural(signCount, 'assinatura', 'assinaturas'));
       if (textCount) parts.push(plural(textCount, 'texto', 'textos'));

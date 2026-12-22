@@ -1,45 +1,14 @@
 /* Criar currículo (/criar-curriculo/): formulário na coluna de ajustes e a prévia das páginas.
    Complementa style.css; aqui fica só o que esta página precisa além das classes comuns. */
-.cv-tool { --cv-accent: var(--accent); --cv-danger: var(--danger); }
-html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
-.cv-tool [hidden] { display: none !important; }
 
 .cv-controls { grid-template-columns: minmax(0, 1fr); }
 
-/* ── Campos ── texto e textarea com o mesmo visual dos campos numéricos do site. */
-.cv-tool input[type="text"],
-.cv-tool input[type="url"],
-.cv-tool input[type="tel"],
-.cv-tool input[type="email"],
-.cv-tool textarea {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: var(--space-2);
-  background: var(--surface2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: var(--space-3) var(--space-3);
-  font: .9rem/1.5 var(--font-text, inherit);
-  outline: none;
-  transition: border-color var(--dur-fast);
-}
-.cv-tool textarea { resize: vertical; min-height: 4.6rem; }
-.cv-tool input:focus, .cv-tool textarea:focus { border-color: var(--cv-accent); }
-.cv-tool input:focus-visible, .cv-tool textarea:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
-.cv-tool ::placeholder { color: var(--muted); opacity: .75; }
+/* ── Campos ── */
+.cv-tool .control-group :where(input:not([type="color"], [type="radio"], [type="file"], [type="checkbox"]), textarea) { margin-top: var(--space-2); }
 .cv-fields > input + label, .cv-fields > textarea + label { margin-top: var(--space-4); }
-.cv-tool .field-hint a { color: var(--cv-accent); }
+.cv-tool .field-hint a { color: var(--accent-text); }
 
 /* ── Modelo e cor ── */
-.cv-tool .format-toggle .fmt-btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; min-height: 44px; margin: 0;
-}
-.cv-tool .fmt-btn input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.cv-tool .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 .cv-tool .control-group .cv-sub { margin-top: var(--space-4); }
 .cv-colors { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .cv-tool .control-group .cv-color { position: relative; margin: 0; cursor: pointer; }
@@ -50,8 +19,8 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   transition: box-shadow var(--dur-fast);
 }
 @media (hover: hover) { .cv-color:hover span { box-shadow: 0 0 0 1px var(--border-hover); } }
-.cv-color input:checked + span { box-shadow: 0 0 0 2px var(--cv-accent); }
-.cv-color input:focus-visible + span { outline: 2px solid var(--cv-accent); outline-offset: 3px; }
+.cv-color input:checked + span { box-shadow: 0 0 0 2px var(--accent-text); }
+.cv-color input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 /* "Outra cor": roda de cores com um + no meio. */
 .cv-color-custom span {
   position: relative;
@@ -59,7 +28,7 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
 }
 .cv-color-custom span::after {
   content: "+"; position: absolute; inset: 0; display: grid; place-items: center;
-  color: #fff; font: 700 var(--fs-body)/1 var(--font-text); text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  color: var(--white); font: 700 var(--fs-body)/1 var(--font-text); text-shadow: 0 1px 2px var(--shade-6);
 }
 /* Cor escolhida: amostra, nome e, para "Outra cor", o seletor e o código hex. */
 .cv-color-now { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-height: 44px; margin-top: var(--space-3); padding: var(--space-2) var(--space-2); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); }
@@ -70,10 +39,7 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   width: 44px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-xs);
   background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
-.cv-color-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.cv-color-pick input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.cv-color-pick input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
-.cv-tool .cv-color-pick input[type="text"] { width: 6.2rem; min-height: 36px; margin: 0; padding: var(--space-1) var(--space-2); font: .8rem var(--font-mono); text-transform: lowercase; }
+.cv-tool .cv-color-pick input[type="text"] { width: 6.2rem; min-height: 36px; margin: 0; padding: var(--space-1) var(--space-2); font: var(--fs-small) var(--font-mono); text-transform: lowercase; }
 
 /* ── Foto ── o campo de arquivo fica invisível mas focável; o rótulo ao lado faz de botão. */
 .cv-file { position: relative; display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin-top: var(--space-2); }
@@ -84,9 +50,9 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm);
   color: var(--text); font-size: var(--fs-ui); cursor: pointer; transition: border-color var(--dur-fast), color var(--dur-fast);
 }
-@media (hover: hover) { .cv-file-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
-.cv-file:has(input:focus-visible) .cv-file-btn { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
-.cv-file-name { flex: 1 1 auto; min-width: 0; font: .75rem var(--font-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .cv-file-btn:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+.cv-file:has(input:focus-visible) .cv-file-btn { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.cv-file-name { flex: 1 1 auto; min-width: 0; font: var(--fs-caption) var(--font-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Botões de ícone: remover foto, subir, descer e remover item. */
 .cv-icon-btn {
@@ -96,10 +62,10 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .cv-file .cv-icon-btn { width: 44px; height: 44px; }
-@media (hover: hover) { .cv-icon-btn:hover:not(:disabled) { border-color: var(--cv-accent); color: var(--cv-accent); } }
-@media (hover: hover) { .cv-icon-btn.cv-remove:hover, .cv-file .cv-icon-btn:hover { border-color: var(--cv-danger); color: var(--cv-danger); } }
+@media (hover: hover) { .cv-icon-btn:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); } }
+@media (hover: hover) { .cv-icon-btn.cv-remove:hover, .cv-file .cv-icon-btn:hover { border-color: var(--danger-text); color: var(--danger-text); } }
 .cv-icon-btn:disabled { opacity: .35; cursor: default; }
-.cv-icon-btn:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+.cv-icon-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .cv-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── Experiência e formação ── um cartão por item. */
@@ -117,15 +83,14 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   background: none; border: 1px dashed var(--border-hover); border-radius: var(--r-sm);
   color: var(--text); font-size: var(--fs-ui); cursor: pointer; transition: border-color var(--dur-fast), color var(--dur-fast);
 }
-@media (hover: hover) { .cv-add:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
-.cv-add:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+@media (hover: hover) { .cv-add:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+.cv-add:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* ── Foto trazida de outra página ── primeiro item da ferramenta, à vista na chegada. */
 .cv-brought {
   display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-3);
-  border: 1px solid var(--cv-accent); border-radius: var(--r-md); background: var(--surface2);
+  border: 1px solid var(--accent-text); border-radius: var(--r-md); background: var(--surface2);
 }
-.cv-brought[hidden], .cv-brought-file[hidden] { display: none; }
 .cv-brought img { width: 45px; height: 60px; flex: none; object-fit: cover; border-radius: var(--r-xs); }
 .cv-brought-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-ui); line-height: 1.4; }
 .cv-brought-text span { color: var(--muted); font-size: var(--fs-small); }
@@ -133,8 +98,8 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
   flex: none; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--border-hover); border-radius: var(--r-sm);
   color: var(--text); font: 500 var(--fs-ui) var(--font-text); text-decoration: none; transition: border-color var(--dur-fast), color var(--dur-fast);
 }
-@media (hover: hover) { .cv-brought-file:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
-.cv-brought-file:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+@media (hover: hover) { .cv-brought-file:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+.cv-brought-file:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .cv-brought .cv-icon-btn { flex: none; }
 
 /* ── Menu de cima ── as partes do currículo, como o menu de grupos do editor de fotos. */
@@ -153,13 +118,13 @@ html.light .cv-tool { --cv-accent: var(--accent-ink); --cv-danger: #ad2424; }
 }
 .cv-tab svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .cv-tab:hover { color: var(--text); background: var(--surface2); } }
-.cv-tab.active { color: var(--cv-accent); background: var(--accent-dim); border-color: var(--cv-accent); }
+.cv-tab.active { color: var(--accent-text); background: var(--accent-dim); border-color: var(--accent-text); }
 /* No claro, o verde sobre o fundo tingido fica abaixo de 4,5:1: o texto vai para --text e o verde fica no ícone e na borda. */
 html.light .cv-tab.active { color: var(--text); }
-html.light .cv-tab.active svg { stroke: var(--cv-accent); }
-.cv-tab:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+html.light .cv-tab.active svg { stroke: var(--accent-text); }
+.cv-tab:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* Parte já preenchida: um ponto ao lado do nome. */
-.cv-tab-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--cv-accent); }
+.cv-tab-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-text); }
 .cv-tab.is-filled .cv-tab-dot { display: block; }
 
 .cv-panel { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -170,8 +135,8 @@ html.light .cv-tab.active svg { stroke: var(--cv-accent); }
   transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .cv-next svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .cv-next:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
-.cv-next:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+@media (hover: hover) { .cv-next:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+.cv-next:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* ── Barra sobre a prévia ── páginas à esquerda, exemplo e apagar à direita. */
 .cv-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
@@ -182,9 +147,9 @@ html.light .cv-tab.active svg { stroke: var(--cv-accent); }
   color: var(--text); font: 500 var(--fs-small) var(--font-text); cursor: pointer; transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 .cv-bar-btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .cv-bar-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); } }
-@media (hover: hover) { .cv-bar-btn.cv-bar-danger:hover { border-color: var(--cv-danger); color: var(--cv-danger); } }
-.cv-bar-btn:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+@media (hover: hover) { .cv-bar-btn:hover { border-color: var(--accent-text); color: var(--accent-text); } }
+@media (hover: hover) { .cv-bar-btn.cv-bar-danger:hover { border-color: var(--danger-text); color: var(--danger-text); } }
+.cv-bar-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* ── Prévia ── folhas brancas empilhadas, do tamanho da coluna (até 820 px). */
 .cv-stage { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -193,7 +158,7 @@ html.light .cv-tab.active svg { stroke: var(--cv-accent); }
 .cv-pages.is-sample .cv-page { opacity: .55; }
 .cv-caption, .cv-pagecount { margin: 0; color: var(--muted); font-size: var(--fs-ui); text-align: center; }
 .cv-pagecount { font-family: var(--font-mono); font-size: var(--fs-caption); }
-.cv-tool .tool-status.is-error { color: var(--cv-danger); }
+.cv-tool .tool-status.is-error { color: var(--danger-text); }
 
 @media (min-width: 1281px) {
   .cv-tool .tool-workspace { grid-template-columns: 400px minmax(0, 1fr); }
@@ -224,7 +189,6 @@ html.light .cv-tab.active svg { stroke: var(--cv-accent); }
   .cv-tool .tool-workspace .cv-toolbar { order: 4; margin-top: var(--space-4); margin-bottom: 0; }
   .cv-tool .tool-workspace .tool-stage { order: 5; }
   .cv-tool .action-bar .btn { flex: 1 1 100%; min-height: 48px; }
-  .cv-tool input[type="text"], .cv-tool input[type="url"], .cv-tool input[type="tel"], .cv-tool input[type="email"], .cv-tool textarea { font-size: var(--fs-body); }
   .cv-tabs { margin-bottom: var(--space-4); }
   .cv-tab { flex: 0 0 auto; }
   .cv-stage { margin-top: var(--space-2); padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }

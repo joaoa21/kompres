@@ -1,7 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import ToolsGallery from '../components/ToolsGallery.astro';
-import type { ToolKey } from '../data/tools';
 import { ogSlug, ogCards } from '../data/og';
 import { indexedPages } from '../data/pages';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -19,11 +18,9 @@ interface Props {
   /** Título de páginas fora do registro (ex.: 404, que não é indexada). */
   title?: string;
   section: 'image' | 'pdf';
-  /** Ferramenta da página (mantido para as páginas existentes; a navegação agora é a galeria no fim). */
-  activeTool?: ToolKey;
   /** Ferramenta montada nesta página (nome registrado em /js/*.js via kompres.register). */
   tool?: string;
-  /** CSS extra da ferramenta, depois de style.css. */
+  /** CSS extra da ferramenta, depois dos compartilhados. */
   styles?: string[];
   /** Aviso <noscript> no topo do conteúdo. */
   noscriptNote?: boolean;
@@ -114,8 +111,7 @@ if (page) {
     } catch {
       if (!matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('light');
     }
-    // Aviso de cookies já no primeiro desenho da página (antes, esperava todos os scripts e
-    // aparecia tarde, o que atrasava o carregamento medido pelo Google). privacy.js segue cuidando dele.
+    // Aviso de cookies já no primeiro desenho da página; privacy.js segue cuidando dele.
     try { if (!localStorage.getItem('kompres-cookies')) document.documentElement.classList.add('cookie-ask'); } catch {}
     // Chegou por transição entre ferramentas: sem animação de entrada no que já estava na tela.
     addEventListener('pagereveal', (event) => { if (event.viewTransition) document.documentElement.classList.add('vt-nav'); });
@@ -145,10 +141,11 @@ if (page) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/style.css?v=ux-36">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <link rel="stylesheet" href="/css/pickers.css">
+  {mostraAnuncio(page?.path) && <link rel="stylesheet" href="/css/ad.css">}
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/journey.css?v=11">
-  <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
     <>
@@ -198,6 +195,7 @@ if (page) {
 
   {/* Bibliotecas externas da ferramenta (carregam antes do tema e do script da página). */}
   <slot name="libs" />
+  <script is:inline src="/js/shared.js"></script>
   <script is:inline src="/js/theme.js?v=app-3"></script>
   <script is:inline src="/js/input.js?v=ux-3"></script>
   <script is:inline src="/js/motion.js?v=1"></script>

@@ -7,7 +7,7 @@ export const anuncio = {
   id: 'ziga-2',
   title: 'Precisa de',
   /** Três cenas: o banner troca de uma para a outra e termina na primeira. Com outra quantidade,
-   *  refaça as porcentagens de `ad-cena-*` no journey.css. */
+   *  refaça as porcentagens de `ad-cena-*` no ad.css. */
   cenas: [
     { item: 'um site?', text: 'Preço e prazo definidos antes de começar' },
     { item: 'uma landing page?', text: 'A partir de R$\u00a01.000, no ar em 5\u00a0dias úteis' },

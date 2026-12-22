@@ -1,4 +1,4 @@
-/* Jornada do visitante, compartilhada por todas as ferramentas (estilos em /css/journey.css):
+/* Jornada do visitante, compartilhada por todas as ferramentas (estilos em /css/style.css e /css/gallery.css):
  *   1. "Teste com um exemplo": botão abaixo da área de arrastar, para quem chegou sem arquivo.
  *   2. Depois de um download: aviso com o próximo passo. O arquivo baixado segue junto para
  *      a ferramenta escolhida, sem a pessoa precisar enviar de novo.

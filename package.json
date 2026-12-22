@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
+    "lint": "stylelint \"public/css/*.css\" && knip",
     "test": "node tests/regression.cjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
@@ -14,6 +15,8 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "sharp": "^0.35.4"
+    "knip": "^6.57.0",
+    "sharp": "^0.35.4",
+    "stylelint": "^18.2.0"
   }
 }

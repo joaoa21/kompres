@@ -5,11 +5,11 @@ import Guide from '../../components/Guide.astro';
 import GifConvertTool from '../../components/tools/GifConvertTool.astro';
 import { pages } from '../../data/pages';
 ---
-<Base page={pages.whatsappSticker} section="image" activeTool="whatsappSticker" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
+<Base page={pages.whatsappSticker} section="image" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
   <Hero
     title="Figurinha animada para WhatsApp"
-    highlight="a partir de um GIF ou de uma foto."
-    text="Solte um GIF e baixe a figurinha no formato que o WhatsApp usa: WebP quadrado de 512 × 512 px, dentro do limite de 500 KB. Uma foto vira figurinha parada. Grátis e feito no seu navegador, sem enviar o arquivo."
+    highlight="grátis"
+    text="Solte um GIF ou uma foto e baixe no formato do WhatsApp: WebP de 512 × 512 px e até 500 KB, sem enviar nada."
   />
 
   <GifConvertTool

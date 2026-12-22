@@ -3,12 +3,14 @@
  * restrito à página e `signal` é abortado ao navegar para outra ferramenta.
  * As áreas são guardadas em pixels da imagem original; a prévia é a mesma conta em escala. */
 kompres.register('blur', (signal, document) => {
+  const { formatBytes, downloadBlob, clamp } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('blurFile'), dropZone = $('blurDrop'), editor = $('blurEditor'), frame = $('blurFrame');
   const stage = $('blurStage'), canvas = $('blurCanvas'), layer = $('blurLayer');
   const list = $('blurList'), count = $('blurCount'), strengthInput = $('blurStrength'), strengthVal = $('blurStrengthVal');
   const undoBtn = $('blurUndo'), clearAreasBtn = $('blurClearAreas'), runBtn = $('blurRun'), clearBtn = $('blurClear');
   const changeBtn = $('blurChange'), statusLine = $('blurStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const detectBtn = $('blurDetect'), detectLabel = $('blurDetectLabel'), faceStatus = $('blurFaceStatus'), noFilterNote = $('blurNoFilter');
 
   const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
@@ -40,18 +42,9 @@ kompres.register('blur', (signal, document) => {
     return ctx.filter === 'blur(2px)';
   })();
 
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   // Sem ctx.filter o borrão sai mais fraco: avisa e indica Pixelar, que não depende dele.
   function syncFilterNote() { noFilterNote.hidden = hasFilter || checked('blurMode') !== 'blur'; }
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
 
   /* ---------- intensidade ----------
    * Proporcional ao maior lado da imagem: o mesmo valor esconde o mesmo tanto numa foto
@@ -601,7 +594,7 @@ kompres.register('blur', (signal, document) => {
 
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const name = image.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'imagem';
-      download(blob, `${name}-desfocada-kompres.${ext}`);
+      downloadBlob(blob, `${name}-desfocada-kompres.${ext}`);
       setStatus(`Imagem salva em ${ext.toUpperCase()}${note} · ${formatBytes(blob.size)}. O arquivo original continua intacto no seu dispositivo.`);
     } catch (err) {
       setStatus(err?.message || 'Não foi possível gerar a imagem.', true);
@@ -609,13 +602,6 @@ kompres.register('blur', (signal, document) => {
       releaseScratch(); // os rascunhos em resolução cheia ocupam muita memória
       busy = false; updateUI(); requestPaint();
     }
-  }
-
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   function updateUI() {

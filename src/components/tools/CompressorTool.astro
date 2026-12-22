@@ -1,6 +1,8 @@
 ---
 /** Compressor/conversor de imagens (lógica em /js/compressor.js). */
 import PresetBar from '../PresetBar.astro';
+import DropZone from '../DropZone.astro';
+import ToolSection from '../ToolSection.astro';
 interface Props {
   /** Formato de saída selecionado ao abrir a página. */
   format?: 'webp' | 'png' | 'jpeg';
@@ -44,84 +46,74 @@ const uses = [
 ] as const;
 ---
 
-<section id="ferramenta" data-ah-label="Área da ferramenta" class="tool-section page2" data-to-resume={toResume}>
-  <div class="tool-header page-inner">
-    <div>
-      <h2>{heading}</h2>
-      <p>{intro}</p>
-    </div>
-  </div>
+<ToolSection heading={heading} id="ferramenta" data-to-resume={toResume} intro={intro}>
+  <Fragment slot="before">
+    {showUses && <PresetBar presets={uses} customHint="Você escolhe o formato e a qualidade" label="Ajustes da compressão" />}
+  </Fragment>
 
-  {showUses && <PresetBar presets={uses} customHint="Você escolhe o formato e a qualidade" label="Ajustes da compressão" />}
-
-  <div class="tool-workspace page-inner">
-    <div class="tool-side" data-ah-label="Coluna de ajustes">
-      <div class="controls page-inner controls-compressor" id="compressor-controls" data-converter={converter ? "true" : undefined}>
-    <div class:list={["control-group", { hidden: converter }]}>
-      <label>Modo</label>
-      <div class="format-toggle" id="mode-toggle">
-        <button class:list={['fmt-btn', { active: !target }]} type="button" data-mode="quality">Qualidade</button>
-        <button class:list={['fmt-btn', { active: target }]} type="button" data-mode="size">Tamanho máx.</button>
+  <Fragment slot="side">
+    <div class="controls page-inner controls-compressor" id="compressor-controls" data-converter={converter ? "true" : undefined}>
+      <div class:list={["control-group", { hidden: converter }]}>
+        <label>Modo</label>
+        <div class="format-toggle" id="mode-toggle">
+          <button class:list={['fmt-btn', { active: !target }]} type="button" data-mode="quality">Qualidade</button>
+          <button class:list={['fmt-btn', { active: target }]} type="button" data-mode="size">Tamanho máx.</button>
+        </div>
       </div>
-    </div>
 
-    <div class:list={['control-group', { hidden: target || converter }]} id="quality-group">
-      <label for="quality-slider">Qualidade</label>
-      <div class="value" id="quality-val">{converter ? 90 : 80}%</div>
-      <input type="range" min="30" max="100" value={converter ? 90 : 80} step="1" id="quality-slider">
-    </div>
-
-    <div class:list={['control-group', { hidden: !target }]} id="size-group">
-      <label for="target-size">Tamanho máximo por arquivo</label>
-      <div class="target-size-row">
-        <input type="number" id="target-size" min="1" step="1" value={target?.value ?? 300} inputmode="numeric">
-        <select id="target-unit" aria-label="Unidade">
-          <option value="KB" selected={target?.unit !== 'MB'}>KB</option>
-          <option value="MB" selected={target?.unit === 'MB'}>MB</option>
-        </select>
+      <div class:list={['control-group', { hidden: target || converter }]} id="quality-group">
+        <label for="quality-slider" class="range-head">Qualidade <span class="range-val" id="quality-val">{converter ? 90 : 80}%</span></label>
+        <input type="range" min="30" max="100" value={converter ? 90 : 80} step="1" id="quality-slider">
       </div>
-      {presets.length > 0 && (
-        <div class="format-toggle size-presets" id="size-presets" role="group" aria-label="Tamanhos prontos">
-          {presets.map(({ value, unit }) => (
-            <button class:list={['fmt-btn', { active: value === target?.value && unit === target?.unit }]} type="button" data-value={value} data-unit={unit}>{value} {unit}</button>
+
+      <div class:list={['control-group', { hidden: !target }]} id="size-group">
+        <label for="target-size">Tamanho máximo por arquivo</label>
+        <div class="target-size-row">
+          <input type="number" id="target-size" min="1" step="1" value={target?.value ?? 300} inputmode="numeric">
+          <select id="target-unit" aria-label="Unidade">
+            <option value="KB" selected={target?.unit !== 'MB'}>KB</option>
+            <option value="MB" selected={target?.unit === 'MB'}>MB</option>
+          </select>
+        </div>
+        {presets.length > 0 && (
+          <div class="format-toggle size-presets" id="size-presets" role="group" aria-label="Tamanhos prontos">
+            {presets.map(({ value, unit }) => (
+              <button class:list={['fmt-btn', { active: value === target?.value && unit === target?.unit }]} type="button" data-value={value} data-unit={unit}>{value} {unit}</button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="control-group">
+        <label>Formato de saída</label>
+        <div class="format-toggle" id="fmt-toggle">
+          {formats.map(([fmt, label]) => (
+            <button class:list={['fmt-btn', { active: fmt === format }]} type="button" data-fmt={fmt}>{label}</button>
           ))}
         </div>
-      )}
-    </div>
-
-    <div class="control-group">
-      <label>Formato de saída</label>
-      <div class="format-toggle" id="fmt-toggle">
-        {formats.map(([fmt, label]) => (
-          <button class:list={['fmt-btn', { active: fmt === format }]} type="button" data-fmt={fmt}>{label}</button>
-        ))}
+        {showUses && <small class="field-hint hidden" id="avif-hint">AVIF costuma gerar arquivos menores, mas demora mais para processar. Na primeira vez é preciso internet para baixar o codificador (cerca de 1 MB); as imagens continuam no seu aparelho.</small>}
+        <small class="field-hint">Localização (GPS) e outros dados da câmera são removidos do arquivo final. Só continuam se o original for mantido por já ser o menor.</small>
       </div>
-      {showUses && <small class="field-hint hidden" id="avif-hint">AVIF costuma gerar arquivos menores, mas demora mais para processar. Na primeira vez é preciso internet para baixar o codificador (cerca de 1 MB); as imagens continuam no seu aparelho.</small>}
-      <small class="field-hint">Localização (GPS) e outros dados da câmera são removidos do arquivo final. Só continuam se o original for mantido por já ser o menor.</small>
+
+      <div class:list={['control-group', { hidden: !svg }]} id="svg-group" data-always={svg ? 'true' : undefined}>
+        <label for="svg-width">Largura do SVG rasterizado</label>
+        <input type="number" id="svg-width" min="16" max="8192" step="1" placeholder="Tamanho do arquivo" inputmode="numeric">
+        <small class="field-hint">Em pixels; a altura segue a proporção. Vazio usa o tamanho definido no SVG.</small>
+      </div>
     </div>
 
-    <div class:list={['control-group', { hidden: !svg }]} id="svg-group" data-always={svg ? 'true' : undefined}>
-      <label for="svg-width">Largura do SVG rasterizado</label>
-      <input type="number" id="svg-width" min="16" max="8192" step="1" placeholder="Tamanho do arquivo" inputmode="numeric">
-      <small class="field-hint">Em pixels; a altura segue a proporção. Vazio usa o tamanho definido no SVG.</small>
+    <div class="action-bar page-inner">
+      <button class="btn btn-primary" id="btn-compress" disabled>{converter ? "Converter tudo" : "Comprimir tudo"}</button>
+      <button class="btn btn-outline hidden" id="btn-cancel" type="button">Cancelar</button>
+      <button class="btn btn-outline dl-ico" id="btn-download-all" disabled>Baixar ZIP</button>
+      <button class="btn btn-outline" id="btn-clear" disabled>Limpar</button>
     </div>
-  </div>
+  </Fragment>
 
-      <div class="action-bar page-inner">
-    <button class="btn btn-primary" id="btn-compress" disabled>{converter ? "Converter tudo" : "Comprimir tudo"}</button>
-    <button class="btn btn-outline hidden" id="btn-cancel" type="button">Cancelar</button>
-    <button class="btn btn-outline dl-ico" id="btn-download-all" disabled>Baixar ZIP</button>
-    <button class="btn btn-outline" id="btn-clear" disabled>Limpar</button>
-  </div>
-    </div>
-    <div class="tool-main" data-ah-label="Área de pré-visualização">
-      <div class="drop-zone page-inner" id="drop-zone">
-    <input type="file" accept="image/png,image/webp,image/jpeg,image/heic,image/heif,.heic,.heif,image/svg+xml,.svg" multiple id="file-input" aria-label="Selecionar imagens para compressão">
-    <span class="drop-icon" aria-hidden="true"></span>
-    <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG, HEIC, SVG<br><span class="drop-hint">Também dá para colar com Ctrl+V ou arrastar uma pasta inteira</span></p>
-  </div>
+  <DropZone id="drop-zone" inputId="file-input" accept="image/png,image/webp,image/jpeg,image/heic,image/heif,.heic,.heif,image/svg+xml,.svg" multiple
+        label="Selecionar imagens para compressão" title="Arraste as imagens aqui" formats="PNG, WebP, JPEG, HEIC, SVG"
+        hint="Também dá para colar com Ctrl+V ou arrastar uma pasta inteira" />
 
-  
   <p class="tool-status page-inner" id="compressor-status" role="status" aria-live="polite" hidden></p>
   {lowRes && <p class="lowres-hint page-inner" id="lowres-hint" data-min={lowRes.min} role="status" hidden set:html={lowRes.text} />}
 
@@ -145,6 +137,4 @@ const uses = [
   </div>
 
   <div class="image-grid page-inner" id="image-grid" data-ah-mask data-ah-label="Cartão de resultado"></div>
-    </div>
-  </div>
-</section>
+</ToolSection>

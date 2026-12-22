@@ -4,6 +4,7 @@
  * A prévia toca os quadros num canvas; o GIF é codificado com gifenc num Web Worker
  * (gif-worker.js), carregado só quando o usuário pede para criar o arquivo. */
 kompres.register('gif-maker', (signal, document) => {
+  const { formatBytes, formatNumber } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('gifFile'), dropZone = $('gifDrop'), stage = $('gifStage'), body = $('gifBody');
   const canvas = $('gifCanvas'), playBtn = $('gifPlay'), counter = $('gifCounter'), info = $('gifInfo');
@@ -13,6 +14,7 @@ kompres.register('gif-maker', (signal, document) => {
   const bgModes = $('gifBgModes'), colorRow = $('gifColorRow'), bgHint = $('gifBgHint');
   const fitNote = $('gifFitNote'), fitText = $('gifFitText'), fitToggle = $('gifFitToggle');
   const runBtn = $('gifRun'), clearBtn = $('gifClear'), statusLine = $('gifStatus');
+  const setStatus = kompres.statusOf(statusLine);
   // Painel de trecho do vídeo.
   const vPanel = $('gifVideo'), vEl = $('gifVideoEl'), vMeta = $('gifVideoMeta'), vHint = $('gifVideoHint');
   const vStart = $('gifVideoStart'), vEnd = $('gifVideoEnd'), vStartNum = $('gifVideoStartNum'), vEndNum = $('gifVideoEndNum');
@@ -56,16 +58,7 @@ kompres.register('gif-maker', (signal, document) => {
 
   /* ---------- utilidades ---------- */
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
-  const num = (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${num(bytes / 1024)}\u00a0KB`;
-    return `${num(bytes / (1024 * 1024), 2)}\u00a0MB`;
-  }
   const settings = () => ({
     delay: generalDelay,
     width: Number(widthSelect.value),
@@ -349,7 +342,7 @@ kompres.register('gif-maker', (signal, document) => {
 
   // Mostra no cartão o tempo próprio do quadro (vazio = usa o geral).
   function syncTime(frame) {
-    frame.el.querySelector('.gif-frame-time input').value = frame.delay == null ? '' : num(frame.delay / 1000, 2);
+    frame.el.querySelector('.gif-frame-time input').value = frame.delay == null ? '' : formatNumber(frame.delay / 1000, 2);
   }
 
   // Tempo dos quadros que vieram de um vídeo ou GIF. Com a lista vazia e um ritmo só, ele vira o
@@ -468,8 +461,8 @@ kompres.register('gif-maker', (signal, document) => {
     const reduced = v.wanted > v.count;
     vHint.classList.toggle('warn', reduced);
     vHint.textContent = reduced
-      ? `Só cabem ${v.count === 1 ? '1 quadro' : `${v.count} quadros`} (o limite é ${MAX_FRAMES}${frames.length ? ` e a lista já tem ${frames.length}` : ''}): o trecho será reduzido para ${num(v.count / v.fps, 1)} s, contados do início. Para manter o trecho todo, encurte-o ou use menos quadros por segundo.`
-      : `${v.count === 1 ? '1 quadro' : `${v.count} quadros`} · ${num(v.end - v.start, 2)} s de vídeo. O trecho pode ter até ${MAX_CLIP_SECONDS} s.`;
+      ? `Só cabem ${v.count === 1 ? '1 quadro' : `${v.count} quadros`} (o limite é ${MAX_FRAMES}${frames.length ? ` e a lista já tem ${frames.length}` : ''}): o trecho será reduzido para ${formatNumber(v.count / v.fps, 1)} s, contados do início. Para manter o trecho todo, encurte-o ou use menos quadros por segundo.`
+      : `${v.count === 1 ? '1 quadro' : `${v.count} quadros`} · ${formatNumber(v.end - v.start, 2)} s de vídeo. O trecho pode ter até ${MAX_CLIP_SECONDS} s.`;
     if (moved === 'start' || moved === 'end') {
       // A prévia mostra o quadro do ponto que a pessoa está ajustando.
       vEl.pause();
@@ -486,7 +479,7 @@ kompres.register('gif-maker', (signal, document) => {
       vStart.value = 0;
       // Começa com um trecho que cabe inteiro no limite de quadros, para não abrir já com aviso.
       vEnd.value = Math.min(max, FIRST_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, room / clipFps())).toFixed(2);
-      vMeta.textContent = `${file.name} · ${num(duration, 1)} s`;
+      vMeta.textContent = `${file.name} · ${formatNumber(duration, 1)} s`;
       setPanelLocked(false);
       vPanel.hidden = false;
       refresh();
@@ -595,7 +588,7 @@ kompres.register('gif-maker', (signal, document) => {
         const confirmed = await seekTo(video, time, useCallback);
         // Se o callback não veio duas vezes, este navegador não o dispara aqui: segue só com o `seeked`.
         if (useCallback && !confirmed && ++misses >= 2) useCallback = false;
-        const frame = await makeFrame(video, video.videoWidth, video.videoHeight, `${file.name} · ${num(time, 1)} s`, { maxWidth: MAX_VIDEO_WIDTH, maxPixels, checkAlpha: false });
+        const frame = await makeFrame(video, video.videoWidth, video.videoHeight, `${file.name} · ${formatNumber(time, 1)} s`, { maxWidth: MAX_VIDEO_WIDTH, maxPixels, checkAlpha: false });
         if (stale()) { disposeFrame(frame); return; }
         added.push(frame);
         addFrame(frame);
@@ -632,7 +625,7 @@ kompres.register('gif-maker', (signal, document) => {
     if (!added.length || stale()) return;
     infos.push(`${added.length === 1 ? '1 quadro extraído' : `${added.length} quadros extraídos`} do vídeo, a ${choice.fps} quadros por segundo.`);
     if (choice.wanted > choice.count && added.length === choice.count) {
-      notes.push(`O trecho foi reduzido para ${num(choice.count / choice.fps, 1)} s para caber no limite de ${MAX_FRAMES} quadros.`);
+      notes.push(`O trecho foi reduzido para ${formatNumber(choice.count / choice.fps, 1)} s para caber no limite de ${MAX_FRAMES} quadros.`);
     }
   }
 
@@ -644,7 +637,7 @@ kompres.register('gif-maker', (signal, document) => {
       id: document.activeElement.closest('.gif-frame').dataset.id,
       act: document.activeElement.dataset.act,
     } : null;
-    const general = num(generalDelay / 1000, 2);
+    const general = formatNumber(generalDelay / 1000, 2);
     frames.forEach((frame, i) => {
       if (queue.children[i] !== frame.el) queue.insertBefore(frame.el, queue.children[i] || null);
       const n = i + 1, el = frame.el;
@@ -733,117 +726,20 @@ kompres.register('gif-maker', (signal, document) => {
     delayInput.focus();
   }, { signal });
 
-  /* Arrastar para reordenar (Pointer Events). Mouse e caneta arrastam pela miniatura;
-     no toque só pela alça ⠿, para o dedo continuar rolando a página sobre as miniaturas. */
-  let drag = null; // { pointerId, el, index, startX, startY, x, y, active, ghost, target, raf }
-
-  queue.addEventListener('pointerdown', (event) => {
-    if (busy || drag || event.button !== 0 || event.target.closest('button, input')) return;
-    const card = event.target.closest('.gif-frame');
-    if (!card) return;
-    const onGrip = !!event.target.closest('.gif-grip');
-    if (!onGrip && (event.pointerType === 'touch' || !event.target.closest('.gif-frame-thumb'))) return;
-    if (onGrip) event.preventDefault();
-    drag = {
-      pointerId: event.pointerId, el: card, index: frames.findIndex((frame) => String(frame.id) === card.dataset.id),
-      startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false, ghost: null, target: null, raf: 0,
-    };
-    try { card.setPointerCapture(event.pointerId); } catch { /* sem captura: o window ainda recebe os eventos */ }
-  }, { signal });
-
-  window.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    drag.x = event.clientX; drag.y = event.clientY;
-    if (!drag.active) {
-      if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 6) return;
-      startDrag();
-    }
-    event.preventDefault();
-    drag.ghost.style.transform = `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px)`;
-    findTarget();
-  }, { signal, passive: false });
-
-  window.addEventListener('pointerup', (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const { active, target, index } = drag;
-    endDrag();
-    if (!active) return;
-    // O clique que vem logo depois do arraste não deve selecionar o quadro.
-    suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
-    if (target) {
-      let to = target.before ? target.position : target.position + 1;
-      if (index < to) to--;
-      moveFrame(index, to);
-    }
-  }, { signal });
-  window.addEventListener('pointercancel', (event) => { if (drag && event.pointerId === drag.pointerId) endDrag(); }, { signal });
-
-  function startDrag() {
-    drag.active = true;
-    const rect = drag.el.getBoundingClientRect();
-    const ghost = drag.el.cloneNode(true);
-    ghost.classList.add('gif-ghost');
-    ghost.classList.remove('current');
-    ghost.removeAttribute('data-id');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.querySelectorAll('button, input').forEach((control) => { control.tabIndex = -1; });
-    Object.assign(ghost.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    queue.parentElement.append(ghost);
-    drag.ghost = ghost;
-    drag.el.classList.add('dragging');
-    queue.classList.add('is-dragging');
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  // Perto da borda da janela, rola a página para alcançar quadros fora da tela.
-  function autoScroll() {
-    if (!drag?.active) return;
-    const edge = 60, max = 14;
-    let dy = 0;
-    if (drag.y < edge) dy = -max * (1 - Math.max(0, drag.y) / edge);
-    else if (drag.y > window.innerHeight - edge) dy = max * (1 - Math.max(0, window.innerHeight - drag.y) / edge);
-    if (dy) { window.scrollBy(0, dy); findTarget(); }
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-
-  // Encontra o cartão mais próximo do ponteiro na mesma linha e mostra a barra de inserção.
-  function findTarget() {
-    const cards = frames.map((frame) => frame.el);
-    let target = null, best = Infinity;
-    cards.forEach((card, position) => {
-      if (card === drag.el) return;
-      const rect = card.getBoundingClientRect();
-      if (drag.y < rect.top - 8 || drag.y > rect.bottom + 8) return;
-      const center = rect.left + rect.width / 2, distance = Math.abs(drag.x - center);
-      if (distance < best) { best = distance; target = { position, before: drag.x < center, rect }; }
-    });
-    if (!target) {
-      const others = cards.filter((card) => card !== drag.el);
-      if (others.length) {
-        const first = others[0], last = others[others.length - 1];
-        if (drag.y < first.getBoundingClientRect().top) target = { position: cards.indexOf(first), before: true, rect: first.getBoundingClientRect() };
-        else if (drag.y > last.getBoundingClientRect().bottom) target = { position: cards.indexOf(last), before: false, rect: last.getBoundingClientRect() };
-      }
-    }
-    drag.target = target;
-    if (!target) { indicator.hidden = true; return; }
-    const wrap = queue.parentElement.getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(queue).columnGap) || 0;
-    const x = (target.before ? target.rect.left - gap / 2 : target.rect.right + gap / 2) - wrap.left;
-    Object.assign(indicator.style, { left: `${x - 1.5}px`, top: `${target.rect.top - wrap.top}px`, height: `${target.rect.height}px` });
-    indicator.hidden = false;
-  }
-
-  function endDrag() {
-    if (!drag) return;
-    cancelAnimationFrame(drag.raf);
-    drag.ghost?.remove();
-    drag.el.classList.remove('dragging');
-    try { drag.el.releasePointerCapture(drag.pointerId); } catch { /* já liberado */ }
-    queue.classList.remove('is-dragging');
-    indicator.hidden = true;
-    drag = null;
-  }
+  const reorder = kompres.reorder({
+    signal, box: queue, indicator, card: '.gif-frame', grip: '.gif-grip', thumb: '.gif-frame-thumb',
+    cards: () => frames.map((frame) => frame.el), locked: () => busy,
+    ghost: (card) => {
+      const copy = kompres.reorder.copy(card, 'gif-ghost');
+      copy.classList.remove('current');
+      return copy;
+    },
+    onEnd: (from, to) => {
+      // O clique que vem logo depois do arraste não deve selecionar o quadro.
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+      if (to !== null) moveFrame(from, to);
+    },
+  });
 
   /* ---------- prévia animada ---------- */
 
@@ -870,14 +766,14 @@ kompres.register('gif-maker', (signal, document) => {
     canvas.classList.toggle('can-tap', frames.length > 0);
     counter.textContent = frames.length ? `Quadro ${current + 1} de ${frames.length}` : '';
     const loop = sequence(frames.length, s.direction).reduce((sum, i) => sum + playDelay(frames[i], s), 0) / 1000;
-    info.textContent = frames.length ? `${width} × ${height} px · ${num(loop, 2)} s por volta` : '';
+    info.textContent = frames.length ? `${width} × ${height} px · ${formatNumber(loop, 2)} s por volta` : '';
     sizeHint.textContent = frames.length
       ? `Altura: ${height} px, pela proporção do primeiro quadro.`
       : 'A altura segue a proporção do primeiro quadro.';
     updateFitNote(width, height, s.fit);
     updatePan();
     const own = frames.filter((frame) => frame.delay != null).length;
-    delayHint.textContent = `${num(1000 / roundDelay(s.delay * s.speed), 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
+    delayHint.textContent = `${formatNumber(1000 / roundDelay(s.delay * s.speed), 1)} quadros por segundo. Menos tempo deixa a animação mais rápida.`
       + (own ? ` ${own === 1 ? '1 quadro tem' : `${own} quadros têm`} tempo próprio e não ${own === 1 ? 'segue' : 'seguem'} este controle.` : '');
     delayReset.hidden = !own;
     bgHex.textContent = s.bg.toUpperCase();
@@ -1182,7 +1078,7 @@ kompres.register('gif-maker', (signal, document) => {
       const { bytes } = await encoder.send({ type: 'finish' });
       if (job !== jobId) return;
       const blob = new Blob([bytes], { type: 'image/gif' });
-      kompres.files.download(blob, FILE_NAME);
+      kompres.downloadBlob(blob, FILE_NAME);
       setStatus(`GIF criado: ${formatBytes(blob.size)} · ${list.length} ${list.length === 1 ? 'quadro' : 'quadros'} · ${width} × ${height} px. O download começou.`);
       done.show(blob, FILE_NAME, {
         share: 'O GIF foi para a pasta de downloads. Também dá para mandar direto para uma conversa.',
@@ -1221,7 +1117,7 @@ kompres.register('gif-maker', (signal, document) => {
   function clearAll() {
     cancelJob();
     cancelLoading();
-    endDrag();
+    reorder.cancel();
     frames.forEach(disposeFrame);
     frames = [];
     queue.replaceChildren();
@@ -1246,7 +1142,6 @@ kompres.register('gif-maker', (signal, document) => {
     cancelLoading();
     clearTimeout(timer);
     vEl.pause();
-    if (drag) { cancelAnimationFrame(drag.raf); drag.ghost?.remove(); drag = null; }
     frames.forEach(disposeFrame);
     frames = [];
   });

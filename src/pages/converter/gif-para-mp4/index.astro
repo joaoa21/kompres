@@ -5,11 +5,11 @@ import Guide from '../../../components/Guide.astro';
 import GifConvertTool from '../../../components/tools/GifConvertTool.astro';
 import { pages } from '../../../data/pages';
 ---
-<Base page={pages.gifToMp4} section="image" activeTool="gifToMp4" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
+<Base page={pages.gifToMp4} section="image" tool="gif-tools" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
   <Hero
     title="Converter GIF para MP4"
-    highlight="para postar no Instagram e no status."
-    text="O Instagram não aceita GIF e o WhatsApp mostra vídeo melhor que GIF pesado. Solte o GIF, escolha quantas vezes ele repete e baixe um MP4 bem menor, sem marca d’água. A conversão acontece no seu navegador: o arquivo não sai do aparelho."
+    highlight="para o Instagram"
+    text="Solte o GIF, escolha quantas vezes ele repete e baixe um MP4 bem menor, sem marca d’água e sem enviar o arquivo."
   />
 
   <GifConvertTool

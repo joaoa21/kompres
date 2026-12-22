@@ -28,28 +28,31 @@ typography:
   families: { head: "Syne", text: "Inter", mono: "DM Mono" }
   scale:
     display: "clamp(2.8rem, 1.6rem + 4.2vw, 5.2rem)"
-    h1: "clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem)"
+    h1: "clamp(2rem, 1.4rem + 2.6vw, 3.6rem)"
     h2: "clamp(1.45rem, 1rem + 1.6vw, 2.2rem)"
-    h3: "1.5rem"
+    h1-sm: "clamp(2rem, 0.5rem + 2.5vw, 2.75rem)"
+    h3: "clamp(1.3rem, 1.2rem + 0.4vw, 1.5rem)"
+    logo: "2rem"
     h4: "1.25rem"
     lead: "1.125rem"
     body: "1rem"
     ui: "0.875rem"
     small: "0.8125rem"
     caption: "0.75rem"
-rounded: { xs: 4px, sm: 8px, md: 12px, lg: 16px, pill: 999px }
+rounded: { xs: 4px, sm: 8px, md: 12px, lg: 16px, xl: 22px, pill: 999px }
 spacing:
   base: 4px
-  scale: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64]
+  scale: [2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64]
   inline: 8px
   tight: 12px
   stack: 16px
   group: "clamp(24px, 1.333rem + 0.741vw, 32px)"
   block: "clamp(40px, 2rem + 2.222vw, 64px)"
   section: "clamp(64px, 2.667rem + 5.926vw, 128px)"
+  section-sm: "clamp(56px, 6vw, 88px)"
 motion: { ease: "cubic-bezier(0.2, 0, 0, 1)", fast: 150ms, base: 250ms, slow: 400ms }
 breakpoints: [400, 600, 768, 900, 1024, 1280]
-components: [btn-primary, btn-outline, fmt-btn, control-group, field-hint, kompres-select, stats-bar, image-card, card-remove, drop-zone, ico]
+components: [btn-primary, btn-outline, fmt-btn, control-group, range-head, check-row, file-meta, field-hint, kompres-select, stats-bar, image-card, card-remove, drop-zone, ico]
 ---
 
 # DESIGN.md do Kompres
@@ -70,14 +73,14 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - O claro e o escuro usam a mesma rampa; só a luminosidade (L) muda.
 - Três papéis de texto: `--text`, `--muted` e, para o discreto, `--muted` em tamanho `small`.
 - `--accent` (verde-limão) só para ação principal, seleção e o número que importa. Sobre ele, texto `--on-accent`.
-- No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro).
+- No tema claro o verde-limão não tem contraste com o fundo; o destaque vira `--accent-ink` (verde escuro). Em texto, borda e contorno use `--accent-text` (e `--danger-text` para erro): eles já trocam com o tema, sem regra `html.light`.
 - `--danger` só para erro e remover.
 - Bordas são fios (`--border`); sombras só para o que flutua (menus, diálogos).
 - Cores fixas, que não mudam com o tema: `--white`, `--black`, `--ink-dark`, `--chip-dark`, `--paper-*`, `--checker`, `--pdf-red`.
 - Véus e sombras em degraus: `--shade-1` a `--shade-8` (preto de 12% a 82%) e `--light-1` a `--light-5` (branco de 8% a 85%).
   Valores antigos foram para o degrau mais próximo. Destaque com transparência: `--accent-a*`, `--accent-light-a*` e `--accent-ink-a*`.
 - Ficam no CSS da ferramenta as cores que são o próprio conteúdo: paletas para escolher cor, trilhos de temperatura e tom,
-  tinta da assinatura, fundos do editor de recorte, ilustrações dos cartões e a marca do parceiro.
+  fundos do editor de recorte e a marca do parceiro. A tinta da assinatura (`--ink-pen`, `--ink-pen-blue`) e as cores das ilustrações são tokens.
 
 ## Typography
 
@@ -93,12 +96,9 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Breakpoints: 400, 600, 768, 900, 1024 e 1280, mais `max-height: 800px` (notebook baixo).
   O 900 é exceção à lista padrão (480/768/1024/1280): é onde o menu e a galeria de ferramentas trocam de 2 para 3 colunas, e o JS usa o mesmo valor.
 - Ferramenta: painel de ajustes ao lado (desktop) ou acima (celular) da área de arquivos.
-- Espaço na grade de 4px pelos tokens `--space-*`. O CSS das ferramentas foi migrado em 17/12/2026: margin, padding e gap, font-size, border-radius,
-  cores de destaque e durações usam os tokens. Valores fora da grade foram arredondados para o token mais próximo (até 2px); empate arredonda
-  para cima no padding (área de toque) e para baixo em gap e margin.
-- Continuam literais, de propósito: 0, auto, %, em e cqw; valores dentro de clamp() e calc(); fios de 1 a 3px; raios de 1 a 3px e 20 a 22px;
-  espaços grandes de layout sem token (28, 36, 44px, 1.75 a 5rem); a ilustração `.art` (medida em cqw); e textos de áreas densas que
-  precisam caber em célula pequena (`.wm-grid`, `.split-frame.dense`, `.sample-doc`) e o logotipo (`.brand-name`).
+- Espaço na grade de 4px pelos tokens `--space-*`, inclusive entre seções (`--space-section` e `--space-section-sm`). `--space-05` (2px) só dentro de selos e linhas coladas.
+- Continuam literais, de propósito: 0, auto, %, em e cqw; margens negativas que centralizam alças e linhas; a ilustração `.art` (medida em cqw);
+  a imitação da aba do navegador (`favicon.css`); o texto do PDF e da assinatura, na escala da página; e o banner `ad.css`, com medidas próprias.
 
 ## Elevation & Depth
 
@@ -108,7 +108,7 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 
 ## Shapes
 
-- `--r-sm` (8px) em botões e campos, `--r-md` (12px) em cartões, `--r-lg` (16px) no painel da ferramenta.
+- `--r-sm` (8px) em botões e campos, `--r-md` (12px) em cartões, `--r-lg` (16px) no painel da ferramenta no celular e `--r-xl` (22px) no desktop, `--r-pill` em etiquetas e barras de progresso.
 - Círculo só no botão de remover sobre a miniatura e em chaves.
 - Raio interno = raio externo menos o padding.
 
@@ -117,11 +117,18 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - `.btn-primary`: verde-limão sólido, texto escuro. Um por área de ação.
 - `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
 - `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
-- `.control-group` com `label`, campo e `.field-hint`.
+  Quebra linha sozinho, tem 44px ou mais de altura (`--control-h`, a mesma dos campos) e o rádio dentro dele continua alcançável pelo teclado.
+- `.control-group` com `label`, campo e `.field-hint`. Texto, número, select, área de texto e cor já saem prontos dentro dele.
+- `.range-head` com `.range-val`: rótulo de controle deslizante com o valor à direita.
+- `.check-row`: caixa de marcar com o texto ao lado.
+- `.file-meta` com `.file-change`: nome e medidas do arquivo aberto, com o botão de trocar.
+- `ToolSection.astro` e `DropZone.astro`: caixa da ferramenta e área de upload.
 - `select` vira `.kompres-select` (lista própria, acessível por teclado) via `/js/selects.js`.
 - `.stats-bar`: rótulo em Inter, valor em DM Mono.
 - `.card-remove` e demais botões de ícone usam `.ico` (máscara SVG, `currentColor`), nunca caractere.
 - Ícones: `.ico .i-x`, `i-check`, `i-rotate-cw`, `i-chevron-left`, `i-chevron-right`, `i-grip`, `i-camera`, `i-undo`.
+
+- Rodapé (`SiteFooter.astro`): marca numa linha, ferramentas em colunas por assunto com até 11 links. Nome comprido ganha `short` no `pages.ts`. No celular cada assunto é um `<details class="t-acc" data-acc="mobile">`, fechado; em tela larga fica sempre aberto (`motion.js`).
 
 ## Do's and Don'ts
 
@@ -132,6 +139,9 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Não: DM Mono em rótulos e textos; ela é só para dados.
 - Não: cor fora da rampa; gradiente entre matizes; sombra colorida.
 - Não: exclamação, travessão ou promessa que não dá para conferir.
+- Faça: topo de página (`Hero.astro`) com `title` + `highlight` somando até uns 42 caracteres, sem ponto final. Eles correm numa frase só, equilibrada pelo `text-wrap: balance` (nunca `<br>`): até 2 linhas no desktop e 3 no celular.
+- Faça: texto de apoio do topo (`text`) com até 125 caracteres (3 linhas no desktop). O detalhe vai para o guia da página. No celular o topo fica alinhado à esquerda, como o cabeçalho da ferramenta.
+- Faça: separador `·` preso ao trecho anterior com espaço que não quebra (`selecionar · PNG`), para a linha nunca começar com ele.
 
 ## Exceções registradas (detector impeccable, 17/12/2026)
 

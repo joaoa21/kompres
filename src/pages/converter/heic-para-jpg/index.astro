@@ -3,6 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import Hero from '../../../components/Hero.astro';
 import Guide from '../../../components/Guide.astro';
 import { pages } from '../../../data/pages';
+import DropZone from '../../../components/DropZone.astro';
+import ToolSection from '../../../components/ToolSection.astro';
 
 const formats = [
   { value: 'jpg', label: 'JPG' },
@@ -10,60 +12,47 @@ const formats = [
   { value: 'webp', label: 'WebP' },
 ];
 ---
-<Base page={pages.heicToJpg} section="image" activeTool="heicToJpg" tool="heic" styles={['/css/heic.css?v=1']}>
+<Base page={pages.heicToJpg} section="image" tool="heic" styles={['/css/heic.css?v=1']}>
   <Hero
     title="Converter HEIC para JPG/PNG"
-    highlight="fotos do iPhone que abrem em qualquer lugar."
-    text="Solte as fotos .heic do iPhone e receba JPG, PNG ou WebP prontos para enviar, imprimir ou abrir no Windows. Em lote e direto no navegador: as fotos não saem do seu aparelho."
+    highlight="do iPhone"
+    text="Solte as fotos .heic do iPhone e baixe em JPG, PNG ou WebP, em lote. As fotos não saem do seu aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Conversor de HEIC para JPG, PNG ou WebP</h2>
-        <p>Solte as fotos e a conversão começa na hora. Com uma foto, o botão Baixar entrega o arquivo direto; com várias, um ZIP.</p>
-      </div>
-    </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-heic">
-          <div class="control-group">
-            <label id="heicFormatLabel">Formato de saída</label>
-            <div class="format-toggle" role="radiogroup" aria-labelledby="heicFormatLabel">
-              {formats.map((f, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="heicFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">JPG é o mais compatível. WebP fica menor com a mesma qualidade, bom para sites. PNG não perde nada, mas fica bem maior.</small>
+  <ToolSection heading="Conversor de HEIC para JPG, PNG ou WebP"
+    intro="Solte as fotos e a conversão começa na hora. Com uma foto, o botão Baixar entrega o arquivo direto; com várias, um ZIP.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-heic">
+        <div class="control-group">
+          <label id="heicFormatLabel">Formato de saída</label>
+          <div class="format-toggle" role="radiogroup" aria-labelledby="heicFormatLabel">
+            {formats.map((f, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="heicFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
           </div>
-
-          <div class="control-group" id="heicQualityGroup">
-            <label for="heicQuality">Qualidade</label>
-            <div class="value" id="heicQualityVal">80%</div>
-            <input type="range" min="50" max="100" value="80" step="1" id="heicQuality" aria-describedby="heicQualityHint">
-            <small class="field-hint" id="heicQualityHint">80% fica igual ao original a olho nu. Suba para guardar mais detalhe ou abaixe para arquivos menores.</small>
-          </div>
+          <small class="field-hint">JPG é o mais compatível. WebP fica menor com a mesma qualidade, bom para sites. PNG não perde nada, mas fica bem maior.</small>
         </div>
 
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary dl-ico" id="heicDownload" disabled>Baixar</button>
-          <button class="btn btn-outline" id="heicClear" disabled>Limpar</button>
+        <div class="control-group" id="heicQualityGroup">
+          <label for="heicQuality" class="range-head">Qualidade <span class="range-val" id="heicQualityVal">80%</span></label>
+          <input type="range" min="50" max="100" value="80" step="1" id="heicQuality" aria-describedby="heicQualityHint">
+          <small class="field-hint" id="heicQualityHint">80% fica igual ao original a olho nu. Suba para guardar mais detalhe ou abaixe para arquivos menores.</small>
         </div>
       </div>
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="heicStatus" role="status" aria-live="polite" hidden></p>
 
-        <div class="drop-zone page-inner" id="heicDropZone">
-          <input type="file" id="heicInput" accept=".heic,.heif,image/heic,image/heif" multiple aria-label="Selecionar fotos HEIC para converter">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste as fotos HEIC aqui</strong><br>ou clique para selecionar · HEIC, HEIF<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="image-grid page-inner heic-grid" id="heicGrid" data-ah-mask data-ah-label="Cartão de resultado"></div>
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary dl-ico" id="heicDownload" disabled>Baixar</button>
+        <button class="btn btn-outline" id="heicClear" disabled>Limpar</button>
       </div>
-    </div>
-  </section>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="heicStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="heicDropZone" inputId="heicInput" accept=".heic,.heif,image/heic,image/heif" multiple
+      label="Selecionar fotos HEIC para converter" title="Arraste as fotos HEIC aqui" formats="HEIC, HEIF" />
+
+    <div class="image-grid page-inner heic-grid" id="heicGrid" data-ah-mask data-ah-label="Cartão de resultado"></div>
+  </ToolSection>
 
   <Guide
     title="Como converter fotos HEIC do iPhone para JPG"
@@ -78,5 +67,6 @@ const formats = [
     ]}
   />
 
+  <script slot="scripts" is:inline src="/js/batch.js"></script>
   <script slot="scripts" is:inline src="/js/heic.js?v=webp-1"></script>
 </Base>

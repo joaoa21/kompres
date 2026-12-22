@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 // Ícones em traço (viewBox 24), usados no trilho e na barra de cima.
 const icons = {
@@ -134,549 +136,538 @@ const filters = [
 <Base
   page={pages.editor}
   section="image"
-  activeTool="editor"
+
   tool="editor"
   styles={['/css/editor.css?v=20']}
 >
   <Hero
     title="Editor de fotos online"
-    highlight="grátis, tudo na mesma tela."
-    text="Recorte, ajuste a luz e as cores, aplique filtros, retoque o rosto, desfoque o fundo, escreva, desenhe setas, cole adesivos e um logo, coloque moldura, troque o fundo e amplie a mesma foto com IA, sem pular de ferramenta em ferramenta. É uma versão beta, e nada é enviado: a imagem fica no seu aparelho."
+    highlight="tudo na mesma tela"
+    text="Recorte, ajuste a luz e as cores, escreva, troque o fundo e amplie com IA sem trocar de ferramenta. A foto fica no aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 editor-tool" id="edSection">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Editor de fotos<span class="beta-tag">Beta</span></h2>
-        <p>Abra uma imagem, escolha uma ferramenta ao lado e veja o resultado na hora. Dá para desfazer cada passo.</p>
+  <ToolSection heading="Editor de fotos" tag="Beta" class="editor-tool" id="edSection"
+    intro="Abra uma imagem, escolha uma ferramenta ao lado e veja o resultado na hora. Dá para desfazer cada passo.">
+    <Fragment slot="before">
+      <div class="ed-cats page-inner" id="edCats" role="group" aria-label="Grupos de ferramentas" data-ah-label="Menu do editor">
+        {cats.map((c, i) => (
+          <button type="button" class:list={['ed-cat', { active: i === 0 }]} data-group={c.group} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
+            <span>{c.label}</span>
+          </button>
+        ))}
       </div>
-    </div>
+    </Fragment>
 
-    <div class="ed-cats page-inner" id="edCats" role="group" aria-label="Grupos de ferramentas" data-ah-label="Menu do editor">
-      {cats.map((c, i) => (
-        <button type="button" class:list={['ed-cat', { active: i === 0 }]} data-group={c.group} aria-pressed={i === 0 ? 'true' : 'false'}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
-          <span>{c.label}</span>
-        </button>
-      ))}
-    </div>
+    <Fragment slot="side">
+      <div class="controls page-inner ed-controls" id="edControls">
+        <div class="ed-rail" id="edRail" role="tablist" aria-label="Ferramentas do editor">
+          {tools.map((t, i) => (
+            <>
+              <button type="button" class="ed-tool" role="tab" id={`edTab-${t.id}`} data-tool={t.id} data-group={t.group} hidden={t.group !== 1} aria-selected="false" aria-controls={`edPanel-${t.id}`} tabindex="-1" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
+                <span>{t.label}</span>
+              </button>
+            </>
+          ))}
+        </div>
 
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner ed-controls" id="edControls">
-          <div class="ed-rail" id="edRail" role="tablist" aria-label="Ferramentas do editor">
-            {tools.map((t, i) => (
-              <>
-                <button type="button" class="ed-tool" role="tab" id={`edTab-${t.id}`} data-tool={t.id} data-group={t.group} hidden={t.group !== 1} aria-selected="false" aria-controls={`edPanel-${t.id}`} tabindex="-1" disabled>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
-                  <span>{t.label}</span>
-                </button>
-              </>
-            ))}
+        <div class="ed-panels" id="edPanels">
+          <div class="ed-panel ed-empty" id="edEmpty">
+            <h3>Comece por uma imagem</h3>
+            <p class="ed-note">Arraste uma foto para a área ao lado, cole com Ctrl+V ou clique para escolher. As ferramentas aparecem aqui.</p>
           </div>
 
-          <div class="ed-panels" id="edPanels">
-            <div class="ed-panel ed-empty" id="edEmpty">
-              <h3>Comece por uma imagem</h3>
-              <p class="ed-note">Arraste uma foto para a área ao lado, cole com Ctrl+V ou clique para escolher. As ferramentas aparecem aqui.</p>
-            </div>
-
-            <div class="ed-panel" id="edPanel-crop" role="tabpanel" aria-labelledby="edTab-crop" hidden>
-              <h3>Recortar</h3>
-              <div class="control-group">
-                <label id="edRatioLabel">Proporção</label>
-                <div class="format-toggle" id="edRatios" role="group" aria-labelledby="edRatioLabel">
-                  {ratios.map((r, i) => (
-                    <button type="button" class:list={['fmt-btn', { active: i === 0 }]} data-ratio={r.value} aria-pressed={i === 0 ? 'true' : 'false'}>{r.label}</button>
-                  ))}
-                </div>
-                <small class="field-hint" id="edCropInfo">Arraste a caixa sobre a imagem ou puxe as alças.</small>
-              </div>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edCropApply">Aplicar recorte</button>
-                <button type="button" class="btn btn-outline" id="edCropCancel">Cancelar</button>
-              </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-rotate" role="tabpanel" aria-labelledby="edTab-rotate" hidden>
-              <h3>Girar e espelhar</h3>
-              <div class="control-group">
-                <label id="edTurnLabel">Girar 90° ou espelhar</label>
-                <div class="ed-icon-row" role="group" aria-labelledby="edTurnLabel">
-                  <button type="button" class="ed-icon-btn" data-turn="left"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.left} /><span>Esquerda</span></button>
-                  <button type="button" class="ed-icon-btn" data-turn="right"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.right} /><span>Direita</span></button>
-                  <button type="button" class="ed-icon-btn" data-turn="flipH"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.flipH} /><span>Horizontal</span></button>
-                  <button type="button" class="ed-icon-btn" data-turn="flipV"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.flipV} /><span>Vertical</span></button>
-                </div>
-              </div>
-              <div class="control-group">
-                <label for="edStraighten" data-ah-label="Endireitar">Endireitar <output class="ed-value" id="edStraightenVal" for="edStraighten">0°</output></label>
-                <input type="range" id="edStraighten" min="-15" max="15" step="0.5" value="0" data-ah-label="Endireitar">
-                <small class="field-hint">De -15° a +15°. As sobras nos cantos são cortadas.</small>
-              </div>
-              <p class="ed-note ed-warn" id="edStraightenWarn" hidden>Ao endireitar, os textos, os desenhos, os adesivos e as imagens colocadas por cima serão fixados na foto e deixam de ser editáveis. Girar 90° e espelhar mantêm tudo editável.</p>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edStraightenApply" disabled>Aplicar</button>
-                <button type="button" class="btn btn-outline" id="edStraightenCancel" disabled>Cancelar</button>
-              </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-resize" role="tabpanel" aria-labelledby="edTab-resize" hidden>
-              <h3>Redimensionar</h3>
-              <div class="control-group">
-                <label for="edWidth">Largura e altura (px)</label>
-                <div class="ed-size-row">
-                  <input type="number" id="edWidth" min="16" step="1" inputmode="numeric" aria-label="Largura em pixels">
-                  <button type="button" class="ed-lock" id="edLock" aria-pressed="true" aria-label="Manter proporção"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.lock} /></button>
-                  <input type="number" id="edHeight" min="16" step="1" inputmode="numeric" aria-label="Altura em pixels">
-                </div>
-                <small class="field-hint">Com o cadeado fechado, a proporção é mantida.</small>
-              </div>
-              <div class="control-group">
-                <label for="edPercent">Porcentagem do tamanho atual</label>
-                <input type="number" id="edPercent" min="1" max="400" step="1" inputmode="numeric" value="100">
-                <small class="field-hint" id="edResizeInfo"></small>
-              </div>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edResizeApply">Aplicar</button>
-                <button type="button" class="btn btn-outline" id="edResizeCancel">Cancelar</button>
-              </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-adjust" role="tabpanel" aria-labelledby="edTab-adjust" hidden>
-              <h3>Ajustes</h3>
-              <div class="ed-actions ed-adjust-top">
-                <button type="button" class="btn btn-outline" id="edAdjustAuto" title="Corrige luz e cor sozinho, a partir da própria foto">Automático</button>
-                <button type="button" class="btn btn-outline" id="edAdjustReset" disabled>Restaurar</button>
-              </div>
-              {adjustGroups.map((group) => (
-                <details class="control-group ed-sliders ed-group t-acc" open={group.open} data-open={group.open ? 'true' : 'false'} data-settled={group.open ? 'true' : undefined}>
-                  <summary><span>{group.title}</span><span class="ed-group-count" hidden></span></summary>
-                  <div class="t-acc-panel"><div class="t-acc-panel-inner">
-                  {group.sliders.map((s) => (
-                    <div class="ed-slider" title={s.hint ?? undefined}>
-                      <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label}</label>
-                      <input type="number" class="ed-num" id={`${s.id}Val`} data-adjust-num={s.key} min={s.min} max="100" step="1" value="0" inputmode="numeric" aria-label={`${s.label}: valor`}>
-                      <input type="range" id={s.id} class:list={{ 'ed-track-temp': s.key === 'temperature', 'ed-track-tint': s.key === 'tint' }} data-adjust={s.key} min={s.min} max="100" step="1" value="0" data-ah-label={s.label}>
-                      {s.hint && <small class="field-hint sr-only">{s.hint}</small>}
-                    </div>
-                  ))}
-                  </div></div>
-                </details>
-              ))}
-              <p class="ed-note">Automático acerta luz e cor a partir da própria foto. Dois cliques no nome de um ajuste voltam só ele ao zero. Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>
-            </div>
-
-            <div class="ed-panel" id="edPanel-filters" role="tabpanel" aria-labelledby="edTab-filters" hidden>
-              <h3>Filtros</h3>
-              <div class="ed-filters" id="edFilters" role="group" aria-label="Filtros prontos">
-                {filters.map((f, i) => (
-                  <button type="button" class:list={['ed-filter', { active: i === 0 }]} data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <canvas width="72" height="72" aria-hidden="true"></canvas>
-                    <span>{f.label}</span>
-                  </button>
+          <div class="ed-panel" id="edPanel-crop" role="tabpanel" aria-labelledby="edTab-crop" hidden>
+            <h3>Recortar</h3>
+            <div class="control-group">
+              <label id="edRatioLabel">Proporção</label>
+              <div class="format-toggle" id="edRatios" role="group" aria-labelledby="edRatioLabel">
+                {ratios.map((r, i) => (
+                  <button type="button" class:list={['fmt-btn', { active: i === 0 }]} data-ratio={r.value} aria-pressed={i === 0 ? 'true' : 'false'}>{r.label}</button>
                 ))}
               </div>
-              <div class="control-group" id="edFilterAmountGroup" hidden>
-                <label for="edFilterAmount" data-ah-label="Intensidade do filtro">Intensidade do filtro <output class="ed-value" id="edFilterAmountVal" for="edFilterAmount">100%</output></label>
-                <input type="range" id="edFilterAmount" min="0" max="100" step="1" value="100" data-ah-label="Intensidade do filtro">
+              <small class="field-hint" id="edCropInfo">Arraste a caixa sobre a imagem ou puxe as alças.</small>
+            </div>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edCropApply">Aplicar recorte</button>
+              <button type="button" class="btn btn-outline" id="edCropCancel">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="ed-panel" id="edPanel-rotate" role="tabpanel" aria-labelledby="edTab-rotate" hidden>
+            <h3>Girar e espelhar</h3>
+            <div class="control-group">
+              <label id="edTurnLabel">Girar 90° ou espelhar</label>
+              <div class="ed-icon-row" role="group" aria-labelledby="edTurnLabel">
+                <button type="button" class="ed-icon-btn" data-turn="left"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.left} /><span>Esquerda</span></button>
+                <button type="button" class="ed-icon-btn" data-turn="right"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.right} /><span>Direita</span></button>
+                <button type="button" class="ed-icon-btn" data-turn="flipH"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.flipH} /><span>Horizontal</span></button>
+                <button type="button" class="ed-icon-btn" data-turn="flipV"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.flipV} /><span>Vertical</span></button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label for="edStraighten" data-ah-label="Endireitar">Endireitar <output class="ed-value" id="edStraightenVal" for="edStraighten">0°</output></label>
+              <input type="range" id="edStraighten" min="-15" max="15" step="0.5" value="0" data-ah-label="Endireitar">
+              <small class="field-hint">De -15° a +15°. As sobras nos cantos são cortadas.</small>
+            </div>
+            <p class="ed-note ed-warn" id="edStraightenWarn" hidden>Ao endireitar, os textos, os desenhos, os adesivos e as imagens colocadas por cima serão fixados na foto e deixam de ser editáveis. Girar 90° e espelhar mantêm tudo editável.</p>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edStraightenApply" disabled>Aplicar</button>
+              <button type="button" class="btn btn-outline" id="edStraightenCancel" disabled>Cancelar</button>
+            </div>
+          </div>
+
+          <div class="ed-panel" id="edPanel-resize" role="tabpanel" aria-labelledby="edTab-resize" hidden>
+            <h3>Redimensionar</h3>
+            <div class="control-group">
+              <label for="edWidth">Largura e altura (px)</label>
+              <div class="ed-size-row">
+                <input type="number" id="edWidth" min="16" step="1" inputmode="numeric" aria-label="Largura em pixels">
+                <button type="button" class="ed-lock" id="edLock" aria-pressed="true" aria-label="Manter proporção"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.lock} /></button>
+                <input type="number" id="edHeight" min="16" step="1" inputmode="numeric" aria-label="Altura em pixels">
+              </div>
+              <small class="field-hint">Com o cadeado fechado, a proporção é mantida.</small>
+            </div>
+            <div class="control-group">
+              <label for="edPercent">Porcentagem do tamanho atual</label>
+              <input type="number" id="edPercent" min="1" max="400" step="1" inputmode="numeric" value="100">
+              <small class="field-hint" id="edResizeInfo"></small>
+            </div>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edResizeApply">Aplicar</button>
+              <button type="button" class="btn btn-outline" id="edResizeCancel">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="ed-panel" id="edPanel-adjust" role="tabpanel" aria-labelledby="edTab-adjust" hidden>
+            <h3>Ajustes</h3>
+            <div class="ed-actions ed-adjust-top">
+              <button type="button" class="btn btn-outline" id="edAdjustAuto" title="Corrige luz e cor sozinho, a partir da própria foto">Automático</button>
+              <button type="button" class="btn btn-outline" id="edAdjustReset" disabled>Restaurar</button>
+            </div>
+            {adjustGroups.map((group) => (
+              <details class="control-group ed-sliders ed-group t-acc" open={group.open} data-open={group.open ? 'true' : 'false'} data-settled={group.open ? 'true' : undefined}>
+                <summary><span>{group.title}</span><span class="ed-group-count" hidden></span></summary>
+                <div class="t-acc-panel"><div class="t-acc-panel-inner">
+                {group.sliders.map((s) => (
+                  <div class="ed-slider" title={s.hint ?? undefined}>
+                    <label for={s.id} data-ah-label={s.label} title="Dois cliques voltam este ajuste ao zero">{s.label}</label>
+                    <input type="number" class="ed-num" id={`${s.id}Val`} data-adjust-num={s.key} min={s.min} max="100" step="1" value="0" inputmode="numeric" aria-label={`${s.label}: valor`}>
+                    <input type="range" id={s.id} class:list={{ 'ed-track-temp': s.key === 'temperature', 'ed-track-tint': s.key === 'tint' }} data-adjust={s.key} min={s.min} max="100" step="1" value="0" data-ah-label={s.label}>
+                    {s.hint && <small class="field-hint sr-only">{s.hint}</small>}
+                  </div>
+                ))}
+                </div></div>
+              </details>
+            ))}
+            <p class="ed-note">Automático acerta luz e cor a partir da própria foto. Dois cliques no nome de um ajuste voltam só ele ao zero. Os ajustes aparecem na hora e entram no histórico quando você troca de ferramenta ou baixa a imagem.</p>
+          </div>
+
+          <div class="ed-panel" id="edPanel-filters" role="tabpanel" aria-labelledby="edTab-filters" hidden>
+            <h3>Filtros</h3>
+            <div class="ed-filters" id="edFilters" role="group" aria-label="Filtros prontos">
+              {filters.map((f, i) => (
+                <button type="button" class:list={['ed-filter', { active: i === 0 }]} data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <canvas width="72" height="72" aria-hidden="true"></canvas>
+                  <span>{f.label}</span>
+                </button>
+              ))}
+            </div>
+            <div class="control-group" id="edFilterAmountGroup" hidden>
+              <label for="edFilterAmount" data-ah-label="Intensidade do filtro">Intensidade do filtro <output class="ed-value" id="edFilterAmountVal" for="edFilterAmount">100%</output></label>
+              <input type="range" id="edFilterAmount" min="0" max="100" step="1" value="100" data-ah-label="Intensidade do filtro">
+            </div>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edFilterApply" disabled>Aplicar filtro</button>
+              <button type="button" class="btn btn-outline" id="edFilterCancel" disabled>Cancelar</button>
+            </div>
+            <p class="ed-note">O filtro vale para a foto, não para os textos, os desenhos, os adesivos nem para o fundo novo. Depois de aplicado, dá para desfazer.</p>
+          </div>
+
+          <div class="ed-panel" id="edPanel-retouch" role="tabpanel" aria-labelledby="edTab-retouch" hidden>
+            <h3>Retoque</h3>
+            <div class="control-group">
+              <label id="edRtModeLabel">O que retocar</label>
+              <div class="format-toggle" id="edRtMode" role="group" aria-labelledby="edRtModeLabel">
+                <button type="button" class="fmt-btn active" data-mode="skin" aria-pressed="true">Pele</button>
+                <button type="button" class="fmt-btn" data-mode="teeth" aria-pressed="false">Dentes</button>
+                <button type="button" class="fmt-btn" data-mode="spot" aria-pressed="false">Mancha</button>
+              </div>
+            </div>
+            <p class="ed-progress" id="edRtStatus" role="status" aria-live="polite" hidden></p>
+            <div class="ed-panel" id="edRtFace">
+              <div class="control-group">
+                <label for="edRtAmount" data-ah-label="Intensidade do retoque"><span id="edRtAmountLabel">Suavizar pele</span> <output class="ed-value" id="edRtAmountVal" for="edRtAmount">0%</output></label>
+                <input type="range" id="edRtAmount" min="0" max="100" step="1" value="0" data-ah-label="Intensidade do retoque" disabled>
+                <small class="field-hint" id="edRtHint"></small>
               </div>
               <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edFilterApply" disabled>Aplicar filtro</button>
-                <button type="button" class="btn btn-outline" id="edFilterCancel" disabled>Cancelar</button>
+                <button type="button" class="btn btn-primary" id="edRtApply" disabled>Aplicar</button>
+                <button type="button" class="btn btn-outline" id="edRtCancel" disabled>Cancelar</button>
               </div>
-              <p class="ed-note">O filtro vale para a foto, não para os textos, os desenhos, os adesivos nem para o fundo novo. Depois de aplicado, dá para desfazer.</p>
             </div>
-
-            <div class="ed-panel" id="edPanel-retouch" role="tabpanel" aria-labelledby="edTab-retouch" hidden>
-              <h3>Retoque</h3>
+            <div class="ed-panel" id="edRtSpot" hidden>
               <div class="control-group">
-                <label id="edRtModeLabel">O que retocar</label>
-                <div class="format-toggle" id="edRtMode" role="group" aria-labelledby="edRtModeLabel">
-                  <button type="button" class="fmt-btn active" data-mode="skin" aria-pressed="true">Pele</button>
-                  <button type="button" class="fmt-btn" data-mode="teeth" aria-pressed="false">Dentes</button>
-                  <button type="button" class="fmt-btn" data-mode="spot" aria-pressed="false">Mancha</button>
-                </div>
+                <label for="edRtBrush" data-ah-label="Tamanho do pincel">Tamanho do pincel <output class="ed-value" id="edRtBrushVal" for="edRtBrush"></output></label>
+                <input type="range" id="edRtBrush" min="4" max="200" step="1" value="24" data-ah-label="Tamanho do pincel">
+                <small class="field-hint">Clique ou pinte sobre uma espinha, mancha ou sinal. Ao soltar, a área é coberta com a textura de perto. Cada pincelada pode ser desfeita.</small>
               </div>
-              <p class="ed-progress" id="edRtStatus" role="status" aria-live="polite" hidden></p>
-              <div class="ed-panel" id="edRtFace">
-                <div class="control-group">
-                  <label for="edRtAmount" data-ah-label="Intensidade do retoque"><span id="edRtAmountLabel">Suavizar pele</span> <output class="ed-value" id="edRtAmountVal" for="edRtAmount">0%</output></label>
-                  <input type="range" id="edRtAmount" min="0" max="100" step="1" value="0" data-ah-label="Intensidade do retoque" disabled>
-                  <small class="field-hint" id="edRtHint"></small>
-                </div>
-                <div class="ed-actions">
-                  <button type="button" class="btn btn-primary" id="edRtApply" disabled>Aplicar</button>
-                  <button type="button" class="btn btn-outline" id="edRtCancel" disabled>Cancelar</button>
-                </div>
-              </div>
-              <div class="ed-panel" id="edRtSpot" hidden>
-                <div class="control-group">
-                  <label for="edRtBrush" data-ah-label="Tamanho do pincel">Tamanho do pincel <output class="ed-value" id="edRtBrushVal" for="edRtBrush"></output></label>
-                  <input type="range" id="edRtBrush" min="4" max="200" step="1" value="24" data-ah-label="Tamanho do pincel">
-                  <small class="field-hint">Clique ou pinte sobre uma espinha, mancha ou sinal. Ao soltar, a área é coberta com a textura de perto. Cada pincelada pode ser desfeita.</small>
-                </div>
-              </div>
-              <p class="ed-note">A detecção do rosto roda no seu aparelho: a foto não é enviada. O retoque é discreto e não muda os textos.</p>
             </div>
+            <p class="ed-note">A detecção do rosto roda no seu aparelho: a foto não é enviada. O retoque é discreto e não muda os textos.</p>
+          </div>
 
-            <div class="ed-panel" id="edPanel-blur" role="tabpanel" aria-labelledby="edTab-blur" hidden>
-              <h3>Desfocar uma área</h3>
-              <div class="control-group">
-                <label id="edBlurShapeLabel">Como marcar</label>
-                <div class="format-toggle" id="edBlurShape" role="group" aria-labelledby="edBlurShapeLabel">
-                  <button type="button" class="fmt-btn active" data-shape="rect" aria-pressed="true">Retângulo</button>
-                  <button type="button" class="fmt-btn" data-shape="brush" aria-pressed="false">Pincel</button>
-                </div>
-                <small class="field-hint" id="edBlurHint">Arraste sobre a imagem para marcar a área.</small>
+          <div class="ed-panel" id="edPanel-blur" role="tabpanel" aria-labelledby="edTab-blur" hidden>
+            <h3>Desfocar uma área</h3>
+            <div class="control-group">
+              <label id="edBlurShapeLabel">Como marcar</label>
+              <div class="format-toggle" id="edBlurShape" role="group" aria-labelledby="edBlurShapeLabel">
+                <button type="button" class="fmt-btn active" data-shape="rect" aria-pressed="true">Retângulo</button>
+                <button type="button" class="fmt-btn" data-shape="brush" aria-pressed="false">Pincel</button>
               </div>
-              <div class="control-group">
-                <label id="edBlurKindLabel">Efeito</label>
-                <div class="format-toggle" id="edBlurKind" role="group" aria-labelledby="edBlurKindLabel">
-                  <button type="button" class="fmt-btn active" data-kind="blur" aria-pressed="true">Desfoque</button>
-                  <button type="button" class="fmt-btn" data-kind="pixel" aria-pressed="false">Pixelado</button>
-                </div>
-                <label for="edBlurAmount" data-ah-label="Intensidade do desfoque">Intensidade <output class="ed-value" id="edBlurAmountVal" for="edBlurAmount">60%</output></label>
-                <input type="range" id="edBlurAmount" min="5" max="100" step="1" value="60" data-ah-label="Intensidade do desfoque">
-              </div>
-              <div class="control-group" id="edBlurBrushGroup" hidden>
-                <label for="edBlurBrush" data-ah-label="Tamanho do pincel de desfoque">Tamanho do pincel <output class="ed-value" id="edBlurBrushVal" for="edBlurBrush"></output></label>
-                <input type="range" id="edBlurBrush" min="4" max="400" step="1" value="40" data-ah-label="Tamanho do pincel de desfoque">
-              </div>
-              <p class="ed-note">Cada área marcada entra no histórico e pode ser desfeita. O efeito vale para a foto, não para os textos, os desenhos e os adesivos colocados por cima. Para esconder um dado de verdade, use intensidade alta: um desfoque fraco ainda deixa ler.</p>
+              <small class="field-hint" id="edBlurHint">Arraste sobre a imagem para marcar a área.</small>
             </div>
+            <div class="control-group">
+              <label id="edBlurKindLabel">Efeito</label>
+              <div class="format-toggle" id="edBlurKind" role="group" aria-labelledby="edBlurKindLabel">
+                <button type="button" class="fmt-btn active" data-kind="blur" aria-pressed="true">Desfoque</button>
+                <button type="button" class="fmt-btn" data-kind="pixel" aria-pressed="false">Pixelado</button>
+              </div>
+              <label for="edBlurAmount" data-ah-label="Intensidade do desfoque">Intensidade <output class="ed-value" id="edBlurAmountVal" for="edBlurAmount">60%</output></label>
+              <input type="range" id="edBlurAmount" min="5" max="100" step="1" value="60" data-ah-label="Intensidade do desfoque">
+            </div>
+            <div class="control-group" id="edBlurBrushGroup" hidden>
+              <label for="edBlurBrush" data-ah-label="Tamanho do pincel de desfoque">Tamanho do pincel <output class="ed-value" id="edBlurBrushVal" for="edBlurBrush"></output></label>
+              <input type="range" id="edBlurBrush" min="4" max="400" step="1" value="40" data-ah-label="Tamanho do pincel de desfoque">
+            </div>
+            <p class="ed-note">Cada área marcada entra no histórico e pode ser desfeita. O efeito vale para a foto, não para os textos, os desenhos e os adesivos colocados por cima. Para esconder um dado de verdade, use intensidade alta: um desfoque fraco ainda deixa ler.</p>
+          </div>
 
-            <div class="ed-panel" id="edPanel-shapes" role="tabpanel" aria-labelledby="edTab-shapes" hidden>
-              <h3>Desenho e anotações</h3>
+          <div class="ed-panel" id="edPanel-shapes" role="tabpanel" aria-labelledby="edTab-shapes" hidden>
+            <h3>Desenho e anotações</h3>
+            <div class="control-group">
+              <label id="edShapeAddLabel">Adicionar ou desenhar</label>
+              <div class="ed-icon-row" id="edShapeAdd" role="group" aria-labelledby="edShapeAddLabel">
+                {shapes.map((s) => (
+                  <button type="button" class="ed-icon-btn" data-shape={s.value} aria-pressed={s.toggle ? 'false' : undefined} aria-label={s.toggle ? `Desenhar com ${s.label.toLowerCase()}` : `Adicionar ${s.label.toLowerCase()}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.icon} /><span>{s.label}</span></button>
+                ))}
+              </div>
+            </div>
+            <div class="ed-text-fields" id="edShapeFields" hidden>
+              <div class="control-group" id="edBubbleGroup" hidden>
+                <label for="edBubbleText">Texto do balão</label>
+                <textarea id="edBubbleText" rows="2" maxlength="200" data-ah-mask></textarea>
+                <small class="field-hint">A letra se ajusta ao tamanho do balão. Também dá para digitar direto na imagem, com dois cliques no balão.</small>
+              </div>
               <div class="control-group">
-                <label id="edShapeAddLabel">Adicionar ou desenhar</label>
-                <div class="ed-icon-row" id="edShapeAdd" role="group" aria-labelledby="edShapeAddLabel">
-                  {shapes.map((s) => (
-                    <button type="button" class="ed-icon-btn" data-shape={s.value} aria-pressed={s.toggle ? 'false' : undefined} aria-label={s.toggle ? `Desenhar com ${s.label.toLowerCase()}` : `Adicionar ${s.label.toLowerCase()}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={s.icon} /><span>{s.label}</span></button>
-                  ))}
+                <div class="ed-color-row">
+                  <label for="edShapeColor" id="edShapeColorLabel">Cor do traço</label>
+                  <input type="color" id="edShapeColor" value="#ff3b30">
+                </div>
+                <div id="edShapeWidthGroup">
+                  <label for="edShapeWidth" data-ah-label="Espessura do traço">Espessura <output class="ed-value" id="edShapeWidthVal" for="edShapeWidth"></output></label>
+                  <input type="range" id="edShapeWidth" min="1" max="100" step="1" value="8" data-ah-label="Espessura do traço">
+                </div>
+                <div class="ed-color-row" id="edShapeFillRow">
+                  <label class="check-row"><input type="checkbox" id="edShapeFill"> Preenchimento</label>
+                  <input type="color" id="edShapeFillColor" value="#ffffff" aria-label="Cor do preenchimento" disabled>
                 </div>
               </div>
-              <div class="ed-text-fields" id="edShapeFields" hidden>
-                <div class="control-group" id="edBubbleGroup" hidden>
-                  <label for="edBubbleText">Texto do balão</label>
-                  <textarea id="edBubbleText" rows="2" maxlength="200" data-ah-mask></textarea>
-                  <small class="field-hint">A letra se ajusta ao tamanho do balão. Também dá para digitar direto na imagem, com dois cliques no balão.</small>
-                </div>
-                <div class="control-group">
-                  <div class="ed-color-row">
-                    <label for="edShapeColor" id="edShapeColorLabel">Cor do traço</label>
-                    <input type="color" id="edShapeColor" value="#ff3b30">
-                  </div>
-                  <div id="edShapeWidthGroup">
-                    <label for="edShapeWidth" data-ah-label="Espessura do traço">Espessura <output class="ed-value" id="edShapeWidthVal" for="edShapeWidth"></output></label>
-                    <input type="range" id="edShapeWidth" min="1" max="100" step="1" value="8" data-ah-label="Espessura do traço">
-                  </div>
-                  <div class="ed-color-row" id="edShapeFillRow">
-                    <label class="ed-check"><input type="checkbox" id="edShapeFill"> Preenchimento</label>
-                    <input type="color" id="edShapeFillColor" value="#ffffff" aria-label="Cor do preenchimento" disabled>
-                  </div>
-                </div>
+            </div>
+            <div class="ed-icon-row ed-icon-row-3" id="edShapeActions" role="group" aria-label="Ações do objeto selecionado" hidden>
+              {objActions.map((a) => (
+                <button type="button" class="ed-icon-btn" data-obj-act={a.act} title={a.title}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
+              ))}
+            </div>
+            <p class="ed-note" id="edShapeHint">Escolha o que adicionar: a forma aparece no meio da imagem e continua editável depois.</p>
+          </div>
+
+          <div class="ed-panel" id="edPanel-overlay" role="tabpanel" aria-labelledby="edTab-overlay" hidden>
+            <h3>Adesivos e imagens por cima</h3>
+            <div class="control-group">
+              <label id="edEmojisLabel">Adesivos</label>
+              <div class="ed-emojis" id="edEmojis" role="group" aria-labelledby="edEmojisLabel">
+                {emojis.map((e) => <button type="button" class="ed-emoji" data-emoji={e} aria-label={`Adicionar o adesivo ${e}`}>{e}</button>)}
               </div>
-              <div class="ed-icon-row ed-icon-row-3" id="edShapeActions" role="group" aria-label="Ações do objeto selecionado" hidden>
+            </div>
+            <input type="file" id="edOverlayFile" accept="image/png,image/jpeg,image/webp" class="ed-file" aria-label="Selecionar imagem para colocar por cima" tabindex="-1">
+            <div class="ed-actions">
+              <button type="button" class="btn btn-outline" id="edOverlayPick">Adicionar imagem ou logo</button>
+            </div>
+            <div class="ed-text-fields" id="edOverlayFields" hidden>
+              <div class="control-group">
+                <label for="edOverlayOpacity" data-ah-label="Opacidade do adesivo ou da imagem">Opacidade <output class="ed-value" id="edOverlayOpacityVal" for="edOverlayOpacity">100%</output></label>
+                <input type="range" id="edOverlayOpacity" min="5" max="100" step="1" value="100" data-ah-label="Opacidade do adesivo ou da imagem">
+              </div>
+              <div class="ed-icon-row ed-icon-row-3" role="group" aria-label="Ações do objeto selecionado">
                 {objActions.map((a) => (
                   <button type="button" class="ed-icon-btn" data-obj-act={a.act} title={a.title}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
                 ))}
               </div>
-              <p class="ed-note" id="edShapeHint">Escolha o que adicionar: a forma aparece no meio da imagem e continua editável depois.</p>
             </div>
+            <p class="ed-note" id="edOverlayHint">Escolha um adesivo ou envie um logo ou outra foto: fica por cima da imagem e continua editável depois.</p>
+            <p class="ed-note">Os adesivos são os emojis do seu aparelho, então o desenho muda um pouco de um sistema para outro. A imagem enviada é aberta aqui mesmo, sem upload; PNG e WebP mantêm o fundo transparente do logo.</p>
+          </div>
 
-            <div class="ed-panel" id="edPanel-overlay" role="tabpanel" aria-labelledby="edTab-overlay" hidden>
-              <h3>Adesivos e imagens por cima</h3>
+          <div class="ed-panel" id="edPanel-frame" role="tabpanel" aria-labelledby="edTab-frame" hidden>
+            <h3>Moldura e acabamento</h3>
+            <div class="control-group">
+              <label id="edFrameTypeLabel">Tipo</label>
+              <div class="format-toggle ed-grid-2" id="edFrameType" role="group" aria-labelledby="edFrameTypeLabel">
+                <button type="button" class="fmt-btn" data-frame="border" aria-pressed="false">Borda</button>
+                <button type="button" class="fmt-btn" data-frame="polaroid" aria-pressed="false">Polaroid</button>
+                <button type="button" class="fmt-btn" data-frame="round" aria-pressed="false">Cantos redondos</button>
+                <button type="button" class="fmt-btn" data-frame="shadow" aria-pressed="false">Sombra</button>
+              </div>
+              <small class="field-hint" id="edFrameHint">Escolha um tipo para ver a moldura na foto. Ela só é gravada quando você clica em Aplicar.</small>
+            </div>
+            <div class="control-group" id="edFrameFields" hidden>
+              <label for="edFrameSize" data-ah-label="Tamanho da moldura"><span id="edFrameSizeLabel">Espessura da borda</span> <output class="ed-value" id="edFrameSizeVal" for="edFrameSize">20%</output></label>
+              <input type="range" id="edFrameSize" min="1" max="100" step="1" value="20" data-ah-label="Tamanho da moldura">
+              <div class="ed-color-row" id="edFrameColorRow">
+                <label for="edFrameColor">Cor da moldura</label>
+                <input type="color" id="edFrameColor" value="#ffffff">
+              </div>
+            </div>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edFrameApply" disabled>Aplicar</button>
+              <button type="button" class="btn btn-outline" id="edFrameCancel" disabled>Cancelar</button>
+            </div>
+            <p class="ed-note">O que aparece na foto é uma prévia: Aplicar grava a moldura como um passo do histórico, e trocar de ferramenta sem aplicar descarta.</p>
+          </div>
+
+          <div class="ed-panel" id="edPanel-upscale" role="tabpanel" aria-labelledby="edTab-upscale" hidden>
+            <h3>Melhorar com IA</h3>
+            <p class="ed-note">A IA amplia a imagem e recupera detalhes, aqui no navegador. Na primeira vez o modelo é baixado, o que pode levar um tempo.</p>
+            <div class="control-group">
+              <label id="edUpModelLabel">Tipo de melhoria</label>
+              <div class="format-toggle" id="edUpModel" role="group" aria-labelledby="edUpModelLabel">
+                <button type="button" class="fmt-btn active" data-model="fast" aria-pressed="true">Rápido</button>
+                <button type="button" class="fmt-btn" data-model="real" aria-pressed="false">Foto real</button>
+              </div>
+              <small class="field-hint" id="edUpModelHint"></small>
+            </div>
+            <div class="control-group">
+              <label id="edUpScaleLabel">Ampliação</label>
+              <div class="format-toggle" id="edUpScale" role="group" aria-labelledby="edUpScaleLabel">
+                <button type="button" class="fmt-btn active" data-scale="2" aria-pressed="true">2×</button>
+                <button type="button" class="fmt-btn" data-scale="4" aria-pressed="false">4×</button>
+              </div>
+              <small class="field-hint">4× só funciona no modo Foto real e com imagens de até 640 px no maior lado.</small>
+            </div>
+            <p class="ed-note" id="edUpInfo"></p>
+            <p class="ed-progress" id="edUpStatus" role="status" aria-live="polite" hidden></p>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-outline" id="edUpReduce" hidden>Reduzir</button>
+              <button type="button" class="btn btn-primary" id="edUpRun">Melhorar imagem</button>
+              <button type="button" class="btn btn-outline" id="edUpCancel" hidden>Cancelar</button>
+            </div>
+          </div>
+
+          <div class="ed-panel" id="edPanel-text" role="tabpanel" aria-labelledby="edTab-text" hidden>
+            <h3>Texto</h3>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-outline" id="edTextAdd">Adicionar texto</button>
+              <button type="button" class="btn btn-outline" id="edTextRemove" disabled>Excluir</button>
+            </div>
+            <div class="ed-text-fields" id="edTextFields" hidden>
               <div class="control-group">
-                <label id="edEmojisLabel">Adesivos</label>
-                <div class="ed-emojis" id="edEmojis" role="group" aria-labelledby="edEmojisLabel">
-                  {emojis.map((e) => <button type="button" class="ed-emoji" data-emoji={e} aria-label={`Adicionar o adesivo ${e}`}>{e}</button>)}
-                </div>
+                <label for="edTextValue">Texto</label>
+                <textarea id="edTextValue" rows="2" maxlength="300" data-ah-mask></textarea>
+                <small class="field-hint">Na imagem: dois cliques (ou dois toques) no texto para digitar ali mesmo. Arraste para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.</small>
               </div>
-              <input type="file" id="edOverlayFile" accept="image/png,image/jpeg,image/webp" class="ed-file" aria-label="Selecionar imagem para colocar por cima" tabindex="-1">
-              <div class="ed-actions">
-                <button type="button" class="btn btn-outline" id="edOverlayPick">Adicionar imagem ou logo</button>
-              </div>
-              <div class="ed-text-fields" id="edOverlayFields" hidden>
-                <div class="control-group">
-                  <label for="edOverlayOpacity" data-ah-label="Opacidade do adesivo ou da imagem">Opacidade <output class="ed-value" id="edOverlayOpacityVal" for="edOverlayOpacity">100%</output></label>
-                  <input type="range" id="edOverlayOpacity" min="5" max="100" step="1" value="100" data-ah-label="Opacidade do adesivo ou da imagem">
-                </div>
-                <div class="ed-icon-row ed-icon-row-3" role="group" aria-label="Ações do objeto selecionado">
-                  {objActions.map((a) => (
-                    <button type="button" class="ed-icon-btn" data-obj-act={a.act} title={a.title}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={a.icon} /><span>{a.label}</span></button>
+              <div class="control-group">
+                <label id="edFontLabel">Fonte</label>
+                <div class="format-toggle" id="edFonts" role="group" aria-labelledby="edFontLabel">
+                  {fonts.map((f, i) => (
+                    <button type="button" class:list={['fmt-btn', `ed-font-${f.value}`, { active: i === 0 }]} data-font={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
                   ))}
                 </div>
               </div>
-              <p class="ed-note" id="edOverlayHint">Escolha um adesivo ou envie um logo ou outra foto: fica por cima da imagem e continua editável depois.</p>
-              <p class="ed-note">Os adesivos são os emojis do seu aparelho, então o desenho muda um pouco de um sistema para outro. A imagem enviada é aberta aqui mesmo, sem upload; PNG e WebP mantêm o fundo transparente do logo.</p>
-            </div>
-
-            <div class="ed-panel" id="edPanel-frame" role="tabpanel" aria-labelledby="edTab-frame" hidden>
-              <h3>Moldura e acabamento</h3>
               <div class="control-group">
-                <label id="edFrameTypeLabel">Tipo</label>
-                <div class="format-toggle ed-grid-2" id="edFrameType" role="group" aria-labelledby="edFrameTypeLabel">
-                  <button type="button" class="fmt-btn" data-frame="border" aria-pressed="false">Borda</button>
-                  <button type="button" class="fmt-btn" data-frame="polaroid" aria-pressed="false">Polaroid</button>
-                  <button type="button" class="fmt-btn" data-frame="round" aria-pressed="false">Cantos redondos</button>
-                  <button type="button" class="fmt-btn" data-frame="shadow" aria-pressed="false">Sombra</button>
-                </div>
-                <small class="field-hint" id="edFrameHint">Escolha um tipo para ver a moldura na foto. Ela só é gravada quando você clica em Aplicar.</small>
+                <label for="edTextSize" data-ah-label="Tamanho do texto">Tamanho <output class="ed-value" id="edTextSizeVal" for="edTextSize"></output></label>
+                <input type="range" id="edTextSize" min="8" max="400" step="1" value="48" data-ah-label="Tamanho do texto">
+                <label for="edTextAngle" data-ah-label="Giro do texto">Giro <output class="ed-value" id="edTextAngleVal" for="edTextAngle">0°</output></label>
+                <input type="range" id="edTextAngle" min="-180" max="180" step="1" value="0" data-ah-label="Giro do texto">
               </div>
-              <div class="control-group" id="edFrameFields" hidden>
-                <label for="edFrameSize" data-ah-label="Tamanho da moldura"><span id="edFrameSizeLabel">Espessura da borda</span> <output class="ed-value" id="edFrameSizeVal" for="edFrameSize">20%</output></label>
-                <input type="range" id="edFrameSize" min="1" max="100" step="1" value="20" data-ah-label="Tamanho da moldura">
-                <div class="ed-color-row" id="edFrameColorRow">
-                  <label for="edFrameColor">Cor da moldura</label>
-                  <input type="color" id="edFrameColor" value="#ffffff">
+              <div class="control-group">
+                <div class="ed-color-row">
+                  <label for="edTextColor">Cor</label>
+                  <input type="color" id="edTextColor" value="#ffffff">
+                </div>
+                <div class="ed-color-row">
+                  <label class="check-row"><input type="checkbox" id="edTextOutline" checked> Contorno</label>
+                  <input type="color" id="edTextOutlineColor" value="#000000" aria-label="Cor do contorno">
                 </div>
               </div>
+            </div>
+            <p class="ed-note" id="edTextHint">Adicione um texto e arraste para o lugar certo. Ele continua editável depois.</p>
+          </div>
+
+          <div class="ed-panel" id="edPanel-remove" role="tabpanel" aria-labelledby="edTab-remove" hidden>
+            <h3>Fundo com IA</h3>
+            <p class="ed-note">A IA separa a pessoa ou o objeto do fundo, aqui no navegador. Na primeira vez o modelo é baixado, o que pode levar um tempo. Depois fica mais rápido.</p>
+            <div class="control-group">
+              <label id="edAiLabel">Recorte</label>
+              <div class="format-toggle" id="edAiQuality" role="group" aria-labelledby="edAiLabel">
+                <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
+                <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Mais detalhe</button>
+              </div>
+              <small class="field-hint">Mais detalhe cuida melhor de cabelo e objetos finos, mas demora mais.</small>
+            </div>
+            <p class="ed-progress" id="edAiStatus" role="status" aria-live="polite" hidden></p>
+            <div class="ed-actions">
+              <button type="button" class="btn btn-primary" id="edAiRun">Remover fundo</button>
+              <button type="button" class="btn btn-outline" id="edAiCancel" hidden>Cancelar</button>
+            </div>
+            <div class="control-group">
+              <label id="edFxLabel">Efeitos no fundo, sem tirar o fundo</label>
+              <small class="field-hint">A IA separa a pessoa ou o objeto e muda só o que está atrás. A foto continua inteira.</small>
+              <label for="edFxBlur" data-ah-label="Intensidade do desfoque do fundo">Desfoque do fundo <output class="ed-value" id="edFxBlurVal" for="edFxBlur">50%</output></label>
+              <input type="range" id="edFxBlur" min="5" max="100" step="1" value="50" data-ah-label="Intensidade do desfoque do fundo">
               <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edFrameApply" disabled>Aplicar</button>
-                <button type="button" class="btn btn-outline" id="edFrameCancel" disabled>Cancelar</button>
+                <button type="button" class="btn btn-outline" id="edFxBlurRun">Desfocar o fundo</button>
               </div>
-              <p class="ed-note">O que aparece na foto é uma prévia: Aplicar grava a moldura como um passo do histórico, e trocar de ferramenta sem aplicar descarta.</p>
-            </div>
-
-            <div class="ed-panel" id="edPanel-upscale" role="tabpanel" aria-labelledby="edTab-upscale" hidden>
-              <h3>Melhorar com IA</h3>
-              <p class="ed-note">A IA amplia a imagem e recupera detalhes, aqui no navegador. Na primeira vez o modelo é baixado, o que pode levar um tempo.</p>
-              <div class="control-group">
-                <label id="edUpModelLabel">Tipo de melhoria</label>
-                <div class="format-toggle" id="edUpModel" role="group" aria-labelledby="edUpModelLabel">
-                  <button type="button" class="fmt-btn active" data-model="fast" aria-pressed="true">Rápido</button>
-                  <button type="button" class="fmt-btn" data-model="real" aria-pressed="false">Foto real</button>
-                </div>
-                <small class="field-hint" id="edUpModelHint"></small>
-              </div>
-              <div class="control-group">
-                <label id="edUpScaleLabel">Ampliação</label>
-                <div class="format-toggle" id="edUpScale" role="group" aria-labelledby="edUpScaleLabel">
-                  <button type="button" class="fmt-btn active" data-scale="2" aria-pressed="true">2×</button>
-                  <button type="button" class="fmt-btn" data-scale="4" aria-pressed="false">4×</button>
-                </div>
-                <small class="field-hint">4× só funciona no modo Foto real e com imagens de até 640 px no maior lado.</small>
-              </div>
-              <p class="ed-note" id="edUpInfo"></p>
-              <p class="ed-progress" id="edUpStatus" role="status" aria-live="polite" hidden></p>
+              <label for="edFxBw" data-ah-label="Intensidade do preto e branco no fundo">Preto e branco no fundo <output class="ed-value" id="edFxBwVal" for="edFxBw">100%</output></label>
+              <input type="range" id="edFxBw" min="10" max="100" step="1" value="100" data-ah-label="Intensidade do preto e branco no fundo">
               <div class="ed-actions">
-                <button type="button" class="btn btn-outline" id="edUpReduce" hidden>Reduzir</button>
-                <button type="button" class="btn btn-primary" id="edUpRun">Melhorar imagem</button>
-                <button type="button" class="btn btn-outline" id="edUpCancel" hidden>Cancelar</button>
+                <button type="button" class="btn btn-outline" id="edFxBwRun">Fundo em preto e branco</button>
               </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-text" role="tabpanel" aria-labelledby="edTab-text" hidden>
-              <h3>Texto</h3>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-outline" id="edTextAdd">Adicionar texto</button>
-                <button type="button" class="btn btn-outline" id="edTextRemove" disabled>Excluir</button>
-              </div>
-              <div class="ed-text-fields" id="edTextFields" hidden>
-                <div class="control-group">
-                  <label for="edTextValue">Texto</label>
-                  <textarea id="edTextValue" rows="2" maxlength="300" data-ah-mask></textarea>
-                  <small class="field-hint">Na imagem: dois cliques (ou dois toques) no texto para digitar ali mesmo. Arraste para mover, puxe a alça do canto para mudar o tamanho e a de cima para girar.</small>
-                </div>
-                <div class="control-group">
-                  <label id="edFontLabel">Fonte</label>
-                  <div class="format-toggle" id="edFonts" role="group" aria-labelledby="edFontLabel">
-                    {fonts.map((f, i) => (
-                      <button type="button" class:list={['fmt-btn', `ed-font-${f.value}`, { active: i === 0 }]} data-font={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
-                    ))}
-                  </div>
-                </div>
-                <div class="control-group">
-                  <label for="edTextSize" data-ah-label="Tamanho do texto">Tamanho <output class="ed-value" id="edTextSizeVal" for="edTextSize"></output></label>
-                  <input type="range" id="edTextSize" min="8" max="400" step="1" value="48" data-ah-label="Tamanho do texto">
-                  <label for="edTextAngle" data-ah-label="Giro do texto">Giro <output class="ed-value" id="edTextAngleVal" for="edTextAngle">0°</output></label>
-                  <input type="range" id="edTextAngle" min="-180" max="180" step="1" value="0" data-ah-label="Giro do texto">
-                </div>
-                <div class="control-group">
-                  <div class="ed-color-row">
-                    <label for="edTextColor">Cor</label>
-                    <input type="color" id="edTextColor" value="#ffffff">
-                  </div>
-                  <div class="ed-color-row">
-                    <label class="ed-check"><input type="checkbox" id="edTextOutline" checked> Contorno</label>
-                    <input type="color" id="edTextOutlineColor" value="#000000" aria-label="Cor do contorno">
-                  </div>
-                </div>
-              </div>
-              <p class="ed-note" id="edTextHint">Adicione um texto e arraste para o lugar certo. Ele continua editável depois.</p>
-            </div>
-
-            <div class="ed-panel" id="edPanel-remove" role="tabpanel" aria-labelledby="edTab-remove" hidden>
-              <h3>Fundo com IA</h3>
-              <p class="ed-note">A IA separa a pessoa ou o objeto do fundo, aqui no navegador. Na primeira vez o modelo é baixado, o que pode levar um tempo. Depois fica mais rápido.</p>
-              <div class="control-group">
-                <label id="edAiLabel">Recorte</label>
-                <div class="format-toggle" id="edAiQuality" role="group" aria-labelledby="edAiLabel">
-                  <button type="button" class="fmt-btn active" data-quality="fast" aria-pressed="true">Rápido</button>
-                  <button type="button" class="fmt-btn" data-quality="detail" aria-pressed="false">Mais detalhe</button>
-                </div>
-                <small class="field-hint">Mais detalhe cuida melhor de cabelo e objetos finos, mas demora mais.</small>
-              </div>
-              <p class="ed-progress" id="edAiStatus" role="status" aria-live="polite" hidden></p>
-              <div class="ed-actions">
-                <button type="button" class="btn btn-primary" id="edAiRun">Remover fundo</button>
-                <button type="button" class="btn btn-outline" id="edAiCancel" hidden>Cancelar</button>
-              </div>
-              <div class="control-group">
-                <label id="edFxLabel">Efeitos no fundo, sem tirar o fundo</label>
-                <small class="field-hint">A IA separa a pessoa ou o objeto e muda só o que está atrás. A foto continua inteira.</small>
-                <label for="edFxBlur" data-ah-label="Intensidade do desfoque do fundo">Desfoque do fundo <output class="ed-value" id="edFxBlurVal" for="edFxBlur">50%</output></label>
-                <input type="range" id="edFxBlur" min="5" max="100" step="1" value="50" data-ah-label="Intensidade do desfoque do fundo">
-                <div class="ed-actions">
-                  <button type="button" class="btn btn-outline" id="edFxBlurRun">Desfocar o fundo</button>
-                </div>
-                <label for="edFxBw" data-ah-label="Intensidade do preto e branco no fundo">Preto e branco no fundo <output class="ed-value" id="edFxBwVal" for="edFxBw">100%</output></label>
-                <input type="range" id="edFxBw" min="10" max="100" step="1" value="100" data-ah-label="Intensidade do preto e branco no fundo">
-                <div class="ed-actions">
-                  <button type="button" class="btn btn-outline" id="edFxBwRun">Fundo em preto e branco</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-background" role="tabpanel" aria-labelledby="edTab-background" hidden>
-              <h3>Fundo</h3>
-              <p class="ed-note" id="edBgLocked" hidden>Esta imagem não tem áreas transparentes. Remova o fundo primeiro para colocar outro no lugar.</p>
-              <div class="ed-actions" id="edBgGoRow" hidden>
-                <button type="button" class="btn btn-outline" id="edBgGo">Ir para Fundo com IA</button>
-              </div>
-              <div id="edBgFields">
-                <div class="control-group">
-                  <label id="edBgTypeLabel">Fundo novo</label>
-                  <div class="format-toggle" id="edBgType" role="group" aria-labelledby="edBgTypeLabel">
-                    <button type="button" class="fmt-btn active" data-type="none" aria-pressed="true">Transparente</button>
-                    <button type="button" class="fmt-btn" data-type="color" aria-pressed="false">Cor</button>
-                    <button type="button" class="fmt-btn" data-type="gradient" aria-pressed="false">Degradê</button>
-                    <button type="button" class="fmt-btn" data-type="image" aria-pressed="false">Imagem</button>
-                  </div>
-                </div>
-                <div class="control-group" id="edBgColorGroup" hidden>
-                  <div class="ed-color-row">
-                    <label for="edBgColor">Cor do fundo</label>
-                    <input type="color" id="edBgColor" value="#ffffff">
-                  </div>
-                </div>
-                <div class="control-group" id="edBgGradientGroup" hidden>
-                  <div class="ed-color-row">
-                    <label for="edBgGradA">Cor inicial</label>
-                    <input type="color" id="edBgGradA" value="#ffd7a8">
-                  </div>
-                  <div class="ed-color-row">
-                    <label for="edBgGradB">Cor final</label>
-                    <input type="color" id="edBgGradB" value="#ff8a5c">
-                  </div>
-                  <label id="edBgDirLabel">Direção</label>
-                  <div class="format-toggle" id="edBgDir" role="group" aria-labelledby="edBgDirLabel">
-                    <button type="button" class="fmt-btn active" data-dir="vertical" aria-pressed="true">Vertical</button>
-                    <button type="button" class="fmt-btn" data-dir="horizontal" aria-pressed="false">Horizontal</button>
-                    <button type="button" class="fmt-btn" data-dir="diagonal" aria-pressed="false">Diagonal</button>
-                  </div>
-                </div>
-                <div class="control-group" id="edBgImageGroup" hidden>
-                  <label for="edBgFile">Imagem de fundo</label>
-                  <input type="file" id="edBgFile" accept="image/png,image/jpeg,image/webp" class="ed-file">
-                  <button type="button" class="btn btn-outline" id="edBgPick">Escolher imagem</button>
-                  <small class="field-hint" id="edBgFileName" data-ah-mask>A imagem preenche o quadro inteiro. O que sobrar dos lados é cortado.</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="ed-panel" id="edPanel-export" role="tabpanel" aria-labelledby="edTab-export" hidden>
-              <h3>Exportar</h3>
-              <div class="control-group">
-                <label id="edFormatLabel">Formato</label>
-                <div class="format-toggle" id="edFormat" role="group" aria-labelledby="edFormatLabel">
-                  <button type="button" class="fmt-btn active" data-format="jpg" aria-pressed="true">JPG</button>
-                  <button type="button" class="fmt-btn" data-format="png" aria-pressed="false">PNG</button>
-                  <button type="button" class="fmt-btn" data-format="webp" aria-pressed="false">WebP</button>
-                </div>
-                <small class="field-hint" id="edFormatHint"></small>
-              </div>
-              <div class="control-group" id="edQualityGroup">
-                <label for="edQuality" data-ah-label="Qualidade">Qualidade <output class="ed-value" id="edQualityVal" for="edQuality">90%</output></label>
-                <input type="range" id="edQuality" min="40" max="100" step="1" value="90" data-ah-label="Qualidade">
-              </div>
-              <dl class="ed-summary">
-                <div><dt>Tamanho final</dt><dd id="edOutDims"></dd></div>
-                <div><dt>Arquivo estimado</dt><dd id="edOutBytes" role="status" aria-live="polite"></dd></div>
-              </dl>
-              <p class="ed-note">O botão Baixar salva a imagem com estas opções.</p>
             </div>
           </div>
-        </div>
 
-        <div class="action-bar page-inner ed-action-bar">
-          <button type="button" class="btn btn-primary" id="edDownload" disabled>Baixar imagem</button>
+          <div class="ed-panel" id="edPanel-background" role="tabpanel" aria-labelledby="edTab-background" hidden>
+            <h3>Fundo</h3>
+            <p class="ed-note" id="edBgLocked" hidden>Esta imagem não tem áreas transparentes. Remova o fundo primeiro para colocar outro no lugar.</p>
+            <div class="ed-actions" id="edBgGoRow" hidden>
+              <button type="button" class="btn btn-outline" id="edBgGo">Ir para Fundo com IA</button>
+            </div>
+            <div id="edBgFields">
+              <div class="control-group">
+                <label id="edBgTypeLabel">Fundo novo</label>
+                <div class="format-toggle" id="edBgType" role="group" aria-labelledby="edBgTypeLabel">
+                  <button type="button" class="fmt-btn active" data-type="none" aria-pressed="true">Transparente</button>
+                  <button type="button" class="fmt-btn" data-type="color" aria-pressed="false">Cor</button>
+                  <button type="button" class="fmt-btn" data-type="gradient" aria-pressed="false">Degradê</button>
+                  <button type="button" class="fmt-btn" data-type="image" aria-pressed="false">Imagem</button>
+                </div>
+              </div>
+              <div class="control-group" id="edBgColorGroup" hidden>
+                <div class="ed-color-row">
+                  <label for="edBgColor">Cor do fundo</label>
+                  <input type="color" id="edBgColor" value="#ffffff">
+                </div>
+              </div>
+              <div class="control-group" id="edBgGradientGroup" hidden>
+                <div class="ed-color-row">
+                  <label for="edBgGradA">Cor inicial</label>
+                  <input type="color" id="edBgGradA" value="#ffd7a8">
+                </div>
+                <div class="ed-color-row">
+                  <label for="edBgGradB">Cor final</label>
+                  <input type="color" id="edBgGradB" value="#ff8a5c">
+                </div>
+                <label id="edBgDirLabel">Direção</label>
+                <div class="format-toggle" id="edBgDir" role="group" aria-labelledby="edBgDirLabel">
+                  <button type="button" class="fmt-btn active" data-dir="vertical" aria-pressed="true">Vertical</button>
+                  <button type="button" class="fmt-btn" data-dir="horizontal" aria-pressed="false">Horizontal</button>
+                  <button type="button" class="fmt-btn" data-dir="diagonal" aria-pressed="false">Diagonal</button>
+                </div>
+              </div>
+              <div class="control-group" id="edBgImageGroup" hidden>
+                <label for="edBgFile">Imagem de fundo</label>
+                <input type="file" id="edBgFile" accept="image/png,image/jpeg,image/webp" class="ed-file">
+                <button type="button" class="btn btn-outline" id="edBgPick">Escolher imagem</button>
+                <small class="field-hint" id="edBgFileName" data-ah-mask>A imagem preenche o quadro inteiro. O que sobrar dos lados é cortado.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="ed-panel" id="edPanel-export" role="tabpanel" aria-labelledby="edTab-export" hidden>
+            <h3>Exportar</h3>
+            <div class="control-group">
+              <label id="edFormatLabel">Formato</label>
+              <div class="format-toggle" id="edFormat" role="group" aria-labelledby="edFormatLabel">
+                <button type="button" class="fmt-btn active" data-format="jpg" aria-pressed="true">JPG</button>
+                <button type="button" class="fmt-btn" data-format="png" aria-pressed="false">PNG</button>
+                <button type="button" class="fmt-btn" data-format="webp" aria-pressed="false">WebP</button>
+              </div>
+              <small class="field-hint" id="edFormatHint"></small>
+            </div>
+            <div class="control-group" id="edQualityGroup">
+              <label for="edQuality" data-ah-label="Qualidade">Qualidade <output class="ed-value" id="edQualityVal" for="edQuality">90%</output></label>
+              <input type="range" id="edQuality" min="40" max="100" step="1" value="90" data-ah-label="Qualidade">
+            </div>
+            <dl class="ed-summary">
+              <div><dt>Tamanho final</dt><dd id="edOutDims"></dd></div>
+              <div><dt>Arquivo estimado</dt><dd id="edOutBytes" role="status" aria-live="polite"></dd></div>
+            </dl>
+            <p class="ed-note">O botão Baixar salva a imagem com estas opções.</p>
+          </div>
         </div>
       </div>
 
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="edStatus" role="status" aria-live="polite" hidden></p>
+      <div class="action-bar page-inner ed-action-bar">
+        <button type="button" class="btn btn-primary" id="edDownload" disabled>Baixar imagem</button>
+      </div>
+    </Fragment>
 
-        <div class="ed-offer page-inner" id="edOffer" hidden>
-          <p id="edOfferText" data-ah-mask></p>
-          <div class="ed-actions">
-            <button type="button" class="btn btn-primary" id="edOfferYes">Reduzir e abrir</button>
-            <button type="button" class="btn btn-outline" id="edOfferNo">Cancelar</button>
-          </div>
-        </div>
+    <p class="tool-status page-inner" id="edStatus" role="status" aria-live="polite" hidden></p>
 
-        <div class="drop-zone page-inner" id="edDrop">
-          <input type="file" id="edFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para editar">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG até 40 MB<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner ed-stage" id="edStage" hidden>
-          <div class="ed-toolbar" id="edToolbar" role="toolbar" aria-label="Ações do editor">
-            <div class="ed-toolbar-group">
-              <button type="button" class="ed-bar-btn" id="edUndo" disabled aria-label="Desfazer" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.undo} /><span>Desfazer</span></button>
-              <button type="button" class="ed-bar-btn" id="edRedo" disabled aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.redo} /><span>Refazer</span></button>
-              <button type="button" class="ed-bar-btn" id="edCompare" aria-label="Ver original: segure para comparar" title="Segure para ver a imagem original"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.eye} /><span>Ver original</span></button>
-            </div>
-            <div class="ed-toolbar-group">
-              <div class="ed-zoom" role="group" aria-label="Zoom">
-                <button type="button" class="ed-bar-btn ed-zoom-step" data-zoom-step="-1" aria-label="Diminuir o zoom" title="Diminuir o zoom (Ctrl + roda do mouse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                <output class="ed-zoom-val" id="edZoomVal" aria-live="off">100%</output>
-                <button type="button" class="ed-bar-btn ed-zoom-step" data-zoom-step="1" aria-label="Aumentar o zoom" title="Aumentar o zoom (Ctrl + roda do mouse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                <button type="button" class="ed-bar-btn active" data-zoom="fit" aria-pressed="true">Ajustar</button>
-                <button type="button" class="ed-bar-btn" data-zoom="actual" aria-pressed="false">100%</button>
-              </div>
-              <button type="button" class="ed-bar-btn" id="edNew" aria-label="Trocar imagem" title="Abrir outra imagem"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.swap} /><span>Trocar imagem</span></button>
-            </div>
-          </div>
-
-          <div class="ed-frame">
-          <div class="ed-viewport" id="edViewport">
-            <div class="ed-wrap" id="edWrap">
-              <canvas id="edCanvas" width="1" height="1" aria-label="Prévia da imagem em edição"></canvas>
-              <div class="ed-overlay" id="edOverlay">
-                <div class="ed-shade" id="edShade" hidden></div>
-                <div class="ed-guides" id="edGuides" hidden></div>
-                <div class="ed-crop" id="edCrop" tabindex="0" role="application" aria-label="Caixa de recorte. Arraste a caixa ou as alças. As setas movem 1 pixel, ou 10 com Shift." hidden>
-                  {handles.map((h) => <div class="ed-handle" data-handle={h}></div>)}
-                </div>
-                <div class="ed-objs" id="edObjs"></div>
-                <div class="ed-texts" id="edTexts"></div>
-                <div class="ed-spot" id="edSpot" hidden><div class="ed-brush" id="edBrushDot" hidden></div></div>
-                <div class="ed-spot" id="edBlurArea" hidden><div class="ed-brush" id="edBlurDot" hidden></div></div>
-                <div class="ed-spot" id="edDraw" hidden></div>
-              </div>
-            </div>
-          </div>
-          <div class="ed-busy" id="edBusy" role="status" hidden><span class="ed-spinner" aria-hidden="true"></span><span id="edBusyText">Processando…</span></div>
-          </div>
-
-          <p class="ed-meta"><strong id="edName" data-ah-mask></strong><span id="edDims"></span><span id="edSteps"></span></p>
-        </div>
+    <div class="ed-offer page-inner" id="edOffer" hidden>
+      <p id="edOfferText" data-ah-mask></p>
+      <div class="ed-actions">
+        <button type="button" class="btn btn-primary" id="edOfferYes">Reduzir e abrir</button>
+        <button type="button" class="btn btn-outline" id="edOfferNo">Cancelar</button>
       </div>
     </div>
-  </section>
+
+    <DropZone id="edDrop" inputId="edFile" accept="image/png,image/jpeg,image/webp"
+      label="Selecionar imagem para editar" title="Arraste a imagem aqui" formats="PNG, WebP, JPEG até 40 MB" />
+
+    <div class="tool-stage page-inner ed-stage" id="edStage" hidden>
+      <div class="ed-toolbar" id="edToolbar" role="toolbar" aria-label="Ações do editor">
+        <div class="ed-toolbar-group">
+          <button type="button" class="ed-bar-btn" id="edUndo" disabled aria-label="Desfazer" title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.undo} /><span>Desfazer</span></button>
+          <button type="button" class="ed-bar-btn" id="edRedo" disabled aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.redo} /><span>Refazer</span></button>
+          <button type="button" class="ed-bar-btn" id="edCompare" aria-label="Ver original: segure para comparar" title="Segure para ver a imagem original"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.eye} /><span>Ver original</span></button>
+        </div>
+        <div class="ed-toolbar-group">
+          <div class="ed-zoom" role="group" aria-label="Zoom">
+            <button type="button" class="ed-bar-btn ed-zoom-step" data-zoom-step="-1" aria-label="Diminuir o zoom" title="Diminuir o zoom (Ctrl + roda do mouse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <output class="ed-zoom-val" id="edZoomVal" aria-live="off">100%</output>
+            <button type="button" class="ed-bar-btn ed-zoom-step" data-zoom-step="1" aria-label="Aumentar o zoom" title="Aumentar o zoom (Ctrl + roda do mouse)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button type="button" class="ed-bar-btn active" data-zoom="fit" aria-pressed="true">Ajustar</button>
+            <button type="button" class="ed-bar-btn" data-zoom="actual" aria-pressed="false">100%</button>
+          </div>
+          <button type="button" class="ed-bar-btn" id="edNew" aria-label="Trocar imagem" title="Abrir outra imagem"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.swap} /><span>Trocar imagem</span></button>
+        </div>
+      </div>
+
+      <div class="ed-frame">
+      <div class="ed-viewport" id="edViewport">
+        <div class="ed-wrap" id="edWrap">
+          <canvas id="edCanvas" width="1" height="1" aria-label="Prévia da imagem em edição"></canvas>
+          <div class="ed-overlay" id="edOverlay">
+            <div class="ed-shade" id="edShade" hidden></div>
+            <div class="ed-guides" id="edGuides" hidden></div>
+            <div class="ed-crop" id="edCrop" tabindex="0" role="application" aria-label="Caixa de recorte. Arraste a caixa ou as alças. As setas movem 1 pixel, ou 10 com Shift." hidden>
+              {handles.map((h) => <div class="ed-handle" data-handle={h}></div>)}
+            </div>
+            <div class="ed-objs" id="edObjs"></div>
+            <div class="ed-texts" id="edTexts"></div>
+            <div class="ed-spot" id="edSpot" hidden><div class="ed-brush" id="edBrushDot" hidden></div></div>
+            <div class="ed-spot" id="edBlurArea" hidden><div class="ed-brush" id="edBlurDot" hidden></div></div>
+            <div class="ed-spot" id="edDraw" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="ed-busy" id="edBusy" role="status" hidden><span class="ed-spinner" aria-hidden="true"></span><span id="edBusyText">Processando…</span></div>
+      </div>
+
+      <p class="ed-meta"><strong id="edName" data-ah-mask></strong><span id="edDims"></span><span id="edSteps"></span></p>
+    </div>
+  </ToolSection>
 
   <Guide
     title="Como editar fotos online no Kompres"

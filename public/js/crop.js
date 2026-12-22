@@ -3,12 +3,14 @@
  * e `signal` é abortado quando o usuário navega para outra ferramenta.
  * A caixa de recorte é guardada em pixels da imagem original; a tela só a exibe em escala. */
 kompres.register('crop', (signal, document) => {
+  const { formatBytes, downloadBlob, clamp } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('cropFile'), area = $('cropArea'), dropZone = $('cropDrop'), editor = $('cropEditor');
   const stage = $('cropStage'), canvas = $('cropCanvas'), shade = $('cropShade'), box = $('cropBox');
   const widthInput = $('cropWidth'), heightInput = $('cropHeight'), position = $('cropPosition');
   const runBtn = $('cropRun'), resetBtn = $('cropReset'), clearBtn = $('cropClear'), changeBtn = $('cropChange');
   const statusLine = $('cropStatus');
+  const setStatus = kompres.statusOf(statusLine);
 
   const MIN = 16; // menor lado do recorte, em px da imagem original
   // 'circle' é um 1:1 com máscara redonda: a geometria da caixa é a mesma do quadrado.
@@ -23,18 +25,9 @@ kompres.register('crop', (signal, document) => {
   let drag = null;    // arraste em andamento
   let busy = false;
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const ratio = () => RATIOS[document.querySelector('input[name="cropRatio"]:checked').value] || 0;
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
   const isCircle = () => checked('cropRatio') === 'circle';
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
 
   /* ---------- entrada ---------- */
 
@@ -294,20 +287,13 @@ kompres.register('crop', (signal, document) => {
 
       const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const base = image.file.name.replace(/\.[^.]+$/, '').replace(/[\\/\x00-\x1f<>:"|?*]/g, '_').slice(0, 140) || 'imagem';
-      download(blob, `${base}-recortado-kompres.${ext}`);
+      downloadBlob(blob, `${base}-recortado-kompres.${ext}`);
       setStatus(circle
         ? `Recorte circular de ${rect.w} × ${rect.h} px salvo em PNG, com os cantos transparentes · ${formatBytes(blob.size)}.`
         : `Recorte de ${rect.w} × ${rect.h} px salvo em ${ext.toUpperCase()} · ${formatBytes(blob.size)}.`);
     } catch (err) {
       setStatus(err?.message || 'Não foi possível recortar a imagem.', true);
     } finally { busy = false; updateUI(); }
-  }
-
-  function download(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado'); document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   function updateUI() {

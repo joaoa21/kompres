@@ -8,6 +8,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('rotate', (signal, document) => {
+  const { formatBytes, escapeHtml, decodeImage, canvasToBlob } = kompres;
   const fileInput = document.getElementById('fileInput');
   const dropZone = document.getElementById('dropZone');
   const downloadBtn = document.getElementById('downloadZipBtn');
@@ -15,6 +16,7 @@ kompres.register('rotate', (signal, document) => {
   const resetBtn = document.getElementById('rotateReset');
   const grid = document.getElementById('imageGrid');
   const statusLine = document.getElementById('rotate-status');
+  const setStatus = kompres.statusOf(statusLine);
   const globalButtons = [...document.querySelectorAll('.rotate-actions [data-rotate]')];
   const straightenInput = document.getElementById('straighten');
   const straightenVal = document.getElementById('straightenVal');
@@ -30,16 +32,11 @@ kompres.register('rotate', (signal, document) => {
   };
 
   let images = [];
-  let busy = false;
-  let rerun = false; // alguém pediu processamento enquanto um lote rodava
-  let runTimer = null; // debounce entre o clique e o processamento real
+  // Espera o usuário parar de clicar antes de gerar os arquivos.
+  const queue = kompres.batch({ signal, items: () => images, work: transform, onItem: updateCard, onChange: updateUI, delay: DEBOUNCE_MS });
   // Começa no valor do controle (o navegador pode restaurá-lo ao voltar para a página).
   let straighten = Math.min(45, Math.max(-45, Number(straightenInput.value) || 0)); // ângulo livre em graus (positivo: sentido horário), igual para todas as imagens
   let slideTimer = null; // fim do arrasto do controle Endireitar
-
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
 
   fileInput.addEventListener('change', (event) => handleFiles([...event.target.files]));
   kompres.fileDrop({ signal, document, zone: dropZone, onFiles: handleFiles });
@@ -59,7 +56,7 @@ kompres.register('rotate', (signal, document) => {
     showStraighten();
     images.forEach(stateChanged);
     updateUI();
-    scheduleRun();
+    queue.schedule();
   });
   straightenReset.addEventListener('click', () => setStraighten(0));
 
@@ -95,7 +92,7 @@ kompres.register('rotate', (signal, document) => {
     for (const file of valid) {
       try {
         // Decodifica uma vez só para medir (respeitando a orientação EXIF) e libera a memória.
-        const bitmap = await decode(file);
+        const bitmap = await decodeImage(file);
         const item = {
           file, previewUrl: URL.createObjectURL(file), width: bitmap.width, height: bitmap.height,
           // Estado da imagem: `spin` acumula sem limite (só para a animação da miniatura girar no
@@ -113,19 +110,7 @@ kompres.register('rotate', (signal, document) => {
 
     render();
     updateUI();
-    scheduleRun();
-  }
-
-  /** Decodifica a imagem já na orientação certa (EXIF); cai para <img> se o navegador não aceitar a opção. */
-  async function decode(file) {
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* tenta abaixo */ }
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      const url = URL.createObjectURL(file);
-      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
-      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida.')); };
-      image.src = url;
-    });
+    queue.schedule();
   }
 
   // ── Estado por imagem ─────────────────────────────────────────────
@@ -195,9 +180,7 @@ kompres.register('rotate', (signal, document) => {
 
   /** O estado mudou: invalida o resultado anterior e atualiza o cartão na hora. */
   function stateChanged(item) {
-    item.version++;
-    if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-    item.processed = null; item.downloadUrl = null; item.failed = false;
+    queue.discard([item]);
     if (isUnchanged(item)) markUnchanged(item);
     updateCard(item);
   }
@@ -219,13 +202,13 @@ kompres.register('rotate', (signal, document) => {
     if (!images.length) return;
     images.forEach((item) => applyAction(item, action));
     updateUI();
-    scheduleRun();
+    queue.schedule();
   }
 
   function applyToOne(item, action) {
     applyAction(item, action);
     updateUI();
-    scheduleRun();
+    queue.schedule();
   }
 
   // ── Cartões ───────────────────────────────────────────────────────
@@ -322,50 +305,11 @@ kompres.register('rotate', (signal, document) => {
   }
 
   // ── Processamento ─────────────────────────────────────────────────
-  const pending = () => images.filter((item) => !item.processed && !item.failed);
-
-  /** Espera o usuário parar de clicar antes de gerar os arquivos. */
-  function scheduleRun() {
-    clearTimeout(runTimer);
-    runTimer = null;
-    if (!pending().length) return;
-    runTimer = setTimeout(() => { runTimer = null; processAll(); }, DEBOUNCE_MS);
-  }
-
-  async function processAll() {
-    if (busy) { rerun = true; return; }
-    if (!pending().length) { updateUI(); return; }
-
-    busy = true;
-    updateUI();
-
-    do {
-      rerun = false;
-      for (const item of pending()) {
-        if (!images.includes(item)) continue;
-        const version = item.version;
-        try {
-          const processed = await transform(item);
-          if (!images.includes(item) || item.version !== version) continue; // removida ou o estado mudou
-          item.processed = processed;
-          item.downloadUrl = URL.createObjectURL(processed.blob);
-        } catch {
-          if (images.includes(item) && item.version === version) item.failed = true;
-        }
-        updateCard(item);
-      }
-    } while (rerun);
-
-    busy = false;
-    updateUI();
-    // Estado mudou durante o lote: o debounce já agendou a próxima rodada.
-  }
-
   /** Desenha a imagem a partir do estado (espelhos, depois rotação) e codifica no formato de entrada. */
   async function transform(item) {
     const { file, angle, flipH, flipV } = item;
     const tilt = straighten; // lido uma vez: se o controle mudar no meio, a versão do item descarta este resultado
-    const source = await decode(file);
+    const source = await decodeImage(file);
     const { width, height } = finalSize(source.width, source.height, angle, tilt);
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -396,20 +340,12 @@ kompres.register('rotate', (signal, document) => {
    *  Navegador sem WebP no canvas (Safari antigo) recebe PNG para não perder o arquivo. */
   async function encode(canvas, mimeType) {
     if (mimeType === 'image/png') return { blob: await kompres.pngFromCanvas(canvas, 1), extension: 'png' };
-    const blob = await new Promise((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Erro ao gerar imagem.')), mimeType, 0.92));
+    const blob = await canvasToBlob(canvas, mimeType, 0.92);
     if (blob.type !== mimeType) return { blob: await kompres.pngFromCanvas(canvas, 1), extension: 'png' };
     return { blob, extension: mimeType === 'image/jpeg' ? 'jpg' : 'webp' };
   }
 
   // ── Download e limpeza ────────────────────────────────────────────
-  function downloadBlob(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
 
   // Um resultado só sai direto; vários na forma escolhida. Imagens sem alteração vão como estão.
   async function downloadAll() {
@@ -425,27 +361,21 @@ kompres.register('rotate', (signal, document) => {
     finally { updateUI(); }
   }
 
-  function releaseItem(item) {
-    URL.revokeObjectURL(item.previewUrl);
-    if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-  }
-
   function removeImage(item) {
     const index = images.indexOf(item);
     if (index === -1) return;
-    releaseItem(item);
+    queue.release(item);
     images.splice(index, 1);
     item.card?.remove();
     item.card = null;
     updateUI();
-    scheduleRun();
+    queue.schedule();
   }
 
   function clearAll() {
-    clearTimeout(runTimer);
-    runTimer = null;
-    images.forEach(releaseItem);
+    images.forEach(queue.release);
     images = [];
+    queue.schedule();
     grid.innerHTML = '';
     fileInput.value = '';
     setStatus('');
@@ -461,29 +391,12 @@ kompres.register('rotate', (signal, document) => {
     resetBtn.disabled = straighten === 0 && !images.some((item) => !isUnchanged(item));
     showStraighten();
     clearBtn.disabled = !hasImages;
-    downloadBtn.disabled = busy || !done || pending().length > 0;
+    downloadBtn.disabled = queue.busy || !done || queue.pending().length > 0;
     dl.update(done);
-    if (busy || pending().length) downloadBtn.textContent = 'Processando…';
-  }
-
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
-
-  function escapeHtml(value) {
-    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    if (queue.busy || queue.pending().length) downloadBtn.textContent = 'Processando…';
   }
 
   updateUI();
 
-  // Saiu da página: cancela o processamento agendado e libera os object URLs.
-  signal.addEventListener('abort', () => {
-    clearTimeout(slideTimer);
-    clearTimeout(runTimer);
-    runTimer = null;
-    images.forEach(releaseItem);
-    images = [];
-  });
+  signal.addEventListener('abort', () => clearTimeout(slideTimer));
 });

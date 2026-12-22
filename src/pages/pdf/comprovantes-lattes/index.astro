@@ -6,11 +6,11 @@ import ProofsTool from '../../../components/tools/ProofsTool.astro';
 import { pages } from '../../../data/pages';
 import { PDF_LIBS } from '../../../data/libs';
 ---
-<Base page={pages.lattesProofs} section="pdf" activeTool="lattesProofs" tool="proofs" styles={['/css/pdf-tools.css', '/css/proofs.css']}>
+<Base page={pages.lattesProofs} section="pdf" tool="proofs" styles={['/css/pdf-tools.css', '/css/proofs.css']}>
   <Hero
     title="Comprovantes do Lattes"
-    highlight="em um PDF só."
-    text="O edital pede os comprovantes do currículo em um arquivo único? Solte certificados, diplomas e declarações, separe por grupo e baixe o PDF com índice e tudo numerado, sem enviar nada a servidores."
+    highlight="em um PDF só"
+    text="Solte certificados, diplomas e declarações, separe por grupo e baixe um PDF único com índice e páginas numeradas."
   />
   <ProofsTool />
   <section class="page howto" aria-labelledby="howto-title" data-ah-label="Como organizar comprovantes do Lattes">

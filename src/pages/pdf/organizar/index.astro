@@ -9,14 +9,14 @@ import { PDF_LIBS } from '../../../data/libs';
 <Base
   page={pages.pdfOrganize}
   section="pdf"
-  activeTool="pdfOrganize"
+ 
   tool="pdf-organize"
   styles={['/css/pdf-organize.css?v=4']}
 >
   <Hero
     title="Organizar PDF"
-    highlight="página por página."
-    text="Veja as miniaturas de cada página, arraste para mudar a ordem, gire as que estão de lado e exclua as que não precisa. Tudo no navegador, sem enviar o arquivo."
+    highlight="página por página"
+    text="Veja as miniaturas, arraste para mudar a ordem, gire as que estão de lado e exclua as que sobram, sem enviar o arquivo."
   />
   <PdfOrganizeTool />
   <Guide
@@ -34,5 +34,6 @@ import { PDF_LIBS } from '../../../data/libs';
 
   {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
   <script slot="scripts" is:inline src="/js/pdf-tools.js?v=vistoria-1"></script>
+  <script slot="scripts" is:inline src="/js/reorder.js"></script>
   <script slot="scripts" is:inline src="/js/pdf-organize.js?v=vistoria-1"></script>
 </Base>

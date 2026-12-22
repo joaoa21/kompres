@@ -7,6 +7,7 @@ import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
 import { PDF_LIBS } from '../../data/libs';
+import ToolSection from '../../components/ToolSection.astro';
 
 // Menu de cima: cada parte do currículo abre na coluna ao lado (ícones Lucide, MIT).
 const tabs = [
@@ -32,190 +33,187 @@ const colors = [
   { value: 'grafite', label: 'Grafite', hex: '#2f3337' },
 ];
 ---
-<Base page={pages.resumeBuilder} section="pdf" activeTool="resumeBuilder" tool="resume" styles={['/css/resume.css?v=1']}>
+<Base page={pages.resumeBuilder} section="pdf" tool="resume" styles={['/css/resume.css?v=1']}>
   <Hero
     title="Criar currículo online"
-    highlight="modelo pronto em PDF, grátis."
-    text="Preencha seus dados, acompanhe a prévia ao lado e baixe o currículo pronto em PDF, sem cadastro. Tudo fica no seu navegador: nenhum dado é enviado."
+    highlight="em PDF, grátis"
+    text="Preencha seus dados, acompanhe a prévia e baixe o currículo em PDF, sem cadastro. Nenhum dado sai do seu navegador."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 cv-tool">
-    <div class="cv-brought page-inner" id="cvBrought" role="status" data-ah-label="Aviso da foto trazida" hidden>
-      <img id="cvBroughtImg" alt="" width="45" height="60" data-ah-mask>
-      <div class="cv-brought-text">
-        <strong>Sua foto já está no currículo</strong>
-        <span>Agora preencha os seus dados para gerar o PDF.</span>
-      </div>
-      <a class="cv-brought-file dl-ico" id="cvBroughtFile" data-ah-label="Currículo: baixar só a foto" hidden>Baixar só a foto</a>
-      <button type="button" class="cv-icon-btn" id="cvBroughtClose" aria-label="Fechar aviso da foto">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Seu currículo</h2>
-        <p>Comece pelo nome. Os campos vazios ficam de fora do PDF, e o que você digita fica salvo neste navegador para continuar depois.</p>
-      </div>
-    </div>
-
-    <div class="cv-tabs page-inner" role="tablist" aria-label="Partes do currículo" data-ah-label="Menu do currículo">
-      {tabs.map((t, i) => (
-        <button type="button" class:list={['cv-tab', { active: i === 0 }]} role="tab" id={`cvTab-${t.id}`} data-tab={t.id} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`cvPanel-${t.id}`} tabindex={i === 0 ? '0' : '-1'}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
-          <span>{t.label}</span>
-          <i class="cv-tab-dot" aria-hidden="true"></i>
+  <ToolSection heading="Seu currículo" class="cv-tool"
+    intro="Comece pelo nome. Os campos vazios ficam de fora do PDF, e o que você digita fica salvo neste navegador para continuar depois.">
+    <Fragment slot="top">
+      <div class="cv-brought page-inner" id="cvBrought" role="status" data-ah-label="Aviso da foto trazida" hidden>
+        <img id="cvBroughtImg" alt="" width="45" height="60" data-ah-mask>
+        <div class="cv-brought-text">
+          <strong>Sua foto já está no currículo</strong>
+          <span>Agora preencha os seus dados para gerar o PDF.</span>
+        </div>
+        <a class="cv-brought-file dl-ico" id="cvBroughtFile" data-ah-label="Currículo: baixar só a foto" hidden>Baixar só a foto</a>
+        <button type="button" class="cv-icon-btn" id="cvBroughtClose" aria-label="Fechar aviso da foto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-      ))}
-    </div>
+      </div>
+    </Fragment>
 
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner cv-controls" data-ah-mask>
-          <div class="cv-panel" id="cvPanel-dados" role="tabpanel" aria-labelledby="cvTab-dados">
-          <div class="control-group cv-fields">
-            <label for="cvName">Nome completo</label>
-            <input type="text" id="cvName" data-cv="name" autocomplete="name" maxlength="80">
-            <label for="cvHeadline">Cargo ou área</label>
-            <input type="text" id="cvHeadline" data-cv="headline" placeholder="Ex.: Auxiliar administrativo" maxlength="90">
-            <label for="cvCity">Cidade</label>
-            <input type="text" id="cvCity" data-cv="city" placeholder="Ex.: Recife, PE" autocomplete="address-level2" maxlength="60">
-            <label for="cvPhone">Telefone ou WhatsApp</label>
-            <input type="tel" id="cvPhone" data-cv="phone" inputmode="tel" autocomplete="tel" maxlength="30">
-            <label for="cvEmail">E-mail</label>
-            <input type="email" id="cvEmail" data-cv="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="80">
-            <label for="cvLink">LinkedIn ou portfólio (opcional)</label>
-            <input type="url" id="cvLink" data-cv="link" inputmode="url" placeholder="linkedin.com/in/seu-nome" spellcheck="false" autocapitalize="off" maxlength="100">
-          </div>
+    <Fragment slot="before">
+      <div class="cv-tabs page-inner" role="tablist" aria-label="Partes do currículo" data-ah-label="Menu do currículo">
+        {tabs.map((t, i) => (
+          <button type="button" class:list={['cv-tab', { active: i === 0 }]} role="tab" id={`cvTab-${t.id}`} data-tab={t.id} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`cvPanel-${t.id}`} tabindex={i === 0 ? '0' : '-1'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={t.icon} />
+            <span>{t.label}</span>
+            <i class="cv-tab-dot" aria-hidden="true"></i>
+          </button>
+        ))}
+      </div>
+    </Fragment>
 
-          <div class="control-group">
-            <label for="cvPhoto">Foto (opcional)</label>
-            <div class="cv-file">
-              <input type="file" id="cvPhoto" accept="image/png,image/jpeg,image/webp" aria-label="Escolher foto">
-              <label class="cv-file-btn" for="cvPhoto">Escolher foto</label>
-              <span class="cv-file-name" id="cvPhotoName">Sem foto</span>
-              <button type="button" class="cv-icon-btn" id="cvPhotoRemove" aria-label="Remover foto" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-              </button>
-            </div>
-            <small class="field-hint">A foto é cortada no formato 3x4, centralizada. Para fundo branco, use a <a href="/remover-fundo/foto-3x4/">foto 3x4</a>; muitas vagas preferem currículo sem foto.</small>
-          </div>
-          </div>
-
-          <div class="cv-panel" id="cvPanel-resumo" role="tabpanel" aria-labelledby="cvTab-resumo" hidden>
-          <div class="control-group cv-fields">
-            <label for="cvSummary">Resumo profissional</label>
-            <textarea id="cvSummary" data-cv="summary" rows="7" maxlength="900" placeholder="Duas ou três frases sobre sua experiência, o que você sabe fazer e o que procura."></textarea>
-            <small class="field-hint">Escreva para a vaga que você quer: o que sabe fazer, onde já aplicou e o que procura. Sem experiência? Conte o que está estudando e as qualidades que mostrou na escola ou em trabalhos voluntários.</small>
-          </div>
-          </div>
-
-          <div class="cv-panel" id="cvPanel-exp" role="tabpanel" aria-labelledby="cvTab-exp" hidden>
-          <div class="control-group">
-            <label>Experiência</label>
-            <div class="cv-list" id="cvExpList"></div>
-            <button type="button" class="cv-add" data-add="exp">+ Adicionar experiência</button>
-            <small class="field-hint">Da mais recente para a mais antiga. Na descrição, cada linha vira um tópico.</small>
-          </div>
-          </div>
-
-          <div class="cv-panel" id="cvPanel-edu" role="tabpanel" aria-labelledby="cvTab-edu" hidden>
-          <div class="control-group">
-            <label>Formação</label>
-            <div class="cv-list" id="cvEduList"></div>
-            <button type="button" class="cv-add" data-add="edu">+ Adicionar formação</button>
-          </div>
-          </div>
-
-          <div class="cv-panel" id="cvPanel-mais" role="tabpanel" aria-labelledby="cvTab-mais" hidden>
-          <div class="control-group cv-fields">
-            <label for="cvCourses">Cursos e certificados</label>
-            <textarea id="cvCourses" data-cv="courses" rows="3" maxlength="900" placeholder="Um por linha. Ex.: Excel avançado, Senai, 2024"></textarea>
-            <label for="cvSkills">Habilidades</label>
-            <textarea id="cvSkills" data-cv="skills" rows="3" maxlength="600" placeholder="Separadas por vírgula. Ex.: atendimento, Excel, organização"></textarea>
-            <label for="cvLanguages">Idiomas</label>
-            <textarea id="cvLanguages" data-cv="languages" rows="2" maxlength="300" placeholder="Um por linha. Ex.: Inglês: intermediário"></textarea>
-            <label for="cvExtra">Informações adicionais</label>
-            <textarea id="cvExtra" data-cv="extra" rows="2" maxlength="600" placeholder="Um por linha. Ex.: CNH categoria B, disponibilidade para viagens"></textarea>
-          </div>
-          </div>
-
-          <div class="cv-panel" id="cvPanel-modelo" role="tabpanel" aria-labelledby="cvTab-modelo" hidden>
-          <div class="control-group">
-            <label>Modelo</label>
-            <div class="format-toggle" role="radiogroup" aria-label="Modelo">
-              {models.map((m, i) => (
-                <label class="fmt-btn"><input type="radio" name="cvModel" value={m.value} checked={i === 0}>{m.label}</label>
-              ))}
-            </div>
-            <label class="cv-sub">Cor</label>
-            <div class="cv-colors" role="radiogroup" aria-label="Cor do currículo">
-              {colors.map((c, i) => (
-                <label class="cv-color" title={c.label}><input type="radio" name="cvColor" value={c.value} data-hex={c.hex} data-name={c.label} checked={i === 0} aria-label={c.label}><span style={`--c:${c.hex}`}></span></label>
-              ))}
-              <label class="cv-color cv-color-custom" title="Outra cor"><input type="radio" name="cvColor" value="custom" data-name="Outra cor" aria-label="Outra cor"><span></span></label>
-            </div>
-            <div class="cv-color-now">
-              <span class="cv-color-chip" id="cvColorChip"></span>
-              <span class="cv-color-label" id="cvColorName">Azul-marinho</span>
-              <span class="cv-color-pick" id="cvCustomRow" hidden>
-                <input type="color" id="cvCustom" value="#8a3ffc" aria-label="Outra cor do currículo">
-              </span>
-            </div>
-            <small class="field-hint" id="cvColorHint" hidden>Essa cor é clara demais para texto em fundo branco: o PDF usa um tom mais escuro dela, para continuar legível.</small>
-            <small class="field-hint">O Clássico tem cabeçalho branco e combina com vagas mais formais; o Moderno tem uma faixa colorida com o nome. Os dois são de uma coluna, o formato que os sistemas de vagas leem melhor.</small>
-          </div>
-          </div>
+    <Fragment slot="side">
+      <div class="controls page-inner cv-controls" data-ah-mask>
+        <div class="cv-panel" id="cvPanel-dados" role="tabpanel" aria-labelledby="cvTab-dados">
+        <div class="control-group cv-fields">
+          <label for="cvName">Nome completo</label>
+          <input type="text" id="cvName" data-cv="name" autocomplete="name" maxlength="80">
+          <label for="cvHeadline">Cargo ou área</label>
+          <input type="text" id="cvHeadline" data-cv="headline" placeholder="Ex.: Auxiliar administrativo" maxlength="90">
+          <label for="cvCity">Cidade</label>
+          <input type="text" id="cvCity" data-cv="city" placeholder="Ex.: Recife, PE" autocomplete="address-level2" maxlength="60">
+          <label for="cvPhone">Telefone ou WhatsApp</label>
+          <input type="tel" id="cvPhone" data-cv="phone" inputmode="tel" autocomplete="tel" maxlength="30">
+          <label for="cvEmail">E-mail</label>
+          <input type="email" id="cvEmail" data-cv="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="80">
+          <label for="cvLink">LinkedIn ou portfólio (opcional)</label>
+          <input type="url" id="cvLink" data-cv="link" inputmode="url" placeholder="linkedin.com/in/seu-nome" spellcheck="false" autocapitalize="off" maxlength="100">
         </div>
 
-        <div class="action-bar page-inner cv-action-bar">
-          <button class="btn btn-primary" id="cvDownload" disabled>Baixar PDF</button>
+        <div class="control-group">
+          <label for="cvPhoto">Foto (opcional)</label>
+          <div class="cv-file">
+            <input type="file" id="cvPhoto" accept="image/png,image/jpeg,image/webp" aria-label="Escolher foto">
+            <label class="cv-file-btn" for="cvPhoto">Escolher foto</label>
+            <span class="cv-file-name" id="cvPhotoName">Sem foto</span>
+            <button type="button" class="cv-icon-btn" id="cvPhotoRemove" aria-label="Remover foto" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <small class="field-hint">A foto é cortada no formato 3x4, centralizada. Para fundo branco, use a <a href="/remover-fundo/foto-3x4/">foto 3x4</a>; muitas vagas preferem currículo sem foto.</small>
+        </div>
+        </div>
+
+        <div class="cv-panel" id="cvPanel-resumo" role="tabpanel" aria-labelledby="cvTab-resumo" hidden>
+        <div class="control-group cv-fields">
+          <label for="cvSummary">Resumo profissional</label>
+          <textarea id="cvSummary" data-cv="summary" rows="7" maxlength="900" placeholder="Duas ou três frases sobre sua experiência, o que você sabe fazer e o que procura."></textarea>
+          <small class="field-hint">Escreva para a vaga que você quer: o que sabe fazer, onde já aplicou e o que procura. Sem experiência? Conte o que está estudando e as qualidades que mostrou na escola ou em trabalhos voluntários.</small>
+        </div>
+        </div>
+
+        <div class="cv-panel" id="cvPanel-exp" role="tabpanel" aria-labelledby="cvTab-exp" hidden>
+        <div class="control-group">
+          <label>Experiência</label>
+          <div class="cv-list" id="cvExpList"></div>
+          <button type="button" class="cv-add" data-add="exp">+ Adicionar experiência</button>
+          <small class="field-hint">Da mais recente para a mais antiga. Na descrição, cada linha vira um tópico.</small>
+        </div>
+        </div>
+
+        <div class="cv-panel" id="cvPanel-edu" role="tabpanel" aria-labelledby="cvTab-edu" hidden>
+        <div class="control-group">
+          <label>Formação</label>
+          <div class="cv-list" id="cvEduList"></div>
+          <button type="button" class="cv-add" data-add="edu">+ Adicionar formação</button>
+        </div>
+        </div>
+
+        <div class="cv-panel" id="cvPanel-mais" role="tabpanel" aria-labelledby="cvTab-mais" hidden>
+        <div class="control-group cv-fields">
+          <label for="cvCourses">Cursos e certificados</label>
+          <textarea id="cvCourses" data-cv="courses" rows="3" maxlength="900" placeholder="Um por linha. Ex.: Excel avançado, Senai, 2024"></textarea>
+          <label for="cvSkills">Habilidades</label>
+          <textarea id="cvSkills" data-cv="skills" rows="3" maxlength="600" placeholder="Separadas por vírgula. Ex.: atendimento, Excel, organização"></textarea>
+          <label for="cvLanguages">Idiomas</label>
+          <textarea id="cvLanguages" data-cv="languages" rows="2" maxlength="300" placeholder="Um por linha. Ex.: Inglês: intermediário"></textarea>
+          <label for="cvExtra">Informações adicionais</label>
+          <textarea id="cvExtra" data-cv="extra" rows="2" maxlength="600" placeholder="Um por linha. Ex.: CNH categoria B, disponibilidade para viagens"></textarea>
+        </div>
+        </div>
+
+        <div class="cv-panel" id="cvPanel-modelo" role="tabpanel" aria-labelledby="cvTab-modelo" hidden>
+        <div class="control-group">
+          <label>Modelo</label>
+          <div class="format-toggle" role="radiogroup" aria-label="Modelo">
+            {models.map((m, i) => (
+              <label class="fmt-btn"><input type="radio" name="cvModel" value={m.value} checked={i === 0}>{m.label}</label>
+            ))}
+          </div>
+          <label class="cv-sub">Cor</label>
+          <div class="cv-colors" role="radiogroup" aria-label="Cor do currículo">
+            {colors.map((c, i) => (
+              <label class="cv-color" title={c.label}><input type="radio" name="cvColor" value={c.value} data-hex={c.hex} data-name={c.label} checked={i === 0} aria-label={c.label}><span style={`--c:${c.hex}`}></span></label>
+            ))}
+            <label class="cv-color cv-color-custom" title="Outra cor"><input type="radio" name="cvColor" value="custom" data-name="Outra cor" aria-label="Outra cor"><span></span></label>
+          </div>
+          <div class="cv-color-now">
+            <span class="cv-color-chip" id="cvColorChip"></span>
+            <span class="cv-color-label" id="cvColorName">Azul-marinho</span>
+            <span class="cv-color-pick" id="cvCustomRow" hidden>
+              <input type="color" id="cvCustom" value="#8a3ffc" aria-label="Outra cor do currículo">
+            </span>
+          </div>
+          <small class="field-hint" id="cvColorHint" hidden>Essa cor é clara demais para texto em fundo branco: o PDF usa um tom mais escuro dela, para continuar legível.</small>
+          <small class="field-hint">O Clássico tem cabeçalho branco e combina com vagas mais formais; o Moderno tem uma faixa colorida com o nome. Os dois são de uma coluna, o formato que os sistemas de vagas leem melhor.</small>
+        </div>
         </div>
       </div>
 
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <div class="cv-toolbar page-inner" role="toolbar" aria-label="Ações do currículo">
-          <span class="cv-pagecount" id="cvPageCount" hidden></span>
-          <span class="cv-toolbar-actions">
-            <button type="button" class="cv-bar-btn" id="cvSample"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg><span>Usar exemplo</span></button>
-            <button type="button" class="cv-bar-btn cv-bar-danger" id="cvClear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Apagar tudo</span></button>
-          </span>
-        </div>
-        <p class="tool-status page-inner" id="cvStatus" role="status" aria-live="polite" hidden></p>
-        <div class="tool-stage page-inner cv-stage" id="cvStage">
-          <p class="cv-caption" id="cvCaption">Exemplo. Comece pelo nome para montar o seu.</p>
-          <div class="cv-pages" id="cvPages" data-ah-mask aria-label="Prévia do currículo"></div>
-        </div>
+      <div class="action-bar page-inner cv-action-bar">
+        <button class="btn btn-primary" id="cvDownload" disabled>Baixar PDF</button>
       </div>
+    </Fragment>
+
+    <div class="cv-toolbar page-inner" role="toolbar" aria-label="Ações do currículo">
+      <span class="cv-pagecount" id="cvPageCount" hidden></span>
+      <span class="cv-toolbar-actions">
+        <button type="button" class="cv-bar-btn" id="cvSample"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg><span>Usar exemplo</span></button>
+        <button type="button" class="cv-bar-btn cv-bar-danger" id="cvClear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Apagar tudo</span></button>
+      </span>
+    </div>
+    <p class="tool-status page-inner" id="cvStatus" role="status" aria-live="polite" hidden></p>
+    <div class="tool-stage page-inner cv-stage" id="cvStage">
+      <p class="cv-caption" id="cvCaption">Exemplo. Comece pelo nome para montar o seu.</p>
+      <div class="cv-pages" id="cvPages" data-ah-mask aria-label="Prévia do currículo"></div>
     </div>
 
-    <template id="cvExpTpl">
-      <fieldset class="cv-item">
-        <legend class="cv-item-head">Experiência</legend>
+    <Fragment slot="after">
+      <template id="cvExpTpl">
+        <fieldset class="cv-item">
+          <legend class="cv-item-head">Experiência</legend>
           <div class="cv-item-tools">
-            <button type="button" class="cv-icon-btn" data-move="-1" aria-label="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
-            <button type="button" class="cv-icon-btn" data-move="1" aria-label="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-            <button type="button" class="cv-icon-btn cv-remove" data-remove aria-label="Remover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        </div>
-        <label>Cargo<input type="text" data-f="role" maxlength="90"></label>
-        <label>Empresa<input type="text" data-f="company" maxlength="90" placeholder="Empresa e cidade"></label>
-        <label>Período<input type="text" data-f="period" maxlength="40" placeholder="Ex.: mar/2022 – atual"></label>
-        <label>O que você fazia<textarea data-f="desc" rows="3" maxlength="1200" placeholder="Uma atividade ou resultado por linha"></textarea></label>
-      </fieldset>
-    </template>
-    <template id="cvEduTpl">
-      <fieldset class="cv-item">
-        <legend class="cv-item-head">Formação</legend>
+              <button type="button" class="cv-icon-btn" data-move="-1" aria-label="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+              <button type="button" class="cv-icon-btn" data-move="1" aria-label="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="cv-icon-btn cv-remove" data-remove aria-label="Remover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <label>Cargo<input type="text" data-f="role" maxlength="90"></label>
+          <label>Empresa<input type="text" data-f="company" maxlength="90" placeholder="Empresa e cidade"></label>
+          <label>Período<input type="text" data-f="period" maxlength="40" placeholder="Ex.: mar/2022 – atual"></label>
+          <label>O que você fazia<textarea data-f="desc" rows="3" maxlength="1200" placeholder="Uma atividade ou resultado por linha"></textarea></label>
+        </fieldset>
+      </template>
+      <template id="cvEduTpl">
+        <fieldset class="cv-item">
+          <legend class="cv-item-head">Formação</legend>
           <div class="cv-item-tools">
-            <button type="button" class="cv-icon-btn" data-move="-1" aria-label="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
-            <button type="button" class="cv-icon-btn" data-move="1" aria-label="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-            <button type="button" class="cv-icon-btn cv-remove" data-remove aria-label="Remover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        </div>
-        <label>Curso<input type="text" data-f="course" maxlength="90" placeholder="Ex.: Ensino médio, Técnico em Logística"></label>
-        <label>Instituição<input type="text" data-f="school" maxlength="90"></label>
-        <label>Período ou situação<input type="text" data-f="period" maxlength="40" placeholder="Ex.: 2021 – 2023, Cursando"></label>
-      </fieldset>
-    </template>
-  </section>
+              <button type="button" class="cv-icon-btn" data-move="-1" aria-label="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+              <button type="button" class="cv-icon-btn" data-move="1" aria-label="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="cv-icon-btn cv-remove" data-remove aria-label="Remover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <label>Curso<input type="text" data-f="course" maxlength="90" placeholder="Ex.: Ensino médio, Técnico em Logística"></label>
+          <label>Instituição<input type="text" data-f="school" maxlength="90"></label>
+          <label>Período ou situação<input type="text" data-f="period" maxlength="40" placeholder="Ex.: 2021 – 2023, Cursando"></label>
+        </fieldset>
+      </template>
+    </Fragment>
+  </ToolSection>
 
   <Guide
     title="Como fazer um currículo"

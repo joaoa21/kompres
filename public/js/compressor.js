@@ -2,6 +2,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('compressor', (signal, document) => {
+  const { formatBytes, escapeHtml, downloadBlob } = kompres;
   const qualitySlider = document.getElementById('quality-slider');
   const qualityVal = document.getElementById('quality-val');
   const fmtToggle = document.getElementById('fmt-toggle');
@@ -36,10 +37,7 @@ kompres.register('compressor', (signal, document) => {
   let batch = 0;           // muda a cada lote e a cada cancelamento: o lote antigo percebe e para
   let inputGeneration = 0;
   const statusLine = document.getElementById('compressor-status');
-  function setStatus(message = '', error = false) {
-    if (!statusLine) return;
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
+  const setStatus = kompres.statusOf(statusLine);
 
   qualitySlider.addEventListener('input', () => {
     qualityVal.textContent = `${qualitySlider.value}%`;
@@ -1187,15 +1185,6 @@ kompres.register('compressor', (signal, document) => {
     });
   }
 
-  function downloadBlob(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = name; anchor.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(anchor); anchor.click(); anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
-
   function calculateSavingPercent(originalSize, newSize) {
     if (!originalSize || !newSize) return 0;
     return Math.max(Math.round(((originalSize - newSize) / originalSize) * 100), 0);
@@ -1204,21 +1193,6 @@ kompres.register('compressor', (signal, document) => {
   /* "Economia total": quanto diminuiu, sem sinal. Se o arquivo cresceu, diz que não houve economia. */
   function formatSignedBytes(bytes) {
     return bytes >= 0 ? formatBytes(bytes) : `nenhuma (+${formatBytes(-bytes)})`;
-  }
-
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
-
-  function escapeHtml(value) {
-    return value
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
   }
 
   updateAllRangeFills();

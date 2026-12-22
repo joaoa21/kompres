@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 const modes = [
   { value: 'carousel', label: 'Carrossel' }, { value: 'grid', label: 'Grade' },
@@ -22,122 +24,109 @@ const formats = [
 <Base
   page={pages.splitImage}
   section="image"
-  activeTool="splitImage"
+
   tool="split-image"
   styles={['/css/split-image.css?v=1']}
 >
   <Hero
     title="Dividir imagem para carrossel"
-    highlight="do Instagram, sem emenda."
-    text="Divida uma imagem em partes iguais para postar como carrossel contínuo no Instagram ou como grade 3 × 3 no feed. Você escolhe o número de partes, confere os cortes na prévia e baixa tudo numerado. A imagem não sai do seu aparelho."
+    highlight="do Instagram"
+    text="Divida a imagem em partes iguais para um carrossel sem emenda ou uma grade 3 × 3 e baixe tudo numerado."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 split-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Divisor de imagens</h2>
-        <p>Solte uma imagem, escolha em quantas partes cortar e baixe os arquivos já na ordem de postagem.</p>
+  <ToolSection heading="Divisor de imagens" class="split-tool"
+    intro="Solte uma imagem, escolha em quantas partes cortar e baixe os arquivos já na ordem de postagem.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-split">
+        <div class="control-group">
+          <label>Modo</label>
+          <div class="format-toggle" role="group" aria-label="Modo de divisão">
+            {modes.map((m, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitMode" value={m.value} checked={i === 0}>{m.label}</label>
+            ))}
+          </div>
+
+          <div class="split-sub" id="splitCarouselBox">
+            <label for="splitCount">Número de partes</label>
+            <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de número de partes">
+              {counts.map((n) => (
+                <button type="button" class:list={['fmt-btn', { active: n === 3 }]} data-count={n} aria-pressed={n === 3 ? 'true' : 'false'} data-ah-label={`Carrossel em ${n} partes`}>{n}</button>
+              ))}
+            </div>
+            <input type="number" id="splitCount" min="2" max="10" step="1" value="3" inputmode="numeric">
+            <small class="field-hint">De 2 a 10 partes, lado a lado, em uma linha.</small>
+          </div>
+
+          <div class="split-sub" id="splitGridBox" hidden>
+            <label for="splitCols">Colunas × linhas</label>
+            <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de grade">
+              {grids.map((g) => (
+                <button type="button" class:list={['fmt-btn', { active: g.value === '3x3' }]} data-grid={g.value} aria-pressed={g.value === '3x3' ? 'true' : 'false'} data-ah-label={`Grade ${g.label}`}>{g.label}</button>
+              ))}
+            </div>
+            <div class="target-size-row dimension-row">
+              <input type="number" id="splitCols" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de colunas">
+              <span class="dimension-x" aria-hidden="true">×</span>
+              <input type="number" id="splitRows" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de linhas">
+            </div>
+            <small class="field-hint">Até 10 colunas e 10 linhas.</small>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Formato de cada parte</label>
+          <div class="format-toggle" role="group" aria-label="Formato de cada parte">
+            {shapes.map((s, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitShape" value={s.value} checked={i === 0}>{s.label}</label>
+            ))}
+          </div>
+          <label class="check-row" id="splitFixedRow" for="splitFixed" hidden>
+            <input type="checkbox" id="splitFixed" checked>
+            <span>Sair com 1080 px de largura</span>
+          </label>
+          <small class="field-hint" id="splitInfo">Como está divide a imagem inteira. Nos outros formatos, a imagem é cortada para caber exatamente nas partes.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Formato de saída</label>
+          <div class="format-toggle" role="group" aria-label="Formato de saída">
+            {formats.map((f, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">PNG mantém a transparência; JPG recebe fundo branco.</small>
+        </div>
       </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="splitDownload" disabled>Baixar partes</button>
+        <button class="btn btn-outline" id="splitClear" disabled>Limpar</button>
+      </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="splitStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="splitDrop" inputId="splitFile" accept="image/png,image/jpeg,image/webp"
+      label="Selecionar imagem para dividir" title="Arraste a imagem aqui" formats="PNG, JPG, WebP" />
+
+    <div class="tool-stage page-inner split-stage" id="splitStage" hidden>
+      <div class="file-meta">
+        <strong id="splitName" data-ah-mask></strong>
+        <span id="splitDims"></span>
+      </div>
+      <div class="split-canvas-wrap">
+        <div class="split-view" id="splitView" tabindex="0" role="group" aria-label="Prévia dos cortes. Quando sobra imagem fora da área usada, arraste a área destacada ou use as setas do teclado para escolher o enquadramento.">
+          <canvas id="splitCanvas" width="1" height="1" aria-hidden="true"></canvas>
+          <div class="split-shade" id="splitShade"></div>
+          <div class="split-frame" id="splitFrame" aria-hidden="true"></div>
+        </div>
+      </div>
+      <small class="field-hint split-help" id="splitHelp">As linhas mostram onde a imagem será cortada e os números, a ordem de postagem.</small>
+
+      <h3 class="split-parts-title" id="splitPartsTitle" hidden>Partes na ordem de postagem</h3>
+      <div class="split-parts" id="splitParts" data-ah-mask data-ah-label="Cartão de resultado"></div>
     </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-split">
-          <div class="control-group">
-            <label>Modo</label>
-            <div class="format-toggle" role="group" aria-label="Modo de divisão">
-              {modes.map((m, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitMode" value={m.value} checked={i === 0}>{m.label}</label>
-              ))}
-            </div>
-
-            <div class="split-sub" id="splitCarouselBox">
-              <label for="splitCount">Número de partes</label>
-              <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de número de partes">
-                {counts.map((n) => (
-                  <button type="button" class:list={['fmt-btn', { active: n === 3 }]} data-count={n} aria-pressed={n === 3 ? 'true' : 'false'} data-ah-label={`Carrossel em ${n} partes`}>{n}</button>
-                ))}
-              </div>
-              <input type="number" id="splitCount" min="2" max="10" step="1" value="3" inputmode="numeric">
-              <small class="field-hint">De 2 a 10 partes, lado a lado, em uma linha.</small>
-            </div>
-
-            <div class="split-sub" id="splitGridBox" hidden>
-              <label for="splitCols">Colunas × linhas</label>
-              <div class="format-toggle split-shortcuts" role="group" aria-label="Atalhos de grade">
-                {grids.map((g) => (
-                  <button type="button" class:list={['fmt-btn', { active: g.value === '3x3' }]} data-grid={g.value} aria-pressed={g.value === '3x3' ? 'true' : 'false'} data-ah-label={`Grade ${g.label}`}>{g.label}</button>
-                ))}
-              </div>
-              <div class="target-size-row dimension-row">
-                <input type="number" id="splitCols" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de colunas">
-                <span class="dimension-x" aria-hidden="true">×</span>
-                <input type="number" id="splitRows" min="1" max="10" step="1" value="3" inputmode="numeric" aria-label="Número de linhas">
-              </div>
-              <small class="field-hint">Até 10 colunas e 10 linhas.</small>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label>Formato de cada parte</label>
-            <div class="format-toggle" role="group" aria-label="Formato de cada parte">
-              {shapes.map((s, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitShape" value={s.value} checked={i === 0}>{s.label}</label>
-              ))}
-            </div>
-            <label class="split-check" id="splitFixedRow" for="splitFixed" hidden>
-              <input type="checkbox" id="splitFixed" checked>
-              <span>Sair com 1080 px de largura</span>
-            </label>
-            <small class="field-hint" id="splitInfo">Como está divide a imagem inteira. Nos outros formatos, a imagem é cortada para caber exatamente nas partes.</small>
-          </div>
-
-          <div class="control-group">
-            <label>Formato de saída</label>
-            <div class="format-toggle" role="group" aria-label="Formato de saída">
-              {formats.map((f, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">PNG mantém a transparência; JPG recebe fundo branco.</small>
-          </div>
-        </div>
-
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="splitDownload" disabled>Baixar partes</button>
-          <button class="btn btn-outline" id="splitClear" disabled>Limpar</button>
-        </div>
-      </div>
-
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="splitStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="splitDrop">
-          <input type="file" id="splitFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para dividir">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner split-stage" id="splitStage" hidden>
-          <div class="split-meta">
-            <strong id="splitName" data-ah-mask></strong>
-            <span id="splitDims"></span>
-          </div>
-          <div class="split-canvas-wrap">
-            <div class="split-view" id="splitView" tabindex="0" role="group" aria-label="Prévia dos cortes. Quando sobra imagem fora da área usada, arraste a área destacada ou use as setas do teclado para escolher o enquadramento.">
-              <canvas id="splitCanvas" width="1" height="1" aria-hidden="true"></canvas>
-              <div class="split-shade" id="splitShade"></div>
-              <div class="split-frame" id="splitFrame" aria-hidden="true"></div>
-            </div>
-          </div>
-          <small class="field-hint split-help" id="splitHelp">As linhas mostram onde a imagem será cortada e os números, a ordem de postagem.</small>
-
-          <h3 class="split-parts-title" id="splitPartsTitle" hidden>Partes na ordem de postagem</h3>
-          <div class="split-parts" id="splitParts" data-ah-mask data-ah-label="Cartão de resultado"></div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como dividir uma imagem para carrossel do Instagram"

@@ -7,11 +7,13 @@
  *  - figurinha: cada quadro vira WebP pelo canvas (ou @jsquash/webp, onde o canvas não gera WebP)
  *    e os quadros são juntados num WebP animado aqui mesmo. */
 kompres.register('gif-tools', (signal, document) => {
+  const { formatNumber } = kompres;
   const $ = (id) => document.getElementById(id);
   const root = document.querySelector('.gif-convert');
   const mode = root.dataset.mode;
   const fileInput = $('gtFile'), dropZone = $('gtDrop'), stage = $('gtStage');
   const runBtn = $('gtRun'), clearBtn = $('gtClear'), statusLine = $('gtStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const before = $('gtBefore'), beforeInfo = $('gtBeforeInfo');
   const afterBox = $('gtAfterBox'), afterImg = $('gtAfter'), afterVideo = $('gtAfterVideo'), afterInfo = $('gtAfterInfo');
   // Depois de baixar: enviar direto ou baixar de novo (ShareDone.astro + share-done.js).
@@ -31,12 +33,8 @@ kompres.register('gif-tools', (signal, document) => {
   const RUN_LABEL = runBtn.textContent;
 
   const checked = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
-  const num = (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
-  const size = (bytes) => (bytes < 1024 * 1024 ? `${num(bytes / 1024, 0)}\u00a0KB` : `${num(bytes / 1048576, 2)}\u00a0MB`);
+  const size = (bytes) => (bytes < 1024 * 1024 ? `${formatNumber(bytes / 1024, 0)}\u00a0KB` : `${formatNumber(bytes / 1048576, 2)}\u00a0MB`);
   const tick = () => new Promise((resolve) => setTimeout(resolve));
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
   const baseName = (name) => name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'kompres';
 
   /* ---------- abrir o GIF ---------- */
@@ -63,7 +61,7 @@ kompres.register('gif-tools', (signal, document) => {
       before.src = source.url;
       const seconds = source.frames.reduce((sum, f) => sum + f.delay, 0) / 1000;
       kompres.files.metaLine(beforeInfo, [size(file.size), `${source.width} × ${source.height} px`,
-        source.animated && `${source.frames.length} quadros`, source.animated && `${num(seconds, 1)} s`]);
+        source.animated && `${source.frames.length} quadros`, source.animated && `${formatNumber(seconds, 1)} s`]);
       if (mode === 'mp4') suggestRepeats(seconds);
       stage.hidden = false;
       setStatus(opened.note || '');
@@ -202,7 +200,7 @@ kompres.register('gif-tools', (signal, document) => {
     if (failure) throw failure;
     muxer.finalize();
     const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-    return { blob, name: `${baseName(source.file.name)}.mp4`, info: `${width} × ${height} px · ${num(time / 1e6, 1)} s` };
+    return { blob, name: `${baseName(source.file.name)}.mp4`, info: `${width} × ${height} px · ${formatNumber(time / 1e6, 1)} s` };
   }
 
   /* ---------- comprimir GIF ---------- */
@@ -379,11 +377,11 @@ kompres.register('gif-tools', (signal, document) => {
       }
       result = made;
       showAfter(made);
-      kompres.files.download(made.blob, made.name);
+      kompres.downloadBlob(made.blob, made.name);
       const saved = 1 - made.blob.size / source.file.size;
       const summary = mode === 'sticker'
         ? `Figurinha criada: ${size(made.blob.size)}. O download começou.`
-        : `${mode === 'mp4' ? 'MP4 criado' : 'GIF comprimido'}: ${size(made.blob.size)}${saved > 0.01 ? `, ${num(saved * 100, 0)}% menor que o GIF` : ''}. O download começou.`;
+        : `${mode === 'mp4' ? 'MP4 criado' : 'GIF comprimido'}: ${size(made.blob.size)}${saved > 0.01 ? `, ${formatNumber(saved * 100, 0)}% menor que o GIF` : ''}. O download começou.`;
       setStatus([summary, ...(made.notes || [])].join(' '));
       done.show(made.blob, made.name, DONE_TEXT);
     } catch (err) {

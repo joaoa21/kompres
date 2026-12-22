@@ -5,11 +5,11 @@ import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
 import WatermarkTool from '../../components/tools/WatermarkTool.astro';
 ---
-<Base page={pages.fotoDatada} section="image" activeTool="watermarkImage" tool="watermark" styles={['/css/image-edit.css?v=8']}>
+<Base page={pages.fotoDatada} section="image" tool="watermark" styles={['/css/image-edit.css?v=8']}>
   <Hero
     title="Foto datada"
-    highlight="com a data na própria foto."
-    text="O edital pede foto com data visível? Tire a foto e solte aqui: a data de hoje já vem pronta, no canto que você escolher. Tudo no navegador, sem enviar a foto."
+    highlight="com a data na própria foto"
+    text="O edital pede foto com data visível? Solte a foto e a data de hoje já vem pronta, no canto que você escolher."
   />
 
   <WatermarkTool
@@ -35,5 +35,6 @@ import WatermarkTool from '../../components/tools/WatermarkTool.astro';
     ]}
   />
 
+  <script slot="scripts" is:inline src="/js/batch.js"></script>
   <script slot="scripts" is:inline src="/js/watermark.js?v=data-1"></script>
 </Base>

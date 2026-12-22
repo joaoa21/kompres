@@ -10,9 +10,11 @@
  *   são alteradas depois de entrar no histórico; trocar só o fundo reaproveita a camada.
  * - A tela mostra uma cópia reduzida da camada (prévia), redesenhada no máximo uma vez por quadro. */
 kompres.register('editor', (signal, document) => {
+  const { formatBytes, clamp, canvasToBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const section = $('edSection'), rail = $('edRail'), panels = $('edPanels'), toolbar = $('edToolbar');
   const fileInput = $('edFile'), dropZone = $('edDrop'), stage = $('edStage'), statusLine = $('edStatus');
+  const setStatus = kompres.statusOf(statusLine);
   const viewport = $('edViewport'), wrap = $('edWrap'), view = $('edCanvas');
   const busyBox = $('edBusy'), busyText = $('edBusyText');
   const undoBtn = $('edUndo'), redoBtn = $('edRedo'), compareBtn = $('edCompare'), downloadBtn = $('edDownload');
@@ -40,19 +42,10 @@ kompres.register('editor', (signal, document) => {
 
   /* ---------- utilidades ---------- */
 
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
   const cur = () => hist.entries[hist.index] || null;
   const small = () => matchMedia('(max-width: 900px)').matches;
 
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
   function makeCanvas(w, h) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w)); canvas.height = Math.max(1, Math.round(h));
@@ -60,9 +53,6 @@ kompres.register('editor', (signal, document) => {
   }
   // Zerar o tamanho devolve a memória do canvas na hora, sem esperar o coletor de lixo.
   function freeCanvas(canvas) { if (canvas) canvas.width = canvas.height = 0; }
-  function toBlob(canvas, type, quality) {
-    return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Não foi possível gerar a imagem.')), type, quality));
-  }
   function copyCanvas(source) {
     const canvas = makeCanvas(source.width, source.height);
     canvas.getContext('2d').drawImage(source, 0, 0);
@@ -2482,7 +2472,7 @@ kompres.register('editor', (signal, document) => {
     sx.fillStyle = '#fff'; sx.fillRect(0, 0, send.width, send.height);
     sx.imageSmoothingQuality = 'high'; sx.drawImage(layer.canvas, 0, 0, send.width, send.height);
     let blob;
-    try { blob = await toBlob(send, 'image/jpeg', 0.95); } finally { freeCanvas(send); }
+    try { blob = await canvasToBlob(send, 'image/jpeg', 0.95); } finally { freeCanvas(send); }
     if (aiCancelled) throw new Error('cancelado');
     const result = await askWorker(blob);
     return createImageBitmap(result.maskBlob);
@@ -2946,12 +2936,12 @@ kompres.register('editor', (signal, document) => {
       if (exp.format === 'png') {
         // O otimizador sem perdas copia todos os pixels: só vale em imagens até 8 megapixels.
         if (canvas.width * canvas.height <= 8e6) { try { blob = await kompres.pngFromCanvas(canvas, 1); } catch { /* cai no PNG do navegador */ } }
-        blob ||= await toBlob(canvas, 'image/png');
+        blob ||= await canvasToBlob(canvas, 'image/png');
       } else {
         const mime = exp.format === 'jpg' ? 'image/jpeg' : 'image/webp';
-        blob = await toBlob(canvas, mime, exp.quality / 100);
+        blob = await canvasToBlob(canvas, mime, exp.quality / 100);
         // Navegador sem WebP no canvas (Safari antigo) devolve PNG: avisa em vez de enganar na extensão.
-        if (blob.type !== mime) { blob = await toBlob(canvas, 'image/png'); ext = 'png'; }
+        if (blob.type !== mime) { blob = await canvasToBlob(canvas, 'image/png'); ext = 'png'; }
       }
     } finally { if (temp) freeCanvas(canvas); }
     const result = { key, blob, ext, w: entry.layer.w, h: entry.layer.h };

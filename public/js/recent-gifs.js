@@ -86,7 +86,7 @@
       li.querySelector('[data-act="share"]').hidden = !kompres.files.canShare(fileOf(item));
       li.addEventListener('click', async (event) => {
         const act = event.target.closest('[data-act]')?.dataset.act;
-        if (act === 'download') kompres.files.download(item.blob, 'kompres-animado.gif');
+        if (act === 'download') kompres.downloadBlob(item.blob, 'kompres-animado.gif');
         else if (act === 'remove') remove(item.id);
         else if (act === 'share') { try { await kompres.files.share(fileOf(item)); } catch {} }
       });

@@ -1,42 +1,15 @@
 /* Foto de perfil redonda: prévia quadrada com a moldura circular desenhada no canvas. */
-.profile-tool { --pf-accent: var(--accent); }
-html.light .profile-tool { --pf-accent: var(--accent-ink); }
 
 /* ---------- coluna de ajustes ---------- */
 
 .pf-size-row { display: flex; align-items: center; gap: var(--space-2); }
 .pf-size-row input[type="number"] { flex: 1; min-width: 0; }
-.pf-unit { color: var(--muted); font: .8rem var(--font-mono); flex-shrink: 0; }
-.profile-tool .size-presets .fmt-btn { font-family: inherit; white-space: nowrap; }
-.profile-tool .size-presets .fmt-btn:focus-visible,
-.pf-change:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
-
-/* Rótulo com o valor do controle à direita ("Zoom ...... 120%").
-   Seletores com mais peso para vencer `.control-group label` do style.css. */
-.profile-tool .control-group .range-head, .pf-zoom .range-head {
-  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2);
-  font-size: var(--fs-small); color: var(--muted); margin-bottom: 0;
-}
-.profile-tool .control-group .range-val, .pf-zoom .range-val {
-  font-family: var(--font-mono); font-size: var(--fs-small); color: var(--pf-accent);
-}
-.profile-tool input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-.profile-tool input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+.pf-unit { color: var(--muted); font: var(--fs-small) var(--font-mono); flex-shrink: 0; }
 
 .pf-border-options { margin-top: var(--space-4); }
-.pf-border-options[hidden] { display: none; }
 .pf-color-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .profile-tool .control-group .pf-color-row label { margin: 0 auto 0 0; }
-.pf-color-row input[type="color"] {
-  width: 44px; height: 44px; padding: 3px; flex-shrink: 0;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer;
-}
-@media (hover: hover) { .pf-color-row input[type="color"]:hover { border-color: var(--border-hover); } }
-.pf-color-row input[type="color"]:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
-.pf-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.pf-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.pf-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
-.pf-color-hex { font: .8rem var(--font-mono); color: var(--text); min-width: 4.6em; }
+.pf-color-hex { font: var(--fs-small) var(--font-mono); color: var(--text); min-width: 4.6em; }
 
 /* JPG quadrado: a borda não se aplica, então as opções ficam apagadas. */
 .pf-off .format-toggle { opacity: .45; }
@@ -44,23 +17,10 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
 
 /* ---------- palco ---------- */
 
-.pf-stage[hidden] { display: none !important; }
 .pf-stage { min-width: 0; margin-bottom: var(--space-6); }
 /* Celular: a prévia vem logo depois do "+", antes dos ajustes, para enquadrar sem rolar. */
 .tool-workspace .pf-stage { order: 0; }
 
-.pf-meta {
-  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
-  margin-bottom: var(--space-3); font: .78rem/1.5 var(--font-mono); color: var(--muted);
-}
-.pf-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
-.pf-change {
-  margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
-  transition: color var(--dur-fast), border-color var(--dur-fast);
-}
-@media (hover: hover) { .pf-change:hover:not(:disabled) { color: var(--pf-accent); border-color: var(--pf-accent); } }
-.pf-change:disabled { opacity: .4; cursor: not-allowed; }
 
 .pf-frame { display: flex; justify-content: center; }
 /* Quadrado que cabe na coluna e na altura da janela; o JS desenha nele em escala. */
@@ -70,7 +30,7 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .pf-circle.dragging { cursor: grabbing; }
-.pf-circle:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 4px; }
+.pf-circle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
 /* Quadriculado por baixo: mostra onde a foto é transparente. */
 .pf-circle canvas {
   display: block; width: 100%; height: 100%;
@@ -86,8 +46,6 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
 
 @media (min-width: 901px) {
   .tool-workspace .pf-stage { order: 8; margin-bottom: 0; }
-  /* O "+" verde do style.css se sobrepõe ao canto superior esquerdo do palco: abre espaço. */
-  .tool-main .pf-meta { min-height: 52px; padding-left: var(--space-16); }
 }
 @media (min-width: 601px) and (max-width: 900px) {
   .controls-profile { grid-template-columns: 1fr 1fr; }
@@ -95,7 +53,5 @@ html.light .profile-tool { --pf-accent: var(--accent-ink); }
 }
 @media (max-width: 768px) {
   .pf-circle { width: min(100%, 520px, 70vh); }
-  .pf-meta .pf-change { margin-left: 0; width: 100%; min-height: 44px; padding: var(--space-3); }
-  .profile-tool .size-presets .fmt-btn { min-height: 44px; }
   .pf-help { font-size: var(--fs-caption); }
 }

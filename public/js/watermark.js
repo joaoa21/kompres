@@ -3,6 +3,7 @@
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado quando o usuário navega para outra ferramenta. */
 kompres.register('watermark', (signal, document) => {
+  const { formatBytes, escapeHtml, clamp, decodeImage, canvasToBlob } = kompres;
   const fileInput = document.getElementById('fileInput');
   const dropZone = document.getElementById('dropZone');
   const processBtn = document.getElementById('processBtn');
@@ -10,6 +11,7 @@ kompres.register('watermark', (signal, document) => {
   const clearBtn = document.getElementById('clearBtn');
   const grid = document.getElementById('imageGrid');
   const statusLine = document.getElementById('watermark-status');
+  const setStatus = kompres.statusOf(statusLine);
 
   const textGroup = document.getElementById('wmTextGroup');
   const textInput = document.getElementById('wmText');
@@ -62,8 +64,10 @@ kompres.register('watermark', (signal, document) => {
   let position = positionButtons.find((button) => button.getAttribute('aria-pressed') === 'true')?.dataset.pos || 'br';
   let lastPreset = position; // para "Voltar ao canto"
   const free = { x: 0.5, y: 0.5 }; // centro da marca na posição livre, em frações da imagem
-  let busy = false;
-  let rerun = false; // configurações mudaram ou chegaram arquivos durante um processamento
+  const queue = kompres.batch({
+    signal, items: () => images, ready: checkValidation,
+    work: (item) => stamp(item.file, readSettings()), onItem: render, onChange: updateUI,
+  });
   let settingsTimer;
 
   let selected = null; // imagem mostrada na prévia
@@ -71,10 +75,6 @@ kompres.register('watermark', (signal, document) => {
   let previewToken = 0;
   let frame = 0;
   let markBox = null; // caixa da marca na prévia, em pixels da prévia (null: mosaico ou sem marca)
-
-  function setStatus(message = '', error = false) {
-    statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-  }
 
   fileInput.addEventListener('change', (event) => handleFiles([...event.target.files]));
   kompres.fileDrop({ signal, document, zone: dropZone, onFiles: handleFiles });
@@ -106,7 +106,11 @@ kompres.register('watermark', (signal, document) => {
     showRangeValue(range);
   });
 
-  processBtn.addEventListener('click', () => processAll(true));
+  processBtn.addEventListener('click', () => {
+    if (!checkValidation()) return;
+    queue.discard();
+    queue.schedule();
+  });
   downloadBtn.addEventListener('click', downloadAll);
   // Vários resultados: separados, numa pasta ou em ZIP (setinha ao lado do botão).
   const dl = kompres.downloads.attach({ signal, button: downloadBtn, onPick: () => downloadAll() });
@@ -125,7 +129,6 @@ kompres.register('watermark', (signal, document) => {
     if (!face.family || !document.fonts) return Promise.resolve();
     return document.fonts.load(`${face.weight} 100px "${face.family}"`).then(() => {}, () => {});
   }
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const percent = (fraction) => `${fraction * 100}%`;
 
   /** Centro limitado para a marca não sair da imagem (maior que a imagem: centralizada). */
@@ -228,7 +231,7 @@ kompres.register('watermark', (signal, document) => {
     const failed = [];
     for (const file of valid) {
       try {
-        const bitmap = await decode(file);
+        const bitmap = await decodeImage(file);
         images.push({ file, previewUrl: URL.createObjectURL(file), width: bitmap.width, height: bitmap.height, processed: null, downloadUrl: null, failed: false });
         bitmap.close?.();
       } catch { failed.push(file.name); }
@@ -239,19 +242,7 @@ kompres.register('watermark', (signal, document) => {
     if (!selected && images.length) { selected = images[0]; loadPreview(selected); }
     render();
     updateUI();
-    scheduleRun();
-  }
-
-  /** Decodifica a imagem já na orientação certa (EXIF); cai para <img> se o navegador não aceitar a opção. */
-  async function decode(file) {
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* tenta abaixo */ }
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      const url = URL.createObjectURL(file);
-      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
-      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida.')); };
-      image.src = url;
-    });
+    queue.schedule();
   }
 
   function render() {
@@ -310,13 +301,6 @@ kompres.register('watermark', (signal, document) => {
     });
   }
 
-  function discardResults() {
-    images.forEach((item) => {
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-      item.processed = null; item.downloadUrl = null; item.failed = false;
-    });
-  }
-
   function debounceSettings(delay) {
     clearTimeout(settingsTimer);
     settingsTimer = setTimeout(settingsChanged, delay);
@@ -325,10 +309,10 @@ kompres.register('watermark', (signal, document) => {
   // Configuração mudou: descarta os resultados e refaz com a nova.
   function settingsChanged() {
     clearTimeout(settingsTimer);
-    discardResults();
+    queue.discard();
     render(); updateUI();
     refreshPreview();
-    scheduleRun();
+    queue.schedule();
   }
 
   // Mostra a mensagem de validação e lembra que foi ela, para limpá-la quando o problema for resolvido.
@@ -338,44 +322,6 @@ kompres.register('watermark', (signal, document) => {
     if (error) { setStatus(error, true); validationShown = true; }
     else if (validationShown) { setStatus(''); validationShown = false; }
     return !error;
-  }
-
-  function scheduleRun() {
-    if (!images.length) return;
-    if (!checkValidation()) return;
-    if (busy) { rerun = true; return; }
-    processAll();
-  }
-
-  const pending = () => images.filter((item) => !item.processed && !item.failed);
-
-  async function processAll(force = false) {
-    if (busy) { rerun = true; return; }
-    if (!checkValidation()) return;
-    if (force) discardResults();
-    if (!pending().length) { updateUI(); return; }
-
-    busy = true;
-    updateUI();
-
-    do {
-      rerun = false;
-      // Configurações lidas uma vez por rodada: todas as imagens da rodada saem iguais.
-      const settings = readSettings();
-      for (const item of pending()) {
-        if (!images.includes(item)) continue;
-        try {
-          const processed = await stamp(item.file, settings);
-          if (!images.includes(item) || item.processed || rerun) continue; // removida ou configurações mudaram
-          item.processed = processed;
-          item.downloadUrl = URL.createObjectURL(processed.blob);
-        } catch { item.failed = true; }
-        render();
-      }
-    } while (rerun);
-
-    busy = false;
-    updateUI();
   }
 
   function readSettings() {
@@ -396,7 +342,7 @@ kompres.register('watermark', (signal, document) => {
 
   /** Desenha a imagem e a marca d'água por cima; codifica no formato de entrada. */
   async function stamp(file, settings) {
-    const source = await decode(file);
+    const source = await decodeImage(file);
     const width = source.width;
     const height = source.height;
     const canvas = document.createElement('canvas');
@@ -531,7 +477,7 @@ kompres.register('watermark', (signal, document) => {
   async function loadPreview(item) {
     const token = ++previewToken;
     try {
-      const source = await decode(item.file);
+      const source = await decodeImage(item.file);
       if (token !== previewToken || signal.aborted) { source.close?.(); return; }
       const scale = Math.min(1, PREVIEW_MAX / Math.max(source.width, source.height));
       const width = Math.max(1, Math.round(source.width * scale));
@@ -729,18 +675,9 @@ kompres.register('watermark', (signal, document) => {
    *  Navegador sem WebP no canvas (Safari antigo) recebe PNG para não perder o arquivo. */
   async function encode(canvas, mimeType) {
     if (mimeType === 'image/png') return { blob: await kompres.pngFromCanvas(canvas, 1), extension: 'png' };
-    const blob = await new Promise((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Erro ao gerar imagem.')), mimeType, 0.92));
+    const blob = await canvasToBlob(canvas, mimeType, 0.92);
     if (blob.type !== mimeType) return { blob: await kompres.pngFromCanvas(canvas, 1), extension: 'png' };
     return { blob, extension: mimeType === 'image/jpeg' ? 'jpg' : 'webp' };
-  }
-
-  function downloadBlob(blob, name) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
   // Um resultado só sai direto; vários na forma escolhida.
@@ -760,8 +697,7 @@ kompres.register('watermark', (signal, document) => {
   function removeImage(index) {
     const item = images[index];
     if (!item) return;
-    URL.revokeObjectURL(item.previewUrl);
-    if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
+    queue.release(item);
     images.splice(index, 1);
     // A imagem da prévia saiu: mostra a vizinha.
     if (item === selected) {
@@ -773,10 +709,7 @@ kompres.register('watermark', (signal, document) => {
   }
 
   function clearAll() {
-    images.forEach((item) => {
-      URL.revokeObjectURL(item.previewUrl);
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-    });
+    images.forEach(queue.release);
     images = [];
     selected = null;
     clearPreview();
@@ -790,22 +723,12 @@ kompres.register('watermark', (signal, document) => {
   function updateUI() {
     const hasImages = images.length > 0;
     const done = images.filter((item) => item.processed).length;
-    processBtn.disabled = busy || !hasImages;
-    processBtn.textContent = busy ? 'Processando…' : hasImages && !pending().length ? 'Aplicar novamente' : 'Aplicar em tudo';
+    processBtn.disabled = queue.busy || !hasImages;
+    processBtn.textContent = queue.busy ? 'Processando…' : hasImages && !queue.pending().length ? 'Aplicar novamente' : 'Aplicar em tudo';
     clearBtn.disabled = !hasImages;
     downloadBtn.disabled = !done;
     dl.update(done);
     updateStage();
-  }
-
-  function formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes}\u00a0B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-    return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-  }
-
-  function escapeHtml(value) {
-    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
   }
 
   syncTypeGroups();
@@ -833,11 +756,6 @@ kompres.register('watermark', (signal, document) => {
     belowObserver.disconnect();
     clearTimeout(settingsTimer);
     clearPreview();
-    images.forEach((item) => {
-      URL.revokeObjectURL(item.previewUrl);
-      if (item.downloadUrl) URL.revokeObjectURL(item.downloadUrl);
-    });
-    images = [];
     if (logo) URL.revokeObjectURL(logo.url);
     logo = null;
   });

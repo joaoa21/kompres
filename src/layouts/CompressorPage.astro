@@ -5,7 +5,6 @@ import Hero from '../components/Hero.astro';
 import Guide, { type Faq } from '../components/Guide.astro';
 import CompressorTool from '../components/tools/CompressorTool.astro';
 import type { PageInfo } from '../data/pages';
-import type { ToolKey } from '../data/tools';
 
 interface Props {
   page: PageInfo;
@@ -23,13 +22,12 @@ interface Props {
   /** Botão "Criar currículo com a foto" nas fotos prontas (nome da página, mostrado no currículo). */
   toResume?: string;
   /** Cartão marcado na navegação (o padrão é o compressor). */
-  activeTool?: ToolKey;
   guideTitle: string;
   faqs: Faq[];
 }
-const { page, hero, format, heading, intro, svg, target, presets, lowRes, toResume, activeTool = 'compress', guideTitle, faqs } = Astro.props;
+const { page, hero, format, heading, intro, svg, target, presets, lowRes, toResume, guideTitle, faqs } = Astro.props;
 ---
-<Base page={page} section="image" activeTool={activeTool} tool="compressor">
+<Base page={page} section="image" tool="compressor">
   <Hero {...hero} />
   <CompressorTool format={format} heading={heading} intro={intro} svg={svg} target={target} presets={presets} lowRes={lowRes} toResume={toResume} />
   {/* Passo a passo da página, quando houver. */}

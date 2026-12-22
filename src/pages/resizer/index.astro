@@ -4,6 +4,8 @@ import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import PresetBar from '../../components/PresetBar.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 // Medidas de cada preset em /js/resizer.js (PRESETS).
 const presets = [
@@ -15,109 +17,98 @@ const presets = [
   ['send', 'WhatsApp e e-mail', 'Largura de até 1600 px, sem cortar'],
 ] as const;
 ---
-<Base page={pages.resize} section="image" activeTool="resize" tool="resizer">
+<Base page={pages.resize} section="image" tool="resizer">
   <Hero
-    title="Redimensionar imagens."
-    highlight="Simples e em lote."
-    text="Redimensione imagens em lote direto no navegador. Escolha por largura, altura, porcentagem ou medida exata, veja o preview e baixe tudo em ZIP."
+    title="Redimensionar imagens"
+    highlight="simples e em lote"
+    text="Redimensione em lote por largura, altura, porcentagem ou medida exata, veja a prévia e baixe tudo em ZIP."
   />
 
-      <section data-ah-label="Área da ferramenta" class="tool-section page2">
-        <div class="tool-header page-inner">
-          <div>
-            <h2>Redimensionador de imagens</h2>
-            <p>Reduza fotos pesadas ou ajuste para a medida exata de redes sociais. O resultado aparece assim que você solta as imagens.</p>
-          </div>
-        </div>
+      <ToolSection heading="Redimensionador de imagens"
+        intro="Reduza fotos pesadas ou ajuste para a medida exata de redes sociais. O resultado aparece assim que você solta as imagens.">
+        <Fragment slot="before">
+          <PresetBar presets={presets} customHint="Você escolhe o modo e as medidas" label="Medidas do redimensionamento" />
+        </Fragment>
 
-        <PresetBar presets={presets} customHint="Você escolhe o modo e as medidas" label="Medidas do redimensionamento" />
+        <Fragment slot="side">
+          <div class="controls page-inner controls-resizer">
+            <div class="control-group">
+              <label>Modo</label>
+              <div class="format-toggle">
+                <label class="fmt-btn active"><input type="radio" name="resizeMode" value="width" checked>Largura</label>
+                <label class="fmt-btn"><input type="radio" name="resizeMode" value="height">Altura</label>
+                <label class="fmt-btn"><input type="radio" name="resizeMode" value="percent">Porcentagem</label>
+                <label class="fmt-btn"><input type="radio" name="resizeMode" value="exact">Exato</label>
+              </div>
+            </div>
 
-        <div class="tool-workspace page-inner">
-          <div class="tool-side" data-ah-label="Coluna de ajustes">
-            <div class="controls page-inner controls-resizer">
-          <div class="control-group">
-            <label>Modo</label>
-            <div class="format-toggle">
-              <label class="fmt-btn active"><input type="radio" name="resizeMode" value="width" checked>Largura</label>
-              <label class="fmt-btn"><input type="radio" name="resizeMode" value="height">Altura</label>
-              <label class="fmt-btn"><input type="radio" name="resizeMode" value="percent">Porcentagem</label>
-              <label class="fmt-btn"><input type="radio" name="resizeMode" value="exact">Exato</label>
+            <div class="control-group" id="widthGroup">
+              <label for="maxWidth">Largura máxima</label>
+              <input type="number" id="maxWidth" value="720" min="1" inputmode="numeric">
+              <small class="field-hint">Em pixels. A altura acompanha; imagens menores não são ampliadas.</small>
+            </div>
+
+            <div class="control-group hidden" id="heightGroup">
+              <label for="maxHeight">Altura máxima</label>
+              <input type="number" id="maxHeight" value="720" min="1" inputmode="numeric">
+              <small class="field-hint">Em pixels. A largura acompanha; imagens menores não são ampliadas.</small>
+            </div>
+
+            <div class="control-group hidden" id="percentGroup">
+              <label for="percent">Porcentagem</label>
+              <select id="percent">
+                <option value="100">100%</option>
+                <option value="75">75%</option>
+                <option value="60">60%</option>
+                <option value="50" selected>50%</option>
+                <option value="33">33%</option>
+                <option value="25">25%</option>
+              </select>
+            </div>
+
+            <div class="control-group hidden" id="exactGroup">
+              <label for="exactWidth">Largura × altura</label>
+              <div class="target-size-row dimension-row">
+                <input type="number" id="exactWidth" value="1080" min="1" inputmode="numeric" aria-label="Largura em pixels">
+                <span class="dimension-x" aria-hidden="true">×</span>
+                <input type="number" id="exactHeight" value="1080" min="1" inputmode="numeric" aria-label="Altura em pixels">
+              </div>
+              <select id="exactFit" aria-label="Como ajustar à medida">
+                <option value="cover" selected>Preencher e cortar o centro</option>
+                <option value="contain">Caber sem cortar</option>
+              </select>
+              <small class="field-hint">Para medidas fixas, como 1080 × 1080 de redes sociais. Pode ampliar a imagem.</small>
+            </div>
+
+            <div class="control-group" data-preset-ignore>
+              <label>Formato de saída</label>
+              <div class="format-toggle">
+                <label class="fmt-btn active"><input type="radio" name="outFormat" value="same" checked>Igual à imagem</label>
+                <label class="fmt-btn"><input type="radio" name="outFormat" value="jpeg">JPG</label>
+                <label class="fmt-btn"><input type="radio" name="outFormat" value="png">PNG</label>
+                <label class="fmt-btn"><input type="radio" name="outFormat" value="webp">WebP</label>
+              </div>
+              <small class="field-hint">JPG não tem transparência: áreas transparentes ficam com fundo branco.</small>
+            </div>
+
+            <div class="control-group hidden" id="qualityGroup" data-preset-ignore>
+              <label for="outQuality" class="range-head">Qualidade <span class="range-val" id="outQualityVal">90%</span></label>
+              <input type="range" id="outQuality" data-ah-label="Qualidade" min="60" max="100" value="90" step="1">
+              <small class="field-hint">Quanto menor, mais leve o arquivo e menos detalhe.</small>
             </div>
           </div>
 
-          <div class="control-group" id="widthGroup">
-            <label for="maxWidth">Largura máxima</label>
-            <input type="number" id="maxWidth" value="720" min="1" inputmode="numeric">
-            <small class="field-hint">Em pixels. A altura acompanha; imagens menores não são ampliadas.</small>
+          <div class="action-bar page-inner">
+            <button class="btn btn-primary" id="processBtn" disabled>Redimensionar tudo</button>
+            <button class="btn btn-outline dl-ico" id="downloadZipBtn" disabled>Baixar ZIP</button>
+            <button class="btn btn-outline" id="clearBtn" disabled>Limpar</button>
           </div>
+        </Fragment>
 
-          <div class="control-group hidden" id="heightGroup">
-            <label for="maxHeight">Altura máxima</label>
-            <input type="number" id="maxHeight" value="720" min="1" inputmode="numeric">
-            <small class="field-hint">Em pixels. A largura acompanha; imagens menores não são ampliadas.</small>
-          </div>
+        <p class="tool-status page-inner" id="resizer-status" role="status" aria-live="polite" hidden></p>
 
-          <div class="control-group hidden" id="percentGroup">
-            <label for="percent">Porcentagem</label>
-            <select id="percent">
-              <option value="100">100%</option>
-              <option value="75">75%</option>
-              <option value="60">60%</option>
-              <option value="50" selected>50%</option>
-              <option value="33">33%</option>
-              <option value="25">25%</option>
-            </select>
-          </div>
-
-          <div class="control-group hidden" id="exactGroup">
-            <label for="exactWidth">Largura × altura</label>
-            <div class="target-size-row dimension-row">
-              <input type="number" id="exactWidth" value="1080" min="1" inputmode="numeric" aria-label="Largura em pixels">
-              <span class="dimension-x" aria-hidden="true">×</span>
-              <input type="number" id="exactHeight" value="1080" min="1" inputmode="numeric" aria-label="Altura em pixels">
-            </div>
-            <select id="exactFit" aria-label="Como ajustar à medida">
-              <option value="cover" selected>Preencher e cortar o centro</option>
-              <option value="contain">Caber sem cortar</option>
-            </select>
-            <small class="field-hint">Para medidas fixas, como 1080 × 1080 de redes sociais. Pode ampliar a imagem.</small>
-          </div>
-
-          <div class="control-group" data-preset-ignore>
-            <label>Formato de saída</label>
-            <div class="format-toggle">
-              <label class="fmt-btn active"><input type="radio" name="outFormat" value="same" checked>Igual à imagem</label>
-              <label class="fmt-btn"><input type="radio" name="outFormat" value="jpeg">JPG</label>
-              <label class="fmt-btn"><input type="radio" name="outFormat" value="png">PNG</label>
-              <label class="fmt-btn"><input type="radio" name="outFormat" value="webp">WebP</label>
-            </div>
-            <small class="field-hint">JPG não tem transparência: áreas transparentes ficam com fundo branco.</small>
-          </div>
-
-          <div class="control-group hidden" id="qualityGroup" data-preset-ignore>
-            <label for="outQuality">Qualidade</label>
-            <div class="value" id="outQualityVal">90%</div>
-            <input type="range" id="outQuality" data-ah-label="Qualidade" min="60" max="100" value="90" step="1">
-            <small class="field-hint">Quanto menor, mais leve o arquivo e menos detalhe.</small>
-          </div>
-        </div>
-
-            <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="processBtn" disabled>Redimensionar tudo</button>
-          <button class="btn btn-outline dl-ico" id="downloadZipBtn" disabled>Baixar ZIP</button>
-          <button class="btn btn-outline" id="clearBtn" disabled>Limpar</button>
-        </div>
-          </div>
-          <div class="tool-main" data-ah-label="Área de pré-visualização">
-            <p class="tool-status page-inner" id="resizer-status" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="dropZone">
-          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para redimensionar">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        
+        <DropZone id="dropZone" inputId="fileInput" accept="image/png,image/jpeg,image/webp" multiple
+          label="Selecionar imagens para redimensionar" title="Arraste as imagens aqui" formats="PNG, WebP, JPEG" />
 
         <div class="stats-bar page-inner" id="statsBar" hidden>
           <div class="stat">
@@ -139,9 +130,7 @@ const presets = [
         </div>
 
         <div class="image-grid page-inner" id="previewList" data-ah-mask data-ah-label="Cartão de resultado"></div>
-          </div>
-        </div>
-      </section>
+      </ToolSection>
 
   <Guide
     title="Como redimensionar imagens sem distorcer"
@@ -156,5 +145,6 @@ const presets = [
     ]}
   />
 
+  <script slot="scripts" is:inline src="/js/batch.js"></script>
   <script slot="scripts" is:inline src="/js/resizer.js?v=formato-1"></script>
 </Base>

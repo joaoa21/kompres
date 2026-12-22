@@ -9,12 +9,14 @@
   const loadHeic2any = () => kompres.loadHeic2any();
 
   kompres.register('heic', (signal, document) => {
+    const { formatBytes, escapeHtml } = kompres;
     const fileInput = document.getElementById('heicInput');
     const dropZone = document.getElementById('heicDropZone');
     const downloadBtn = document.getElementById('heicDownload');
     const clearBtn = document.getElementById('heicClear');
     const grid = document.getElementById('heicGrid');
     const statusLine = document.getElementById('heicStatus');
+    const setStatus = kompres.statusOf(statusLine);
     const qualityGroup = document.getElementById('heicQualityGroup');
     const qualitySlider = document.getElementById('heicQuality');
     const qualityVal = document.getElementById('heicQualityVal');
@@ -23,11 +25,18 @@
     const QUALITY_DEBOUNCE_MS = 300;
 
     let images = [];
-    let busy = false;
-    let rerun = false; // ajuste mudou enquanto um lote rodava
     let qualityTimer = null;
     let libNotice = false; // "Preparando o conversor…" visível na linha de status
-    let aborted = false;
+    // Uma foto por vez: fotos de 12 MP ou mais ocupam muita memória decodificadas.
+    const queue = kompres.batch({
+      signal, items: () => images,
+      work: (item) => convert(item, settings()),
+      onItem: (item) => { updateCard(item); updateUI(); },
+      onChange: () => {
+        if (!queue.busy && libNotice) { libNotice = false; setStatus(''); }
+        updateUI();
+      },
+    });
 
     const FORMATS = ['jpg', 'png', 'webp'];
     const settings = () => {
@@ -35,10 +44,6 @@
       // WebP usa a mesma qualidade do JPG; PNG é sem perdas.
       return { format: FORMATS.includes(choice) ? choice : 'jpg', quality: Number(qualitySlider.value) / 100 };
     };
-
-    function setStatus(message = '', error = false) {
-      statusLine.textContent = message; statusLine.hidden = !message; statusLine.classList.toggle('error', error);
-    }
 
     // ── Entrada ───────────────────────────────────────────────────────
     const extension = (name) => (name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
@@ -75,7 +80,7 @@
         const item = {
           file, heic: isHeic(file),
           source: null, frames: 1, width: 0, height: 0, // decodificação (feita uma vez)
-          result: null, resultUrl: null, error: '', version: 0, card: null,
+          processed: null, downloadUrl: null, failed: false, card: null,
         };
         images.push(item);
         item.card = createCard(item);
@@ -83,7 +88,7 @@
         updateCard(item);
       }
       updateUI();
-      processAll();
+      queue.schedule();
     }
 
     /** Formato ou qualidade mudou: todas as fotos são recodificadas (a decodificação fica). */
@@ -91,48 +96,13 @@
       clearTimeout(qualityTimer);
       qualityTimer = null;
       if (!images.length) return;
-      images.forEach((item) => {
-        item.version++;
-        if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-        item.result = null; item.resultUrl = null; item.error = '';
-        updateCard(item);
-      });
+      queue.discard();
+      images.forEach(updateCard);
       updateUI();
-      processAll();
+      queue.schedule();
     }
 
     // ── Processamento ─────────────────────────────────────────────────
-    const pending = () => images.filter((item) => !item.result && !item.error);
-
-    async function processAll() {
-      if (busy) { rerun = true; return; }
-      busy = true;
-      updateUI();
-      do {
-        rerun = false;
-        // Uma foto por vez: fotos de 12 MP ou mais ocupam muita memória decodificadas.
-        for (const item of pending()) {
-          if (aborted) return;
-          if (!images.includes(item)) continue;
-          const version = item.version;
-          const options = settings();
-          let result = null;
-          let error = '';
-          try { result = await convert(item, options); } catch (err) { error = err.message || 'Não foi possível converter.'; }
-          if (aborted) return;
-          if (!images.includes(item) || item.version !== version) continue; // removida ou ajuste mudou
-          item.result = result;
-          item.error = error;
-          if (result) item.resultUrl = URL.createObjectURL(result.blob);
-          updateCard(item);
-          updateUI();
-        }
-      } while (rerun || (pending().length && !aborted));
-      busy = false;
-      if (libNotice) { libNotice = false; setStatus(''); }
-      updateUI();
-    }
-
     const toBitmap = (blob) => createImageBitmap(blob, { imageOrientation: 'from-image' });
 
     /** Devolve a foto decodificada e guarda em `item.source` um Blob que o navegador sabe desenhar. */
@@ -234,34 +204,34 @@
       const thumb = card.querySelector('.card-thumb');
       const placeholder = card.querySelector('.heic-placeholder');
 
-      card.classList.toggle('done', !!item.result);
-      card.classList.toggle('failed', !!item.error);
+      card.classList.toggle('done', !!item.processed);
+      card.classList.toggle('failed', !!item.failed);
 
       // O HEIC original não abre no <img> fora do Safari: a miniatura é o próprio resultado.
-      if (item.resultUrl) {
-        if (thumb.src !== item.resultUrl) thumb.src = item.resultUrl;
+      if (item.downloadUrl) {
+        if (thumb.src !== item.downloadUrl) thumb.src = item.downloadUrl;
         thumb.hidden = false;
         placeholder.hidden = true;
       } else {
         thumb.hidden = true;
         thumb.removeAttribute('src');
         placeholder.hidden = false;
-        placeholder.textContent = item.error ? 'Erro' : 'Convertendo…';
+        placeholder.textContent = item.failed ? 'Erro' : 'Convertendo…';
       }
 
       card.querySelector('.heic-dims').textContent = item.width ? `${item.width}×${item.height}` : extension(item.file.name).toUpperCase();
 
       const size = card.querySelector('.heic-size');
-      if (item.result) size.innerHTML = `${formatBytes(item.file.size)} → <span class="size-new">${formatBytes(item.result.blob.size)}</span>`;
-      else if (item.error) size.innerHTML = `<span class="card-error">${escapeHtml(item.error)}</span>`;
+      if (item.processed) size.innerHTML = `${formatBytes(item.file.size)} → <span class="size-new">${formatBytes(item.processed.blob.size)}</span>`;
+      else if (item.failed) size.innerHTML = `<span class="card-error">${escapeHtml(item.failed)}</span>`;
       else size.textContent = `${formatBytes(item.file.size)} → aguardando`;
 
       const note = card.querySelector('.heic-note');
       // HEIC comprime cerca de duas vezes melhor que JPG: é normal o arquivo convertido ficar maior.
       const notes = [];
       if (item.frames > 1) notes.push(`Arquivo com ${item.frames} imagens: convertida a primeira`);
-      if (item.result && item.result.blob.size > item.file.size) {
-        const fmt = item.result.fileName.split('.').pop();
+      if (item.processed && item.processed.blob.size > item.file.size) {
+        const fmt = item.processed.fileName.split('.').pop();
         notes.push(fmt === 'png'
           ? 'PNG guarda cada pixel sem perdas, por isso fica bem maior que o HEIC. Para fotos, JPG ou WebP'
           : `${fmt === 'webp' ? 'WebP' : 'JPG'} comprime menos que o HEIC, por isso fica maior. Baixe a qualidade${fmt === 'jpg' ? ' ou escolha WebP' : ''} para um arquivo mais leve`);
@@ -269,26 +239,17 @@
       note.hidden = !notes.length;
       note.textContent = notes.join('. ');
 
-      card.querySelector('.heic-card-action').innerHTML = item.result
-        ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.resultUrl}" download="${escapeHtml(item.result.fileName)}">baixar</a>`
+      card.querySelector('.heic-card-action').innerHTML = item.processed
+        ? `<a class="card-download dl-ico" data-ah-label="Baixar resultado" href="${item.downloadUrl}" download="${escapeHtml(item.processed.fileName)}">baixar</a>`
         : '<button class="card-download dl-ico" type="button" data-ah-label="Baixar resultado" disabled>baixar</button>';
     }
 
     // ── Download e limpeza ────────────────────────────────────────────
-    function downloadBlob(blob, name) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = name; link.setAttribute('data-ah-label', 'Arquivo baixado');
-      document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }
-
 
     async function downloadAll() {
-      const done = images.filter((item) => item.result);
+      const done = images.filter((item) => item.processed);
       if (!done.length) return;
-      const files = done.map((item) => ({ name: item.result.fileName, blob: item.result.blob }));
+      const files = done.map((item) => ({ name: item.processed.fileName, blob: item.processed.blob }));
       downloadBtn.disabled = true;
       if (files.length > 1) downloadBtn.textContent = kompres.downloads.busyLabel();
       try {
@@ -298,15 +259,10 @@
       finally { updateUI(); }
     }
 
-    function releaseItem(item) {
-      if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-      item.resultUrl = null;
-    }
-
     function removeImage(item) {
       const index = images.indexOf(item);
       if (index === -1) return;
-      releaseItem(item);
+      queue.release(item);
       images.splice(index, 1);
       item.card?.remove();
       item.card = null;
@@ -314,7 +270,7 @@
     }
 
     function clearAll() {
-      images.forEach(releaseItem);
+      images.forEach(queue.release);
       images = [];
       grid.innerHTML = '';
       fileInput.value = '';
@@ -329,22 +285,12 @@
     }
 
     function updateUI() {
-      const done = images.filter((item) => item.result).length;
-      const working = busy && pending().length > 0;
+      const done = images.filter((item) => item.processed).length;
+      const working = queue.busy && queue.pending().length > 0;
       clearBtn.disabled = !images.length;
       downloadBtn.disabled = working || !done;
       dl.update(done);
       if (working) downloadBtn.textContent = 'Convertendo…';
-    }
-
-    function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes}\u00a0B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0KB`;
-      return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0MB`;
-    }
-
-    function escapeHtml(value) {
-      return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
     }
 
     // O navegador pode restaurar o formulário ao voltar à página: alinha a tela com os valores.
@@ -355,10 +301,7 @@
     // Saiu da página: interrompe o lote e libera os object URLs. A heic2any fica carregada
     // (global) para a próxima visita não baixar de novo.
     signal.addEventListener('abort', () => {
-      aborted = true;
       clearTimeout(qualityTimer);
-      images.forEach(releaseItem);
-      images = [];
     });
   });
 })();
