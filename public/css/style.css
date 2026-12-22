@@ -1870,8 +1870,8 @@ button:disabled { cursor: not-allowed; }
     align-self: flex-start;
     margin: 0 0 -52px 0;
   }
-  /* Listas de PDF e de páginas ocupam a largura toda: o "+" ganha uma linha própria, à direita. */
-  .tool-workspace:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden])) .tool-main:has(.pdf-list > *, .org-card, .pdf-outputs:not([hidden])) > .drop-zone {
+  /* Listas de PDF, de páginas e o antes e depois do GIF ocupam a largura toda: o "+" ganha uma linha própria, à direita. */
+  .tool-workspace:has(.image-grid > *, .pdf-list > *, .org-grid .org-card, .crop-editor:not(.hidden), .bg-cards > *, .tool-stage:not([hidden])) .tool-main:has(.pdf-list > *, .org-card, .gt-compare, .pdf-outputs:not([hidden])) > .drop-zone {
     align-self: flex-end;
     margin: 0 0 var(--space-3) 0;
   }
