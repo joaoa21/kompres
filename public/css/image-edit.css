@@ -74,7 +74,7 @@
   content: "";
   position: absolute; inset: 0; margin: auto;
   width: .55rem; height: .55rem;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: var(--muted);
   transition: background var(--dur-fast), transform var(--dur-fast);
 }
@@ -213,25 +213,25 @@
   border: 1px solid var(--accent-text); border-radius: var(--r-sm);
   background: var(--accent-dim);
   color: var(--accent-text);
-  font: .78rem/1.4 var(--font-text);
+  font: var(--fs-small)/1.4 var(--font-text);
 }
 .wm-free-reset {
   margin-left: auto; padding: 0;
   background: none; border: 0;
   color: var(--text);
-  font: .75rem var(--font-text);
+  font: var(--fs-caption) var(--font-text);
   text-decoration: underline; text-underline-offset: 3px;
   cursor: pointer;
 }
 @media (hover: hover) { .wm-free-reset:hover { color: var(--accent-text); } }
-.wm-free-reset:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 2px; }
+.wm-free-reset:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: var(--r-xs); }
 
 /* Palco: nome da imagem, ‹ › entre as imagens do lote e a prévia. */
 .wm-stage { margin-bottom: var(--space-5); min-width: 0; }
 .wm-bar {
   display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap;
   margin-bottom: var(--space-2);
-  font: .78rem/1.5 var(--font-text);
+  font: var(--fs-small)/1.5 var(--font-text);
   color: var(--muted);
 }
 .wm-bar-name {
@@ -317,9 +317,9 @@
 .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before {
   content: 'na prévia';
   position: absolute; left: 8px; top: 8px; z-index: 4;
-  padding: 3px var(--space-2); border-radius: var(--r-xs);
+  padding: var(--space-1) var(--space-2); border-radius: var(--r-xs);
   background: var(--accent-text); color: var(--on-accent);
-  font: 500 .7rem/1.4 var(--font-text); letter-spacing: .04em;
+  font: 500 var(--fs-caption)/1.4 var(--font-text); letter-spacing: .04em;
 }
 html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { color: var(--white); }
 
@@ -349,11 +349,11 @@ html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::
 @media (hover: hover) { .wm-grid .image-card:hover { transform: none; } }
 .wm-grid .card-thumb-wrap { aspect-ratio: 1; }
 .wm-grid .card-body { padding: var(--space-2) var(--space-2) var(--space-2); gap: var(--space-1); }
-.wm-grid .card-name { font-size: .64rem; }
-.wm-grid .card-body > :not(.card-name):not(.card-download):not(a) { font-size: .62rem; }
-.wm-grid .card-download { padding: var(--space-1); font-size: .62rem; }
-.wm-grid .card-remove { width: 22px; height: 22px; font-size: .7rem; }
-.wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { font-size: .55rem; padding: .1rem var(--space-1); }
+.wm-grid .card-name { font-size: var(--fs-caption); }
+.wm-grid .card-body > :not(.card-name):not(.card-download):not(a) { font-size: var(--fs-caption); }
+.wm-grid .card-download { padding: var(--space-1); font-size: var(--fs-caption); }
+.wm-grid .card-remove { width: 22px; height: 22px; font-size: var(--fs-caption); }
+.wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::before { font-size: var(--fs-caption); padding: var(--space-05) var(--space-1); }
 
 /* Botão grande de baixar logo abaixo da prévia. */
 .wm-below { order: 9; display: flex; justify-content: center; margin-top: var(--space-4); }

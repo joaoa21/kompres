@@ -28,7 +28,7 @@
 }
 .cv-color-custom span::after {
   content: "+"; position: absolute; inset: 0; display: grid; place-items: center;
-  color: #fff; font: 700 var(--fs-body)/1 var(--font-text); text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  color: var(--white); font: 700 var(--fs-body)/1 var(--font-text); text-shadow: 0 1px 2px var(--shade-6);
 }
 /* Cor escolhida: amostra, nome e, para "Outra cor", o seletor e o código hex. */
 .cv-color-now { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-height: 44px; margin-top: var(--space-3); padding: var(--space-2) var(--space-2); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); }
@@ -39,7 +39,7 @@
   width: 44px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-xs);
   background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
-.cv-tool .cv-color-pick input[type="text"] { width: 6.2rem; min-height: 36px; margin: 0; padding: var(--space-1) var(--space-2); font: .8rem var(--font-mono); text-transform: lowercase; }
+.cv-tool .cv-color-pick input[type="text"] { width: 6.2rem; min-height: 36px; margin: 0; padding: var(--space-1) var(--space-2); font: var(--fs-small) var(--font-mono); text-transform: lowercase; }
 
 /* ── Foto ── o campo de arquivo fica invisível mas focável; o rótulo ao lado faz de botão. */
 .cv-file { position: relative; display: flex; align-items: center; gap: var(--space-2); min-width: 0; margin-top: var(--space-2); }
@@ -52,7 +52,7 @@
 }
 @media (hover: hover) { .cv-file-btn:hover { border-color: var(--accent-text); color: var(--accent-text); } }
 .cv-file:has(input:focus-visible) .cv-file-btn { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.cv-file-name { flex: 1 1 auto; min-width: 0; font: .75rem var(--font-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-file-name { flex: 1 1 auto; min-width: 0; font: var(--fs-caption) var(--font-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Botões de ícone: remover foto, subir, descer e remover item. */
 .cv-icon-btn {

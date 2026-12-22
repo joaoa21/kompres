@@ -39,7 +39,7 @@
 @media (hover: hover) { .qr-file-btn:hover { border-color: var(--accent-text); color: var(--accent-text); } }
 .qr-file:has(input:focus-visible) .qr-file-btn { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .qr-file-name {
-  flex: 1 1 auto; min-width: 0; font: .75rem var(--font-text); color: var(--muted);
+  flex: 1 1 auto; min-width: 0; font: var(--fs-caption) var(--font-text); color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .qr-file-remove {
@@ -64,7 +64,7 @@
 .qr-frame.is-empty .qr-code { opacity: .2; }
 .qr-caption { margin: 0; max-width: 460px; color: var(--muted); font-size: var(--fs-ui); line-height: 1.5; text-align: center; }
 .qr-content-line {
-  margin: 0; max-width: min(100%, 460px); color: var(--muted); font: .75rem/1.5 var(--font-text); text-align: center;
+  margin: 0; max-width: min(100%, 460px); color: var(--muted); font: var(--fs-caption)/1.5 var(--font-text); text-align: center;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 

@@ -1,6 +1,6 @@
 /* Remover metadados: opções na coluna lateral e um cartão por foto com o que havia dentro
    e o que saiu. */
-.meta-tool { padding-bottom: 28px; }
+.meta-tool { padding-bottom: var(--space-8); }
 
 /* ── Opções ── */
 .controls-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -9,7 +9,7 @@
 
 /* ── Lista de fotos ── */
 .meta-stage { margin-bottom: var(--space-6); min-width: 0; }
-.meta-summary { margin: 0 0 var(--space-4); font: .78rem/1.5 var(--font-text); color: var(--muted); }
+.meta-summary { margin: 0 0 var(--space-4); font: var(--fs-small)/1.5 var(--font-text); color: var(--muted); }
 .meta-cards { display: grid; gap: var(--space-4); min-width: 0; }
 
 .meta-card {
@@ -26,12 +26,12 @@
   width: 56px; height: 56px; flex-shrink: 0; object-fit: cover;
   border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border);
 }
-.meta-title { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1; }
+.meta-title { display: flex; flex-direction: column; gap: var(--space-05); min-width: 0; flex: 1; }
 .meta-title strong {
   font: 500 var(--fs-ui)/1.4 var(--font-text); color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.meta-title small { font: .75rem/1.4 var(--font-mono); color: var(--muted); }
+.meta-title small { font: var(--fs-caption)/1.4 var(--font-mono); color: var(--muted); }
 .meta-remove {
   width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--border); border-radius: var(--r-sm);
   background: transparent; color: var(--muted); font-size: var(--fs-h4); line-height: 1; cursor: pointer;
@@ -50,7 +50,7 @@
 /* O que a foto guarda: título e explicação, um item por linha. */
 .meta-list, .meta-removed { list-style: none; margin: 0; padding: 0; }
 .meta-item {
-  display: flex; flex-direction: column; gap: .15rem; padding: var(--space-2) 0;
+  display: flex; flex-direction: column; gap: var(--space-05); padding: var(--space-2) 0;
   border-top: 1px solid var(--border); font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere;
 }
 .meta-item:first-child { border-top: 0; padding-top: 0; }

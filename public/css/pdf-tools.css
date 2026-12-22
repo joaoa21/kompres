@@ -68,7 +68,7 @@
 .pdf-compression-option { margin-block: 0 var(--space-6); }
 .pdf-compression-option label { display: flex; align-items: center; gap: var(--space-2); width: fit-content; cursor: pointer; color: var(--text); font-size: var(--fs-ui); line-height: 1.5; }
 .pdf-compression-option input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
-.pdf-compression-option p { margin: var(--space-1) 0 0 28px; color: var(--muted); font-size: var(--fs-small); line-height: 1.6; }
+.pdf-compression-option p { margin: var(--space-1) 0 0 var(--space-8); color: var(--muted); font-size: var(--fs-small); line-height: 1.6; }
 
 /* PDF para texto: caixa "Separar páginas" e área com o texto extraído. */
 .tool-workspace .pdf-text-result { order: 8; }
@@ -98,7 +98,7 @@
 .wm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); min-height: 40px; }
 .wm-hint { flex: 1 1 16rem; min-width: 0; margin: 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.5; }
 .wm-nav { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
-.wm-page-label { min-width: 8.5em; text-align: center; color: var(--text); font: .8rem var(--font-mono); }
+.wm-page-label { min-width: 8.5em; text-align: center; color: var(--text); font: var(--fs-small) var(--font-mono); }
 .wm-nav-btn { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: var(--fs-h4); line-height: 1; cursor: pointer; }
 @media (hover: hover) { .wm-nav-btn:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .wm-nav-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

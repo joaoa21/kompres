@@ -17,18 +17,18 @@
 .join-fit[hidden] + .join-fit-hint { margin-top: 0; }
 
 .join-color-row { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
-.join-color-hex { font: .85rem var(--font-mono); color: var(--text); }
+.join-color-hex { font: var(--fs-ui) var(--font-mono); color: var(--text); }
 
 .join-width-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
 .join-width-row input[type="number"] { box-sizing: border-box; flex: 1; min-width: 0; height: 2.9rem; padding-block: 0; }
-.join-unit { font: .85rem var(--font-mono); color: var(--muted); flex-shrink: 0; }
+.join-unit { font: var(--fs-ui) var(--font-mono); color: var(--muted); flex-shrink: 0; }
 
 /* ── Palco ───────────────────────────────────────────────────────── */
 /* No celular os itens da ferramenta seguem `order` (style.css): o palco vai depois dos botões. */
 .tool-workspace .join-stage { order: 8; }
 .join-stage { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6); min-width: 0; }
 
-.join-info { display: flex; align-items: center; min-height: 52px; margin: 0; font: .78rem/1.5 var(--font-mono); color: var(--text); }
+.join-info { display: flex; align-items: center; min-height: 52px; margin: 0; font: var(--fs-small)/1.5 var(--font-mono); color: var(--text); }
 
 .join-preview {
   display: flex; justify-content: center; align-items: center;
@@ -68,9 +68,9 @@
 .join-queue.is-dragging, .join-queue.is-dragging .join-item-thumb { cursor: grabbing; }
 .join-item-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .join-item-num {
-  position: absolute; left: 6px; top: 6px; min-width: 1.5rem; padding: .1rem var(--space-1);
+  position: absolute; left: 6px; top: 6px; min-width: 1.5rem; padding: var(--space-05) var(--space-1);
   border-radius: var(--r-xs); background: var(--shade-6); color: var(--white);
-  font: .7rem/1.4 var(--font-mono); text-align: center;
+  font: var(--fs-caption)/1.4 var(--font-mono); text-align: center;
 }
 
 /* Botões com 44 px para o toque. */
@@ -87,7 +87,7 @@
 }
 @media (hover: hover) { .join-item-remove:hover:not(:disabled) svg { background: var(--danger); } }
 
-.join-item-tools { display: flex; align-items: center; justify-content: space-between; padding: var(--space-1); gap: 2px; }
+.join-item-tools { display: flex; align-items: center; justify-content: space-between; padding: var(--space-1); gap: var(--space-05); }
 .join-item-btn {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 44px; height: 44px; padding: 0; border-radius: var(--r-sm); border: 1px solid transparent;
@@ -111,7 +111,7 @@
   position: fixed; z-index: 50; margin: 0; pointer-events: none; opacity: .92; list-style: none;
   border-color: var(--accent-text); box-shadow: 0 10px 28px var(--shade-4);
 }
-.join-drop-indicator { position: absolute; width: 3px; border-radius: 3px; background: var(--accent-text); pointer-events: none; }
+.join-drop-indicator { position: absolute; width: 3px; border-radius: var(--r-xs); background: var(--accent-text); pointer-events: none; }
 
 /* Gerando o arquivo: a lista fica travada até terminar. */
 .join-stage.is-busy .join-item-thumb, .join-stage.is-busy .join-grip { cursor: default; }

@@ -1,4 +1,4 @@
-.bg-tool { padding-bottom: 28px; }
+.bg-tool { padding-bottom: var(--space-8); }
 .bg-tool .drop-zone { margin-top: var(--space-6); }
 /* No quadro de duas colunas a área de arrastar já começa alinhada aos ajustes. */
 .bg-tool .tool-main > .drop-zone { margin-top: 0; }
@@ -6,17 +6,17 @@
 .bg-cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,240px),300px)); justify-content: center; align-content: start; gap: var(--space-4); }
 .bg-cards:has(> :only-child) { grid-template-columns: minmax(0,520px); }
 .bg-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-md); overflow: hidden; }
-.bg-thumb, #editorSurface[data-background="check"] { background-color: #fff; background-image: conic-gradient(#e3e3e3 25%,#fff 0 50%,#e3e3e3 0 75%,#fff 0); background-size: 20px 20px; }
+.bg-thumb, #editorSurface[data-background="check"] { background-color: var(--white); background-image: conic-gradient(var(--checker) 25%,var(--white) 0 50%,var(--checker) 0 75%,var(--white) 0); background-size: 20px 20px; }
 .bg-thumb { position: relative; aspect-ratio: 1; }
 .bg-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.bg-thumb button { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; background: #222d; color: white; border: 0; border-radius: 50%; cursor: pointer; }
+.bg-thumb button { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; background: var(--shade-8); color: var(--white); border: 0; border-radius: 50%; cursor: pointer; }
 /* Área de toque de 44 px sem aumentar o botão desenhado. */
 .bg-thumb button::after { content: ""; position: absolute; inset: -7px; }
 .bg-card-body { padding: var(--space-4); display: grid; gap: var(--space-2); }
-.bg-card-body strong { overflow-wrap: anywhere; font: .8rem/1.5 var(--font-text); }
+.bg-card-body strong { overflow-wrap: anywhere; font: var(--fs-small)/1.5 var(--font-text); }
 .bg-card-body small { color: var(--muted); line-height: 1.5; }
 .bg-card-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.bg-card-actions button { flex: 1 1 auto; padding: var(--space-3); border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: var(--r-sm); cursor: pointer; font: .75rem var(--font-text); }
+.bg-card-actions button { flex: 1 1 auto; padding: var(--space-3); border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: var(--r-sm); cursor: pointer; font: var(--fs-caption) var(--font-text); }
 @media (hover: hover) { .bg-card-actions button:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
 .bg-card button:disabled { opacity: .4; cursor: not-allowed; }
 /* Criar um currículo com a foto: linha inteira, discreto, abaixo do botão de baixar. */
@@ -27,17 +27,17 @@
 .editor-header, .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
 .editor-header h2 { font: 600 var(--fs-h4) var(--font-head); }
 .editor-controls { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: 0 var(--space-5) var(--space-4); }
-.editor-controls label { display: flex; align-items: center; gap: var(--space-2); font: .8rem var(--font-text); }
+.editor-controls label { display: flex; align-items: center; gap: var(--space-2); font: var(--fs-small) var(--font-text); }
 .editor-controls input { width: 100px; }
 .editor-controls output { min-width: 45px; font-size: var(--fs-caption); }
-.editor-controls button, .editor-controls select { padding: var(--space-3) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font: .8rem var(--font-text); cursor: pointer; }
+.editor-controls button, .editor-controls select { padding: var(--space-3) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font: var(--fs-small) var(--font-text); cursor: pointer; }
 .editor-controls button[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 @media (hover: hover) { .editor-controls button:hover { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); } }
 .editor-controls button:disabled { opacity: .4; cursor: not-allowed; }
 .editor-stage { flex: 1; min-height: 100px; overflow: auto; padding: var(--space-6); background: var(--bg); overscroll-behavior: contain; }
 #editorSurface { position: relative; margin: auto; width: fit-content; overflow: hidden; box-shadow: 0 3px 16px var(--shade-2); }
-#editorSurface[data-background="white"] { background: #fff; }
-#editorSurface[data-background="black"] { background: #000; }
+#editorSurface[data-background="white"] { background: var(--white); }
+#editorSurface[data-background="black"] { background: var(--black); }
 #editorSurface[data-background="green"] { background: #035028; }
 #editorCanvas { display: block; touch-action: none; cursor: crosshair; max-width: none; }
 #brushCursor { position: absolute; border: 1px solid white; box-shadow: 0 0 0 1px var(--chip-dark); border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); }

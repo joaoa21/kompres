@@ -68,7 +68,7 @@
 .fav-real { display: block; flex: none; max-width: 100%; height: auto; }
 .fav-zoom { display: block; flex: none; image-rendering: pixelated; }
 .fav-size figcaption {
-  padding: 0.15rem var(--space-2);
+  padding: var(--space-05) var(--space-2);
   background: var(--surface);
   border-radius: var(--r-xs);
   color: var(--muted);

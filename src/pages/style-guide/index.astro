@@ -14,6 +14,7 @@ const roles = [
 const type = [
   ['--fs-display', 'Display', 'Comprimir imagem sem perder qualidade', 'head'],
   ['--fs-h1', 'H1', 'Remover fundo de imagem', 'head'],
+  ['--fs-h1-sm', 'H1 ao lado de ilustração', 'O que você quer fazer hoje?', 'head'],
   ['--fs-h2', 'H2', 'Compressor e conversor de imagens', 'head'],
   ['--fs-h3', 'H3', 'Perguntas frequentes', 'head'],
   ['--fs-h4', 'H4', 'Ajustes da compressão', 'text'],
@@ -23,9 +24,9 @@ const type = [
   ['--fs-small', 'Small', 'Localização (GPS) e outros dados da câmera são removidos do arquivo final.', 'text'],
   ['--fs-caption', 'Caption', 'PNG · WebP · JPEG · AVIF', 'text'],
 ];
-const spaces = ['1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
-const semantic = ['inline', 'tight', 'stack', 'group', 'block', 'section'];
-const radii = [['--r-xs', 'Selos'], ['--r-sm', 'Botões e campos'], ['--r-md', 'Cartões'], ['--r-lg', 'Painel da ferramenta'], ['--r-pill', 'Chaves e etiquetas']];
+const spaces = ['05', '1', '2', '3', '4', '5', '6', '8', '10', '12', '16'];
+const semantic = ['inline', 'tight', 'stack', 'group', 'block', 'section-sm', 'section'];
+const radii = [['--r-xs', 'Selos'], ['--r-sm', 'Botões e campos'], ['--r-md', 'Cartões'], ['--r-lg', 'Painel da ferramenta no celular'], ['--r-xl', 'Painel da ferramenta no desktop'], ['--r-pill', 'Chaves e etiquetas']];
 const icons = ['x', 'check', 'rotate-cw', 'chevron-left', 'chevron-right', 'grip', 'camera', 'undo'];
 ---
 <Base title="Style guide | Kompres" section="image" noscriptNote={false} gallery={false} styles={['/css/style-guide.css']}>

@@ -1,5 +1,5 @@
 /* Recortar imagem: área de edição com caixa de recorte, alças e sombra fora da seleção. */
-.crop-tool { padding-bottom: 28px; }
+.crop-tool { padding-bottom: var(--space-8); }
 
 .controls-crop { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
 .controls-crop input[type="number"]:disabled { opacity: .5; cursor: not-allowed; }
@@ -21,7 +21,7 @@
 .crop-stage {
   position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
 }
 .crop-stage:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; }
 .crop-stage canvas {
@@ -67,7 +67,7 @@ html.light .crop-shade { background: var(--shade-5); }
   display: flex; align-items: center; justify-content: center; z-index: 2;
 }
 .crop-handle::after {
-  content: ''; width: 12px; height: 12px; border-radius: 3px;
+  content: ''; width: 12px; height: 12px; border-radius: var(--r-xs);
   background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }

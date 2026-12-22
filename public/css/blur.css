@@ -4,7 +4,7 @@
 
 .blur-count {
   display: inline-block; min-width: 1.5em; margin-left: var(--space-1); padding: 0 .4em; border-radius: var(--r-pill);
-  background: var(--surface2); color: var(--text); font: .72rem/1.6 var(--font-mono);
+  background: var(--surface2); color: var(--text); font: var(--fs-caption)/1.6 var(--font-mono);
   text-align: center; letter-spacing: 0;
 }
 .blur-tip { margin-top: 0; }
@@ -30,7 +30,7 @@
 .blur-list li.selected { border-color: var(--accent-text); }
 .blur-item {
   flex: 1; min-width: 0; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--text);
-  font: .78rem/1.4 var(--font-text); text-align: left; cursor: pointer;
+  font: var(--fs-small)/1.4 var(--font-text); text-align: left; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--r-sm) 0 0 var(--r-sm);
 }
 .blur-item-remove {
@@ -62,7 +62,7 @@
 .blur-stage {
   position: relative; display: block; width: fit-content; max-width: 100%; line-height: 0;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  cursor: crosshair; border-radius: 2px;
+  cursor: crosshair; border-radius: var(--r-xs);
 }
 .blur-stage:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; }
 .blur-stage canvas {
@@ -83,7 +83,7 @@
 /* Área oval: o contorno acompanha a elipse (o outline segue o border-radius). */
 .blur-area.oval { border-radius: 50%; }
 /* Ícones do seletor de formato. */
-.blur-shape-icon { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; flex-shrink: 0; }
+.blur-shape-icon { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: var(--r-xs); flex-shrink: 0; }
 .blur-shape-icon.oval { border-radius: 50%; }
 .blur-area.dragging { z-index: 2; }
 
@@ -94,7 +94,7 @@
 }
 .blur-area.selected .blur-handle { display: flex; }
 .blur-handle::after {
-  content: ''; width: 12px; height: 12px; border-radius: 3px;
+  content: ''; width: 12px; height: 12px; border-radius: var(--r-xs);
   background: var(--white); border: 2px solid var(--accent-text); box-shadow: 0 1px 4px var(--shade-5);
   transition: transform .12s;
 }

@@ -4,12 +4,12 @@
 
 .pf-size-row { display: flex; align-items: center; gap: var(--space-2); }
 .pf-size-row input[type="number"] { flex: 1; min-width: 0; }
-.pf-unit { color: var(--muted); font: .8rem var(--font-mono); flex-shrink: 0; }
+.pf-unit { color: var(--muted); font: var(--fs-small) var(--font-mono); flex-shrink: 0; }
 
 .pf-border-options { margin-top: var(--space-4); }
 .pf-color-row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .profile-tool .control-group .pf-color-row label { margin: 0 auto 0 0; }
-.pf-color-hex { font: .8rem var(--font-mono); color: var(--text); min-width: 4.6em; }
+.pf-color-hex { font: var(--fs-small) var(--font-mono); color: var(--text); min-width: 4.6em; }
 
 /* JPG quadrado: a borda não se aplica, então as opções ficam apagadas. */
 .pf-off .format-toggle { opacity: .45; }
