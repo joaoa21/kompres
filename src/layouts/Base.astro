@@ -20,7 +20,7 @@ interface Props {
   section: 'image' | 'pdf';
   /** Ferramenta montada nesta página (nome registrado em /js/*.js via kompres.register). */
   tool?: string;
-  /** CSS extra da ferramenta, depois de style.css. */
+  /** CSS extra da ferramenta, depois dos compartilhados. */
   styles?: string[];
   /** Aviso <noscript> no topo do conteúdo. */
   noscriptNote?: boolean;
@@ -141,10 +141,11 @@ if (page) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/style.css?v=ux-36">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <link rel="stylesheet" href="/css/pickers.css">
+  {mostraAnuncio(page?.path) && <link rel="stylesheet" href="/css/ad.css">}
   {styles.map((href) => <link rel="stylesheet" href={href}>)}
-  <link rel="stylesheet" href="/css/journey.css?v=11">
-  <link rel="stylesheet" href="/css/selects.css?v=1">
 
   {description && (
     <>
