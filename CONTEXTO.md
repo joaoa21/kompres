@@ -140,6 +140,7 @@ Dois sistemas: Google Analytics (só com aceite no aviso de cookies, `privacy.js
 
 ## Rodada de 01/12/2026 (noite): velocidade, PDF
 
+- Revisão automática: `npm run lint` roda o Stylelint (`stylelint.config.mjs`: valores fora dos tokens, seletor repetido) e o knip (`knip.json`: arquivo, export e dependência sem uso em src, scripts e tests; os scripts de `public/js`, carregados por endereço, ficam fora dele).
 - Build: `npm run build` roda `astro build` e depois `scripts/postbuild.mjs`, que minifica dist/js e dist/css (esbuild) e troca o `?v=` de cada referência (HTML e endereços de workers dentro dos .js) por um código do conteúdo do arquivo. /js/* e /css/* têm cache de um ano em netlify.toml. O `?v=` escrito à mão só vale para o servidor de desenvolvimento. Endereços de /js ou /css dentro de scripts precisam estar numa string só (o build falha se não achar).
 - PDF (`pdf.js`): arquivos válidos entram mesmo com inválidos no lote; Cancelar nos modos em etapas (`CANCELABLE`, `checkCancel`); progresso com unidade; "Ordenar por nome" no juntar e em imagens para PDF; baixar vários por `kompres.downloads`; nomes de saída a partir do arquivo de origem. Imagens para PDF: `a4-auto` como padrão e presets `IMAGE_PRESETS`. PDF para imagens: presets `EXPORT_PRESETS`. Senha: `KompresPDF.PASSWORD_MSG` (abrir, Imprimir, Salvar como PDF) em todas as ferramentas.
 - PDF, pendente: prévia em girar, remover, numerar e recortar; botões de 44 px no organizar; metadados, senha, OCR e formulário (propostas no relatório da vistoria).

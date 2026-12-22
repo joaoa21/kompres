@@ -136,10 +136,9 @@ html.light .wm-page { box-shadow: 0 2px 14px var(--shade-2); }
   outline-offset: 3px;
 }
 .wm-mark::before { content: ''; position: absolute; inset: -8px; } /* área de toque maior que a marca */
-.wm-mark.dragging { outline: 1.5px dashed var(--accent-ink); }
+.wm-mark.dragging { outline: 1.5px dashed var(--accent-ink); cursor: grabbing; }
 @media (hover: hover) { .wm-mark:hover { outline: 1.5px dashed var(--accent-ink); } }
 .wm-mark:focus-visible { outline: 2px solid var(--accent-ink); box-shadow: 0 0 0 5px var(--light-5); }
-.wm-mark.dragging { cursor: grabbing; }
 .wm-resize {
   position: absolute; right: -13px; bottom: -13px;
   width: 20px; height: 20px; box-sizing: border-box;

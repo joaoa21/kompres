@@ -51,7 +51,6 @@
 .gif-text-color { margin: 0; cursor: pointer; font-size: var(--fs-small); color: var(--muted); }
 
 /* Toque na prévia: sinal rápido de tocar ou pausar no meio do quadro. */
-.gif-preview { position: relative; }
 .gif-preview canvas.can-tap:not(.can-pan) { cursor: pointer; }
 .gif-tap {
   position: absolute; left: 50%; top: 50%; width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem;
@@ -131,7 +130,7 @@
 
 /* A prévia fica no tamanho real do GIF, reduzida só quando não cabe. */
 .gif-preview {
-  display: flex; justify-content: center; align-items: center;
+  position: relative; display: flex; justify-content: center; align-items: center;
   padding: var(--space-3); border-radius: var(--r-md); background: var(--surface2);
 }
 .gif-preview canvas {

@@ -5,7 +5,7 @@
  */
 import { pages, type PageKey } from './pages';
 
-export type ToolKey = PageKey;
+type ToolKey = PageKey;
 
 export interface ToolNavItem {
   key: ToolKey;

@@ -166,7 +166,7 @@ main {
   height: 30px;
   min-width: 30px;
   min-height: 30px;
-  background: white var(--switch-bg) no-repeat center;
+  background: var(--white) var(--switch-bg) no-repeat center;
   background-size: 14px 14px;
   border: 0;
   border-radius: 50%;
@@ -1982,7 +1982,7 @@ html.light .support-btn { color: var(--white); }
 @media (max-width: 600px) { .support-btn span { display: none; } .support-btn { padding: var(--space-2); } }
 
 .support-dialog {
-  width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto;
+  position: fixed; width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto;
   margin: auto; padding: var(--space-6); border: 1px solid var(--border-hover); border-radius: var(--r-lg);
   background: var(--surface); color: var(--text); font-family: var(--font-text);
   box-shadow: 0 24px 80px var(--shade-5);
@@ -1996,7 +1996,6 @@ html.light .support-btn { color: var(--white); }
 }
 @media (hover: hover) { .support-close:hover { background: var(--surface2); color: var(--text); } }
 .support-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.support-dialog { position: fixed; }
 .support-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr); gap: var(--space-2); margin: var(--space-5) 0 var(--space-6); }
 .support-amount {
   padding: var(--space-3) var(--space-1); border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: transparent;

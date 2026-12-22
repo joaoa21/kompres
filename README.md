@@ -35,6 +35,7 @@ Astro · TypeScript · JavaScript · Web Workers · Canvas / OffscreenCanvas · 
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # gera dist/
+npm run lint     # tokens do CSS e código sem uso
 npm test         # teste de regressão do motor de PNG
 ```
 

@@ -7,7 +7,7 @@
 .bg-cards:has(> :only-child) { grid-template-columns: minmax(0,520px); }
 .bg-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-md); overflow: hidden; }
 .bg-thumb, #editorSurface[data-background="check"] { background-color: var(--white); background-image: conic-gradient(var(--checker) 25%,var(--white) 0 50%,var(--checker) 0 75%,var(--white) 0); background-size: 20px 20px; }
-.bg-thumb { position: relative; aspect-ratio: 1; }
+.bg-thumb { position: relative; aspect-ratio: 1; overflow: hidden; }
 .bg-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .bg-thumb button { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; background: var(--shade-8); color: var(--white); border: 0; border-radius: 50%; cursor: pointer; }
 /* Área de toque de 44 px sem aumentar o botão desenhado. */
@@ -40,7 +40,7 @@
 #editorSurface[data-background="black"] { background: var(--black); }
 #editorSurface[data-background="green"] { background: #035028; }
 #editorCanvas { display: block; touch-action: none; cursor: crosshair; max-width: none; }
-#brushCursor { position: absolute; border: 1px solid white; box-shadow: 0 0 0 1px var(--chip-dark); border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); }
+#brushCursor { position: absolute; border: 1px solid var(--white); box-shadow: 0 0 0 1px var(--chip-dark); border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); }
 .editor-footer span { font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
 @media (max-width: 600px) { #bgEditor { width: 100vw; height: 100dvh; border-radius: 0; } .editor-controls { gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); } .editor-header,.editor-footer { padding: var(--space-3); } .editor-header .btn { padding: var(--space-3); } .editor-footer span { max-width: 50%; } .editor-footer .btn { padding: var(--space-3); } .editor-controls button,.editor-controls select { font-size: var(--fs-caption); padding: var(--space-2); } .editor-stage { padding: var(--space-3); } }
 #bgEditor .btn { width: auto; flex: 0 0 auto; }
@@ -79,7 +79,6 @@
 .bg-ready[aria-pressed="true"] { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .bg-ready:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .control-group label.bg-grad-label { margin-top: var(--space-4); }
-.bg-thumb { overflow: hidden; }
 .bg-thumb img.bg-movable { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
 .bg-thumb img.bg-movable.moving { cursor: grabbing; }
 
