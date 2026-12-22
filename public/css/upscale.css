@@ -1,15 +1,6 @@
 /* Melhorar imagem com IA (public/js/upscale.js): comparação antes/depois, zoom 100% e lista do lote. */
-/* .field-hint e outros têm display próprio, que venceria o [hidden] do navegador. */
-.upscale-tool [hidden] { display: none !important; }
 
 /* ---------- coluna de ajustes ---------- */
-
-/* Os botões de formato escondem o rádio, mas ele continua focável pelo teclado. */
-.controls-upscale .fmt-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; }
-.controls-upscale .fmt-btn input {
-  display: block; position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none;
-}
-.controls-upscale .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .up-info { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
 .up-info div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; }
@@ -25,11 +16,6 @@
 .tool-workspace .up-stage { order: 5; }
 .up-stage { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin-bottom: var(--space-6); }
 
-.up-meta {
-  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap; min-width: 0;
-  font: .78rem/1.5 var(--font-mono); color: var(--muted);
-}
-.up-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .up-meta-actions { display: flex; gap: var(--space-2) var(--space-4); flex-wrap: wrap; margin-left: auto; }
 .up-link {
   padding: .2rem 0; border: 0; background: none; color: var(--accent-text);
@@ -157,7 +143,6 @@
 @media (min-width: 901px) {
   /* O "+" (área de arrastar compacta, order 7) fica no canto da linha do nome do arquivo. */
   .tool-workspace .up-stage { order: 8; margin-bottom: 0; }
-  .up-meta { min-height: 52px; padding-left: var(--space-16); }
 }
 
 @media (max-width: 768px) {

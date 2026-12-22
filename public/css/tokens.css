@@ -111,6 +111,7 @@
   --gutter: clamp(16px, 0.333rem + 2.963vw, 48px);
 
   /* ── Raios ── interno = externo menos o padding, nunca abaixo de 4. */
+  --control-h: 2.9rem;                                  /* altura de botões de opção e campos */
   --r-xs: 4px;
   --r-sm: 8px;
   --r-md: 12px;

@@ -49,7 +49,7 @@ spacing:
   section: "clamp(64px, 2.667rem + 5.926vw, 128px)"
 motion: { ease: "cubic-bezier(0.2, 0, 0, 1)", fast: 150ms, base: 250ms, slow: 400ms }
 breakpoints: [400, 600, 768, 900, 1024, 1280]
-components: [btn-primary, btn-outline, fmt-btn, control-group, field-hint, kompres-select, stats-bar, image-card, card-remove, drop-zone, ico]
+components: [btn-primary, btn-outline, fmt-btn, control-group, range-head, check-row, file-meta, field-hint, kompres-select, stats-bar, image-card, card-remove, drop-zone, ico]
 ---
 
 # DESIGN.md do Kompres
@@ -117,7 +117,12 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - `.btn-primary`: verde-limão sólido, texto escuro. Um por área de ação.
 - `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
 - `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
-- `.control-group` com `label`, campo e `.field-hint`.
+  Quebra linha sozinho, tem 44px ou mais de altura (`--control-h`, a mesma dos campos) e o rádio dentro dele continua alcançável pelo teclado.
+- `.control-group` com `label`, campo e `.field-hint`. Texto, número, select, área de texto e cor já saem prontos dentro dele.
+- `.range-head` com `.range-val`: rótulo de controle deslizante com o valor à direita.
+- `.check-row`: caixa de marcar com o texto ao lado.
+- `.file-meta` com `.file-change`: nome e medidas do arquivo aberto, com o botão de trocar.
+- `ToolSection.astro` e `DropZone.astro`: caixa da ferramenta e área de upload.
 - `select` vira `.kompres-select` (lista própria, acessível por teclado) via `/js/selects.js`.
 - `.stats-bar`: rótulo em Inter, valor em DM Mono.
 - `.card-remove` e demais botões de ícone usam `.ico` (máscara SVG, `currentColor`), nunca caractere.

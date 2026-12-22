@@ -315,6 +315,7 @@ html.light .theme-knob {
 }
 
 .control-group {
+  min-width: 0; /* não deixa o conteúdo alargar a coluna no celular */
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -327,14 +328,6 @@ html.light .theme-knob {
   font-size: var(--fs-small);
   color: var(--muted);
   margin-bottom: var(--space-2);
-}
-
-.control-group .value {
-  font-size: var(--fs-h3);
-  font-weight: 700;
-  color: var(--accent-text);
-  margin-bottom: var(--space-2);
-  font-family: var(--font-mono);
 }
 
 input,
@@ -420,6 +413,7 @@ html.light { caret-color: var(--accent-ink); }
 .format-toggle {
   position: relative; /* referência da peça que desliza (motion.js) */
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
@@ -445,23 +439,38 @@ html.light { caret-color: var(--accent-ink); }
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  flex: 1;
-  padding: var(--space-2) var(--space-2);
+  position: relative; /* referência do rádio escondido */
+  flex: 1 1 auto;
+  min-width: 3rem;
+  min-height: var(--control-h);
+  padding: var(--space-2);
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
   color: var(--muted);
   font-family: var(--font-text);
   font-size: var(--fs-small);
-  line-height: 1;
+  line-height: 1.25;
   cursor: pointer;
   transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast), transform var(--dur-fast);
   text-align: center;
 }
 
+/* O rádio sai da vista, mas continua alcançável pelo teclado; o foco aparece no botão. */
 .fmt-btn input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
 }
+
+.fmt-btn:focus-visible,
+.fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: hover) { .fmt-btn:hover { border-color: var(--border-hover); } }
+.fmt-btn:disabled,
+.fmt-btn:has(input:disabled) { border-color: var(--border); opacity: .45; cursor: not-allowed; }
 
 .fmt-btn.active,
 .fmt-btn:has(input:checked) {
@@ -469,6 +478,112 @@ html.light { caret-color: var(--accent-ink); }
   border-color: var(--accent-text);
   color: var(--accent-text);
 }
+
+/* Rótulo de controle deslizante com o valor à direita ("Tamanho ...... 25%"). */
+.range-head,
+.control-group .range-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+.range-val { color: var(--accent-text); font-family: var(--font-mono); font-size: var(--fs-small); }
+.range-head + input[type="range"] { margin-block: var(--space-4) var(--space-2); }
+.control-group input[type="range"] + .range-head { margin-top: var(--space-4); }
+input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Campos de texto dentro de um grupo: mesmo visual de number e select. */
+.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea) {
+  display: block;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface2);
+  color: var(--text);
+  font: var(--fs-ui)/1.5 var(--font-text);
+  transition: border-color var(--dur-fast);
+}
+.control-group :where(textarea) { min-height: 5rem; resize: vertical; }
+.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea):focus-visible {
+  border-color: var(--accent-text);
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.control-group :where(input, textarea):disabled { opacity: .45; cursor: not-allowed; }
+.control-group ::placeholder { color: var(--muted); opacity: .75; }
+/* 16px no celular: abaixo disso o iPhone dá zoom ao tocar no campo. */
+@media (max-width: 768px) {
+  .control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea) { font-size: var(--fs-body); }
+}
+
+/* Amostra de cor. */
+:where(.control-group) input[type="color"] {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: border-color var(--dur-fast);
+}
+@media (hover: hover) { :where(.control-group) input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); } }
+:where(.control-group) input[type="color"]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
+
+/* Caixa de marcar com o texto ao lado, em linha com 44px de toque. */
+.check-row,
+.control-group label.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check-row input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
+.check-row input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.check-row:has(input:disabled) { opacity: .5; cursor: default; }
+
+/* Nome e medidas do arquivo aberto, com o botão de trocar à direita. */
+.file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  margin-bottom: var(--space-3);
+  color: var(--muted);
+  font: var(--fs-small)/1.5 var(--font-mono);
+}
+.file-meta strong { min-width: 0; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.file-change {
+  margin-left: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface2);
+  color: var(--text);
+  font: var(--fs-caption) var(--font-text);
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+@media (hover: hover) { .file-change:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
+.file-change:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.file-change:disabled { opacity: .4; cursor: not-allowed; }
+/* O "+" de trocar a imagem fica no canto do palco: a linha do nome abre espaço para ele. */
+@media (min-width: 901px) { .tool-main .tool-stage .file-meta { min-height: 52px; padding-left: var(--space-16); } }
+@media (max-width: 768px) { .file-change { width: 100%; min-height: 44px; margin-left: 0; padding: var(--space-3); } }
 
 .drop-zone {
   min-height: 250px;
@@ -650,10 +765,6 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
   grid-template-columns: repeat(auto-fit, minmax(clamp((100% - 3 * var(--space-3)) / 4 - 0.1px, (708px - 100%) * 999, (100% - var(--space-3)) / 2 - 0.1px), 1fr));
   gap: var(--space-3);
   margin-bottom: var(--space-8);
-}
-
-.stats-bar[hidden] {
-  display: none;
 }
 
 .stat {
@@ -1194,10 +1305,6 @@ html.light .cookie-btn.primary {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Botões de modo quebram linha quando não cabem (ex.: Largura, Altura, Porcentagem, Exato). */
-  .format-toggle { flex-wrap: wrap; }
-  .format-toggle .fmt-btn { flex: 1 1 auto; }
-
   .tool-header h2 {
     font-size: var(--fs-h3);
   }
@@ -1553,25 +1660,13 @@ html.light .pdf-badge {
   color: var(--accent-text);
 }
 
-/* Toggles e campos na mesma altura (compressor, redimensionador e PDF misturam os dois) */
-.controls-compressor .fmt-btn,
-.controls-resizer .fmt-btn,
-.controls-pdf .fmt-btn,
+/* Campos na mesma altura dos botões de opção. */
 .controls-compressor input[type="number"],
 .controls-resizer input[type="number"],
 .controls-compressor select,
 .controls-resizer select,
 .controls-pdf select {
-  box-sizing: border-box;
-  height: 2.9rem;
-}
-
-.controls-compressor .fmt-btn,
-.controls-resizer .fmt-btn,
-.controls-pdf .fmt-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  height: var(--control-h);
 }
 
 /* No redimensionador os botões de modo são <label>: não herdam o estilo do rótulo do grupo. */
@@ -1707,7 +1802,7 @@ button:disabled { cursor: not-allowed; }
 .tool-workspace, .tool-side, .tool-main { display: contents; }
 .tool-workspace .controls { order: 1; }
 .tool-workspace .pdf-compression-option { order: 2; }
-.tool-workspace .tool-status, .tool-workspace .pdf-status, .tool-workspace .org-status, .tool-workspace .bg-status { order: 3; }
+.tool-workspace .tool-status { order: 3; }
 .tool-workspace .drop-zone, .tool-workspace .crop-area { order: 4; }
 .tool-workspace .org-file { order: 5; }
 .tool-workspace .action-bar { order: 6; }
@@ -1792,7 +1887,6 @@ button:disabled { cursor: not-allowed; }
   /* Ajustes empilhados numa coluna estreita. */
   .tool-side .controls { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
   .tool-side .control-group { padding: var(--space-3) var(--space-4); }
-  .tool-side .format-toggle { flex-wrap: wrap; }
   .tool-side .format-toggle .fmt-btn { flex: 1 1 calc(50% - 0.25rem); min-width: 0; }
   .tool-side .pdf-compression-option { margin: 0; }
 
@@ -1921,7 +2015,6 @@ html.light .support-btn { color: var(--white); }
 .support-amount.active { background: var(--accent-text); border-color: var(--accent-text); color: var(--on-accent); }
 html.light .support-amount.active { color: var(--white); }
 .support-custom { display: grid; gap: var(--space-1); margin: -0.5rem 0 var(--space-6); font-size: var(--fs-ui); color: var(--muted); }
-.support-custom[hidden] { display: none; }
 .support-custom input {
   padding: var(--space-3) var(--space-3); border: 1px solid var(--border-hover); border-radius: var(--r-sm);
   background: var(--bg); color: var(--text); font: 600 var(--fs-body) var(--font-text);
@@ -2052,7 +2145,6 @@ html.light .card-download.is-main, html.light .bg-card-actions .dl-ico.is-main {
 .cmp-frame:has(.cmp-range:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cmp-foot { margin: 0; padding: var(--space-3) var(--space-5) var(--space-4); color: var(--muted); font-size: var(--fs-small); line-height: 1.5; }
 .format-tip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: var(--fs-ui); line-height: 1.5; }
-.format-tip[hidden] { display: none; }
 .format-tip span { flex: 1 1 260px; }
 .format-tip button { min-height: 44px; padding: 0 var(--space-4); border-radius: var(--r-sm); font: 500 var(--fs-small) var(--font-text); cursor: pointer; }
 .format-tip-use { border: 1px solid var(--accent-text); background: var(--accent-text); color: var(--ink-dark); }
@@ -2064,7 +2156,6 @@ html.light .format-tip-use { color: var(--white); }
   margin-block: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--accent-text); border-radius: var(--r-md);
   background: var(--accent-dim); color: var(--text); font-size: var(--fs-ui); line-height: 1.55;
 }
-.lowres-hint[hidden] { display: none; }
 .lowres-hint a { color: var(--accent-text); font-weight: 600; }
 .tool-workspace .lowres-hint { order: 3; }
 
@@ -2077,7 +2168,7 @@ html.light .format-tip-use { color: var(--white); }
   .guide summary { padding-block: var(--space-2); margin-block: -9px; }
   .footer-col a { padding-block: var(--space-1); }
   .footer-cookies { padding-block: var(--space-4); margin-block: -14px; }
-  .btn, .fmt-btn { min-height: 44px; }
+  .btn { min-height: 44px; }
   .fmt-btn { min-width: 44px; }
   input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
   input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }

@@ -2,9 +2,6 @@
 .bg-tool .drop-zone { margin-top: var(--space-6); }
 /* No quadro de duas colunas a área de arrastar já começa alinhada aos ajustes. */
 .bg-tool .tool-main > .drop-zone { margin-top: 0; }
-.bg-status { font-size: var(--fs-ui); line-height: 1.6; margin-bottom: var(--space-5); color: var(--muted); }
-.bg-status[hidden] { display: none; }
-.bg-status.error { color: var(--danger); }
 /* Mesmo padrão das outras ferramentas: cartões centralizados; uma imagem só fica grande. */
 .bg-cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,240px),300px)); justify-content: center; align-content: start; gap: var(--space-4); }
 .bg-cards:has(> :only-child) { grid-template-columns: minmax(0,520px); }
@@ -53,13 +50,11 @@
 /* Fundo novo (cor, degradê ou imagem), na coluna de ajustes. */
 .controls-bg { grid-template-columns: 1fr; }
 .bg-types { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.controls-bg .fmt-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; }
 .controls-bg .field-hint { display: block; margin-top: var(--space-2); }
 .bg-swatches, .bg-gradient-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .bg-swatch { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-hover); background: var(--c); cursor: pointer; }
 .bg-swatch[aria-pressed="true"] { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.bg-swatch:focus-visible, .controls-bg input[type="color"]:focus-visible, .bg-image-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.controls-bg input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer; }
+.bg-swatch:focus-visible, .bg-image-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .bg-gradient-row select { flex: 1 1 100%; }
 .bg-gradient-row .kompres-select { flex: 1 1 100%; }
 .bg-image-pick { display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer; }
@@ -67,11 +62,11 @@
 
 /* Ajustes que aparecem dentro de um grupo (margem, sombra, contorno, posição do fundo). */
 .bg-sub { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
-.bg-sub.hidden, .bg-check.hidden { display: none; }
+.bg-sub.hidden, .check-row.hidden { display: none; }
 .bg-sub .range-head { margin: var(--space-1) 0 0; }
+.bg-sub input[type="range"] { margin: 0; }
+.control-group .bg-sub input[type="range"] + .range-head { margin-top: var(--space-2); }
 .bg-sub .field-hint { margin-top: 0; }
-.control-group label.bg-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: var(--space-2) 0 0; cursor: pointer; text-transform: none; letter-spacing: 0; font: .85rem var(--font-text); color: var(--text); }
-.bg-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
 .bg-color-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .control-group .bg-color-line label { margin: 0; }
 #bgSheetGroup .btn { width: 100%; margin-top: var(--space-2); }
@@ -79,8 +74,8 @@
 .bg-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 
 /* Degradês prontos e o arrastar da miniatura para reposicionar o recorte. */
-.bg-readies { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
-.bg-ready { aspect-ratio: 4 / 3; min-height: 44px; border: 1px solid var(--border-hover); border-radius: var(--r-sm); cursor: pointer; }
+.bg-readies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.bg-ready { min-height: 44px; border: 1px solid var(--border-hover); border-radius: var(--r-sm); cursor: pointer; }
 .bg-ready[aria-pressed="true"] { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .bg-ready:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .control-group label.bg-grad-label { margin-top: var(--space-4); }
@@ -92,7 +87,7 @@
    Assim a pessoa vê a foto mudar logo acima do controle em que está mexendo. */
 @media (max-width: 900px) {
   .bg-tool:has(.bg-cards > *) .tool-workspace .action-bar,
-  .bg-tool:has(.bg-cards > *) .tool-workspace .bg-status,
+  .bg-tool:has(.bg-cards > *) .tool-workspace .tool-status,
   .bg-tool:has(.bg-cards > *) .tool-workspace .bg-cards { order: 0; }
   .bg-tool:has(.bg-cards > *) .tool-workspace .bg-cards { margin-bottom: var(--space-5); }
 }

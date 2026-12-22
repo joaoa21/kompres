@@ -62,8 +62,7 @@ const uses = [
       </div>
 
       <div class:list={['control-group', { hidden: target || converter }]} id="quality-group">
-        <label for="quality-slider">Qualidade</label>
-        <div class="value" id="quality-val">{converter ? 90 : 80}%</div>
+        <label for="quality-slider" class="range-head">Qualidade <span class="range-val" id="quality-val">{converter ? 90 : 80}%</span></label>
         <input type="range" min="30" max="100" value={converter ? 90 : 80} step="1" id="quality-slider">
       </div>
 

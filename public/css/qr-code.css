@@ -1,56 +1,14 @@
 /* Gerador de QR Code (/gerar-qr-code/): campos de texto, cores, logo e o palco com o código.
    Complementa style.css; aqui fica só o que esta página precisa além das classes comuns. */
-.qr-tool [hidden] { display: none !important; }
 
 .controls-qr { grid-template-columns: minmax(0, 1fr); }
 
-/* ── Campos ── style.css só estiliza number e select; texto e textarea seguem o mesmo visual. */
-.qr-tool .control-group input[type="text"],
-.qr-tool .control-group input[type="url"],
-.qr-tool .control-group input[type="tel"],
-.qr-tool .control-group input[type="email"],
-.qr-tool .control-group textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  background: var(--surface2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: var(--space-3) var(--space-4);
-  font: .85rem/1.5 var(--font-text);
-  outline: none;
-  transition: border-color var(--dur-fast);
-}
-.qr-tool .control-group textarea { display: block; resize: vertical; min-height: 5rem; }
-.qr-tool .control-group input[type="number"] { box-sizing: border-box; min-height: 44px; }
-.qr-tool .control-group input:focus,
-.qr-tool .control-group textarea:focus { border-color: var(--accent-text); }
-.qr-tool .control-group input:focus-visible,
-.qr-tool .control-group textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.qr-tool .control-group input:disabled { opacity: .45; cursor: not-allowed; }
-.qr-tool .control-group ::placeholder { color: var(--muted); opacity: .7; }
 /* Vários campos no mesmo grupo: o rótulo seguinte respira depois do campo anterior. */
 .qr-fields > :is(input, textarea, .field-hint, .format-toggle) + label { margin-top: var(--space-4); }
 .qr-fields .field-hint + label { margin-top: var(--space-4); }
 .qr-tool .qr-off { opacity: .5; }
 
-/* ── Botões de opção ── alvo de toque de 44 px e rádio alcançável pelo teclado. */
-.qr-tool .format-toggle { flex-wrap: wrap; }
-.qr-tool .format-toggle .fmt-btn {
-  position: relative;
-  display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; min-height: 44px; margin: 0;
-  flex: 1 1 auto; min-width: 4.6rem; white-space: nowrap;
-}
-.qr-tool .fmt-btn input {
-  display: block; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none;
-}
-.qr-tool .fmt-btn:has(input:focus-visible),
-.qr-tool button.fmt-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-@media (hover: hover) { .qr-tool .fmt-btn:hover { border-color: var(--border-hover); color: var(--text); } }
-.qr-tool .fmt-btn:has(input:disabled) { opacity: .4; cursor: not-allowed; }
-@media (hover: hover) { .qr-tool .fmt-btn:has(input:disabled):hover { border-color: var(--border); color: var(--muted); } }
+.qr-tool .fmt-btn { min-width: 4.6rem; white-space: nowrap; }
 .qr-sizes { margin-top: var(--space-2); }
 .qr-sizes .fmt-btn { font-family: var(--font-mono); }
 
@@ -64,24 +22,12 @@
 }
 .qr-tool .control-group .qr-color:focus-within { border-color: var(--accent-text); }
 @media (hover: hover) { .qr-tool .control-group .qr-color:hover { border-color: var(--accent-text); } }
-.qr-color input[type="color"] {
-  flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-xs);
-  background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
-}
-.qr-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.qr-color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.qr-color input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
 .qr-color span { display: grid; min-width: 0; }
 .qr-color b { color: var(--text); font: 500 var(--fs-caption) var(--font-mono); }
 .qr-tool .field-hint.qr-warn { color: var(--danger-text); }
 
-/* ── Margem ── rótulo com o valor atual à direita. */
-.qr-tool .control-group .qr-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.qr-range-val { font: .8rem var(--font-mono); color: var(--accent-text); }
-.qr-tool input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-
 /* ── Logo ── o campo de arquivo fica invisível mas focável; o rótulo ao lado faz de botão. */
-.qr-file { position: relative; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.qr-file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
 .qr-file input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .qr-tool .control-group .qr-file-btn {
   flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;

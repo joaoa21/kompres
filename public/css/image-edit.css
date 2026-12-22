@@ -18,45 +18,7 @@
 /* Marca d'água: letra de mão para o texto (as outras fontes vêm do style.css). */
 @font-face { font-family: 'Mrs Saint Delafield'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/mrs-saint-delafield.woff2') format('woff2'); }
 
-/* Botões de opção e campos na mesma altura dos outros formulários do site. */
-.controls-edit .fmt-btn,
-.controls-edit input[type="text"] {
-  box-sizing: border-box;
-  height: 2.9rem;
-}
-.controls-edit .fmt-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.controls-edit .format-toggle { flex-wrap: wrap; }
-.controls-edit .format-toggle .fmt-btn { flex: 1 1 auto; min-width: 7rem; }
-
-/* style.css só estiliza number e select; o texto da marca d'água segue o mesmo visual. */
-.controls-edit input[type="text"] {
-  width: 100%;
-  background: var(--surface2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: 0 var(--space-4);
-  font-family: var(--font-text);
-  outline: none;
-}
-.controls-edit input[type="text"]:focus { border-color: var(--accent-text); }
-
-/* Rótulo do grupo com o valor atual do range à direita ("Tamanho ...... 25%").
-   Seletores com .control-group para vencer `.control-group label` do style.css. */
-.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.control-group .range-head .range-val {
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
-  color: var(--accent);
-  text-transform: none;
-  letter-spacing: 0;
-}
-html.light .range-head .range-val { color: var(--accent-ink); }
-.controls-edit input[type="range"] { margin-block: var(--space-4) var(--space-2); }
+.controls-edit .fmt-btn { min-width: 7rem; }
 
 /* ── Escolha do logo ────────────────────────────────────────────── */
 .file-pick { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -234,10 +196,10 @@ html.light .range-head .range-val { color: var(--accent-ink); }
 }
 @media (max-width: 768px) {
   .controls-edit, .controls-watermark { grid-template-columns: 1fr; }
-  .controls-edit .format-toggle .fmt-btn { min-width: calc(50% - .25rem); }
+  .controls-edit .fmt-btn { min-width: calc(50% - .25rem); }
   .pos-grid { grid-template-columns: repeat(3, 2.75rem); grid-auto-rows: 2.75rem; }
   /* Girar: botões em grade de 2 colunas; ↺ ↻ sempre visíveis. */
-  .rotate-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .rotate-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rotate-actions .rot-btn { white-space: normal; padding-inline: var(--space-3); }
   .rotate-card-btns { opacity: 1; transform: none; }
 }
@@ -253,7 +215,6 @@ html.light .range-head .range-val { color: var(--accent-ink); }
   color: var(--accent-text);
   font: .78rem/1.4 var(--font-text);
 }
-.wm-free[hidden] { display: none; }
 .wm-free-reset {
   margin-left: auto; padding: 0;
   background: none; border: 0;
@@ -266,7 +227,6 @@ html.light .range-head .range-val { color: var(--accent-ink); }
 .wm-free-reset:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 2px; }
 
 /* Palco: nome da imagem, ‹ › entre as imagens do lote e a prévia. */
-.wm-stage[hidden] { display: none !important; }
 .wm-stage { margin-bottom: var(--space-5); min-width: 0; }
 .wm-bar {
   display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap;
@@ -280,7 +240,6 @@ html.light .range-head .range-val { color: var(--accent-ink); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .wm-nav { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
-.wm-nav[hidden] { display: none; }
 .wm-nav-label { min-width: 4.5em; text-align: center; color: var(--text); }
 .wm-nav-btn {
   width: 2.3rem; height: 2.3rem; padding: 0;
@@ -323,7 +282,6 @@ html.light .range-head .range-val { color: var(--accent-ink); }
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.wm-mark[hidden] { display: none; }
 .wm-mark:focus-visible { outline: 2px solid var(--accent-text); }
 .wm-mark.dragging { cursor: grabbing; }
 
@@ -399,5 +357,4 @@ html.light .wm-grid:has(> :nth-child(2)) .image-card.selected .card-thumb-wrap::
 
 /* Botão grande de baixar logo abaixo da prévia. */
 .wm-below { order: 9; display: flex; justify-content: center; margin-top: var(--space-4); }
-.wm-below[hidden] { display: none; }
 .wm-below .btn { min-width: min(100%, 320px); min-height: 3.2rem; font-size: var(--fs-body); }

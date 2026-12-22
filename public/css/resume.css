@@ -1,43 +1,14 @@
 /* Criar currículo (/criar-curriculo/): formulário na coluna de ajustes e a prévia das páginas.
    Complementa style.css; aqui fica só o que esta página precisa além das classes comuns. */
-.cv-tool [hidden] { display: none !important; }
 
 .cv-controls { grid-template-columns: minmax(0, 1fr); }
 
-/* ── Campos ── texto e textarea com o mesmo visual dos campos numéricos do site. */
-.cv-tool input[type="text"],
-.cv-tool input[type="url"],
-.cv-tool input[type="tel"],
-.cv-tool input[type="email"],
-.cv-tool textarea {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  margin-top: var(--space-2);
-  background: var(--surface2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: var(--space-3) var(--space-3);
-  font: .9rem/1.5 var(--font-text, inherit);
-  outline: none;
-  transition: border-color var(--dur-fast);
-}
-.cv-tool textarea { resize: vertical; min-height: 4.6rem; }
-.cv-tool input:focus, .cv-tool textarea:focus { border-color: var(--accent-text); }
-.cv-tool input:focus-visible, .cv-tool textarea:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.cv-tool ::placeholder { color: var(--muted); opacity: .75; }
+/* ── Campos ── */
+.cv-tool .control-group :where(input:not([type="color"], [type="radio"], [type="file"], [type="checkbox"]), textarea) { margin-top: var(--space-2); }
 .cv-fields > input + label, .cv-fields > textarea + label { margin-top: var(--space-4); }
 .cv-tool .field-hint a { color: var(--accent-text); }
 
 /* ── Modelo e cor ── */
-.cv-tool .format-toggle .fmt-btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; min-height: 44px; margin: 0;
-}
-.cv-tool .fmt-btn input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.cv-tool .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .cv-tool .control-group .cv-sub { margin-top: var(--space-4); }
 .cv-colors { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .cv-tool .control-group .cv-color { position: relative; margin: 0; cursor: pointer; }
@@ -68,9 +39,6 @@
   width: 44px; height: 36px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-xs);
   background: none; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
-.cv-color-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.cv-color-pick input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.cv-color-pick input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
 .cv-tool .cv-color-pick input[type="text"] { width: 6.2rem; min-height: 36px; margin: 0; padding: var(--space-1) var(--space-2); font: .8rem var(--font-mono); text-transform: lowercase; }
 
 /* ── Foto ── o campo de arquivo fica invisível mas focável; o rótulo ao lado faz de botão. */
@@ -123,7 +91,6 @@
   display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: var(--space-3);
   border: 1px solid var(--accent-text); border-radius: var(--r-md); background: var(--surface2);
 }
-.cv-brought[hidden], .cv-brought-file[hidden] { display: none; }
 .cv-brought img { width: 45px; height: 60px; flex: none; object-fit: cover; border-radius: var(--r-xs); }
 .cv-brought-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-ui); line-height: 1.4; }
 .cv-brought-text span { color: var(--muted); font-size: var(--fs-small); }
@@ -222,7 +189,6 @@ html.light .cv-tab.active svg { stroke: var(--accent-text); }
   .cv-tool .tool-workspace .cv-toolbar { order: 4; margin-top: var(--space-4); margin-bottom: 0; }
   .cv-tool .tool-workspace .tool-stage { order: 5; }
   .cv-tool .action-bar .btn { flex: 1 1 100%; min-height: 48px; }
-  .cv-tool input[type="text"], .cv-tool input[type="url"], .cv-tool input[type="tel"], .cv-tool input[type="email"], .cv-tool textarea { font-size: var(--fs-body); }
   .cv-tabs { margin-bottom: var(--space-4); }
   .cv-tab { flex: 0 0 auto; }
   .cv-stage { margin-top: var(--space-2); padding: var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }

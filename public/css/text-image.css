@@ -6,48 +6,16 @@
 
 /* ── Painel ─────────────────────────────────────────────────────── */
 .controls-ti { grid-template-columns: repeat(3, 1fr); }
-.controls-ti .field-hint { display: block; margin-top: var(--space-2); }
-.controls-ti .format-toggle { flex-wrap: wrap; }
-.controls-ti .fmt-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  box-sizing: border-box; min-height: 2.9rem;
-}
 .controls-ti .ti-toggles { margin-top: var(--space-2); }
 .controls-ti .control-group > .ti-toggles:first-of-type:nth-child(2) { margin-top: 0; }
-.controls-ti .fmt-btn:has(input:disabled), .controls-ti .ti-preset:disabled { opacity: .45; cursor: not-allowed; }
-.controls-ti .fmt-btn:focus-visible, .controls-ti .fmt-btn:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ti-preset:disabled { opacity: .45; cursor: not-allowed; }
 @media (hover: hover) { .ti-preset:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); } }
 
-/* Rótulo com o valor do controle deslizante à direita ("Tamanho ...... 7%"). */
-.control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.control-group .range-head .range-val { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-text); }
-.controls-ti input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-.controls-ti input[type="range"]:disabled, .controls-ti textarea:disabled { opacity: .45; cursor: not-allowed; }
-
-/* style.css só estiliza number e select; o campo de texto segue o mesmo visual. */
-.controls-ti textarea {
-  display: block; box-sizing: border-box; width: 100%; min-height: 5.2rem; resize: vertical;
-  background: var(--surface2); color: var(--text);
-  border: 1px solid var(--border); border-radius: var(--r-sm);
-  padding: var(--space-3) var(--space-4); font: inherit; font-size: var(--fs-body); line-height: 1.4; outline: none;
-  transition: border-color var(--dur-fast);
-}
-.controls-ti textarea:focus { border-color: var(--accent-text); }
-
 /* Cor: seletor do navegador, com atalhos ou o controle deslizante ao lado. */
-.ti-color-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.ti-color-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
 .ti-color-row input[type="range"] { flex: 1 1 auto; min-width: 0; margin-block: 0; }
-.ti-color-row input[type="color"] {
-  flex: 0 0 auto; width: 3.2rem; height: 2.75rem; padding: 3px;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer;
-  transition: border-color var(--dur-fast);
-}
-@media (hover: hover) { .ti-color-row input[type="color"]:hover:not(:disabled) { border-color: var(--border-hover); } }
-.ti-color-row input[type="color"]:focus-visible, .ti-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.ti-color-row input[type="color"]:disabled, .ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
-.ti-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.ti-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.ti-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
+.ti-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ti-swatch:disabled { opacity: .45; cursor: not-allowed; }
 /* Atalhos de cor: círculo de 30 px dentro de uma área de toque de 44 px. */
 .ti-swatch {
   flex: 0 0 auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
@@ -61,7 +29,6 @@
 @media (hover: hover) { .ti-swatch:hover:not(:disabled)::before { border-color: var(--accent-text); } }
 
 /* ── Palco ──────────────────────────────────────────────────────── */
-.ti-stage[hidden] { display: none !important; }
 .ti-stage { margin-bottom: var(--space-5); min-width: 0; }
 .ti-bar {
   display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap;

@@ -3,16 +3,11 @@
 
 /* ── Ajustes ─────────────────────────────────────────────────────── */
 .controls-gif { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.controls-gif .format-toggle { flex-wrap: wrap; }
-.controls-gif .fmt-btn {
-  flex: 1 1 auto; min-width: 4.5rem; box-sizing: border-box; min-height: 2.6rem;
-  display: inline-flex; align-items: center; justify-content: center;
-}
+.controls-gif .fmt-btn { min-width: 4.5rem; }
 .controls-gif input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-.controls-gif select { box-sizing: border-box; height: 2.9rem; padding-block: 0; }
 
 /* Rótulo com o valor à direita, num campo em que dá para digitar ("Tempo por quadro ...... [500] ms"). */
-.gif-range-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.control-group .gif-range-head { align-items: center; }
 .control-group .gif-range-head label { margin: 0; }
 .gif-num { display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0; font: .8rem var(--font-mono); color: var(--muted); }
 .gif-num input {
@@ -26,17 +21,7 @@
 @media (min-width: 769px) { .gif-video-fields .gif-num input { width: 3.7rem; } } /* três colunas: sobra pouco espaço */
 
 .gif-color-row { display: flex; align-items: center; gap: var(--space-3); }
-.gif-color-row input[type="color"] {
-  width: 3.2rem; height: 2.6rem; padding: 3px; flex-shrink: 0;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); cursor: pointer;
-}
-@media (hover: hover) { .gif-color-row input[type="color"]:hover { border-color: var(--border-hover); } }
-.gif-color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.gif-color-row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--r-xs); }
-.gif-color-row input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--r-xs); }
 .gif-color-hex { font: .85rem var(--font-mono); color: var(--text); }
-/* Classes com display próprio precisam respeitar o atributo hidden. */
-.controls-gif .format-toggle[hidden], .gif-color-row[hidden], .gif-link[hidden] { display: none; }
 .gif-bg-modes { margin-bottom: var(--space-3); }
 
 /* Botão em forma de texto ("Usar o tempo geral em todos os quadros"). */
@@ -51,13 +36,6 @@
 /* Texto no GIF: ocupa as duas colunas dos ajustes. */
 .controls-gif .gif-text-group { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-3); }
 .controls-gif .gif-text-group > label { margin: 0; }
-.gif-text-group input[type="text"] {
-  box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--space-4);
-  border: 1px solid var(--border-hover); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
-  font: inherit; font-size: var(--fs-body); transition: border-color var(--dur-fast);
-}
-@media (hover: hover) { .gif-text-group input[type="text"]:hover { border-color: var(--accent-text); } }
-.gif-text-group input[type="text"]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; border-color: var(--accent-text); }
 .gif-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .gif-chip {
   min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--r-pill);
@@ -96,11 +74,9 @@
   display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
   border: 1px solid var(--accent-text); border-radius: var(--r-md); background: var(--surface);
 }
-.share-done[hidden] { display: none; }
 .share-done p { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--text); }
 .share-done-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .share-done-actions .btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); }
-.share-done-actions .btn[hidden] { display: none; }
 .share-done-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .share-done-actions .btn { flex: 1 1 100%; justify-content: center; } }
 
@@ -108,17 +84,14 @@
 /* No celular os itens da ferramenta seguem `order` (style.css): o palco vai depois dos botões. */
 .tool-workspace .gif-stage { order: 8; }
 .gif-stage { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6); min-width: 0; }
-.gif-stage[hidden] { display: none; }
 /* Prévia e fila ficam num grupo só para sumirem juntas enquanto não há quadros
    (o palco pode estar aberto só com o painel do vídeo); o grupo não cria caixa. */
 .gif-body { display: contents; }
-.gif-body[hidden] { display: none; }
 
 /* ── Trecho do vídeo ─────────────────────────────────────────────── */
 .gif-video {
   display: flex; flex-direction: column; gap: var(--space-4); min-width: 0;
 }
-.gif-video[hidden] { display: none; }
 .gif-video-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
 .gif-video-head h3 { font: 600 var(--fs-body) var(--font-head); color: var(--text); margin: 0; }
 .gif-video-head small { font-size: var(--fs-caption); color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
@@ -129,10 +102,7 @@
 .gif-video-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); align-items: start; }
 .gif-video-fields .control-group { min-width: 0; margin: 0; padding: var(--space-3) var(--space-4); }
 .gif-video-fields input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-.gif-video-fields .fmt-btn {
-  flex: 1 1 0; min-width: 0; box-sizing: border-box; min-height: 2.75rem;
-  display: inline-flex; align-items: center; justify-content: center;
-}
+.gif-video-fields .fmt-btn { flex: 1 1 0; min-width: 0; }
 .gif-video-hint { margin: 0; font-size: var(--fs-small); line-height: 1.5; color: var(--muted); }
 .gif-video-hint.warn { color: var(--danger-text); }
 .gif-video-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -183,7 +153,6 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
   font-size: var(--fs-small); line-height: 1.5; color: var(--muted);
 }
-.gif-fit-note[hidden] { display: none; }
 .gif-fit-note span { flex: 1 1 14rem; }
 .gif-fit-note .btn { min-height: 44px; padding: var(--space-2) var(--space-4); color: var(--text); font-size: var(--fs-small); }
 
@@ -193,7 +162,6 @@
 
 /* Vídeo para GIF: a lista de quadros fica recolhida; no Criar GIF o invólucro não cria caixa. */
 .gif-frames-open { display: contents; }
-.controls-gif .control-group[hidden] { display: none; }
 .gif-frames { border-top: 1px solid var(--border); }
 .gif-frames summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px;
@@ -281,7 +249,6 @@ html.light .gif-frame.current .gif-frame-num { color: var(--white); }
 .gif-drop-indicator {
   position: absolute; width: 3px; border-radius: 3px; background: var(--accent-text); pointer-events: none;
 }
-.gif-drop-indicator[hidden] { display: none; }
 
 /* Criando o GIF: a fila fica travada até terminar. */
 .gif-stage.is-busy .gif-frame-thumb, .gif-stage.is-busy .gif-grip { cursor: default; }
@@ -320,7 +287,6 @@ html.light .gif-frame.current .gif-frame-num { color: var(--white); }
 
 /* ── Seus últimos GIFs ───────────────────────────────────────────── */
 .gif-recent { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-8); }
-.gif-recent[hidden] { display: none; }
 .gif-recent-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
 .gif-recent-head h3 { font: 600 var(--fs-body) var(--font-head); color: var(--text); margin: 0; }
 .gif-recent-head small { flex: 1 1 18rem; font-size: var(--fs-caption); color: var(--muted); line-height: 1.5; }
@@ -337,7 +303,6 @@ html.light .gif-frame.current .gif-frame-num { color: var(--white); }
 .gif-recent-meta { font: var(--fs-caption) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
 .gif-recent-actions { display: flex; align-items: center; gap: var(--space-1); }
 .gif-recent-actions .btn { flex: 1 1 0; min-height: 40px; padding: 0 var(--space-2); font-size: var(--fs-small); }
-.gif-recent-actions .btn[hidden] { display: none; }
 .gif-recent-remove {
   flex: 0 0 auto; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--r-sm);
   background: transparent; color: var(--muted); cursor: pointer;

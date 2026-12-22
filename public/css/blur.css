@@ -2,15 +2,6 @@
 
 /* ---------- coluna de ajustes ---------- */
 
-/* Rótulo com o valor do range à direita ("Intensidade ...... 50%").
-   Seletores com .control-group para vencer `.control-group label` do style.css. */
-.blur-tool .control-group .range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.blur-tool .control-group .range-val {
-  font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-text);
-  text-transform: none; letter-spacing: 0;
-}
-.blur-tool input[type="range"] { margin-block: var(--space-4) var(--space-2); }
-
 .blur-count {
   display: inline-block; min-width: 1.5em; margin-left: var(--space-1); padding: 0 .4em; border-radius: var(--r-pill);
   background: var(--surface2); color: var(--text); font: .72rem/1.6 var(--font-mono);
@@ -24,8 +15,6 @@
   width: 100%; min-height: 44px; margin-top: var(--space-3); padding: var(--space-2) var(--space-2); font-size: var(--fs-small);
 }
 .blur-detect svg { flex-shrink: 0; }
-/* .field-hint tem display:block, que venceria o atributo hidden. */
-.blur-face-status[hidden], .blur-warn[hidden] { display: none; }
 .blur-face-status { color: var(--text); }
 .blur-face-status.error { color: var(--danger-text); }
 /* Aviso de desfoque aproximado (navegador sem ctx.filter). */
@@ -62,21 +51,8 @@
 
 /* O CSS compartilhado não conhece .tool-stage na ordem do celular: logo depois do "+". */
 .tool-workspace .blur-editor { order: 5; }
-.blur-editor[hidden] { display: none !important; }
 .blur-editor { margin-bottom: var(--space-6); }
 
-.blur-meta {
-  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
-  margin-bottom: var(--space-3); font: .78rem/1.5 var(--font-mono); color: var(--muted);
-}
-.blur-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
-.blur-change {
-  margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
-}
-@media (hover: hover) { .blur-change:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
-.blur-change:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.blur-change:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Folga ao redor da imagem para as alças e o × que saem da borda. */
 .blur-frame {
@@ -107,7 +83,6 @@
 /* Área oval: o contorno acompanha a elipse (o outline segue o border-radius). */
 .blur-area.oval { border-radius: 50%; }
 /* Ícones do seletor de formato. */
-.blur-shapes .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .blur-shape-icon { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; flex-shrink: 0; }
 .blur-shape-icon.oval { border-radius: 50%; }
 .blur-area.dragging { z-index: 2; }
@@ -160,8 +135,6 @@
 
 @media (min-width: 901px) {
   .tool-workspace .blur-editor { order: 8; margin-bottom: 0; }
-  /* O "+" verde do style.css se sobrepõe ao canto superior esquerdo do palco: abre espaço. */
-  .tool-main .blur-meta { min-height: 52px; padding-left: var(--space-16); }
   .tool-main .blur-frame { border: 0; padding: var(--space-4); }
 }
 @media (min-width: 601px) and (max-width: 900px) {
@@ -169,7 +142,6 @@
 }
 @media (max-width: 768px) {
   .blur-frame { padding: var(--space-4) var(--space-4); }
-  .blur-meta .blur-change { margin-left: 0; width: 100%; padding: var(--space-3); }
   .blur-handle, .blur-remove { width: 32px; height: 32px; }
   .blur-remove::before { width: 24px; height: 24px; font-size: var(--fs-body); }
   .blur-help { font-size: var(--fs-caption); }

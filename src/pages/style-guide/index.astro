@@ -111,13 +111,28 @@ const icons = ['x', 'check', 'rotate-cw', 'chevron-left', 'chevron-right', 'grip
           <small class="field-hint">A altura segue a proporção.</small>
         </div>
         <div class="control-group">
-          <label for="sg-q">Qualidade</label>
+          <label for="sg-q" class="range-head">Qualidade <span class="range-val">80%</span></label>
           <input type="range" id="sg-q" min="10" max="100" value="80">
         </div>
         <div class="control-group">
           <label for="sg-sel">Unidade</label>
           <select id="sg-sel"><option>KB</option><option selected>MB</option></select>
         </div>
+        <div class="control-group">
+          <label for="sg-t">Texto</label>
+          <input type="text" id="sg-t" placeholder="Nome, site ou @ do perfil">
+          <label class="check-row"><input type="checkbox" checked><span>Cortar as sobras transparentes</span></label>
+        </div>
+        <div class="control-group">
+          <label for="sg-c">Cor do fundo</label>
+          <input type="color" id="sg-c" value="#ffd7a8">
+        </div>
+      </div>
+      <h3>Arquivo aberto</h3>
+      <div class="file-meta">
+        <strong>foto-do-perfil.jpg</strong>
+        <span>1200 × 800 px · 323,3&nbsp;KB</span>
+        <button type="button" class="file-change">Trocar imagem</button>
       </div>
       <h3>Números da ferramenta</h3>
       <div class="stats-bar sg-stats">

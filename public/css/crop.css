@@ -2,8 +2,6 @@
 .crop-tool { padding-bottom: 28px; }
 
 .controls-crop { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
-.controls-crop .format-toggle { flex-wrap: wrap; }
-.controls-crop .fmt-btn { flex: 1 1 auto; min-width: 3rem; white-space: nowrap; }
 .controls-crop input[type="number"]:disabled { opacity: .5; cursor: not-allowed; }
 
 /* Destaque de arrastar vale para a área pontilhada e para o editor. */
@@ -12,17 +10,6 @@
 .crop-area.drag-over .crop-frame { border-color: var(--accent-text); border-style: dashed; }
 .crop-area.drag-over .drop-zone { border-color: var(--accent-text); background: var(--accent-dim); }
 
-.crop-meta {
-  display: flex; align-items: center; gap: var(--space-2) var(--space-4); flex-wrap: wrap;
-  margin-bottom: var(--space-3); font: .78rem/1.5 var(--font-mono); color: var(--muted);
-}
-.crop-meta strong { color: var(--text); font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
-.crop-meta .crop-change {
-  margin-left: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--r-sm);
-  background: var(--surface2); color: var(--text); font: .75rem var(--font-text); cursor: pointer;
-}
-@media (hover: hover) { .crop-meta .crop-change:hover:not(:disabled) { color: var(--accent-text); border-color: var(--accent-text); } }
-.crop-meta .crop-change:disabled { opacity: .4; cursor: not-allowed; }
 
 /* O quadro centraliza a prévia e deixa folga para as alças que saem da imagem. */
 .crop-frame {
@@ -71,7 +58,6 @@ html.light .crop-shade { background: var(--shade-5); }
   border: 1.5px solid var(--accent-text); box-shadow: 0 0 0 1px var(--shade-4);
 }
 /* Ícone do botão Círculo e formato de saída travado (no círculo sai sempre PNG). */
-.controls-crop .fmt-btn:has(.crop-circle-icon) { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .crop-circle-icon { width: 12px; height: 12px; border: 1.6px solid currentColor; border-radius: 50%; flex-shrink: 0; }
 .controls-crop .format-toggle.locked .fmt-btn { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
@@ -108,7 +94,6 @@ html.light .crop-shade { background: var(--shade-5); }
 @media (max-width: 768px) {
   .controls-crop { grid-template-columns: 1fr; }
   .crop-frame { padding: var(--space-4) var(--space-3); }
-  .crop-meta .crop-change { margin-left: 0; width: 100%; padding: var(--space-3); }
   .crop-handle { width: 32px; height: 32px; }
   .crop-help { font-size: var(--fs-caption); }
 }

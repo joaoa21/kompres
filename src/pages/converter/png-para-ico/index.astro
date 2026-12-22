@@ -54,14 +54,12 @@ const snippet = `<link rel="icon" href="/favicon.ico" sizes="any">
         </div>
 
         <div class="control-group">
-          <label for="favPadding">Margem interna</label>
-          <div class="value" id="favPaddingVal">0%</div>
+          <label for="favPadding" class="range-head">Margem interna <span class="range-val" id="favPaddingVal">0%</span></label>
           <input type="range" min="0" max="30" value="0" step="1" id="favPadding">
         </div>
 
         <div class="control-group">
-          <label for="favRadius">Cantos arredondados</label>
-          <div class="value" id="favRadiusVal">0%</div>
+          <label for="favRadius" class="range-head">Cantos arredondados <span class="range-val" id="favRadiusVal">0%</span></label>
           <input type="range" min="0" max="50" value="0" step="1" id="favRadius">
           <small class="field-hint">50% deixa o ícone redondo.</small>
         </div>
@@ -96,7 +94,7 @@ const snippet = `<link rel="icon" href="/favicon.ico" sizes="any">
       label="Selecionar imagem para o favicon" title="Arraste o logotipo aqui" formats="PNG, JPG, WebP, SVG" />
 
     <div class="tool-stage page-inner" id="favStage" hidden>
-      <div class="fav-meta">
+      <div class="file-meta">
         <strong id="favName" data-ah-mask></strong>
         <span id="favDims"></span>
       </div>

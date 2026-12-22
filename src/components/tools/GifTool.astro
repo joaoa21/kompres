@@ -63,7 +63,7 @@ const drop = video
   <Fragment slot="side">
     <div class="controls page-inner controls-gif">
       <div class="control-group">
-        <div class="gif-range-head">
+        <div class="range-head gif-range-head">
           <label for="gifDelay">Tempo por quadro</label>
           <span class="gif-num"><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" id="gifDelayNum" data-ah-label="Tempo por quadro digitado" aria-label="Tempo por quadro, em milissegundos" value="500"><span aria-hidden="true">ms</span></span>
         </div>
@@ -150,14 +150,14 @@ const drop = video
       </div>
       <div class="gif-video-fields">
         <div class="control-group">
-          <div class="gif-range-head">
+          <div class="range-head gif-range-head">
             <label for="gifVideoStart">Início</label>
             <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoStartNum" data-ah-label="Início do trecho digitado" aria-label="Início do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
           </div>
           <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.01" value="0">
         </div>
         <div class="control-group">
-          <div class="gif-range-head">
+          <div class="range-head gif-range-head">
             <label for="gifVideoEnd">Fim</label>
             <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoEndNum" data-ah-label="Fim do trecho digitado" aria-label="Fim do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
           </div>

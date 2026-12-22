@@ -4,13 +4,7 @@
 
 /* ── Opções ── */
 .controls-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.control-group label.meta-check {
-  display: flex; align-items: center; gap: var(--space-2); min-height: 44px;
-  margin: 0; color: var(--text); font-size: var(--fs-ui); cursor: pointer;
-}
-.meta-check input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
-.meta-check input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.meta-check + .field-hint { margin: 0 0 var(--space-2); }
+.check-row + .field-hint { margin: 0 0 var(--space-2); }
 .meta-always { margin-top: 0; }
 
 /* ── Lista de fotos ── */
@@ -91,7 +85,6 @@
 @media (min-width: 901px) {
   /* O "+" de adicionar fotos fica no canto de cima da coluna: o resumo abre espaço para ele. */
   .meta-summary { display: flex; align-items: center; min-height: 52px; padding-left: var(--space-16); margin-bottom: var(--space-2); }
-  .controls-meta .meta-check { min-height: 40px; }
 }
 @media (max-width: 1280px) {
   .meta-body { grid-template-columns: minmax(0, 1fr); }

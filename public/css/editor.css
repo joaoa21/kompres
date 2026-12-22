@@ -63,7 +63,6 @@
 }
 .ed-slider .field-hint { margin-top: .2rem; }
 
-.editor-tool .ed-panel .format-toggle { flex-wrap: wrap; }
 .editor-tool .ed-panel .format-toggle .fmt-btn { flex: 1 1 calc(33.333% - .5rem); min-width: 0; min-height: 40px; white-space: nowrap; }
 .ed-font-syne { font-family: var(--font-head); }
 .ed-font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; }
@@ -107,22 +106,8 @@
 .ed-lock svg { width: 18px; height: 18px; }
 .ed-lock[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent-text); background: var(--accent-dim); }
 
-.editor-tool textarea {
-  width: 100%; min-height: 4.2rem; padding: var(--space-3) var(--space-3); resize: vertical;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text);
-  font: .9rem/1.4 var(--font-text);
-}
-.editor-tool textarea:focus { border-color: var(--accent-text); }
-
 .ed-color-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; }
 .editor-tool .ed-color-row label { margin: 0; }
-.editor-tool input[type="color"] {
-  flex: none; width: 56px; height: 38px; padding: 3px; border: 1px solid var(--border-hover); border-radius: var(--r-sm);
-  background: var(--surface2); cursor: pointer;
-}
-.editor-tool input[type="color"]:disabled { opacity: .4; cursor: not-allowed; }
-.editor-tool .control-group .ed-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
-.ed-check input { width: 18px; height: 18px; accent-color: var(--accent-text); }
 
 /* Campo de arquivo do fundo: fora da vista, mas alcançável pelo rótulo e pelo botão. */
 .ed-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -405,7 +390,6 @@ html.light .ed-cat.active { color: var(--text); }
 html.light .ed-cat.active svg { stroke: var(--accent-text); }
 .ed-cat:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .editor-tool:not(.has-image) .ed-cat { opacity: .45; pointer-events: none; }
-.ed-tool[hidden] { display: none; }
 @media (max-width: 900px) {
   .ed-cats { order: 3; }
   .editor-tool:not(.has-image) .ed-cats { display: none; }

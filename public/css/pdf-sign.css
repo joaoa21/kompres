@@ -4,10 +4,8 @@
 
 /* Assinar PDF: quadro de assinatura, prévia da página com assinaturas arrastáveis e
  * miniaturas. Complementa style.css (variáveis de tema, .control-group, .format-toggle). */
-.sign-tool [hidden] { display: none !important; }
 
 .controls-sign { grid-template-columns: minmax(0, 1fr); }
-.controls-sign .format-toggle { flex-wrap: wrap; }
 .sign-modes { margin-bottom: var(--space-4); }
 .sign-modes .fmt-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 /* Na coluna estreita os três modos ficam lado a lado (o padrão é dois por linha). */
@@ -133,7 +131,7 @@
 /* ── Cor da tinta ── */
 .sign-ink { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .sign-ink .format-toggle { flex: 1; flex-wrap: nowrap; }
-.sign-ink .fmt-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1 1 0 !important; }
+.sign-ink .fmt-btn { flex: 1 1 0 !important; min-width: 0; }
 .sign-swatch { width: 11px; height: 11px; border-radius: 50%; background: #16181d; box-shadow: 0 0 0 1px var(--light-3); }
 .sign-ink-btn[data-ink="blue"] .sign-swatch { background: #1b3fa6; }
 html.light .sign-swatch { box-shadow: none; }

@@ -21,11 +21,11 @@ import ToolSection from '../ToolSection.astro';
       </div>
       <div class="control-group proof-options" role="group" aria-labelledby="proofOptionsLabel">
         <p id="proofOptionsLabel">No PDF</p>
-        <label class="pdf-check"><input type="checkbox" id="proofIndex" checked><span>Índice no começo</span></label>
-        <label class="pdf-check"><input type="checkbox" id="proofCovers" checked><span>Folha de rosto em cada grupo</span></label>
-        <label class="pdf-check"><input type="checkbox" id="proofStamp" checked><span>Número do comprovante no alto</span></label>
-        <label class="pdf-check"><input type="checkbox" id="proofPages" checked><span>Número da página no rodapé</span></label>
-        <label class="pdf-check"><input type="checkbox" id="proofLight" checked><span>Deixar as fotos mais leves</span></label>
+        <label class="check-row"><input type="checkbox" id="proofIndex" checked><span>Índice no começo</span></label>
+        <label class="check-row"><input type="checkbox" id="proofCovers" checked><span>Folha de rosto em cada grupo</span></label>
+        <label class="check-row"><input type="checkbox" id="proofStamp" checked><span>Número do comprovante no alto</span></label>
+        <label class="check-row"><input type="checkbox" id="proofPages" checked><span>Número da página no rodapé</span></label>
+        <label class="check-row"><input type="checkbox" id="proofLight" checked><span>Deixar as fotos mais leves</span></label>
       </div>
     </div>
     <div class="action-bar page-inner">
@@ -37,7 +37,7 @@ import ToolSection from '../ToolSection.astro';
   <DropZone id="proofDrop" inputId="proofFile" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" multiple
     label="Selecionar comprovantes em PDF ou foto" title="Arraste os comprovantes aqui" formats="PDF, JPG, PNG ou WebP"
     hint="Pode soltar vários de uma vez" />
-  <p class="page-inner pdf-status" id="proofStatus" role="status" aria-live="polite" data-ah-mask hidden></p>
+  <p class="page-inner tool-status" id="proofStatus" role="status" aria-live="polite" data-ah-mask hidden></p>
   <div class="pdf-list page-inner proof-list" id="proofList" data-ah-mask></div>
   <div class="page-inner proof-more"><button class="btn btn-outline" type="button" id="proofAddGroup" hidden>Novo grupo</button></div>
 </ToolSection>

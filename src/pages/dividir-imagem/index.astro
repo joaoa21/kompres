@@ -80,7 +80,7 @@ const formats = [
               <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="splitShape" value={s.value} checked={i === 0}>{s.label}</label>
             ))}
           </div>
-          <label class="split-check" id="splitFixedRow" for="splitFixed" hidden>
+          <label class="check-row" id="splitFixedRow" for="splitFixed" hidden>
             <input type="checkbox" id="splitFixed" checked>
             <span>Sair com 1080 px de largura</span>
           </label>
@@ -110,7 +110,7 @@ const formats = [
       label="Selecionar imagem para dividir" title="Arraste a imagem aqui" formats="PNG, JPG, WebP" />
 
     <div class="tool-stage page-inner split-stage" id="splitStage" hidden>
-      <div class="split-meta">
+      <div class="file-meta">
         <strong id="splitName" data-ah-mask></strong>
         <span id="splitDims"></span>
       </div>

@@ -1,20 +1,19 @@
 /* Comprovantes do Lattes: grupos com nome editável e linhas de arquivo.
- * As linhas reaproveitam .pdf-row (style.css) e as caixas de marcar, .pdf-check (pdf-tools.css). */
+ * As linhas reaproveitam .pdf-row (style.css) e as caixas de marcar, .check-row. */
 .proof-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .proof-controls .control-group { min-width: 0; }
 .proof-options { display: grid; gap: var(--space-3); }
 .proof-options p { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 @media (pointer: coarse) {
   .proof-options { gap: 0; }
-  .control-group.proof-options label.pdf-check { width: 100%; min-height: 44px; }
 }
 
-.proof-controls input[type="text"], .proof-name, .proof-title {
+.proof-name, .proof-title {
   width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 var(--space-3);
   border: 1px solid var(--border); border-radius: var(--r-xs); background: var(--surface2); color: var(--text); font: inherit;
 }
-@media (hover: hover) { :is(.proof-controls input[type="text"], .proof-name, .proof-title):hover:not(:disabled) { border-color: var(--border-hover); } }
-:is(.proof-controls input[type="text"], .proof-name, .proof-title, .proof-move):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (hover: hover) { :is(.proof-name, .proof-title):hover:not(:disabled) { border-color: var(--border-hover); } }
+:is(.proof-name, .proof-title, .proof-move):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .proof-list { gap: var(--space-group); container: proofs / inline-size; }
 .proof-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; border-radius: var(--r-sm); }
@@ -48,7 +47,7 @@
 
 /* 16px: o iPhone não dá zoom ao focar. */
 @media (max-width: 768px) {
-  .proof-controls input[type="text"], .proof-name, .proof-title, .proof-row .proof-move { font-size: var(--fs-body); }
+  .proof-name, .proof-title, .proof-row .proof-move { font-size: var(--fs-body); }
   .proof-more .btn { width: 100%; justify-content: center; }
 }
 
