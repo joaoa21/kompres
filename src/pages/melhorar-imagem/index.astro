@@ -3,13 +3,15 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' }, { value: 'webp', label: 'WebP' }];
 ---
 <Base
   page={pages.upscaleImage}
   section="image"
- 
+
   tool="upscale"
   styles={['/css/upscale.css?v=5']}
   noscriptNote={false}
@@ -20,119 +22,106 @@ const formats = [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' },
     text="Aumente a resolução de fotos pequenas ou borradas em 2x ou 4x e recupere a nitidez. A imagem não sai do seu aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 upscale-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Ampliar imagem com IA</h2>
-        <p>Solte até 10 imagens, clique em Melhorar imagem e compare o antes e o depois antes de baixar.</p>
+  <ToolSection heading="Ampliar imagem com IA" class="upscale-tool"
+    intro="Solte até 10 imagens, clique em Melhorar imagem e compare o antes e o depois antes de baixar.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-upscale">
+        <div class="control-group">
+          <label id="upModelLabel">Tipo de melhoria</label>
+          <div class="format-toggle" role="group" aria-labelledby="upModelLabel">
+            <label class="fmt-btn"><input type="radio" name="upModel" value="fast" checked>Rápido</label>
+            <label class="fmt-btn"><input type="radio" name="upModel" value="real">Foto real<span class="beta-tag">Beta</span></label>
+          </div>
+          <small class="field-hint" id="upModelHint">Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.</small>
+        </div>
+
+        <div class="control-group">
+          <label id="upScaleLabel">Ampliação</label>
+          <div class="format-toggle" role="group" aria-labelledby="upScaleLabel">
+            <label class="fmt-btn"><input type="radio" name="upScale" value="2" checked>2x</label>
+            <label class="fmt-btn"><input type="radio" name="upScale" value="4">4x<span class="beta-tag">Beta</span></label>
+          </div>
+          <small class="field-hint">4x usa o modo Foto real e aceita imagens de até 640 px no maior lado.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Formato de saída</label>
+          <div class="format-toggle" role="group" aria-label="Formato de saída">
+            {formats.map((f, i) => (
+              <label class="fmt-btn"><input type="radio" name="upFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">Começa no formato da imagem enviada. PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Resultado</label>
+          <dl class="up-info">
+            <div><dt>Dimensões</dt><dd id="upInfoDims">—</dd></div>
+            <div><dt>Tempo</dt><dd id="upInfoTime">—</dd></div>
+            <div id="upInfoBatchRow" hidden><dt>Fotos</dt><dd id="upInfoBatch">—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="upRun" disabled>Melhorar imagem</button>
+        <button class="btn btn-outline dl-ico" id="upDownload" disabled>Baixar</button>
+        <button class="btn btn-outline" id="upCancel" hidden>Cancelar</button>
+        <button class="btn btn-outline" id="upClear" disabled>Limpar</button>
+        <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (8 MB no Rápido, 50 MB no Foto real). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos por foto.</small>
+      </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="upStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="upDrop" inputId="upFile" accept="image/png,image/jpeg,image/webp" multiple
+      label="Selecionar imagens para melhorar" title="Arraste as imagens aqui" formats="PNG, JPG, WebP · até 10 de uma vez" />
+
+    <div class="tool-stage page-inner up-stage" id="upStage" hidden>
+      <div class="up-meta">
+        <strong id="upName" data-ah-mask></strong>
+        <span id="upDims"></span>
+        <span class="up-meta-actions">
+          <button type="button" class="up-link" id="upZoom" aria-pressed="false">Ver em 100%</button>
+          <button type="button" class="up-link" id="upAdd">Adicionar fotos</button>
+        </span>
+      </div>
+
+      <div class="up-notice" id="upNotice" hidden>
+        <p id="upNoticeText"></p>
+        <button type="button" class="btn btn-outline" id="upReduce">Reduzir e continuar</button>
+      </div>
+
+      <div class="up-progress" id="upProgress" hidden aria-hidden="true"><span id="upProgressBar"></span></div>
+
+      <div class="up-frame" id="upFrame">
+        <div class="up-viewer" id="upViewer">
+          <div class="up-scroll" id="upScroll">
+            <div class="up-compare" id="upCompare">
+              <canvas id="upAfter" width="1" height="1" aria-label="Depois: imagem melhorada pela IA" role="img"></canvas>
+              <canvas id="upBefore" width="1" height="1" aria-label="Antes: imagem ampliada do jeito comum" role="img"></canvas>
+              <div class="up-handle" id="upHandle" role="slider" tabindex="0" aria-label="Comparar antes e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% antes, 50% depois"><span class="up-knob" aria-hidden="true"></span></div>
+            </div>
+          </div>
+          <!-- Durante o processamento: imagem desfocada e círculo girando; a comparação só aparece no fim. -->
+          <div class="up-loading" aria-hidden="true">
+            <span class="up-spinner"></span>
+            <span class="up-loading-text" id="upLoadingText">Preparando…</span>
+          </div>
+          <span class="up-label up-label-before" aria-hidden="true">Antes</span>
+          <span class="up-label up-label-after" aria-hidden="true">Depois</span>
+        </div>
+      </div>
+      <small class="field-hint up-help" id="upHelp">Arraste a linha (ou use as setas do teclado) para comparar: à esquerda, a ampliação comum; à direita, a IA.</small>
+
+      <!-- Lote: aparece com duas fotos ou mais. Os cartões são montados por public/js/upscale.js. -->
+      <div class="up-batch" id="upBatch" hidden>
+        <p class="up-batch-head"><span id="upListHead"></span><span>Clique numa foto para ver no visor</span></p>
+        <ul class="up-list" id="upList" aria-label="Fotos na fila" data-ah-mask data-ah-label="Lista de fotos"></ul>
       </div>
     </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-upscale">
-          <div class="control-group">
-            <label id="upModelLabel">Tipo de melhoria</label>
-            <div class="format-toggle" role="group" aria-labelledby="upModelLabel">
-              <label class="fmt-btn"><input type="radio" name="upModel" value="fast" checked>Rápido</label>
-              <label class="fmt-btn"><input type="radio" name="upModel" value="real">Foto real<span class="beta-tag">Beta</span></label>
-            </div>
-            <small class="field-hint" id="upModelHint">Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.</small>
-          </div>
-
-          <div class="control-group">
-            <label id="upScaleLabel">Ampliação</label>
-            <div class="format-toggle" role="group" aria-labelledby="upScaleLabel">
-              <label class="fmt-btn"><input type="radio" name="upScale" value="2" checked>2x</label>
-              <label class="fmt-btn"><input type="radio" name="upScale" value="4">4x<span class="beta-tag">Beta</span></label>
-            </div>
-            <small class="field-hint">4x usa o modo Foto real e aceita imagens de até 640 px no maior lado.</small>
-          </div>
-
-          <div class="control-group">
-            <label>Formato de saída</label>
-            <div class="format-toggle" role="group" aria-label="Formato de saída">
-              {formats.map((f, i) => (
-                <label class="fmt-btn"><input type="radio" name="upFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">Começa no formato da imagem enviada. PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
-          </div>
-
-          <div class="control-group">
-            <label>Resultado</label>
-            <dl class="up-info">
-              <div><dt>Dimensões</dt><dd id="upInfoDims">—</dd></div>
-              <div><dt>Tempo</dt><dd id="upInfoTime">—</dd></div>
-              <div id="upInfoBatchRow" hidden><dt>Fotos</dt><dd id="upInfoBatch">—</dd></div>
-            </dl>
-          </div>
-        </div>
-
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="upRun" disabled>Melhorar imagem</button>
-          <button class="btn btn-outline dl-ico" id="upDownload" disabled>Baixar</button>
-          <button class="btn btn-outline" id="upCancel" hidden>Cancelar</button>
-          <button class="btn btn-outline" id="upClear" disabled>Limpar</button>
-          <small class="field-hint up-note">Na primeira vez, o navegador baixa o modelo de IA (8 MB no Rápido, 50 MB no Foto real). Em computadores sem placa de vídeo compatível, o processamento pode levar alguns minutos por foto.</small>
-        </div>
-      </div>
-
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="upStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="upDrop">
-          <input type="file" id="upFile" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para melhorar">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP · até 10 de uma vez<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner up-stage" id="upStage" hidden>
-          <div class="up-meta">
-            <strong id="upName" data-ah-mask></strong>
-            <span id="upDims"></span>
-            <span class="up-meta-actions">
-              <button type="button" class="up-link" id="upZoom" aria-pressed="false">Ver em 100%</button>
-              <button type="button" class="up-link" id="upAdd">Adicionar fotos</button>
-            </span>
-          </div>
-
-          <div class="up-notice" id="upNotice" hidden>
-            <p id="upNoticeText"></p>
-            <button type="button" class="btn btn-outline" id="upReduce">Reduzir e continuar</button>
-          </div>
-
-          <div class="up-progress" id="upProgress" hidden aria-hidden="true"><span id="upProgressBar"></span></div>
-
-          <div class="up-frame" id="upFrame">
-            <div class="up-viewer" id="upViewer">
-              <div class="up-scroll" id="upScroll">
-                <div class="up-compare" id="upCompare">
-                  <canvas id="upAfter" width="1" height="1" aria-label="Depois: imagem melhorada pela IA" role="img"></canvas>
-                  <canvas id="upBefore" width="1" height="1" aria-label="Antes: imagem ampliada do jeito comum" role="img"></canvas>
-                  <div class="up-handle" id="upHandle" role="slider" tabindex="0" aria-label="Comparar antes e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% antes, 50% depois"><span class="up-knob" aria-hidden="true"></span></div>
-                </div>
-              </div>
-              <!-- Durante o processamento: imagem desfocada e círculo girando; a comparação só aparece no fim. -->
-              <div class="up-loading" aria-hidden="true">
-                <span class="up-spinner"></span>
-                <span class="up-loading-text" id="upLoadingText">Preparando…</span>
-              </div>
-              <span class="up-label up-label-before" aria-hidden="true">Antes</span>
-              <span class="up-label up-label-after" aria-hidden="true">Depois</span>
-            </div>
-          </div>
-          <small class="field-hint up-help" id="upHelp">Arraste a linha (ou use as setas do teclado) para comparar: à esquerda, a ampliação comum; à direita, a IA.</small>
-
-          <!-- Lote: aparece com duas fotos ou mais. Os cartões são montados por public/js/upscale.js. -->
-          <div class="up-batch" id="upBatch" hidden>
-            <p class="up-batch-head"><span id="upListHead"></span><span>Clique numa foto para ver no visor</span></p>
-            <ul class="up-list" id="upList" aria-label="Fotos na fila" data-ah-mask data-ah-label="Lista de fotos"></ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como melhorar a qualidade de uma foto com IA"

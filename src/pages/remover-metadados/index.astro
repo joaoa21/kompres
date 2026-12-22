@@ -3,11 +3,13 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 ---
 <Base
   page={pages.removeMetadata}
   section="image"
- 
+
   tool="metadata"
   styles={['/css/metadata.css?v=1']}
 >
@@ -17,61 +19,48 @@ import { pages } from '../../data/pages';
     text="Veja o que cada foto guarda escondido, como GPS, data e modelo do aparelho, e apague antes de publicar, sem recomprimir."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 meta-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Removedor de metadados</h2>
-        <p>Solte até 20 fotos JPG, PNG ou WebP. A página mostra o que há dentro de cada uma e já deixa a versão limpa pronta para baixar.</p>
-      </div>
-    </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-meta">
-          <div class="control-group">
-            <label id="metaOptionsLabel">O que manter</label>
-            <div role="group" aria-labelledby="metaOptionsLabel">
-              <label class="meta-check" for="metaKeepIcc">
-                <input type="checkbox" id="metaKeepIcc" data-ah-label="Manter o perfil de cor" checked>
-                <span>Manter o perfil de cor</span>
-              </label>
-              <small class="field-hint">Recomendado. O perfil não identifica você e garante que as cores apareçam iguais em qualquer tela.</small>
-              <label class="meta-check" for="metaKeepDate">
-                <input type="checkbox" id="metaKeepDate" data-ah-label="Manter a data da foto">
-                <span>Manter a data da foto</span>
-              </label>
-              <small class="field-hint">Deixa só a data e a hora, para a foto continuar na ordem certa na galeria. Todo o resto sai.</small>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label>O que sai sempre</label>
-            <small class="field-hint meta-always">Localização (GPS), dados da câmera (EXIF), miniatura embutida, programa de edição (XMP e IPTC), comentários, direitos autorais e textos de geração por IA. Se a foto foi gravada de lado, a indicação de como girá-la é mantida para ela não aparecer deitada.</small>
+  <ToolSection heading="Removedor de metadados" class="meta-tool"
+    intro="Solte até 20 fotos JPG, PNG ou WebP. A página mostra o que há dentro de cada uma e já deixa a versão limpa pronta para baixar.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-meta">
+        <div class="control-group">
+          <label id="metaOptionsLabel">O que manter</label>
+          <div role="group" aria-labelledby="metaOptionsLabel">
+            <label class="meta-check" for="metaKeepIcc">
+              <input type="checkbox" id="metaKeepIcc" data-ah-label="Manter o perfil de cor" checked>
+              <span>Manter o perfil de cor</span>
+            </label>
+            <small class="field-hint">Recomendado. O perfil não identifica você e garante que as cores apareçam iguais em qualquer tela.</small>
+            <label class="meta-check" for="metaKeepDate">
+              <input type="checkbox" id="metaKeepDate" data-ah-label="Manter a data da foto">
+              <span>Manter a data da foto</span>
+            </label>
+            <small class="field-hint">Deixa só a data e a hora, para a foto continuar na ordem certa na galeria. Todo o resto sai.</small>
           </div>
         </div>
 
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="metaDownload" disabled>Baixar fotos limpas</button>
-          <button class="btn btn-outline" id="metaClear" disabled>Limpar</button>
+        <div class="control-group">
+          <label>O que sai sempre</label>
+          <small class="field-hint meta-always">Localização (GPS), dados da câmera (EXIF), miniatura embutida, programa de edição (XMP e IPTC), comentários, direitos autorais e textos de geração por IA. Se a foto foi gravada de lado, a indicação de como girá-la é mantida para ela não aparecer deitada.</small>
         </div>
       </div>
 
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="metaStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="metaDrop">
-          <input type="file" id="metaFiles" accept="image/jpeg,image/png,image/webp" multiple aria-label="Selecionar fotos para remover os metadados">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste as fotos aqui</strong><br>ou clique para selecionar · JPG, PNG, WebP · até 20<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner meta-stage" id="metaStage" hidden>
-          <p class="meta-summary" id="metaSummary" role="status" aria-live="polite"></p>
-          <div class="meta-cards" id="metaCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
-        </div>
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="metaDownload" disabled>Baixar fotos limpas</button>
+        <button class="btn btn-outline" id="metaClear" disabled>Limpar</button>
       </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="metaStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="metaDrop" inputId="metaFiles" accept="image/jpeg,image/png,image/webp" multiple
+      label="Selecionar fotos para remover os metadados" title="Arraste as fotos aqui" formats="JPG, PNG, WebP · até 20" />
+
+    <div class="tool-stage page-inner meta-stage" id="metaStage" hidden>
+      <p class="meta-summary" id="metaSummary" role="status" aria-live="polite"></p>
+      <div class="meta-cards" id="metaCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
     </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como remover metadados de uma foto"

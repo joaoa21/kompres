@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 const ratios = [
   { value: 'free', label: 'Livre' }, { value: '1:1', label: '1:1' }, { value: '4:5', label: '4:5' },
@@ -17,7 +19,7 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 <Base
   page={pages.cropImage}
   section="image"
- 
+
   tool="crop"
   styles={['/css/crop.css?v=3']}
 >
@@ -27,63 +29,53 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
     text="Arraste a caixa para escolher a área exata ou use as proporções de Instagram, YouTube e perfil, sem enviar a imagem."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 crop-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Recortador de imagens</h2>
-        <p>Solte uma imagem, ajuste a caixa de recorte e baixe só a parte que importa, na resolução original.</p>
-      </div>
-    </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-crop">
-      <div class="control-group">
-        <label>Proporção</label>
-        <div class="format-toggle" role="group" aria-label="Proporção do recorte">
-          {ratios.map((r, i) => (
-            <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropRatio" value={r.value} checked={i === 0}>{r.value === 'circle' && <span class="crop-circle-icon" aria-hidden="true"></span>}{r.label}</label>
-          ))}
+  <ToolSection heading="Recortador de imagens" class="crop-tool"
+    intro="Solte uma imagem, ajuste a caixa de recorte e baixe só a parte que importa, na resolução original.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-crop">
+        <div class="control-group">
+          <label>Proporção</label>
+          <div class="format-toggle" role="group" aria-label="Proporção do recorte">
+            {ratios.map((r, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropRatio" value={r.value} checked={i === 0}>{r.value === 'circle' && <span class="crop-circle-icon" aria-hidden="true"></span>}{r.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">1:1 e 4:5 para feed, 9:16 para stories e reels, 16:9 para capas e YouTube. Círculo recorta redondo, com os cantos transparentes, e salva em PNG.</small>
         </div>
-        <small class="field-hint">1:1 e 4:5 para feed, 9:16 para stories e reels, 16:9 para capas e YouTube. Círculo recorta redondo, com os cantos transparentes, e salva em PNG.</small>
-      </div>
 
-      <div class="control-group">
-        <label for="cropWidth">Tamanho do recorte</label>
-        <div class="target-size-row dimension-row">
-          <input type="number" id="cropWidth" min="16" step="1" inputmode="numeric" placeholder="Largura" aria-label="Largura do recorte em pixels" disabled>
-          <span class="dimension-x" aria-hidden="true">×</span>
-          <input type="number" id="cropHeight" min="16" step="1" inputmode="numeric" placeholder="Altura" aria-label="Altura do recorte em pixels" disabled>
+        <div class="control-group">
+          <label for="cropWidth">Tamanho do recorte</label>
+          <div class="target-size-row dimension-row">
+            <input type="number" id="cropWidth" min="16" step="1" inputmode="numeric" placeholder="Largura" aria-label="Largura do recorte em pixels" disabled>
+            <span class="dimension-x" aria-hidden="true">×</span>
+            <input type="number" id="cropHeight" min="16" step="1" inputmode="numeric" placeholder="Altura" aria-label="Altura do recorte em pixels" disabled>
+          </div>
+          <small class="field-hint" id="cropPosition">Em pixels da imagem original.</small>
         </div>
-        <small class="field-hint" id="cropPosition">Em pixels da imagem original.</small>
-      </div>
 
-      <div class="control-group">
-        <label>Formato de saída</label>
-        <div class="format-toggle" id="cropFormatToggle" role="group" aria-label="Formato de saída">
-          {formats.map((f, i) => (
-            <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropFormat" value={f.value} checked={i === 0}>{f.label}</label>
-          ))}
+        <div class="control-group">
+          <label>Formato de saída</label>
+          <div class="format-toggle" id="cropFormatToggle" role="group" aria-label="Formato de saída">
+            {formats.map((f, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="cropFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint" id="cropFormatHint" role="status">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
         </div>
-        <small class="field-hint" id="cropFormatHint" role="status">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
       </div>
-    </div>
 
-        <div class="action-bar page-inner">
-      <button class="btn btn-primary" id="cropRun" disabled>Recortar e baixar</button>
-      <button class="btn btn-outline" id="cropReset" disabled>Resetar seleção</button>
-      <button class="btn btn-outline" id="cropClear" disabled>Limpar</button>
-    </div>
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="cropRun" disabled>Recortar e baixar</button>
+        <button class="btn btn-outline" id="cropReset" disabled>Resetar seleção</button>
+        <button class="btn btn-outline" id="cropClear" disabled>Limpar</button>
       </div>
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="cropStatus" role="status" aria-live="polite" hidden></p>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="cropStatus" role="status" aria-live="polite" hidden></p>
 
     <div class="crop-area page-inner" id="cropArea">
-      <div class="drop-zone" id="cropDrop">
-        <input type="file" id="cropFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para recortar">
-        <span class="drop-icon" aria-hidden="true"></span>
-        <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-      </div>
+      <DropZone id="cropDrop" inputId="cropFile" accept="image/png,image/jpeg,image/webp" nested
+        label="Selecionar imagem para recortar" title="Arraste a imagem aqui" formats="PNG, WebP, JPEG" />
 
       <div class="crop-editor hidden" id="cropEditor">
         <div class="crop-meta">
@@ -103,9 +95,7 @@ const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
         <small class="field-hint crop-help">Arraste o interior para mover e as alças para redimensionar. Com a área em foco, as setas movem 1 px (10 px com Shift).</small>
       </div>
     </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como recortar uma imagem online"

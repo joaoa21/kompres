@@ -7,6 +7,8 @@ import Hero from '../components/Hero.astro';
 import Guide from '../components/Guide.astro';
 import PresetBar from '../components/PresetBar.astro';
 import type { PageInfo } from '../data/pages';
+import DropZone from '../components/DropZone.astro';
+import ToolSection from '../components/ToolSection.astro';
 
 interface Props {
   page: PageInfo;
@@ -46,19 +48,18 @@ const swatches = [
 <Base
   page={page}
   section="image"
- 
+
   tool="background"
   styles={['/css/background-remover.css?v=6']}
   noscriptNote={false}
 >
   <Hero title={hero.title} highlight={hero.highlight} text={hero.text} />
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 bg-tool" data-preset={preset}>
-  <div class="tool-header page-inner"><div><h2>{heading}</h2><p>{intro}</p></div></div>
+  <ToolSection heading={heading} class="bg-tool" data-preset={preset} intro={intro}>
+    <Fragment slot="before">
+      <PresetBar presets={presets} customHint="Você escolhe o fundo, o enquadramento e o acabamento" label="Usos prontos do removedor de fundo" />
+    </Fragment>
 
-  <PresetBar presets={presets} customHint="Você escolhe o fundo, o enquadramento e o acabamento" label="Usos prontos do removedor de fundo" />
-
-  <div class="tool-workspace page-inner">
-    <div class="tool-side" data-ah-label="Coluna de ajustes">
+    <Fragment slot="side">
       <div class="controls page-inner controls-bg">
         <div class="control-group" data-preset-ignore>
           <label id="bgQualityLabel">Qualidade do recorte</label>
@@ -196,15 +197,14 @@ const swatches = [
         </div>
       </div>
       <div class="action-bar page-inner"><button class="btn btn-primary" id="bgRun" disabled>Remover fundo</button><button class="btn btn-outline dl-ico" id="bgDownload" disabled>Baixar PNG</button><button class="btn btn-outline" id="bgClear" disabled>Limpar</button><button class="btn btn-outline" id="bgCancel" hidden>Cancelar</button></div>
-    </div>
-    <div class="tool-main" data-ah-label="Área de pré-visualização">
-      <div class="drop-zone page-inner" id="bgDrop"><input id="bgFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens"><span class="drop-icon" aria-hidden="true"></span><p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p></div>
+    </Fragment>
 
-  <p class="bg-status page-inner" id="bgStatus" role="status" aria-live="polite" hidden></p>
-  <div class="bg-cards page-inner" id="bgCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
-    </div>
-  </div>
-</section>
+    <DropZone id="bgDrop" inputId="bgFiles" accept="image/png,image/jpeg,image/webp" multiple
+          label="Selecionar imagens" title="Arraste as imagens aqui" formats="PNG, WebP, JPEG" />
+
+    <p class="bg-status page-inner" id="bgStatus" role="status" aria-live="polite" hidden></p>
+    <div class="bg-cards page-inner" id="bgCards" data-ah-mask data-ah-label="Cartão de resultado"></div>
+  </ToolSection>
   <Guide title={guideTitle} faqs={faqs} />
 
   <Fragment slot="after-main">

@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 const modes = [{ value: 'blur', label: 'Desfocar' }, { value: 'pixel', label: 'Pixelar' }];
 const shapes = [{ value: 'rect', label: 'Retângulo' }, { value: 'oval', label: 'Oval' }];
@@ -13,7 +15,7 @@ const formats = [
 <Base
   page={pages.blurImage}
   section="image"
- 
+
   tool="blur"
   styles={['/css/blur.css?v=3']}
 >
@@ -23,102 +25,89 @@ const formats = [
     text="Marque rostos, placas ou dados de um print e desfoque ou pixelize só essas áreas. A imagem não sai do seu aparelho."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2 blur-tool">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Desfocar ou pixelar partes da imagem</h2>
-        <p>Solte uma imagem, arraste sobre o que quer esconder e baixe o resultado na resolução original.</p>
+  <ToolSection heading="Desfocar ou pixelar partes da imagem" class="blur-tool"
+    intro="Solte uma imagem, arraste sobre o que quer esconder e baixe o resultado na resolução original.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-blur">
+        <div class="control-group">
+          <label>Efeito</label>
+          <div class="format-toggle" role="group" aria-label="Efeito aplicado nas áreas">
+            {modes.map((m, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurMode" value={m.value} checked={i === 0}>{m.label}</label>
+            ))}
+          </div>
+          <small class="field-hint blur-warn" id="blurNoFilter" role="status" hidden>Neste navegador o desfoque sai aproximado e mais fraco do que o normal. Para dado sensível, como documento, senha ou número de cartão, use Pixelar.</small>
+        </div>
+
+        <div class="control-group">
+          <label>Formato</label>
+          <div class="format-toggle blur-shapes" role="group" aria-label="Formato da área">
+            {shapes.map((s, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurShape" value={s.value} checked={i === 0}><span class:list={['blur-shape-icon', s.value]} aria-hidden="true"></span>{s.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">Oval é ideal para rostos. Vale para as próximas áreas e para a área selecionada.</small>
+        </div>
+
+        <div class="control-group">
+          <label for="blurStrength" class="range-head">Intensidade <span class="range-val" id="blurStrengthVal">50%</span></label>
+          <input type="range" id="blurStrength" data-ah-label="Intensidade" min="1" max="100" value="50" step="1">
+          <small class="field-hint">Para textos e números, prefira intensidade alta: com efeito fraco, letras podem continuar legíveis.</small>
+        </div>
+
+        <div class="control-group blur-areas-group">
+          <label id="blurAreasLabel">Áreas <span class="blur-count" id="blurCount">0</span></label>
+          <small class="field-hint blur-tip">Arraste sobre a imagem para marcar o que esconder: rostos, placas, nomes, dados de prints.</small>
+          <button type="button" class="btn btn-outline blur-detect" id="blurDetect" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9.5 10v.5M14.5 10v.5M9 14.5c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3"/></svg>
+            <span id="blurDetectLabel">Detectar rostos</span>
+          </button>
+          <small class="field-hint blur-face-status" id="blurFaceStatus" role="status" aria-live="polite" hidden></small>
+          <small class="field-hint">A busca acontece no seu aparelho. Confira o resultado: rostos pequenos, de perfil ou cobertos podem passar.</small>
+          <ul class="blur-list" id="blurList" aria-labelledby="blurAreasLabel"></ul>
+          <div class="blur-area-actions">
+            <button type="button" class="btn btn-outline" id="blurUndo" disabled>Desfazer</button>
+            <button type="button" class="btn btn-outline" id="blurClearAreas" disabled>Limpar áreas</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Formato de saída</label>
+          <div class="format-toggle" role="group" aria-label="Formato de saída">
+            {formats.map((f, i) => (
+              <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurFormat" value={f.value} checked={i === 0}>{f.label}</label>
+            ))}
+          </div>
+          <small class="field-hint">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
+        </div>
       </div>
+
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary" id="blurRun" disabled>Baixar imagem</button>
+        <button class="btn btn-outline" id="blurClear" disabled>Limpar</button>
+      </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="blurStatus" role="status" aria-live="polite" hidden></p>
+
+    <DropZone id="blurDrop" inputId="blurFile" accept="image/png,image/jpeg,image/webp"
+      label="Selecionar imagem para desfocar" title="Arraste a imagem aqui" formats="PNG, JPG, WebP" />
+
+    <div class="tool-stage page-inner blur-editor" id="blurEditor" hidden>
+      <div class="blur-meta">
+        <strong id="blurName" data-ah-mask></strong>
+        <span id="blurDims"></span>
+        <button type="button" class="blur-change" id="blurChange">Trocar imagem</button>
+      </div>
+      <div class="blur-frame" id="blurFrame">
+        <div class="blur-stage" id="blurStage" tabindex="0" role="application" aria-label="Imagem. Arraste para marcar uma área; arraste uma área para movê-la ou as alças para redimensionar. Com uma área selecionada, as setas movem e Delete remove.">
+          <canvas id="blurCanvas" width="1" height="1" aria-hidden="true"></canvas>
+          <div class="blur-layer" id="blurLayer"></div>
+        </div>
+      </div>
+      <small class="field-hint blur-help">Toque ou clique numa área para selecioná-la. Com a imagem em foco: setas movem a área, Delete remove e Ctrl+Z desfaz.</small>
     </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-blur">
-          <div class="control-group">
-            <label>Efeito</label>
-            <div class="format-toggle" role="group" aria-label="Efeito aplicado nas áreas">
-              {modes.map((m, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurMode" value={m.value} checked={i === 0}>{m.label}</label>
-              ))}
-            </div>
-            <small class="field-hint blur-warn" id="blurNoFilter" role="status" hidden>Neste navegador o desfoque sai aproximado e mais fraco do que o normal. Para dado sensível, como documento, senha ou número de cartão, use Pixelar.</small>
-          </div>
-
-          <div class="control-group">
-            <label>Formato</label>
-            <div class="format-toggle blur-shapes" role="group" aria-label="Formato da área">
-              {shapes.map((s, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurShape" value={s.value} checked={i === 0}><span class:list={['blur-shape-icon', s.value]} aria-hidden="true"></span>{s.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">Oval é ideal para rostos. Vale para as próximas áreas e para a área selecionada.</small>
-          </div>
-
-          <div class="control-group">
-            <label for="blurStrength" class="range-head">Intensidade <span class="range-val" id="blurStrengthVal">50%</span></label>
-            <input type="range" id="blurStrength" data-ah-label="Intensidade" min="1" max="100" value="50" step="1">
-            <small class="field-hint">Para textos e números, prefira intensidade alta: com efeito fraco, letras podem continuar legíveis.</small>
-          </div>
-
-          <div class="control-group blur-areas-group">
-            <label id="blurAreasLabel">Áreas <span class="blur-count" id="blurCount">0</span></label>
-            <small class="field-hint blur-tip">Arraste sobre a imagem para marcar o que esconder: rostos, placas, nomes, dados de prints.</small>
-            <button type="button" class="btn btn-outline blur-detect" id="blurDetect" disabled>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9.5 10v.5M14.5 10v.5M9 14.5c.8.9 1.8 1.3 3 1.3s2.2-.4 3-1.3"/></svg>
-              <span id="blurDetectLabel">Detectar rostos</span>
-            </button>
-            <small class="field-hint blur-face-status" id="blurFaceStatus" role="status" aria-live="polite" hidden></small>
-            <small class="field-hint">A busca acontece no seu aparelho. Confira o resultado: rostos pequenos, de perfil ou cobertos podem passar.</small>
-            <ul class="blur-list" id="blurList" aria-labelledby="blurAreasLabel"></ul>
-            <div class="blur-area-actions">
-              <button type="button" class="btn btn-outline" id="blurUndo" disabled>Desfazer</button>
-              <button type="button" class="btn btn-outline" id="blurClearAreas" disabled>Limpar áreas</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label>Formato de saída</label>
-            <div class="format-toggle" role="group" aria-label="Formato de saída">
-              {formats.map((f, i) => (
-                <label class:list={['fmt-btn', { active: i === 0 }]}><input type="radio" name="blurFormat" value={f.value} checked={i === 0}>{f.label}</label>
-              ))}
-            </div>
-            <small class="field-hint">PNG e WebP mantêm a transparência; JPG recebe fundo branco.</small>
-          </div>
-        </div>
-
-        <div class="action-bar page-inner">
-          <button class="btn btn-primary" id="blurRun" disabled>Baixar imagem</button>
-          <button class="btn btn-outline" id="blurClear" disabled>Limpar</button>
-        </div>
-      </div>
-
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="blurStatus" role="status" aria-live="polite" hidden></p>
-
-        <div class="drop-zone page-inner" id="blurDrop">
-          <input type="file" id="blurFile" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem para desfocar">
-          <span class="drop-icon" aria-hidden="true"></span>
-          <p><strong>Arraste a imagem aqui</strong><br>ou clique para selecionar · PNG, JPG, WebP<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-        </div>
-
-        <div class="tool-stage page-inner blur-editor" id="blurEditor" hidden>
-          <div class="blur-meta">
-            <strong id="blurName" data-ah-mask></strong>
-            <span id="blurDims"></span>
-            <button type="button" class="blur-change" id="blurChange">Trocar imagem</button>
-          </div>
-          <div class="blur-frame" id="blurFrame">
-            <div class="blur-stage" id="blurStage" tabindex="0" role="application" aria-label="Imagem. Arraste para marcar uma área; arraste uma área para movê-la ou as alças para redimensionar. Com uma área selecionada, as setas movem e Delete remove.">
-              <canvas id="blurCanvas" width="1" height="1" aria-hidden="true"></canvas>
-              <div class="blur-layer" id="blurLayer"></div>
-            </div>
-          </div>
-          <small class="field-hint blur-help">Toque ou clique numa área para selecioná-la. Com a imagem em foco: setas movem a área, Delete remove e Ctrl+Z desfaz.</small>
-        </div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como desfocar parte de uma imagem online"

@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Guide from '../../components/Guide.astro';
 import { pages } from '../../data/pages';
+import DropZone from '../../components/DropZone.astro';
+import ToolSection from '../../components/ToolSection.astro';
 
 // Ícones em traço (Feather, MIT). Os botões acumulam em todas as imagens carregadas.
 const svg = (body: string) =>
@@ -23,62 +25,48 @@ const actions = [
     text="Gire para a esquerda ou a direita e espelhe na horizontal ou na vertical, todas juntas ou uma a uma, sem perder qualidade."
   />
 
-  <section data-ah-label="Área da ferramenta" class="tool-section page2">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Girar e espelhar imagens</h2>
-        <p>Solte as imagens e clique em Esquerda ou Direita: cada clique soma 90° em todas. Para girar só uma, use os botões de girar na miniatura.</p>
-      </div>
-    </div>
-
-    <div class="tool-workspace page-inner">
-      <div class="tool-side" data-ah-label="Coluna de ajustes">
-        <div class="controls page-inner controls-edit">
-      <div class="control-group rotate-group">
-        <div class="rotate-head">
-          <label id="rotateLabel">Rotação</label>
-          <button type="button" class="rotate-reset" id="rotateReset" disabled>Redefinir todas</button>
+  <ToolSection heading="Girar e espelhar imagens"
+    intro="Solte as imagens e clique em Esquerda ou Direita: cada clique soma 90° em todas. Para girar só uma, use os botões de girar na miniatura.">
+    <Fragment slot="side">
+      <div class="controls page-inner controls-edit">
+        <div class="control-group rotate-group">
+          <div class="rotate-head">
+            <label id="rotateLabel">Rotação</label>
+            <button type="button" class="rotate-reset" id="rotateReset" disabled>Redefinir todas</button>
+          </div>
+          <div class="rotate-actions" role="group" aria-labelledby="rotateLabel">
+            {actions.map(({ value, label, title, icon }) => (
+              <button type="button" class="btn btn-outline rot-btn" data-rotate={value} title={title} disabled>
+                <span class="rot-icon" set:html={icon} />{label}
+              </button>
+            ))}
+          </div>
+          <small class="field-hint">Clique nos botões para girar todas as imagens, ou use os botões de girar em cada miniatura. Fotos de celular já chegam na orientação correta (EXIF).</small>
         </div>
-        <div class="rotate-actions" role="group" aria-labelledby="rotateLabel">
-          {actions.map(({ value, label, title, icon }) => (
-            <button type="button" class="btn btn-outline rot-btn" data-rotate={value} title={title} disabled>
-              <span class="rot-icon" set:html={icon} />{label}
-            </button>
-          ))}
+
+        <div class="control-group straighten-group">
+          <div class="rotate-head">
+            <label for="straighten" class="range-head">Endireitar <span class="range-val" id="straightenVal">0°</span></label>
+            <button type="button" class="rotate-reset" id="straightenReset" aria-label="Zerar o ângulo de endireitar" disabled>Zerar</button>
+          </div>
+          <input type="range" id="straighten" data-ah-label="Endireitar" min="-45" max="45" value="0" step="0.5">
+          <small class="field-hint">Para foto torta: incline até o horizonte ficar reto. Vale para todas as imagens e as bordas são cortadas para não sobrar canto vazio.</small>
         </div>
-        <small class="field-hint">Clique nos botões para girar todas as imagens, ou use os botões de girar em cada miniatura. Fotos de celular já chegam na orientação correta (EXIF).</small>
       </div>
 
-      <div class="control-group straighten-group">
-        <div class="rotate-head">
-          <label for="straighten" class="range-head">Endireitar <span class="range-val" id="straightenVal">0°</span></label>
-          <button type="button" class="rotate-reset" id="straightenReset" aria-label="Zerar o ângulo de endireitar" disabled>Zerar</button>
-        </div>
-        <input type="range" id="straighten" data-ah-label="Endireitar" min="-45" max="45" value="0" step="0.5">
-        <small class="field-hint">Para foto torta: incline até o horizonte ficar reto. Vale para todas as imagens e as bordas são cortadas para não sobrar canto vazio.</small>
+      <div class="action-bar page-inner">
+        <button class="btn btn-primary dl-ico" id="downloadZipBtn" disabled>Baixar</button>
+        <button class="btn btn-outline" id="clearBtn" disabled>Limpar</button>
       </div>
-    </div>
+    </Fragment>
 
-        <div class="action-bar page-inner">
-      <button class="btn btn-primary dl-ico" id="downloadZipBtn" disabled>Baixar</button>
-      <button class="btn btn-outline" id="clearBtn" disabled>Limpar</button>
-    </div>
-      </div>
-      <div class="tool-main" data-ah-label="Área de pré-visualização">
-        <p class="tool-status page-inner" id="rotate-status" role="status" aria-live="polite" hidden></p>
+    <p class="tool-status page-inner" id="rotate-status" role="status" aria-live="polite" hidden></p>
 
-    <div class="drop-zone page-inner" id="dropZone">
-      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple aria-label="Selecionar imagens para girar ou espelhar">
-      <span class="drop-icon" aria-hidden="true"></span>
-      <p><strong>Arraste as imagens aqui</strong><br>ou clique para selecionar · PNG, WebP, JPEG<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p>
-    </div>
-
-    
+    <DropZone id="dropZone" inputId="fileInput" accept="image/png,image/jpeg,image/webp" multiple
+      label="Selecionar imagens para girar ou espelhar" title="Arraste as imagens aqui" formats="PNG, WebP, JPEG" />
 
     <div class="image-grid page-inner rotate-grid" id="imageGrid" data-ah-mask data-ah-label="Cartão de resultado"></div>
-      </div>
-    </div>
-  </section>
+  </ToolSection>
 
   <Guide
     title="Como girar e espelhar imagens sem perder qualidade"

@@ -6,6 +6,7 @@ import Base from '../../../layouts/Base.astro';
 import Hero from '../../../components/Hero.astro';
 import Guide from '../../../components/Guide.astro';
 import { pages } from '../../../data/pages';
+import ToolSection from '../../../components/ToolSection.astro';
 
 const page = pages.pngToSvg;
 const vetorik = page.partner.url;
@@ -28,14 +29,8 @@ const prep = [
     text="Logos, ícones e desenhos viram SVG vetorial, que amplia sem serrilhar. Feito no Vetorik, parceiro do Kompres, sem cadastro."
   />
 
-  <section class="tool-section page2 partner" data-ah-label="Área da ferramenta">
-    <div class="tool-header page-inner">
-      <div>
-        <h2>Vetorize no Vetorik<span class="beta-tag">Parceiro</span></h2>
-        <p>Vetorizar não é só trocar o formato: as formas da imagem precisam ser redesenhadas. Para isso existe o Vetorik, um site irmão do Kompres, do mesmo criador, feito só para vetorizar.</p>
-      </div>
-    </div>
-
+  <ToolSection heading="Vetorize no Vetorik" tag="Parceiro" class="partner"
+    intro="Vetorizar não é só trocar o formato: as formas da imagem precisam ser redesenhadas. Para isso existe o Vetorik, um site irmão do Kompres, do mesmo criador, feito só para vetorizar.">
     <div class="partner-body page-inner">
       {/* Cartão do parceiro: a marca do Vetorik (o "V" do favicon dele), o endereço e o que ele converte. */}
       <a class="partner-brand" href={vetorik} target="_blank" rel="noopener" data-ah-label="Abrir o Vetorik: cartão" aria-label="Abrir o Vetorik, em vetorik.com.br">
@@ -69,7 +64,7 @@ const prep = [
         ))}
       </div>
     </div>
-  </section>
+  </ToolSection>
 
   {/* Resposta direta para "como vetorizar uma imagem": definição e passos.
       É o trecho que buscadores e assistentes de IA citam, então fica em texto simples, logo abaixo da ferramenta. */}

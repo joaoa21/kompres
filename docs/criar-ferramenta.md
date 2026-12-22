@@ -3,6 +3,7 @@
 Projeto: `C:\Users\joaoa\OneDrive\Área de Trabalho\Arquivos\Dev\kompres` — Astro 7 estático, ferramentas de imagem e PDF que rodam 100% no navegador (nada é enviado a servidor). Idioma de interface, textos e comentários: **português do Brasil**. Leia `CONTEXTO.md` antes.
 
 ## Peças compartilhadas
+- `src/components/ToolSection.astro` (caixa da ferramenta) e `src/components/DropZone.astro` (área de upload). Toda ferramenta usa os dois; as opções estão no topo de cada arquivo.
 - `src/data/pages.ts` (registro: título, descrição, `path`, `updated`), `src/data/tools.ts` (nome curto e categoria; `ToolKey` = chave de `pages`), `src/data/gallery.ts` (ilustração e cartão da galeria), `src/data/og.ts`, `src/layouts/Base.astro`, `src/layouts/CompressorPage.astro`, `src/scripts/app.ts`, `public/css/style.css`, `public/css/journey.css`, `public/js/journey.js`, `public/js/input.js`, `public/js/png-client.js`, `public/js/theme.js`. São compartilhados por todas as ferramentas: mexa neles só quando a mudança vale para todas.
 - Antes de criar a página, registre a rota em `src/data/pages.ts`, o cartão (com categoria) em `src/data/tools.ts`, a ilustração em `artFor` e o cartão numa seção de `gallery` em `src/data/gallery.ts` (ilustração nova: um `kind` em `ToolArt.astro` + CSS em `journey.css`), e o texto da imagem de compartilhamento em `src/data/og.ts`. Sitemap, `llms.txt`, imagem OG e links "Todas as ferramentas" saem daí sozinhos.
 - Valide com `node --check arquivo.js`, `npm run build` e teste no navegador com arquivos gerados na própria página (canvas ou `PDFLib`, injetados num `DataTransfer` atribuído a `input.files`).
@@ -22,21 +23,17 @@ Use como modelo `src/pages/girar/index.astro` (ferramenta de imagem em lote) ou 
 ```astro
 <Base page={pages.CHAVE} section="image|pdf" tool="<nome>" styles={['/css/<nome>.css?v=1']}>
   <Hero title="..." highlight="..." text="..." />            <!-- único h1; a ilustração ao lado vem de gallery.ts -->
-  <section class="tool-section page2">
-    <div class="tool-header page-inner"><div><h2>...</h2><p>...</p></div></div>
-    <div class="tool-workspace page-inner">
-      <div class="tool-side">                                  <!-- coluna esquerda no desktop -->
-        <div class="controls page-inner">  ...control-group...  </div>
-        <div class="action-bar page-inner"> botão .btn.btn-primary + .btn.btn-outline </div>
-      </div>
-      <div class="tool-main">                                  <!-- coluna direita: pré-visualização -->
-        <p class="tool-status page-inner" id="..." role="status" aria-live="polite" hidden></p>
-        <div class="drop-zone page-inner" id="..."><input type="file" ...><span class="drop-icon">⬇</span><p><strong>Arraste ... aqui</strong><br>ou clique para selecionar · FORMATOS<br><span class="drop-hint">Também dá para colar com Ctrl+V</span></p></div>
-        <!-- Lote: <div class="image-grid page-inner" data-ah-mask></div> com cartões .image-card (ver girar).
-             Editor de um arquivo: <div class="tool-stage page-inner" hidden> ... </div>; tire o hidden quando o arquivo carregar. -->
-      </div>
-    </div>
-  </section>
+  <ToolSection heading="..." intro="...">                    <!-- caixa, cabeçalho e as duas colunas -->
+    <Fragment slot="side">                                   <!-- coluna esquerda no desktop -->
+      <div class="controls page-inner">  ...control-group...  </div>
+      <div class="action-bar page-inner"> botão .btn.btn-primary + .btn.btn-outline </div>
+    </Fragment>
+
+    <p class="tool-status page-inner" id="..." role="status" aria-live="polite" hidden></p>
+    <DropZone id="..." inputId="..." accept="..." multiple label="Selecionar imagens para ..." title="Arraste as imagens aqui" formats="PNG, WebP, JPEG" />
+    <!-- Lote: <div class="image-grid page-inner" data-ah-mask></div> com cartões .image-card (ver girar).
+         Editor de um arquivo: <div class="tool-stage page-inner" hidden> ... </div>; tire o hidden quando o arquivo carregar. -->
+  </ToolSection>
   <Guide title="Como ..." current={pages.CHAVE.path} faqs={[ 5 a 6 perguntas úteis e específicas; HTML permitido com links internos ]} />
   <script slot="scripts" is:inline src="/js/<nome>.js?v=1"></script>
 </Base>
