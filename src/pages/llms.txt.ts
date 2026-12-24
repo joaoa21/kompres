@@ -13,7 +13,7 @@ export const GET: APIRoute = ({ site }) => {
   };
   const body = `# Kompres
 
-> Ferramentas gratuitas de imagem e PDF em português que funcionam inteiramente no navegador. Os arquivos não são enviados a nenhum servidor: a compressão, a conversão e a edição acontecem no próprio dispositivo. Sem cadastro, sem marca d'água no resultado e sem cota de uso (algumas ferramentas têm limites técnicos por arquivo).
+> Ferramentas gratuitas de imagem, vídeo e PDF em português que funcionam inteiramente no navegador. Os arquivos não são enviados a nenhum servidor: a compressão, a conversão e a edição acontecem no próprio dispositivo. Sem cadastro, sem marca d'água no resultado e sem cota de uso (algumas ferramentas têm limites técnicos por arquivo).
 
 Site: ${new URL('/', site).href}
 Idioma: português do Brasil
@@ -23,6 +23,10 @@ Criado por: João Alberto (https://joaoa.com.br)
 
 ${indexedPages.filter((page) => page.group === 'image').map(line).join('\n')}
 
+## Ferramentas de vídeo
+
+${indexedPages.filter((page) => page.group === 'video').map(line).join('\n')}
+
 ## Ferramentas de PDF
 
 ${indexedPages.filter((page) => page.group === 'pdf').map(line).join('\n')}
@@ -31,8 +35,9 @@ ${indexedPages.filter((page) => page.group === 'pdf').map(line).join('\n')}
 
 - Tudo roda no navegador, com JavaScript, inclusive em celulares. Os arquivos não saem do dispositivo.
 - Formatos de imagem: PNG, JPG (JPEG), WebP, SVG e HEIC/HEIF do iPhone (entrada). Saída em PNG, JPG, WebP, ICO (favicon) ou GIF animado.
+- Formatos de vídeo: MP4, MOV e WebM (entrada). Saída em MP4 (H.264) ou GIF animado.
 - Processamento em lote: várias imagens de uma vez, com download individual, separado, numa pasta ou em ZIP.
-- O remover fundo e o melhorar imagem usam modelos de IA baixados uma vez para o navegador; as imagens continuam locais.
+- O remover fundo, o melhorar imagem e o melhorar vídeo usam modelos de IA baixados uma vez para o navegador; as imagens e os vídeos continuam locais.
 - O site registra estatísticas anônimas de uso (páginas e cliques), nunca o conteúdo dos arquivos.
 - PDFs protegidos por senha não são desbloqueados.
 `;

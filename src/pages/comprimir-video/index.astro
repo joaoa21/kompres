@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import VideoTool from '../../components/tools/VideoTool.astro';
+import { pages } from '../../data/pages';
+---
+<Base page={pages.compressVideo} section="video" tool="video-compress" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
+  <Hero
+    title="Comprimir vídeo"
+    highlight="grátis e com som"
+    text="Diminua um MP4 ou MOV para enviar no WhatsApp ou por e-mail. Sem marca d’água, e o vídeo não sai do seu aparelho."
+  />
+
+  <VideoTool
+    mode="compress"
+    heading="Compressor de vídeo"
+    intro="Escolha a qualidade ou um tamanho máximo e veja quanto o arquivo deve pesar antes de começar. O resultado é sempre um MP4."
+  />
+
+  <Guide
+    title="Como diminuir o tamanho de um vídeo"
+    faqs={[
+      { q: 'Como comprimir um vídeo online e grátis?', a: '1) Arraste o vídeo para a página ou toque na área pontilhada para escolher o arquivo. 2) Escolha a <strong>Qualidade</strong> (Mais leve, Equilibrado ou Alta qualidade) e, se precisar, um <strong>Tamanho máximo</strong>. A página mostra com quantos MB o vídeo deve ficar. 3) Se quiser, corte o começo e o fim e use a <strong>prévia de 3 segundos</strong> para conferir a qualidade. 4) Clique em <strong>Comprimir e baixar vídeo</strong>. O antes e o depois aparecem lado a lado, para você conferir. Se o arquivo não ficar menor, a página avisa e não baixa nada.' },
+      { q: 'Como comprimir um vídeo para o WhatsApp?', a: 'Escolha <strong>64 MB</strong> em Tamanho máximo. A <a href="https://faq.whatsapp.com/453914586839706/?locale=pt_BR" target="_blank" rel="noopener">Central de Ajuda do WhatsApp</a> informa um limite de 100 MB para vídeos em conexões rápidas e de 64 MB em conexões lentas, então 64 MB serve nos dois casos. O WhatsApp ainda pode comprimir o vídeo de novo no envio. Para evitar isso, mande como documento, que aceita até 2 GB.' },
+      { q: 'Como enviar um vídeo grande por e-mail?', a: 'Escolha <strong>20 MB</strong> em Tamanho máximo. Muitos provedores limitam os anexos a 20 ou 25 MB. Num vídeo longo, esse limite obriga a baixar bastante a qualidade: se a imagem ficar ruim, corte o vídeo na própria página ou envie por um link de nuvem.' },
+      { q: 'Comprimir o vídeo piora a qualidade?', a: 'Um pouco, porque a imagem é refeita com menos dados. <strong>Alta qualidade</strong> mantém a resolução do original e a diferença costuma ser difícil de notar. <strong>Equilibrado</strong> vai até 1080p e atende a maioria dos casos. <strong>Mais leve</strong> vai até 720p, bom para ver no celular. O som, quando já está em AAC, como na maioria dos vídeos de celular, é copiado sem perda.' },
+      { q: 'Quais formatos de vídeo são aceitos?', a: 'MP4, MOV e WebM. O resultado sai sempre em <strong>MP4 (H.264)</strong>, que abre em celulares, computadores e TVs. Vídeos do iPhone em HEVC (H.265) dependem do navegador: se o seu não abrir o arquivo, a página avisa e você pode tentar em outro ou no próprio iPhone, pelo Safari.' },
+      { q: 'Quanto tempo demora e qual é o tamanho máximo?', a: 'Depende da duração do vídeo e do aparelho. Num computador recente, um vídeo de 10 minutos em Full HD com 1,4 GB levou menos de 1 minuto no nosso teste; num celular demora mais. Não há limite fixo de tamanho, porque o arquivo é lido em partes. Deixe a página aberta até o fim: a porcentagem mostra o andamento, e dá para cancelar a qualquer momento.' },
+      { q: 'Dá para cortar o vídeo antes de comprimir?', a: 'Sim. Com o vídeo aberto, arraste o <strong>Início</strong> e o <strong>Fim</strong> em <strong>Cortar o vídeo</strong>, ou digite o tempo (1:30, por exemplo). Só esse trecho é comprimido. Cortar é o que mais ajuda quando há um tamanho máximo: com menos segundos, sobram mais dados para cada um, e a imagem sai melhor.' },
+      { q: 'Dá para tirar o som do vídeo?', a: 'Sim. Em <strong>Som</strong>, escolha <strong>Remover</strong>. O vídeo sai mudo e um pouco mais leve.' },
+      { q: 'O meu vídeo é enviado para algum servidor?', a: 'Não. O vídeo é lido e comprimido pelo seu próprio navegador e não sai do seu dispositivo. O arquivo novo também sai sem o local de gravação e sem os dados do aparelho. Só o código do compressor é baixado de uma CDN pública quando você abre um vídeo. Se quiser só um trecho animado, use o <a href="/converter/video-para-gif/">Vídeo para GIF</a>.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/clip-range.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-tool.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-compress.js?v=1"></script>
+</Base>

@@ -5,13 +5,12 @@
 import ToolArt from './ToolArt.astro';
 import { pages, tagOf } from '../data/pages';
 import { relatedFor } from '../data/related';
-import { toolGroups } from '../data/tools';
+import { allTools } from '../data/tools';
 import { artFor } from '../data/gallery';
 
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const navItems = [...toolGroups.image, ...toolGroups.pdf];
 const items = relatedFor(path).map(({ key, text }) => {
-  const nav = navItems.find((item) => item.key === key);
+  const nav = allTools.find((item) => item.key === key);
   return { href: pages[key].path, label: nav?.label ?? pages[key].name, art: artFor[key], text, tag: tagOf(pages[key]) };
 });
 ---

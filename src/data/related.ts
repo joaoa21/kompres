@@ -121,6 +121,16 @@ const related: Record<PageKey, RelatedItem[]> = {
     r('gifToMp4', 'Vai postar no Instagram? Converta para MP4'),
     r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),
   ],
+  enhanceVideo: [
+    r('compressVideo', 'Ficou pesado? Comprima antes de enviar'),
+    r('videoToGif', 'Transforme um trecho em GIF'),
+    r('upscaleImage', 'Melhore também as fotos com IA'),
+  ],
+  compressVideo: [
+    r('videoToGif', 'Só um trecho curto? Transforme em GIF'),
+    r('gifMaker', 'Junte cenas do vídeo e fotos num GIF'),
+    r('compress', 'Diminua também as fotos antes de enviar'),
+  ],
   videoToGif: [
     r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),
     r('whatsappSticker', 'Transforme o GIF em figurinha do WhatsApp'),
