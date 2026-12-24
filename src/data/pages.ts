@@ -230,6 +230,16 @@ export const pages = {
     group: 'video',
     beta: true,
   },
+  enhanceVideo: {
+    path: '/melhorar-video/',
+    updated: '2026-12-23',
+    title: 'Melhorar qualidade de vídeo com IA grátis | Kompres',
+    description: 'Aumente a resolução e a nitidez de vídeos pequenos ou comprimidos com IA. Veja a prévia antes. Grátis, online, sem marca d’água e sem enviar o vídeo.',
+    name: 'Melhorar vídeo',
+    appName: 'Kompres Melhorar vídeo',
+    group: 'video',
+    beta: true,
+  },
   videoToGif: {
     path: '/converter/video-para-gif/',
     updated: '2026-12-19',

@@ -37,7 +37,7 @@ ${indexedPages.filter((page) => page.group === 'pdf').map(line).join('\n')}
 - Formatos de imagem: PNG, JPG (JPEG), WebP, SVG e HEIC/HEIF do iPhone (entrada). Saída em PNG, JPG, WebP, ICO (favicon) ou GIF animado.
 - Formatos de vídeo: MP4, MOV e WebM (entrada). Saída em MP4 (H.264) ou GIF animado.
 - Processamento em lote: várias imagens de uma vez, com download individual, separado, numa pasta ou em ZIP.
-- O remover fundo e o melhorar imagem usam modelos de IA baixados uma vez para o navegador; as imagens continuam locais.
+- O remover fundo, o melhorar imagem e o melhorar vídeo usam modelos de IA baixados uma vez para o navegador; as imagens e os vídeos continuam locais.
 - O site registra estatísticas anônimas de uso (páginas e cliques), nunca o conteúdo dos arquivos.
 - PDFs protegidos por senha não são desbloqueados.
 `;

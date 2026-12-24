@@ -24,7 +24,7 @@ const menuKeys: Menu[] = [
   {
     key: 'video', label: 'Vídeo',
     columns: [
-      { title: 'Otimizar', keys: ['compressVideo'] },
+      { title: 'Otimizar', keys: ['compressVideo', 'enhanceVideo'] },
       { title: 'Converter', keys: ['videoToGif', 'gifToMp4'] },
     ],
   },

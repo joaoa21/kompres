@@ -1,14 +1,28 @@
 ---
-/** Comprimir vídeo (video-compress.js). Mesma montagem do Comprimir GIF (GifConvertTool):
- *  ajustes ao lado, antes e depois no palco e aviso de envio. Tudo no navegador. */
-interface Props { heading: string; intro: string }
+/** Comprimir vídeo (video-compress.js) e Melhorar vídeo (video-enhance.js), sobre video-tool.js.
+ *  Mesma montagem do Comprimir GIF (GifConvertTool): ajustes ao lado, antes e depois no palco e
+ *  aviso de envio. No Melhorar, o antes e depois é a linha de comparação do Melhorar imagem. */
+interface Props { mode: 'compress' | 'enhance'; heading: string; intro: string }
 import ClipFields from './ClipFields.astro';
 import OptionGroup from './OptionGroup.astro';
 import ShareDone from './ShareDone.astro';
 import DropZone from '../DropZone.astro';
 import ToolSection from '../ToolSection.astro';
 import { pages, tagOf } from '../../data/pages';
-const { heading, intro } = Astro.props;
+const { mode, heading, intro } = Astro.props;
+const enhance = mode === 'enhance';
+const text = enhance
+  ? { page: pages.enhanceVideo, run: 'Melhorar e baixar vídeo', progress: 'Progresso da melhoria', result: 'vídeo melhorado', after: 'Vídeo melhorado' }
+  : { page: pages.compressVideo, run: 'Comprimir e baixar vídeo', progress: 'Progresso da compressão', result: 'vídeo comprimido', after: 'Vídeo comprimido' };
+
+const strengths = [
+  { value: 'light', label: 'Leve' },
+  { value: 'max', label: 'Máxima' },
+];
+const sizes = [
+  { value: 'double', label: 'Dobrar' },
+  { value: 'keep', label: 'Manter' },
+];
 
 const levels = [
   { value: 'light', label: 'Mais leve' },
@@ -26,18 +40,25 @@ const sounds = [
   { value: 'remove', label: 'Remover' },
 ];
 ---
-<ToolSection heading={heading} tag={tagOf(pages.compressVideo)} intro={intro} class="gif-tool gif-convert video-tool">
+<ToolSection heading={heading} tag={tagOf(text.page)} intro={intro} class="gif-tool gif-convert video-tool">
   <Fragment slot="side">
     <div class="controls page-inner controls-gif">
+      {enhance ? <>
+      <OptionGroup label="Melhoria" name="vcLevel" options={strengths} ariaLabel="Força da melhoria"
+        hint="Leve é rápida e serve para quase tudo. Máxima deixa os contornos mais limpos, mas demora bem mais: até 480p e 30 segundos." />
+      <OptionGroup label="Tamanho da imagem" name="vcSize" options={sizes} ariaLabel="Tamanho da imagem"
+        hint="Dobrar aumenta a largura e a altura em 2x. Manter só deixa a imagem mais nítida." />
+      </> : <>
       <OptionGroup label="Qualidade" name="vcLevel" options={levels} checked="balanced" ariaLabel="Qualidade do vídeo comprimido"
         hint="Mais leve sai em até 720p. Equilibrado vai até 1080p. Alta qualidade mantém a resolução do original." />
       <OptionGroup label="Tamanho máximo" name="vcLimit" options={limits} ariaLabel="Tamanho máximo do arquivo"
         hint="64 MB serve para o WhatsApp e 20 MB para a maioria dos e-mails. Para caber, a página baixa a qualidade e, se precisar, a resolução." />
       <OptionGroup label="Som" name="vcSound" options={sounds} ariaLabel="Som do vídeo" />
+      </>}
     </div>
 
     <div class="action-bar page-inner">
-      <button class="btn btn-primary" id="vcRun" disabled>Comprimir e baixar vídeo</button>
+      <button class="btn btn-primary" id="vcRun" disabled>{text.run}</button>
       <p class="action-meta" id="vcEstimate" data-lift hidden></p>
       <button class="btn btn-outline" id="vcPreview" disabled>Ver prévia de 3 s</button>
       <button class="btn btn-outline" id="vcClear" disabled>Limpar</button>
@@ -50,16 +71,31 @@ const sounds = [
     title="Arraste um vídeo aqui" formats="MP4, MOV, WebM" hint="" />
 
   <div class="tool-stage page-inner gif-stage" id="vcStage" hidden>
-    <div class="progress-bar" id="vcProgress" role="progressbar" aria-label="Progresso da compressão" aria-valuemin="0" aria-valuemax="100" hidden><div class="progress-fill"></div></div>
-    <ShareDone id="vcDone" what="vídeo comprimido" />
+    <div class="progress-bar" id="vcProgress" role="progressbar" aria-label={text.progress} aria-valuemin="0" aria-valuemax="100" hidden><div class="progress-fill"></div></div>
+    <ShareDone id="vcDone" what={text.result} />
+    {enhance && <div class="video-compare" id="vcCompare" hidden>
+      <div class="up-viewer is-compare">
+        <div class="up-scroll">
+          <div class="up-compare">
+            <video class="up-after" playsinline preload="auto" aria-label="Depois: vídeo melhorado pela IA" data-ah-mask></video>
+            <video class="up-before" playsinline muted preload="auto" aria-label="Antes: vídeo original ampliado" data-ah-mask></video>
+            <div class="up-handle" role="slider" tabindex="0" aria-label="Comparar antes e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% antes, 50% depois"><span class="up-knob" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <span class="up-label up-label-before" aria-hidden="true">Antes</span>
+        <span class="up-label up-label-after" aria-hidden="true">Depois</span>
+      </div>
+      <div class="gif-video-actions"><button type="button" class="btn btn-outline" data-compare-play>Tocar os dois</button></div>
+      <small class="field-hint up-help">Arraste a linha para comparar: original à esquerda, IA à direita.</small>
+    </div>}
     <div class="gt-compare">
-      <figure class="gt-side">
+      <figure class="gt-side" id="vcBeforeBox">
         <figcaption><span>Antes</span><span id="vcBeforeInfo" class="gt-info"></span></figcaption>
         <div class="gt-view"><video id="vcBefore" controls playsinline preload="metadata" aria-label="Vídeo original" data-ah-mask></video></div>
       </figure>
       <figure class="gt-side" id="vcAfterBox" hidden>
         <figcaption><span id="vcAfterLabel">Depois</span><span id="vcAfterInfo" class="gt-info"></span></figcaption>
-        <div class="gt-view"><video id="vcAfter" controls playsinline preload="metadata" aria-label="Vídeo comprimido" data-ah-mask></video></div>
+        <div class="gt-view"><video id="vcAfter" controls playsinline preload="metadata" aria-label={text.after} data-ah-mask></video></div>
       </figure>
     </div>
     <div class="gif-video">

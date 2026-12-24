@@ -47,7 +47,7 @@
 .art-mini b { position: absolute; left: 6%; bottom: 6%; font: 700 clamp(9px, 3.6cqw, 12px)/1 var(--font-text); padding: .4em .55em; border-radius: .5em; background: var(--on-accent); color: var(--white); }
 /* Ferramentas de vídeo: botão de tocar sobre a miniatura ou a foto. */
 .art-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 36%; aspect-ratio: 1; border-radius: 50%; background: var(--shade-6); color: var(--white); }
-.art-compress .art-play { width: 22%; }
+:is(.art-compress, .art-upscale) .art-play { width: 22%; }
 .art-play svg { width: 62%; height: 62%; fill: currentColor; }
 .art-white { background: var(--white); }
 .art-aa { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); font: 700 10cqw/1 var(--font-head); color: var(--text); }

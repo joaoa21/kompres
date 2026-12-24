@@ -189,3 +189,15 @@ Objetivo: fazer quem chega pelo Criar GIF voltar (métrica: "Já tinham vindo an
 - **Jornada:** `journey.js` leva vídeos entre Comprimir vídeo, Vídeo para GIF e Criar GIF (`VIDEO_PAGES`). `/compartilhar/` oferece a ferramenta. `kompres.formatBytes` passou a mostrar GB a partir de 1.000 MB.
 - **Testado** no Chrome do Windows: os três níveis, tamanho máximo, cancelar, trocar de vídeo e sair da página no meio, vídeo em pé, HEVC, HDR, WebM, vídeo sem som, arquivo inválido, já leve e navegador sem suporte.
 - **Falta testar:** Safari no iPhone e no iPad, Android, Firefox e vídeo 4K de verdade.
+
+## Rodada de 23/12/2026: Melhorar vídeo
+
+- **Ferramenta `/melhorar-video/`** (beta, aba Vídeo): `VideoTool.astro` com `mode="enhance"` + `public/js/video-enhance.js`. Mesma montagem do Comprimir vídeo.
+- **Peça comum:** `public/js/video-tool.js` (`kompres.videoTool`) saiu do `video-compress.js`: abrir, cortar, prévia, gravar, progresso, cancelar e resultado. O `video-compress.js` ficou só com o cálculo de taxa e o limite de tamanho.
+- **IA:** WebSR 0.2.0 (MIT, github.com/sb2702/websr), baixada da jsDelivr só ao processar. Leve = `cnn-s` (35 KB); Máxima = `gan-s` (17 MB), até 480p, 30 s e 30 quadros por segundo. Sem WebGPU, a Leve roda em WebGL2 (`@websr/webgl` 0.1.0, MIT) e a Máxima avisa que não funciona. As duas bibliotecas são scripts comuns: `import()` quebra a de WebGL.
+- **Descartado:** Real-ESRGAN em vídeo (1 a 3 quadros por segundo na RTX 4060 Ti) e só filtro de nitidez sem IA.
+- **Tamanho:** Dobrar (2x) ou Manter. Vídeo acima de 1.280 px abre em Manter; acima de 1.920 px não é aceito.
+- **Tempos na RTX 4060 Ti:** 1 minuto de 720p em 25 a 30 s na Leve e 7 a 8 min na Máxima (por isso o limite). A prévia estima o tempo do trecho inteiro quando passa de 20 s.
+- **Comparação:** `public/js/video-compare.js` + `.video-compare` (`gif-tools.css`), com a linha do Melhorar imagem e os dois vídeos tocando juntos.
+- **Textos:** não prometer recuperar detalhe perdido, foco ou tremido. O ganho é maior em vídeo pequeno ou muito comprimido.
+- **Falta testar:** celular, computador sem placa dedicada, Safari, Firefox e um vídeo real recebido pelo WhatsApp.

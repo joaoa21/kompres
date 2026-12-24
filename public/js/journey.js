@@ -13,7 +13,7 @@
   // Páginas que recebem um GIF pronto.
   const GIF_PAGES = ['/criar-gif/', '/converter/gif-para-mp4/', '/comprimir-gif/', '/figurinha-animada-whatsapp/'];
   // Páginas que recebem um vídeo pronto.
-  const VIDEO_PAGES = ['/comprimir-video/', '/converter/video-para-gif/', '/criar-gif/'];
+  const VIDEO_PAGES = ['/comprimir-video/', '/melhorar-video/', '/converter/video-para-gif/', '/criar-gif/'];
   const RECENT_KEY = 'kompres-recentes';
   const USES_KEY = 'kompres-usos';   // downloads feitos neste aparelho: o convite para instalar vem do segundo em diante
   const MAX_SHOWS = 2;        // vezes que o aviso de download aparece por visita à página

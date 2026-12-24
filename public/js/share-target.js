@@ -25,6 +25,7 @@ kompres.register('share-target', (signal, document) => {
     heic: [['/converter/heic-para-jpg/', 'HEIC para JPG', 'Fotos do iPhone em JPG ou PNG']],
     video: [
       ['/comprimir-video/', 'Comprimir vídeo', 'O mesmo vídeo, com menos MB'],
+      ['/melhorar-video/', 'Melhorar vídeo', 'Mais resolução e nitidez com IA'],
       ['/converter/video-para-gif/', 'Vídeo para GIF', 'Escolha um trecho e baixe animado'],
     ],
     pdf: [

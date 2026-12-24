@@ -82,6 +82,7 @@ const toolGroups: Record<PageGroup, ToolNavItem[]> = {
   ],
   video: [
     item('compressVideo', 'Comprimir vídeo', 'O mesmo vídeo, com menos MB', 'shrink'),
+    item('enhanceVideo', 'Melhorar vídeo', 'Mais resolução e nitidez com IA', 'sparkles'),
     item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film'),
     item('gifToMp4', 'GIF para MP4', 'O GIF vira vídeo para o Instagram', 'film'),
   ],
