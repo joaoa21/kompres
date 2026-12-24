@@ -24,18 +24,25 @@ kompres.register('upscale', (signal, document) => {
 
   const MAX_ITEMS = 10;
   // Ampliação: 2× (padrão) ou 4× (só nos modos de foto). O resultado sai com até 2560 px no
-  // maior lado; com placa de vídeo (WebGPU) e memória de sobra, até 3840 px (4K). O limite da
-  // entrada vem daí, e as imagens são reabertas quando a escala muda.
+  // maior lado; com placa de vídeo (WebGPU) e memória de sobra, até 3840 px (4K), ou 7680 px
+  // (8K) no Foto real, cujo modelo compacto dá conta desse tamanho em segundos. O limite da
+  // entrada vem daí, e as imagens são reabertas quando ele muda (escala ou modo).
   let SCALE = 2;
   let gpu = false, roomy = false;
-  const sideLimit = (scale) => (roomy ? 3840 : 2560) / scale;
+  const sideLimit = (scale, model = checked('upModel')) => (roomy ? (model === 'compact' ? 7680 : 3840) : 2560) / scale;
   const maxSide = () => sideLimit(SCALE);
+  let limit = 1280;      // limite de entrada em vigor (maxSide() da última vez que as fotos foram abertas)
+  function paintScaleHint() {
+    const real = roomy ? ` No Mais fiel, até ${sideLimit(4, 'real')} px.` : '';
+    $('upScaleHint').textContent = `4x usa um modo de foto: o Foto real aceita imagens de até ${fmt(sideLimit(4, 'compact'))} px no maior lado.${real}`;
+  }
   // Resolvido antes de abrir a primeira imagem (prepare espera por ele).
   const deviceReady = (async () => {
     try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { /* sem WebGPU */ }
     roomy = gpu && (navigator.deviceMemory ?? 8) >= 8;
     if (signal.aborted) return;
-    $('upScaleHint').textContent = `4x usa um modo de foto e aceita imagens de até ${sideLimit(4)} px no maior lado.`;
+    limit = maxSide();
+    paintScaleHint();
     // Sem placa de vídeo o Mais fiel leva dezenas de minutos por foto: aí ele nem aparece.
     $('upModelFaithful').hidden = !gpu;
   })();
@@ -51,7 +58,7 @@ kompres.register('upscale', (signal, document) => {
   const FORMAT_OF = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
   // Cada foto: { id, file, source (canvas na resolução de trabalho), width, height, origWidth,
-  // origHeight, reduced, hasAlpha, state ('queued' | 'working' | 'done' | 'error'),
+  // origHeight, reduced, hasAlpha, kind, face (tem rosto: true, false ou ainda não visto), state ('queued' | 'working' | 'done' | 'error'),
   // pct, note, error, blob (resultado em PNG), out (arquivo já gerado no formato escolhido),
   // outScale, seconds, device, ui (elementos do cartão) }
   let items = [];
@@ -205,6 +212,7 @@ kompres.register('upscale', (signal, document) => {
     else if (!running) setStatus();
     refresh();
     warm();
+    checkFaces();
   }
 
   /* ---------- lista de fotos (cartões) ---------- */
@@ -571,19 +579,18 @@ kompres.register('upscale', (signal, document) => {
     // pedido de verdade esperar um carregamento que não serve mais.
     if (worker && loaded !== checked('upModel')) stopWorker();
     warm();
+    checkFaces();
     const hadResults = items.some((item) => item.state === 'done');
     items.forEach((item) => {
       if (item.state === 'queued') return;
       item.state = 'queued'; item.pct = 0; item.error = ''; item.blob = null; item.out = null;
       paintThumb(item, item.source);
     });
-    const scale = Number(checked('upScale'));
-    if (scale !== SCALE) {
-      const previous = SCALE;
-      SCALE = scale;
-      // O limite de tamanho depende da escala: reabre as imagens com a regra nova.
-      if (items.length) { enqueue(() => reloadAll(previous, hadResults)); refresh(); return; }
-    }
+    // O limite de tamanho depende da escala e do modo: se mudou, reabre as imagens com a regra nova.
+    const previous = limit;
+    SCALE = Number(checked('upScale'));
+    limit = maxSide();
+    if (limit !== previous && items.length) { enqueue(() => reloadAll(previous, hadResults)); refresh(); return; }
     if (current) show(current);
     setStatus(hadResults ? 'O ajuste mudou e os resultados prontos foram descartados. Clique em Melhorar para refazer.' : '');
     refresh();
@@ -594,10 +601,10 @@ kompres.register('upscale', (signal, document) => {
   async function reloadAll(previous, hadResults) {
     if (signal.aborted) return;
     adding = true; refresh();
-    setStatus('Ajustando as imagens à nova ampliação…');
+    setStatus('Ajustando as imagens ao novo ajuste…');
     const errors = [];
     // Imagem que cabe nos dois limites não muda: não precisa ser aberta de novo.
-    const same = Math.min(sideLimit(previous), maxSide());
+    const same = Math.min(previous, maxSide());
     for (const item of [...items]) {
       if (Math.max(item.origWidth, item.origHeight) <= same) continue;
       let data;
@@ -768,6 +775,7 @@ kompres.register('upscale', (signal, document) => {
   function paintTip() {
     const photos = items.filter((item) => item.kind === 'photo').length;
     const graphics = items.filter((item) => item.kind === 'graphic').length;
+    const faces = items.filter((item) => item.face === true).length;
     const one = items.length === 1;
     let text = '', target = '';
     // Só antes de processar: depois, trocar o modo descartaria os resultados prontos.
@@ -779,6 +787,10 @@ kompres.register('upscale', (signal, document) => {
       } else if (PHOTO_MODES.includes(checked('upModel')) && SCALE === 2 && graphics && !photos) {
         target = 'fast';
         text = `${graphics === 1 ? (one ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. O modo Rápido preserva melhor o texto e os traços.`;
+      } else if (checked('upModel') === 'compact' && gpu && faces) {
+        // No lote, basta uma foto com rosto: o modo vale para a fila inteira.
+        target = 'real';
+        text = `${faces === 1 ? (one ? 'Esta foto tem rosto' : '1 foto tem rosto') : `${faces} fotos têm rosto`}. O modo Mais fiel deixa rostos mais naturais, mas é mais lento e baixa 50 MB na primeira vez.`;
       }
     }
     modeTip.hidden = !text;
@@ -787,12 +799,68 @@ kompres.register('upscale', (signal, document) => {
     modeTip.dataset.text = text;
     const message = document.createElement('span'); message.textContent = text;
     const use = document.createElement('button'); use.type = 'button'; use.className = 'format-tip-use';
-    use.textContent = target === 'compact' ? 'Usar Foto real' : 'Usar Rápido';
-    use.setAttribute('data-ah-label', `Sugestão de modo: ${target === 'compact' ? 'Foto real' : 'Rápido'}`);
+    const name = { fast: 'Rápido', compact: 'Foto real', real: 'Mais fiel' }[target];
+    use.textContent = `Usar ${name}`;
+    use.setAttribute('data-ah-label', `Sugestão de modo: ${name}`);
     use.addEventListener('click', () => { pick('upModel', target); settingsChanged('model'); });
     const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'format-tip-skip'; skip.textContent = 'Agora não';
     skip.addEventListener('click', () => { tipDismissed = true; paintTip(); });
     modeTip.replaceChildren(message, use, skip);
+  }
+
+  /* ---------- rosto na foto: sugere o Mais fiel ----------
+   * Mesmo detector do Desfocar (blur.js): a API do navegador quando existe, senão o BlazeFace
+   * do MediaPipe com o modelo de public/models, guardado no mesmo `kompresFaceCache`. Só roda
+   * com placa de vídeo (sem ela o Mais fiel não aparece), no modo Foto real e fora da economia
+   * de dados; se falhar, a página segue sem a sugestão. */
+  const FACE_LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const faceCache = (window.kompresFaceCache ||= { detector: null });
+  let facing = false;
+  function loadFaceDetector() {
+    if (!faceCache.detector) {
+      faceCache.detector = (async () => {
+        const vision = await import(`${FACE_LIB}/vision_bundle.mjs`);
+        const files = await vision.FilesetResolver.forVisionTasks(`${FACE_LIB}/wasm`);
+        return vision.FaceDetector.createFromOptions(files, {
+          baseOptions: { modelAssetPath: '/models/blaze_face_short_range.tflite' }, runningMode: 'IMAGE', minDetectionConfidence: 0.5,
+        });
+      })().catch((error) => { faceCache.detector = null; throw error; });
+    }
+    return faceCache.detector;
+  }
+  async function hasFace(source) {
+    // Cópia de até 1024 px com fundo branco: transparência viraria preto para o detector.
+    const fit = Math.min(1, 1024 / Math.max(source.width, source.height));
+    const probe = canvas(Math.max(1, Math.round(source.width * fit)), Math.max(1, Math.round(source.height * fit)));
+    try {
+      const ctx = probe.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, probe.width, probe.height);
+      ctx.drawImage(source, 0, 0, probe.width, probe.height);
+      if ('FaceDetector' in window) {
+        try { return (await new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(probe)).length > 0; }
+        catch { /* a API existe, mas não funciona neste sistema: segue para o MediaPipe */ }
+      }
+      // Confiança de 0,8: focinho de cachorro passa dos 0,5 do detector (0,63 a 0,66 nas fotos de
+      // exemplo), e rosto de gente fica em 0,96.
+      return ((await loadFaceDetector()).detect(probe)?.detections || []).some((found) => (found.categories?.[0]?.score ?? 0) >= 0.8);
+    } finally { free(probe); }
+  }
+  async function checkFaces() {
+    await deviceReady;
+    if (facing || signal.aborted || !gpu || tipDismissed || navigator.connection?.saveData) return;
+    facing = true;
+    try {
+      // A lista pode mudar enquanto o detector carrega: a cada volta, pega a próxima foto sem resposta.
+      for (;;) {
+        if (signal.aborted || running || checked('upModel') !== 'compact') break;
+        const item = items.find((entry) => entry.face === undefined && entry.kind !== 'graphic' && entry.source?.width);
+        if (!item) break;
+        const face = await hasFace(item.source);
+        if (items.includes(item)) item.face = face;
+      }
+    } catch (error) { console.warn(error); }
+    facing = false;
+    if (!signal.aborted) paintTip();
   }
 
   // Carregamento: a prévia fica desfocada, com um círculo girando e o andamento por cima.
