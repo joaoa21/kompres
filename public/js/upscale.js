@@ -25,21 +25,24 @@ kompres.register('upscale', (signal, document) => {
   const MAX_ITEMS = 10;
   // Ampliação: 2× (padrão) ou 4× (só nos modos de foto). O resultado sai com até 2560 px no
   // maior lado; com placa de vídeo (WebGPU) e memória de sobra, até 3840 px (4K), ou 7680 px
-  // (8K) no Foto real, cujo modelo compacto dá conta desse tamanho em segundos. O limite da
-  // entrada vem daí, e as imagens são reabertas quando ele muda (escala ou modo).
+  // (8K) no Foto real, cujo modelo compacto dá conta desse tamanho em segundos. Os 8K só valem
+  // em computador que informa a memória (Chrome e Edge): um canvas desse tamanho pode passar do
+  // limite do Safari no iPhone. O limite da entrada vem daí, e as imagens são reabertas quando
+  // ele muda (escala ou modo).
   let SCALE = 2;
-  let gpu = false, roomy = false;
-  const sideLimit = (scale, model = checked('upModel')) => (roomy ? (model === 'compact' ? 7680 : 3840) : 2560) / scale;
+  let gpu = false, roomy = false, huge = false;
+  const sideLimit = (scale, model = checked('upModel')) => (huge && model === 'compact' ? 7680 : roomy ? 3840 : 2560) / scale;
   const maxSide = () => sideLimit(SCALE);
   let limit = 1280;      // limite de entrada em vigor (maxSide() da última vez que as fotos foram abertas)
   function paintScaleHint() {
-    const real = roomy ? ` No Mais fiel, até ${sideLimit(4, 'real')} px.` : '';
+    const real = huge ? ` No Mais fiel, até ${sideLimit(4, 'real')} px.` : '';
     $('upScaleHint').textContent = `4x usa um modo de foto: o Foto real aceita imagens de até ${fmt(sideLimit(4, 'compact'))} px no maior lado.${real}`;
   }
   // Resolvido antes de abrir a primeira imagem (prepare espera por ele).
   const deviceReady = (async () => {
     try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { /* sem WebGPU */ }
     roomy = gpu && (navigator.deviceMemory ?? 8) >= 8;
+    huge = roomy && navigator.deviceMemory >= 8 && !navigator.userAgentData?.mobile;
     if (signal.aborted) return;
     limit = maxSide();
     paintScaleHint();

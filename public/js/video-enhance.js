@@ -15,6 +15,7 @@ kompres.register('video-enhance', (signal, document) => {
   const compare = kompres.videoCompare({ signal, box: $('vcCompare') });
   const originalBox = $('vcBeforeBox');
   const weights = {};
+  let sizePicked = false; // a pessoa já escolheu Dobrar ou Manter: vale para os próximos vídeos
 
   const tool = kompres.videoTool({
     signal, document, makePlan, create, openFrames,
@@ -27,12 +28,14 @@ kompres.register('video-enhance', (signal, document) => {
     onOpen({ width, height }) {
       const longest = Math.max(width, height);
       if (longest > MAX_SIDE) throw tool.friendly(`Este vídeo já tem ${width}\u00a0×\u00a0${height}\u00a0px. A melhoria é para vídeos de até ${kompres.formatNumber(MAX_SIDE, 0)}\u00a0px no maior lado.`);
-      document.querySelector(`input[name="vcSize"][value="${longest > KEEP_FROM ? 'keep' : 'double'}"]`).checked = true;
+      if (!sizePicked) document.querySelector(`input[name="vcSize"][value="${longest > KEEP_FROM ? 'keep' : 'double'}"]`).checked = true;
     },
     onShow(result) { originalBox.hidden = $('vcAfterBox').hidden = true; compare.open(result); },
     onHide() { originalBox.hidden = false; compare.close(); },
     playClip() { if (compare.shown) compare.toggle(); return compare.shown; },
   });
+
+  document.querySelectorAll('input[name="vcSize"]').forEach((input) => input.addEventListener('change', () => { sizePicked = true; }, { signal }));
 
   function makePlan(source, seconds) {
     const { checked, even } = tool, level = checked('vcLevel');
