@@ -10,14 +10,14 @@ import AdBanner from '../components/AdBanner.astro';
 import { mostraAnuncio } from '../data/anuncio';
 import { apoioAtivo } from '../data/apoio';
 import { ClientRouter } from 'astro:transitions';
-import type { PageInfo } from '../data/pages';
+import type { PageGroup, PageInfo } from '../data/pages';
 
 interface Props {
   /** Página indexável: título, descrição, canonical, Open Graph e JSON-LD vêm do registro. */
   page?: PageInfo;
   /** Título de páginas fora do registro (ex.: 404, que não é indexada). */
   title?: string;
-  section: 'image' | 'pdf';
+  section: PageGroup;
   /** Ferramenta montada nesta página (nome registrado em /js/*.js via kompres.register). */
   tool?: string;
   /** CSS extra da ferramenta, depois dos compartilhados. */
@@ -40,7 +40,7 @@ const abs = (path: string) => new URL(path, site).href;
 const url = abs(Astro.url.pathname);
 // Cada página tem a sua imagem de compartilhamento (src/pages/og/[slug].png.ts).
 const ogImage = abs(page ? `/og/${ogSlug(page.path)}.png` : '/og-image.png');
-const ogAlt = page ? `${page.name} no Kompres: grátis, direto no navegador` : 'Kompres: ferramentas de imagem e PDF no navegador';
+const ogAlt = page ? `${page.name} no Kompres: grátis, direto no navegador` : 'Kompres: ferramentas de imagem, vídeo e PDF no navegador';
 
 // Dados estruturados: um único @graph por página, com os nós ligados por @id. A organização
 // vai em todas as páginas; o WebSite (nome do site no Google) e a lista de ferramentas, só na home.
@@ -65,7 +65,7 @@ if (page) {
     {
       '@type': 'WebApplication', '@id': `${url}#app`,
       name: page.appName, url: page.partner?.url ?? url, description, image: ogImage,
-      applicationCategory: 'MultimediaApplication', applicationSubCategory: page.group === 'pdf' ? 'Ferramenta de PDF' : 'Ferramenta de imagem',
+      applicationCategory: 'MultimediaApplication', applicationSubCategory: { image: 'Ferramenta de imagem', video: 'Ferramenta de vídeo', pdf: 'Ferramenta de PDF' }[page.group],
       operatingSystem: 'Any', inLanguage: 'pt-BR', isAccessibleForFree: true,
       ...(card ? { featureList: card.subline } : {}),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -78,7 +78,7 @@ if (page) {
       {
         '@type': 'WebSite', '@id': siteId, name: 'Kompres', alternateName: 'kompres.com.br',
         url: abs('/'), inLanguage: 'pt-BR', publisher: { '@id': orgId },
-        description: 'Ferramentas gratuitas de imagem e PDF que funcionam no navegador, sem enviar arquivos a servidores.',
+        description: 'Ferramentas gratuitas de imagem, vídeo e PDF que funcionam no navegador, sem enviar arquivos a servidores.',
       },
       {
         '@type': 'ItemList', name: 'Ferramentas do Kompres',

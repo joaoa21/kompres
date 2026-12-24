@@ -17,6 +17,7 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
   {kind === 'compress' && <>
     <img class="art-f" src={src.praia} alt="" loading={load} decoding="async" width="560" height="420">
     <span class="art-tag art-old">{from ?? '2,4 MB'}</span><span class="art-tag art-ok">{to ?? '310 KB'}</span>
+    {art.play && <i class="art-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></i>}
   </>}
   {kind === 'resize' && <>
     <img class="art-big" src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420">
@@ -27,6 +28,7 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
     <img class="art-f art-soft" src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420">
     <span class="art-half"><img class="art-f" src={src.cachorro} alt="" loading={load} decoding="async" width="560" height="420"></span>
     <span class="art-line"></span><span class="art-tag art-a">Antes</span><span class="art-tag art-ok art-b">Depois</span>
+    {art.play && <i class="art-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></i>}
   </>}
   {kind === 'background' && <>
     <img class:list={["art-f", { "art-top": !art.photo }]} src={pair[0]} alt="" loading={load} decoding="async" width="560" height="560">

@@ -2,6 +2,9 @@
  * Registro central das páginas indexáveis. Alimenta metatags, sitemap,
  * breadcrumbs (JSON-LD) e a lista de ferramentas do rodapé.
  */
+/** Aba do menu a que a página pertence. */
+export type PageGroup = 'image' | 'video' | 'pdf';
+
 export interface PageInfo {
   path: string;
   /** Data da última mudança real no conteúdo (AAAA-MM-DD). Vai no sitemap e no schema: troque só quando a página mudar. */
@@ -16,7 +19,7 @@ export interface PageInfo {
   short?: string;
   /** Nome no JSON-LD WebApplication. */
   appName: string;
-  group: 'image' | 'pdf';
+  group: PageGroup;
   /** Página em teste: fica fora do Google (noindex) e do sitemap, mas aparece nos menus. */
   noindex?: boolean;
   /** Ferramenta ou página em teste: ganha a etiqueta BETA ao lado do nome nos menus. */
@@ -217,6 +220,26 @@ export const pages = {
     appName: 'Kompres Criar GIF',
     group: 'image',
   },
+  compressVideo: {
+    path: '/comprimir-video/',
+    updated: '2026-12-23',
+    title: 'Comprimir vídeo online grátis: diminuir os MB | Kompres',
+    description: 'Diminua o tamanho de vídeos MP4 e MOV para o WhatsApp ou o e-mail, com o som mantido. Grátis, sem marca d’água e sem enviar o vídeo.',
+    name: 'Comprimir vídeo',
+    appName: 'Kompres Comprimir vídeo',
+    group: 'video',
+    beta: true,
+  },
+  enhanceVideo: {
+    path: '/melhorar-video/',
+    updated: '2026-12-23',
+    title: 'Melhorar qualidade de vídeo com IA grátis | Kompres',
+    description: 'Aumente a resolução e a nitidez de vídeos pequenos ou comprimidos com IA. Veja a prévia antes. Grátis, online, sem marca d’água e sem enviar o vídeo.',
+    name: 'Melhorar vídeo',
+    appName: 'Kompres Melhorar vídeo',
+    group: 'video',
+    beta: true,
+  },
   videoToGif: {
     path: '/converter/video-para-gif/',
     updated: '2026-12-19',
@@ -224,7 +247,7 @@ export const pages = {
     description: 'Transforme MP4, MOV ou WebM em GIF: escolha um trecho de até 15 s, a velocidade e o tamanho. Grátis, sem marca d’água e sem enviar o vídeo.',
     name: 'Vídeo para GIF',
     appName: 'Kompres Vídeo para GIF',
-    group: 'image',
+    group: 'video',
   },
   gifToMp4: {
     path: '/converter/gif-para-mp4/',
@@ -233,7 +256,7 @@ export const pages = {
     description: 'Transforme GIF em vídeo MP4 para postar no Instagram, no TikTok ou no status do WhatsApp. Arquivo bem menor, grátis e sem enviar o GIF.',
     name: 'GIF para MP4',
     appName: 'Kompres GIF para MP4',
-    group: 'image',
+    group: 'video',
   },
   compressGif: {
     path: '/comprimir-gif/',

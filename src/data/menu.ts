@@ -1,12 +1,12 @@
 /**
- * Menus suspensos do cabeçalho ("Imagem" e "PDF"): todas as páginas, em colunas por assunto,
+ * Menus suspensos do cabeçalho ("Imagem", "Vídeo" e "PDF"): todas as páginas, em colunas por assunto,
  * a um clique de qualquer lugar do site. O build falha se uma página ficar fora do menu.
  */
-import { pages, tagOf, type PageKey } from './pages';
-import { toolGroups, icons } from './tools';
+import { pages, tagOf, type PageGroup, type PageKey } from './pages';
+import { allTools, icons } from './tools';
 
 interface MenuColumn { title: string; keys: PageKey[] }
-interface Menu { key: 'image' | 'pdf'; label: string; columns: MenuColumn[] }
+interface Menu { key: PageGroup; label: string; columns: MenuColumn[] }
 
 const menuKeys: Menu[] = [
   {
@@ -17,8 +17,15 @@ const menuKeys: Menu[] = [
       { title: 'Criar', keys: ['splitImage', 'joinImages', 'qrCode', 'gifMaker', 'whatsappSticker', 'pngToIco'] },
       { title: 'Otimizar', keys: ['compress', 'compress100kb', 'fotoLattes', 'resize', 'compressGif'] },
       { title: 'Editar', keys: ['editor', 'cropImage', 'profilePhoto', 'rotateImage', 'blurImage', 'removeMetadata', 'watermarkImage', 'fotoDatada', 'textOnImage'] },
-      { title: 'Converter', keys: ['heicToJpg', 'videoToGif', 'gifToMp4', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
+      { title: 'Converter', keys: ['heicToJpg', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp', 'svgToPng'] },
       { title: 'Vetorizar', keys: ['pngToSvg'] },
+    ],
+  },
+  {
+    key: 'video', label: 'Vídeo',
+    columns: [
+      { title: 'Otimizar', keys: ['compressVideo', 'enhanceVideo'] },
+      { title: 'Converter', keys: ['videoToGif', 'gifToMp4'] },
     ],
   },
   {
@@ -37,8 +44,7 @@ const missing = (Object.keys(pages) as PageKey[]).filter((key) => !listed.has(ke
 if (missing.length) throw new Error(`menu.ts: sem lugar no menu para ${missing.join(', ')}`);
 
 // Ícone do cartão da ferramenta, quando ela tem um; as páginas de conversão usam o das setas.
-const navItems = [...toolGroups.image, ...toolGroups.pdf];
-const iconOf = (key: PageKey) => navItems.find((item) => item.key === key)?.icon ?? (key.startsWith('bg') ? icons.eraser : icons.convert);
+const iconOf = (key: PageKey) => allTools.find((item) => item.key === key)?.icon ?? (key.startsWith('bg') ? icons.eraser : icons.convert);
 
 export const menus = menuKeys.map((menu) => ({
   ...menu,

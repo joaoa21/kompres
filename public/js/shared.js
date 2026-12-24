@@ -14,7 +14,8 @@
   Object.assign(kompres, {
     formatBytes(bytes) {
       if (bytes < KB) return `${bytes}${NBSP}B`;
-      return bytes < MB ? `${fixed(bytes / KB, 1)}${NBSP}KB` : `${fixed(bytes / MB, 2)}${NBSP}MB`;
+      if (bytes < MB) return `${fixed(bytes / KB, 1)}${NBSP}KB`;
+      return bytes < 1000 * MB ? `${fixed(bytes / MB, 2)}${NBSP}MB` : `${fixed(bytes / MB / 1024, 2)}${NBSP}GB`;
     },
     formatNumber: (value, digits = 1) => value.toLocaleString('pt-BR', { maximumFractionDigits: digits }),
     clamp: (value, min, max) => Math.min(max, Math.max(min, value)),

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Guide from '../../components/Guide.astro';
+import VideoTool from '../../components/tools/VideoTool.astro';
+import { pages } from '../../data/pages';
+---
+<Base page={pages.enhanceVideo} section="video" tool="video-enhance" styles={['/css/gif-maker.css?v=4', '/css/upscale.css?v=5', '/css/gif-tools.css?v=2']}>
+  <Hero
+    title="Melhorar vídeo"
+    highlight="com IA e grátis"
+    text="Aumente a resolução e a nitidez de um vídeo pequeno. Sem marca d’água, e o vídeo não sai do seu aparelho."
+  />
+
+  <VideoTool
+    mode="enhance"
+    heading="Melhorador de vídeo"
+    intro="Veja a prévia de 3 segundos antes de processar tudo: o ganho depende muito do vídeo. O resultado é um MP4 com o som original."
+  />
+
+  <Guide
+    title="Como melhorar a qualidade de um vídeo"
+    faqs={[
+      { q: 'Como melhorar a qualidade de um vídeo online e grátis?', a: '1) Arraste o vídeo para a página ou toque na área pontilhada para escolher o arquivo. 2) Escolha a <strong>Melhoria</strong> (Leve ou Máxima) e se a imagem vai <strong>Dobrar</strong> de tamanho. 3) Clique em <strong>Ver prévia de 3 s</strong> e arraste a linha para comparar o antes e o depois. 4) Se gostar, clique em <strong>Melhorar e baixar vídeo</strong>.' },
+      { q: 'Dá para recuperar um vídeo borrado ou tremido?', a: 'Não por completo. A IA limpa contornos, letras e serrilhados, mas não devolve um detalhe que a câmera não gravou. O ganho aparece mais em vídeo pequeno ou muito comprimido. Vídeo fora de foco, tremido ou muito escuro muda pouco. Por isso existe a prévia: veja 3 segundos antes de esperar o resto.' },
+      { q: 'Como melhorar um vídeo recebido pelo WhatsApp?', a: 'O WhatsApp costuma diminuir e comprimir os vídeos, e é nesse tipo de arquivo que a melhoria mais ajuda. Baixe o vídeo da conversa, abra aqui, use <strong>Dobrar</strong> e compare. Se quem mandou ainda tiver o original, peça para enviar <strong>como documento</strong>: fica melhor do que qualquer IA.' },
+      { q: 'Qual a diferença entre Leve e Máxima?', a: '<strong>Leve</strong> é rápida e deixa a imagem estável em movimento. <strong>Máxima</strong> desenha contornos mais limpos, mas demora bem mais e pode fazer texturas tremerem um pouco. Ela vale para vídeos de até 480p e trechos de até 30 segundos, e baixa um modelo de 17&nbsp;MB no primeiro uso.' },
+      { q: 'Dá para transformar um vídeo em Full HD ou 4K?', a: 'A página dobra a largura e a altura. Um vídeo de 1280&nbsp;×&nbsp;720&nbsp;px sai em 2560&nbsp;×&nbsp;1440&nbsp;px, e um Full HD sai em 4K, se o seu aparelho conseguir gravar nesse tamanho. Mais pixels não querem dizer mais detalhe: um vídeo ampliado não fica igual a um gravado em 4K. O maior lado do vídeo enviado pode ter até 1.920&nbsp;px.' },
+      { q: 'Quanto tempo demora?', a: 'Depende da duração, do tamanho e da placa de vídeo. Num computador com placa dedicada, 1 minuto de vídeo em 720p levou cerca de meio minuto na melhoria Leve, no nosso teste. Em celular e em computador sem placa dedicada demora mais. Depois da prévia, a página estima o tempo do trecho inteiro, e dá para cancelar a qualquer momento.' },
+      { q: 'O arquivo fica maior?', a: 'Quase sempre, porque a imagem nova tem mais pixels para guardar. A página mostra o tamanho aproximado antes de começar. Se precisar enviar por um lugar com limite, passe o resultado no <a href="/comprimir-video/">Comprimir vídeo</a>.' },
+      { q: 'Quais formatos de vídeo são aceitos?', a: 'MP4, MOV e WebM. O resultado sai em <strong>MP4 (H.264)</strong>, que abre em celulares, computadores e TVs, com o som mantido. Vídeos do iPhone em HEVC (H.265) dependem do navegador: se o seu não abrir o arquivo, a página avisa.' },
+      { q: 'O meu vídeo é enviado para algum servidor?', a: 'Não. A IA roda no seu próprio navegador, e o vídeo não sai do seu dispositivo. Só o código e o modelo de IA (<a href="https://github.com/sb2702/websr" target="_blank" rel="noopener">WebSR</a>, de código aberto) são baixados de uma CDN pública quando você usa a ferramenta. Para fotos, use o <a href="/melhorar-imagem/">Melhorar imagem com IA</a>.' },
+    ]}
+  />
+
+  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/clip-range.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-tool.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-compare.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-enhance.js?v=1"></script>
+</Base>
