@@ -2832,7 +2832,7 @@ kompres.register('editor', (signal, document) => {
     return new Promise((resolve, reject) => {
       const x = out.getContext('2d');
       const pixels = layer.canvas.getContext('2d').getImageData(0, 0, layer.w, layer.h).data;
-      up.worker ||= new Worker('/js/upscale-worker.js?v=4', { type: 'module' });
+      up.worker ||= new Worker('/js/upscale-worker.js?v=5', { type: 'module' });
       up.reject = reject;
       const say = (message) => { upStatus(message); busyText.textContent = message; };
       up.worker.onerror = () => reject(new Error('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'));

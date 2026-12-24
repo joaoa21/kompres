@@ -4,6 +4,7 @@
  *  - escapeHtml(texto): nome de arquivo dentro de HTML;
  *  - decodeImage(arquivo): imagem pronta para o canvas, já na orientação certa;
  *  - canvasToBlob(canvas, tipo, qualidade, mensagem): arquivo do canvas, com erro se o navegador recusar;
+ *  - imageKind(bitmap): 'graphic' (print, logo, desenho), 'photo' ou null quando não dá para dizer;
  *  - downloadBlob(blob, nome): baixa sem sair da página;
  *  - statusOf(elemento): devolve setStatus(mensagem, erro) para a linha .tool-status. */
 (() => {
@@ -35,6 +36,36 @@
     canvasToBlob: (canvas, type = 'image/png', quality, message = 'Não foi possível gerar a imagem.') => new Promise((resolve, reject) => {
       canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(message))), type, quality);
     }),
+
+    // Print, logo e desenho têm áreas lisas e bordas duras; foto quase não repete a cor do ponto
+    // vizinho. Mede cinco trechos em tamanho real (os quatro quadrantes e o meio). Sem reduzir:
+    // reduzir suaviza as bordas e todo print passaria por foto. Um trecho só engana (um céu liso
+    // no meio da foto), por isso vale o valor do meio dos cinco.
+    imageKind(bitmap) {
+      const side = Math.min(128, bitmap.width, bitmap.height);
+      if (side < 32) return null;
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = side;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const shares = [];
+      for (const [fx, fy] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) {
+        const sx = Math.max(0, Math.min(bitmap.width - side, Math.round(bitmap.width * fx - side / 2)));
+        const sy = Math.max(0, Math.min(bitmap.height - side, Math.round(bitmap.height * fy - side / 2)));
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, side, side);
+        ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, side, side);
+        const data = ctx.getImageData(0, 0, side, side).data;
+        let same = 0, pairs = 0;
+        for (let y = 0; y < side; y++) for (let x = 1; x < side; x++) {
+          const i = (y * side + x) * 4;
+          if (data[i] === data[i - 4] && data[i + 1] === data[i - 3] && data[i + 2] === data[i - 2]) same++;
+          pairs++;
+        }
+        shares.push(same / pairs);
+      }
+      canvas.width = canvas.height = 0;
+      // Desenhos e prints ficam acima de 0,7; fotos, abaixo de 0,35.
+      const flat = shares.sort((x, y) => x - y)[2];
+      return flat > 0.55 ? 'graphic' : flat < 0.3 ? 'photo' : null;
+    },
 
     downloadBlob(blob, name) {
       const url = URL.createObjectURL(blob);

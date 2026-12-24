@@ -6,9 +6,10 @@
 .up-info div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; }
 .up-info dt { color: var(--muted); font-size: var(--fs-small); flex-shrink: 0; }
 .up-info dd { margin: 0; color: var(--text); font: var(--fs-small)/1.4 var(--font-mono); text-align: right; overflow-wrap: anywhere; min-width: 0; }
+/* Valor em palavras (onde a foto foi processada): a fonte de números é só para números. */
+.up-info .up-info-text { font-family: var(--font-text); }
 
 .upscale-tool .action-bar { flex-wrap: wrap; }
-.up-note { flex-basis: 100%; margin-top: var(--space-05); }
 
 /* ---------- palco ---------- */
 
@@ -29,7 +30,6 @@
   padding: var(--space-3) var(--space-4); border: 1px solid var(--accent-text); border-radius: var(--r-sm); background: var(--accent-dim);
 }
 .up-notice p { flex: 1 1 260px; margin: 0; color: var(--text); font-size: var(--fs-ui); line-height: 1.55; }
-.up-notice .btn { flex-shrink: 0; }
 
 .up-progress { height: 4px; border-radius: var(--r-pill); background: var(--surface2); overflow: hidden; }
 .up-progress span { display: block; width: 0; height: 100%; background: var(--accent-text); transition: width var(--dur-base) var(--ease); }
@@ -147,7 +147,6 @@
 
 @media (max-width: 768px) {
   .up-meta-actions { margin-left: 0; }
-  .up-notice .btn { width: 100%; justify-content: center; }
   .up-knob { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
 }
 

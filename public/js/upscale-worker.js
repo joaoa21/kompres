@@ -192,10 +192,14 @@ async function upscale({ pixels, width, height, model: wanted, scale, skipEmpty 
   post({ type: 'done', device });
 }
 
-let working = false;
-self.onmessage = async ({ data }) => {
-  if (working || data?.type !== 'upscale') return;
-  working = true;
+async function handle(data) {
+  if (data.type === 'warm') {
+    // A página adianta o modelo enquanto a pessoa escolhe os ajustes. Se falhar aqui, fica
+    // calado: o pedido de verdade tenta de novo e é ele que avisa.
+    try { if (!model) await loadModel(MODELS[data.model] ? data.model : 'fast'); }
+    catch (err) { console.warn(err); }
+    return;
+  }
   const loading = !model;
   try { await upscale(data); }
   catch (err) {
@@ -205,5 +209,12 @@ self.onmessage = async ({ data }) => {
     post({ type: 'error', fatal, message: fatal
       ? 'Não foi possível carregar o modelo de IA. Verifique a conexão e tente novamente.'
       : 'Não foi possível melhorar a imagem. Tente novamente ou use uma imagem menor.' });
-  } finally { working = false; }
+  }
+}
+
+// Um pedido por vez, na ordem: o clique em Melhorar pode chegar com o adiantamento em curso.
+let queue = Promise.resolve();
+self.onmessage = ({ data }) => {
+  if (data?.type !== 'upscale' && data?.type !== 'warm') return;
+  queue = queue.then(() => handle(data));
 };

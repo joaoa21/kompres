@@ -30,6 +30,7 @@ Use como modelo `src/pages/girar/index.astro` (ferramenta de imagem em lote) ou 
     <Fragment slot="side">                                   <!-- coluna esquerda no desktop -->
       <div class="controls page-inner">  ...control-group...  </div>
       <div class="action-bar page-inner"> botão .btn.btn-primary + .btn.btn-outline </div>
+      <!-- muitos ajustes: .action-bar.is-pinned prende a barra embaixo da tela; p.action-meta mostra o dado do resultado sob o botão -->
     </Fragment>
 
     <p class="tool-status page-inner" id="..." role="status" aria-live="polite" hidden></p>

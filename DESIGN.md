@@ -115,6 +115,8 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 ## Components
 
 - `.btn-primary`: verde-limão sólido, texto escuro. Um por área de ação.
+- `.action-bar.is-pinned`: no desktop, a barra de ação da coluna de ajustes fica presa embaixo da tela e a coluna acompanha a página (sem rolagem interna). Para ferramentas com muitos ajustes, em que o botão principal sairia da tela. Em uso no Melhorar imagem.
+- `.action-meta`: linha curta logo abaixo do botão principal com o dado que ele vai produzir (ex.: "Tamanho final: 2.048 × 1.536 px"); o valor vai em `<b>`, na fonte de números.
 - `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
 - `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
   Quebra linha sozinho, tem 44px ou mais de altura (`--control-h`, a mesma dos campos) e o rádio dentro dele continua alcançável pelo teclado.

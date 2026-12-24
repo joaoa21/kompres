@@ -721,6 +721,9 @@ html.light .tool-section:has(.image-grid > *, .pdf-list > *, .org-grid .org-card
   margin-top: var(--space-10);
   margin-bottom: var(--space-2);
 }
+/* Dado que acompanha o botão principal (ex.: tamanho final): vem logo depois dele na barra. */
+.action-meta { flex-basis: 100%; margin: 0; color: var(--muted); font-size: var(--fs-small); text-align: center; }
+.action-meta b { color: var(--text); font: 500 var(--fs-small) var(--font-mono); }
 
 .btn {
   padding: var(--space-3) var(--space-6);
@@ -1886,6 +1889,15 @@ button:disabled { cursor: not-allowed; }
   .tool-side .action-bar { flex-direction: column; gap: var(--space-2); margin: 0; }
   .tool-side .action-bar .btn { width: 100%; justify-content: center; }
   .tool-side .action-bar .btn-primary { min-height: 3.4rem; font-size: var(--fs-body); }
+  /* Variante .is-pinned: o botão principal fica sempre à mão. A coluna deixa de rolar por dentro e
+     acompanha a página; a barra fica presa embaixo da tela enquanto a coluna está à vista. A seção
+     troca overflow: hidden por clip, que corta igual sem virar área de rolagem (o que soltaria a barra). */
+  .tool-section:has(.action-bar.is-pinned) { overflow: clip; }
+  .tool-side:has(> .action-bar.is-pinned) { position: static; max-height: none; overflow: visible; }
+  .tool-side .action-bar.is-pinned {
+    position: sticky; bottom: 0; z-index: 2; margin-top: auto;
+    padding-block: var(--space-3); border-top: 1px solid var(--border); background: var(--tool-bg);
+  }
 
   /* Pré-visualização centralizada; uma imagem só fica grande. */
   .tool-main .image-grid { padding-bottom: 0; align-content: start; }
@@ -2196,7 +2208,8 @@ html.light .format-tip-use { color: var(--white); }
 /* Só letras maiúsculas: corta a caixa da linha na altura das maiúsculas e centraliza o texto de verdade. */
 @supports (text-box: trim-both cap alphabetic) { .beta-tag { text-box: trim-both cap alphabetic; padding: .42em .6em; position: relative; top: -.17em; } }
 html.light .beta-tag { color: var(--white); }
-.fmt-btn .beta-tag { font-size: max(var(--fs-caption), .68em); }
+/* No botão o alinhamento já vem do flex (centro com centro): sem o ajuste de linha de base. */
+.fmt-btn .beta-tag { font-size: max(var(--fs-caption), .68em); top: 0; }
 .tool-header h2 .beta-tag { font-size: max(var(--fs-caption), .36em); letter-spacing: .08em; }
 
 /* ── Cabeçalho: botão "Todas as ferramentas" ── */

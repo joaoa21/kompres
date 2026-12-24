@@ -6,25 +6,35 @@
  * O worker devolve um bloco por vez; cada bloco é pintado sobre a ampliação comum num canvas
  * de trabalho, e a transparência é recolocada a partir do canal alfa ampliado pelo canvas
  * (a IA só trata o RGB). O resultado pronto fica guardado como PNG sem perdas (Blob), que
- * ocupa bem menos memória do que um canvas por foto. */
+ * ocupa bem menos memória do que um canvas por foto. A intensidade mistura esse resultado com
+ * a ampliação comum no visor e no arquivo baixado, sem rodar a IA de novo. */
 kompres.register('upscale', (signal, document) => {
   const { formatBytes, canvasToBlob } = kompres;
   const $ = (id) => document.getElementById(id);
   const fileInput = $('upFile'), dropZone = $('upDrop'), stage = $('upStage'), statusLine = $('upStatus');
   const setStatus = kompres.statusOf(statusLine);
   const runBtn = $('upRun'), cancelBtn = $('upCancel'), clearBtn = $('upClear'), downloadBtn = $('upDownload');
-  const zoomBtn = $('upZoom'), addBtn = $('upAdd'), reduceBtn = $('upReduce');
+  const zoomBtn = $('upZoom'), addBtn = $('upAdd');
   const frame = $('upFrame'), viewer = $('upViewer'), scrollBox = $('upScroll'), compare = $('upCompare'), handle = $('upHandle');
   const before = $('upBefore'), after = $('upAfter');
   const progress = $('upProgress'), progressBar = $('upProgressBar');
   const batch = $('upBatch'), list = $('upList');
+  const strengthInput = $('upStrength');
 
   const MAX_ITEMS = 10;
-  // Ampliação: 2× (padrão) ou 4× (só no modo Foto real, com imagens de até 640 px no maior lado,
-  // para o resultado não passar de 2560 px). As imagens são reabertas quando a escala muda.
+  // Ampliação: 2× (padrão) ou 4× (só no modo Foto real). O resultado sai com até 2560 px no
+  // maior lado; com placa de vídeo (WebGPU) e memória de sobra, até 3840 px (4K). O limite da
+  // entrada vem daí, e as imagens são reabertas quando a escala muda.
   let SCALE = 2;
-  const sideLimit = (scale) => (scale === 4 ? 640 : 1280);
+  let gpu = false, roomy = false;
+  const sideLimit = (scale) => (roomy ? 3840 : 2560) / scale;
   const maxSide = () => sideLimit(SCALE);
+  // Resolvido antes de abrir a primeira imagem (prepare espera por ele).
+  const deviceReady = (async () => {
+    try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { /* sem WebGPU */ }
+    roomy = gpu && (navigator.deviceMemory ?? 8) >= 8;
+    if (!signal.aborted) $('upScaleHint').textContent = `4x usa o modo Foto real e aceita imagens de até ${sideLimit(4)} px no maior lado.`;
+  })();
   // Modo de melhoria: "fast" (modelo leve) ou "real" (modelo maior, para fotos).
   const MODEL_INFO = {
     fast: { size: 'cerca de 8 MB', hint: 'Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.' },
@@ -34,7 +44,7 @@ kompres.register('upscale', (signal, document) => {
   const FORMAT_OF = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
   // Cada foto: { id, file, source (canvas na resolução de trabalho), width, height, origWidth,
-  // origHeight, needsReduce, reduced, hasAlpha, state ('queued' | 'working' | 'done' | 'error'),
+  // origHeight, reduced, hasAlpha, state ('queued' | 'working' | 'done' | 'error'),
   // pct, note, error, blob (resultado em PNG), out (arquivo já gerado no formato escolhido),
   // outScale, seconds, device, ui (elementos do cartão) }
   let items = [];
@@ -51,6 +61,9 @@ kompres.register('upscale', (signal, document) => {
   let viewRun = 0;
   let zoom = false;
   let pos = 50;          // posição da linha de comparação, em %
+  let strength = 100;    // quanto do resultado da IA entra na imagem final, em %
+  let viewAi = null;     // resultado da foto do visor, já decodificado: mexer na intensidade não reabre o PNG
+  let tipDismissed = false;
   let drag = null;
 
   const fmt = (n) => n.toLocaleString('pt-BR');
@@ -60,7 +73,8 @@ kompres.register('upscale', (signal, document) => {
     const m = Math.floor(seconds / 60), s = Math.round(seconds % 60);
     return `${m} min${s ? ` ${s} s` : ''}`;
   }
-  const deviceName = (device) => device === 'webgpu' ? 'placa de vídeo (WebGPU)' : 'processador';
+  // Medida presa à unidade: a linha nunca quebra entre o número e o "px".
+  const sizeText = (width, height) => `${fmt(width)}\u00a0×\u00a0${fmt(height)}\u00a0px`;
   const deviceWhere = (device) => device === 'webgpu' ? 'na placa de vídeo' : 'no processador';
   const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 
@@ -89,7 +103,7 @@ kompres.register('upscale', (signal, document) => {
     return out;
   }
 
-  const runnable = (item) => item.state === 'queued' && !item.needsReduce;
+  const runnable = (item) => item.state === 'queued';
   const doneItems = () => items.filter((item) => item.state === 'done');
   // Mesma divisão em blocos do worker (miolo de 160 px, bloco de 192 px): serve para estimar o tempo.
   function tileCount(width, height) {
@@ -107,6 +121,7 @@ kompres.register('upscale', (signal, document) => {
 
   // Abre o arquivo e devolve a cópia na resolução de trabalho. Erros saem com uma frase curta.
   async function prepare(file) {
+    await deviceReady;
     let bitmap;
     try {
       // from-image: respeita a orientação EXIF das fotos de celular.
@@ -120,14 +135,18 @@ kompres.register('upscale', (signal, document) => {
       if (ow * oh > 60e6) throw new Error('grande');
       const fit = Math.min(1, maxSide() / Math.max(ow, oh));
       const width = Math.max(1, Math.round(ow * fit)), height = Math.max(1, Math.round(oh * fit));
-      // A cópia reduzida já sai pronta; ela só é usada depois que o usuário aceitar.
+      // Foto maior que o limite é reduzida aqui mesmo, sem pedir confirmação: o tamanho final
+      // aparece sob o botão principal e a medida usada fica ao lado do nome do arquivo.
       source = fit < 1 ? resample(bitmap, width, height) : drawScaled(bitmap, canvas(width, height));
       let hasAlpha = false;
       if (file.type !== 'image/jpeg') {
         const data = source.getContext('2d').getImageData(0, 0, width, height).data;
         for (let i = 3; i < data.length; i += 4) if (data[i] < 255) { hasAlpha = true; break; }
       }
-      return { source, width, height, origWidth: ow, origHeight: oh, needsReduce: fit < 1, reduced: false, hasAlpha };
+      // Medido no arquivo em tamanho real: a cópia reduzida já teria as bordas suavizadas.
+      let kind = null;
+      try { kind = kompres.imageKind(bitmap); } catch { /* sem palpite */ }
+      return { source, width, height, origWidth: ow, origHeight: oh, reduced: fit < 1, hasAlpha, kind };
     } catch {
       free(source);
       throw new Error('grande demais para abrir no navegador; reduza antes no redimensionador de imagens.');
@@ -175,17 +194,8 @@ kompres.register('upscale', (signal, document) => {
     if (errors.length) setStatus(errors.join(' '), true);
     else if (!running) setStatus();
     refresh();
+    warm();
   }
-
-  reduceBtn.addEventListener('click', () => {
-    if (saving || adding) return;
-    const pending = items.filter((item) => item.needsReduce);
-    if (!pending.length) return;
-    pending.forEach((item) => { item.needsReduce = false; item.reduced = true; });
-    if (current) show(current);
-    refresh();
-    if (!running) runBtn.focus();
-  });
 
   /* ---------- lista de fotos (cartões) ---------- */
 
@@ -249,14 +259,13 @@ kompres.register('upscale', (signal, document) => {
     if (item.state === 'working') return item.note || 'Preparando…';
     if (item.state === 'done') return `Pronta · ${out} · ${formatTime(item.seconds)}`;
     if (item.state === 'error') return item.error || 'Não deu certo. Tente de novo.';
-    if (item.needsReduce) return 'Precisa reduzir antes de melhorar';
     return `Na fila · sai com ${out}`;
   }
 
   function paintCard(item) {
     const ui = item.ui;
     if (!ui) return;
-    ui.li.dataset.state = item.state === 'queued' && item.needsReduce ? 'reduce' : item.state;
+    ui.li.dataset.state = item.state;
     ui.li.classList.toggle('is-current', item === current);
     if (item === current) ui.main.setAttribute('aria-current', 'true'); else ui.main.removeAttribute('aria-current');
     ui.state.textContent = stateText(item);
@@ -297,6 +306,7 @@ kompres.register('upscale', (signal, document) => {
     running = false; stats = null;
     items.forEach(disposeItem);
     items = []; current = null; viewRun++;
+    dropAi(); tipDismissed = false;
     before.width = before.height = after.width = after.height = 1;
     progress.hidden = true;
     setWorking(false);
@@ -348,14 +358,26 @@ kompres.register('upscale', (signal, document) => {
     setProgress(overall(0));
     refresh();
 
+    // O worker (e o modelo já carregado) é o mesmo para todas as fotos da fila.
+    startWorker().postMessage({ type: 'upscale', model: checked('upModel'), scale, pixels: pixels.buffer, width: item.width, height: item.height, skipEmpty: item.hasAlpha }, [pixels.buffer]);
+  }
+
+  function startWorker() {
     if (!worker) {
-      const created = new Worker('/js/upscale-worker.js?v=4', { type: 'module' });
+      const created = new Worker('/js/upscale-worker.js?v=5', { type: 'module' });
       created.onerror = () => { if (worker !== created) return; if (job) fatal('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'); else stopWorker(); };
       created.onmessage = ({ data }) => { if (worker === created) onMessage(data); };
       worker = created;
     }
-    // O worker (e o modelo já carregado) é o mesmo para todas as fotos da fila.
-    worker.postMessage({ type: 'upscale', model: checked('upModel'), scale, pixels: pixels.buffer, width: item.width, height: item.height, skipEmpty: item.hasAlpha }, [pixels.buffer]);
+    return worker;
+  }
+
+  // Adianta o modelo leve (8 MB) assim que há foto na lista: o clique em Melhorar já o encontra
+  // pronto. O de 50 MB só desce quando a pessoa pede, e nada é adiantado com economia de dados.
+  function warm() {
+    if (worker || running || !items.length || signal.aborted) return;
+    if (checked('upModel') !== 'fast' || navigator.connection?.saveData) return;
+    startWorker().postMessage({ type: 'warm', model: 'fast' });
   }
 
   // Posição da foto atual na rodada ("foto 2 de 5").
@@ -589,21 +611,27 @@ kompres.register('upscale', (signal, document) => {
 
   // Gera o arquivo no formato escolhido. Fica guardado na foto: baixar de novo não refaz o trabalho.
   async function encode(item, format) {
-    if (item.out?.format === format) return item.out.blob;
+    const amount = strength;
+    if (item.out?.format === format && item.out.strength === amount) return item.out.blob;
     const source = item.blob;
     const bitmap = await createImageBitmap(source);
-    let out = null, blob;
+    let out = null, common = null, blob;
     try {
       out = canvas(bitmap.width, bitmap.height);
       const ctx = out.getContext('2d');
+      if (amount < 100) common = drawScaled(item.source, canvas(bitmap.width, bitmap.height));
+      mix(ctx, bitmap, common, amount);
       if (format === 'jpg') {
         // JPG não tem transparência: fundo branco em vez de preto.
+        ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.globalCompositeOperation = 'source-over';
       }
-      ctx.drawImage(bitmap, 0, 0);
       if (format === 'png') {
-        // PNG otimizado; se o otimizador falhar, o PNG sem perdas já guardado serve.
-        try { blob = await kompres.pngFromCanvas(out, 1); } catch { blob = source; }
+        // PNG otimizado; se o otimizador falhar, serve o PNG sem perdas (o já guardado, quando
+        // a intensidade está no máximo).
+        try { blob = await kompres.pngFromCanvas(out, 1); }
+        catch { blob = amount === 100 ? source : await canvasToBlob(out, 'image/png'); }
       } else {
         blob = await canvasToBlob(out, MIME[format], 0.92);
         // Navegador sem suporte ao formato devolve PNG: melhor avisar do que trocar a extensão.
@@ -611,10 +639,10 @@ kompres.register('upscale', (signal, document) => {
       }
     } finally {
       bitmap.close();
-      free(out);
+      free(out); free(common);
     }
     // A foto pode ter sido refeita enquanto o arquivo era gerado.
-    if (item.blob === source) item.out = { format, blob };
+    if (item.blob === source) item.out = { format, strength: amount, blob };
     return blob;
   }
 
@@ -670,27 +698,83 @@ kompres.register('upscale', (signal, document) => {
     paintCard(item);
     $('upName').textContent = item.file.name;
     $('upDims').textContent = dimsText(item);
-    // "Antes": ampliação comum (bicúbica do canvas), do mesmo tamanho do resultado. Enquanto a
-    // foto não é reduzida, a prévia mostra a cópia reduzida (o original pode ser enorme).
-    const factor = item.needsReduce ? 1 : SCALE;
-    before.width = item.width * factor; before.height = item.height * factor;
+    // "Antes": ampliação comum (bicúbica do canvas), do mesmo tamanho do resultado.
+    before.width = item.width * SCALE; before.height = item.height * SCALE;
     drawScaled(item.source, before);
     after.width = before.width; after.height = before.height;
     setCompare(false);
+    dropAi();
     paintWorking();
     if (changed && zoom) setZoom(false); else layout();
     if (item.state === 'done' && item.blob) {
-      if (ready) {
-        after.getContext('2d').drawImage(ready, 0, 0);
-        setCompare(true);
-      } else {
-        createImageBitmap(item.blob).then((bitmap) => {
-          if (run === viewRun && !signal.aborted) { after.getContext('2d').drawImage(bitmap, 0, 0); setCompare(true); }
-          bitmap.close();
-        }).catch(() => {});
-      }
+      if (ready) { paintAfter(ready); setCompare(true); }
+      // O resultado decodificado fica guardado enquanto a foto está no visor.
+      createImageBitmap(item.blob).then((bitmap) => {
+        if (run !== viewRun || signal.aborted) { bitmap.close(); return; }
+        viewAi = bitmap;
+        paintAfter(bitmap);
+        if (!ready) setCompare(true);
+      }).catch(() => {});
     }
     paintInfo();
+  }
+
+  /* ---------- intensidade: mistura a IA com a ampliação comum, sem processar de novo ---------- */
+
+  // Desenha a IA e, por cima, a ampliação comum na proporção que falta. "source-atop" mantém a
+  // transparência do resultado, que já é a da ampliação comum.
+  function mix(ctx, ai, common, amount) {
+    ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1;
+    ctx.drawImage(ai, 0, 0);
+    if (common && amount < 100) {
+      ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = 1 - amount / 100;
+      ctx.drawImage(common, 0, 0);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  // No visor, o "antes" já é a ampliação comum no tamanho do resultado.
+  const paintAfter = (ai) => mix(after.getContext('2d'), ai, before, strength);
+  function dropAi() { viewAi?.close(); viewAi = null; }
+
+  strengthInput.addEventListener('input', () => {
+    strength = Number(strengthInput.value);
+    $('upStrengthVal').textContent = `${strength}%`;
+    if (viewAi && current?.state === 'done') paintAfter(viewAi);
+  }, { signal });
+
+  /* ---------- sugestão de modo pelo tipo de imagem (mesmo aviso do compressor) ---------- */
+
+  const modeTip = document.createElement('div');
+  modeTip.className = 'format-tip'; modeTip.hidden = true; modeTip.setAttribute('role', 'status');
+  statusLine.before(modeTip);
+  function paintTip() {
+    const photos = items.filter((item) => item.kind === 'photo').length;
+    const graphics = items.filter((item) => item.kind === 'graphic').length;
+    const one = items.length === 1;
+    let text = '', target = '';
+    // Só antes de processar: depois, trocar o modo descartaria os resultados prontos.
+    if (!tipDismissed && !running && !adding && items.length && items.every((item) => item.state === 'queued')) {
+      // Sem placa de vídeo o Foto real leva minutos por foto: aí a escolha fica com a pessoa.
+      if (checked('upModel') === 'fast' && photos && gpu) {
+        target = 'real';
+        text = `${photos === 1 ? (one ? 'Esta imagem é foto' : '1 imagem é foto') : `${photos} imagens são fotos`}. O modo Foto real recupera mais detalhe em fotos e baixa um modelo de 50 MB na primeira vez.`;
+      } else if (checked('upModel') === 'real' && SCALE === 2 && graphics && !photos) {
+        target = 'fast';
+        text = `${graphics === 1 ? (one ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. O modo Rápido dá conta e termina bem antes.`;
+      }
+    }
+    modeTip.hidden = !text;
+    if (!text) { modeTip.replaceChildren(); delete modeTip.dataset.text; return; }
+    if (modeTip.dataset.text === text) return;
+    modeTip.dataset.text = text;
+    const message = document.createElement('span'); message.textContent = text;
+    const use = document.createElement('button'); use.type = 'button'; use.className = 'format-tip-use';
+    use.textContent = target === 'real' ? 'Usar Foto real' : 'Usar Rápido';
+    use.setAttribute('data-ah-label', `Sugestão de modo: ${target === 'real' ? 'Foto real' : 'Rápido'}`);
+    use.addEventListener('click', () => { pick('upModel', target); settingsChanged('model'); });
+    const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'format-tip-skip'; skip.textContent = 'Agora não';
+    skip.addEventListener('click', () => { tipDismissed = true; paintTip(); });
+    modeTip.replaceChildren(message, use, skip);
   }
 
   // Carregamento: a prévia fica desfocada, com um círculo girando e o andamento por cima.
@@ -702,7 +786,7 @@ kompres.register('upscale', (signal, document) => {
   function paintWorking() {
     const on = !!job && !!current && job.item === current && current.state === 'working';
     setWorking(on, on ? current.note : '');
-    if (on) $('upInfoTime').textContent = 'em andamento';
+    if (on) { $('upInfoTime').textContent = 'em andamento'; $('upInfoTimeRow').hidden = false; $('upInfoGroup').hidden = false; }
   }
 
   function setCompare(on) {
@@ -792,30 +876,35 @@ kompres.register('upscale', (signal, document) => {
   /* ---------- estado ---------- */
 
   function paintInfo() {
-    $('upInfoDims').textContent = current
-      ? `${fmt(current.width)} × ${fmt(current.height)} → ${fmt(current.width * SCALE)} × ${fmt(current.height * SCALE)} px`
-      : '—';
-    $('upInfoTime').textContent = !current ? '—'
+    // O tamanho final acompanha o botão principal, sempre à vista.
+    $('upFinalRow').hidden = !current;
+    if (current) $('upFinal').textContent = sizeText(current.width * SCALE, current.height * SCALE);
+    const time = !current ? ''
       : current.state === 'working' ? 'em andamento'
-      : current.state === 'done' ? `${formatTime(current.seconds)} · ${deviceName(current.device)}`
-      : '—';
-    zoomBtn.disabled = !current || current.needsReduce;
+      : current.state === 'done' ? formatTime(current.seconds).replace(/ /g, '\u00a0')
+      : '';
+    $('upInfoTime').textContent = time;
+    $('upInfoTimeRow').hidden = !time;
+    // O quadro Resultado só aparece quando tem o que mostrar: tempo ou contagem do lote.
+    $('upInfoGroup').hidden = !time && items.length < 2;
+    const finished = current?.state === 'done';
+    $('upInfoDeviceRow').hidden = !finished;
+    if (finished) $('upInfoDevice').textContent = deviceWhere(current.device);
+    zoomBtn.disabled = !current;
   }
 
   function paintNotice() {
-    const pending = items.filter((item) => item.needsReduce);
-    $('upNotice').hidden = !pending.length;
-    if (!pending.length) return;
-    const limit = `A IA aceita até ${fmt(maxSide())} px no maior lado (o resultado sai com até ${fmt(maxSide() * SCALE)} px).`;
-    if (pending.length === 1) {
-      const item = pending[0];
-      $('upNoticeText').textContent = `${items.length > 1 ? 'Uma das fotos' : 'Esta imagem'} tem ${fmt(item.origWidth)} × ${fmt(item.origHeight)} px. ${limit} Reduza para ${fmt(item.width)} × ${fmt(item.height)} px antes de melhorar; a proporção é mantida.`;
-      reduceBtn.textContent = `Reduzir para ${fmt(item.width)} × ${fmt(item.height)} px`;
+    // Só avisa quando o resultado não fica maior que o original: aí a pessoa precisa saber antes.
+    const capped = items.filter((item) => item.reduced && Math.max(item.width, item.height) * SCALE <= Math.max(item.origWidth, item.origHeight));
+    $('upNotice').hidden = !capped.length;
+    if (!capped.length) return;
+    const most = `${fmt(maxSide() * SCALE)}\u00a0px`;
+    if (capped.length === 1) {
+      const item = capped[0];
+      $('upNoticeText').textContent = `${items.length > 1 ? 'Uma das fotos' : 'Esta imagem'} já tem ${sizeText(item.origWidth, item.origHeight)}, e o maior resultado neste aparelho tem ${most} no maior lado. Ela sai com ${sizeText(item.width * SCALE, item.height * SCALE)}, sem ficar maior que o original.`;
     } else {
-      $('upNoticeText').textContent = `${pending.length} fotos passam do tamanho aceito. ${limit} Reduza todas antes de melhorar; a proporção de cada uma é mantida.`;
-      reduceBtn.textContent = `Reduzir as ${pending.length} fotos`;
+      $('upNoticeText').textContent = `${capped.length} fotos já são maiores que o maior resultado neste aparelho (${most} no maior lado). Elas saem com esse tamanho, sem ficar maiores que o original.`;
     }
-    reduceBtn.disabled = saving || adding;
   }
 
   function refresh() {
@@ -847,6 +936,7 @@ kompres.register('upscale', (signal, document) => {
     downloadBtn.disabled = !ready || saving;
     addBtn.disabled = saving;
     addBtn.hidden = items.length >= MAX_ITEMS;
+    strengthInput.disabled = saving;
     document.querySelectorAll('input[name="upModel"], input[name="upScale"]').forEach((input) => { input.disabled = running || saving || adding; });
 
     // A lista só aparece com mais de uma foto; com uma só, a tela é a de sempre.
@@ -857,6 +947,7 @@ kompres.register('upscale', (signal, document) => {
     items.forEach(paintCard);
     paintNotice();
     paintInfo();
+    paintTip();
   }
 
   refresh();
@@ -869,6 +960,7 @@ kompres.register('upscale', (signal, document) => {
     running = false;
     items.forEach(disposeItem);
     items = []; current = null; viewRun++;
+    dropAi();
     before.width = before.height = after.width = after.height = 1;
   });
 });
