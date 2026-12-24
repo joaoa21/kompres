@@ -172,7 +172,7 @@ export const pages = {
   },
   upscaleImage: {
     path: '/melhorar-imagem/',
-    updated: '2026-12-01',
+    updated: '2026-12-23',
     title: 'Melhorar qualidade da foto com IA online grátis | Kompres',
     description: 'Melhore a qualidade da foto com IA: aumente a resolução em 2x ou 4x e recupere a nitidez de imagens pequenas ou borradas. Grátis e sem enviar a imagem.',
     name: 'Melhorar qualidade da foto com IA',
