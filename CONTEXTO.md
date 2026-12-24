@@ -182,6 +182,10 @@ Objetivo: fazer quem chega pelo Criar GIF voltar (métrica: "Já tinham vindo an
 - **Memória:** o original é lido em partes e o resultado é montado em `Blob` (`blobTarget`). Medido no Chrome do Windows: 1,36 GB e 10 minutos em 36 s, com cerca de 380 MB a mais de memória.
 - **Som:** AAC é copiado sem recomprimir. Só é refeito quando ocupa mais de um quarto do limite, na menor taxa que o navegador aceita (`lowestSoundRate`: o Chrome no Windows recusa 64 kbps e aceita 96).
 - **Outros cuidados:** HDR passa por canvas para não sair lavado; rotação aplicada na imagem; título, aparelho e local de gravação não vão para o arquivo novo; `wakeLock` evita que a tela apague.
+- **Cortar o trecho:** `ClipFields.astro` + `public/js/clip-range.js` (`kompres.clipRange` e `kompres.numberField`), saídos do Criar GIF e agora usados pelos três (Criar GIF, Vídeo para GIF e Comprimir vídeo). Com `clock`, o tempo aparece e é digitado como 1:30. Quando o limite derruba a resolução abaixo de 720p, a dica do corte avisa.
+- **Prévia de 3 s:** `preview()` comprime com os mesmos ajustes, a partir do ponto em que o vídeo está parado, e deixa o original no mesmo quadro. Não baixa nada.
+- **Estimativa ao lado do botão:** no computador, `liftDownload` leva junto o `.action-meta` que tiver `data-lift`.
+- **Exemplo próprio:** `video-exemplo-hd.mp4` (720p, 8 s, 3,4 MB, feito da foto de exemplo da praia com ruído de fundo), só baixado no clique.
 - **Jornada:** `journey.js` leva vídeos entre Comprimir vídeo, Vídeo para GIF e Criar GIF (`VIDEO_PAGES`). `/compartilhar/` oferece a ferramenta. `kompres.formatBytes` passou a mostrar GB a partir de 1.000 MB.
 - **Testado** no Chrome do Windows: os três níveis, tamanho máximo, cancelar, trocar de vídeo e sair da página no meio, vídeo em pé, HEVC, HDR, WebM, vídeo sem som, arquivo inválido, já leve e navegador sem suporte.
 - **Falta testar:** Safari no iPhone e no iPad, Android, Firefox e vídeo 4K de verdade.

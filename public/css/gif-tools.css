@@ -14,4 +14,10 @@
 .gt-view img, .gt-view video { display: block; max-width: 100%; max-height: min(50vh, 420px); border-radius: var(--r-xs); }
 /* Figurinha: quadriculado para mostrar o que fica transparente. */
 .gt-checker { background: repeating-conic-gradient(var(--surface) 0 25%, var(--border-hover) 0 50%) 0 0 / 16px 16px; }
+/* Comprimir vídeo: só início e fim, lado a lado. No celular o vídeo e o corte vêm antes do botão. */
+.video-tool .gif-video { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.video-tool .gif-video-head { min-height: 0; padding-right: 0; }
+.video-tool .gif-video-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+@media (min-width: 769px) { .video-tool .gif-num input { width: 5.4rem; } }
+@media (max-width: 900px) { .video-tool .tool-workspace .gif-stage { order: 2; } }
 .gif-convert .tool-status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

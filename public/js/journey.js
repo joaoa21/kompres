@@ -81,6 +81,9 @@
     holder.className = 'tool-topbar-actions';
     // Com a setinha das formas de baixar, o que se move é o conjunto.
     holder.append(button.closest('.dl-split') || button);
+    // Linha com o dado do resultado (.action-meta) que acompanha o botão.
+    const meta = bar.querySelector('.action-meta[data-lift]');
+    if (meta) holder.append(meta);
     header.append(holder);
     button.classList.replace('btn-outline', 'btn-primary');
     holder.querySelector('.dl-caret')?.classList.replace('btn-outline', 'btn-primary');
@@ -97,7 +100,7 @@
       return { pdf: true, urls: merge || pagePath() === '/pdf/comprovantes-lattes/' ? [SAMPLE_PDF, SAMPLE_PDF] : [SAMPLE_PDF] };
     }
     if (rule.startsWith('image/gif')) return { pdf: false, gif: true, urls: ['/exemplos/gif-exemplo.gif'], thumb: 'praia' };
-    if (rule.startsWith('video/')) return { pdf: false, video: true, urls: ['/exemplos/video-exemplo.mp4'], thumb: 'praia' };
+    if (rule.startsWith('video/')) return { pdf: false, video: true, urls: [pagePath() === '/comprimir-video/' ? '/exemplos/video-exemplo-hd.mp4' : '/exemplos/video-exemplo.mp4'], thumb: 'praia' };
     if (rule.includes('image/jpeg') || rule.includes('image/*')) {
       if (pagePath() === '/criar-gif/') return { pdf: false, urls: SAMPLE_PHOTOS, thumb: 'praia' };
       // Remover metadados: a foto de exemplo precisa ter o que remover (GPS, data e aparelho de teste).

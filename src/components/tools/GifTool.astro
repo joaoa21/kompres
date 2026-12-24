@@ -2,6 +2,7 @@
 /** Criar GIF (gif-maker.js): fotos, vídeo ou GIF pronto. Com `video`, é a página Vídeo para GIF:
  *  recebe só vídeo, aceita o trecho inteiro de 15 s e deixa a lista de quadros recolhida. */
 interface Props { heading: string; intro: string; video?: boolean }
+import ClipFields from './ClipFields.astro';
 import OptionGroup from './OptionGroup.astro';
 import ShareDone from './ShareDone.astro';
 import DropZone from '../DropZone.astro';
@@ -149,20 +150,7 @@ const drop = video
         <video id="gifVideoEl" muted playsinline preload="auto" aria-label="Prévia do ponto escolhido no vídeo"></video>
       </div>
       <div class="gif-video-fields">
-        <div class="control-group">
-          <div class="range-head gif-range-head">
-            <label for="gifVideoStart">Início</label>
-            <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoStartNum" data-ah-label="Início do trecho digitado" aria-label="Início do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
-          </div>
-          <input type="range" id="gifVideoStart" data-ah-label="Início do trecho" min="0" max="1" step="0.01" value="0">
-        </div>
-        <div class="control-group">
-          <div class="range-head gif-range-head">
-            <label for="gifVideoEnd">Fim</label>
-            <span class="gif-num"><input type="text" inputmode="decimal" autocomplete="off" maxlength="8" id="gifVideoEndNum" data-ah-label="Fim do trecho digitado" aria-label="Fim do trecho, em segundos" value="0"><span aria-hidden="true">s</span></span>
-          </div>
-          <input type="range" id="gifVideoEnd" data-ah-label="Fim do trecho" min="0" max="1" step="0.01" value="1">
-        </div>
+        <ClipFields prefix="gifVideo" />
         <div class="control-group">
           <label>Quadros por segundo</label>
           <div class="format-toggle" role="group" aria-label="Quadros por segundo extraídos do vídeo">

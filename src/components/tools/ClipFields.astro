@@ -1,0 +1,25 @@
+---
+/** Início e fim de um trecho de vídeo: controle deslizante com o tempo digitável ao lado.
+ *  A lógica está em /js/clip-range.js (kompres.clipRange, com o mesmo `prefix`).
+ *  Usado pelo GifTool e pelo VideoTool, dentro de .gif-video-fields. */
+interface Props {
+  /** Começo dos ids: `gifVideo` vira gifVideoStart, gifVideoStartNum, gifVideoEnd e gifVideoEndNum. */
+  prefix: string;
+  /** Vídeo longo: o tempo aparece como 9:43 em vez de só segundos. */
+  clock?: boolean;
+}
+const { prefix, clock = false } = Astro.props;
+const fields = [
+  { id: `${prefix}Start`, label: 'Início', value: 0 },
+  { id: `${prefix}End`, label: 'Fim', value: 1 },
+];
+---
+{fields.map(({ id, label, value }) => (
+  <div class="control-group">
+    <div class="range-head gif-range-head">
+      <label for={id}>{label}</label>
+      <span class="gif-num"><input type="text" inputmode={clock ? 'text' : 'decimal'} autocomplete="off" maxlength="8" id={`${id}Num`} data-ah-label={`${label} do trecho digitado`} aria-label={clock ? `${label} do trecho, em minutos e segundos` : `${label} do trecho, em segundos`} value="0">{!clock && <span aria-hidden="true">s</span>}</span>
+    </div>
+    <input type="range" id={id} data-ah-label={`${label} do trecho`} min="0" max="1" step="0.01" value={value}>
+  </div>
+))}

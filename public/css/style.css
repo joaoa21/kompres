@@ -2336,6 +2336,7 @@ html.cookie-ask .done-bar { bottom: 11.5rem; }
 /* ── Baixar no cabeçalho da ferramenta (computador; movido por journey.js) ── */
 .tool-header:has(.tool-topbar-actions) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
 .tool-topbar-actions { flex: none; display: flex; }
+.tool-topbar-actions:has(.action-meta) { flex-direction: column; gap: var(--space-2); }
 .tool-topbar-actions .btn { min-height: 48px; padding: 0 var(--space-6); font-size: var(--fs-body); white-space: nowrap; }
 .tool-topbar-actions .dl-split .dl-caret { width: 44px; padding: 0; border-left: 1px solid var(--shade-2); }
 .tool-topbar-actions .dl-caret:disabled { border-left-color: var(--border); }

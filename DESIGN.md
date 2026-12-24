@@ -120,6 +120,8 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - Menu do cabeçalho (`SiteHeader.astro`): três abas (Imagem, Vídeo, PDF) e "Todas as ferramentas", que abaixo de 1024px mostra só "Todas". Painel `.nav-panel-card` em três colunas; aba com até dois assuntos usa `.is-short`. No celular, a barra de baixo tem as mesmas abas.
 - `.progress-bar` com `.progress-fill`: progresso de trabalho demorado, com `role="progressbar"` e a porcentagem também no `.tool-status`.
 - `.art-play`: botão de tocar sobre a ilustração das ferramentas de vídeo.
+- `ClipFields.astro` (com `/js/clip-range.js`): início e fim de um trecho de vídeo, com controle deslizante e tempo digitável. Vai dentro de `.gif-video-fields`; `clock` mostra minutos e segundos.
+- `.action-meta[data-lift]`: no computador, sobe para o cabeçalho junto com o botão de baixar.
 - `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
 - `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
   Quebra linha sozinho, tem 44px ou mais de altura (`--control-h`, a mesma dos campos) e o rádio dentro dele continua alcançável pelo teclado.

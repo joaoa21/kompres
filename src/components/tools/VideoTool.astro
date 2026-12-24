@@ -2,6 +2,7 @@
 /** Comprimir vídeo (video-compress.js). Mesma montagem do Comprimir GIF (GifConvertTool):
  *  ajustes ao lado, antes e depois no palco e aviso de envio. Tudo no navegador. */
 interface Props { heading: string; intro: string }
+import ClipFields from './ClipFields.astro';
 import OptionGroup from './OptionGroup.astro';
 import ShareDone from './ShareDone.astro';
 import DropZone from '../DropZone.astro';
@@ -31,14 +32,15 @@ const sounds = [
       <OptionGroup label="Qualidade" name="vcLevel" options={levels} checked="balanced" ariaLabel="Qualidade do vídeo comprimido"
         hint="Mais leve sai em até 720p. Equilibrado vai até 1080p. Alta qualidade mantém a resolução do original." />
       <OptionGroup label="Tamanho máximo" name="vcLimit" options={limits} ariaLabel="Tamanho máximo do arquivo"
-        hint="64 MB serve para o WhatsApp e 20 MB para a maioria dos e-mails. Para caber, a página baixa a qualidade e, se precisar, a resolução." />
+        hint="64 MB serve para o WhatsApp e 20 MB para a maioria dos e-mails. Para caber, a página baixa a qualidade e, se precisar, a resolução." />
       <OptionGroup label="Som" name="vcSound" options={sounds} ariaLabel="Som do vídeo" />
     </div>
 
     <div class="action-bar page-inner">
       <button class="btn btn-primary" id="vcRun" disabled>Comprimir e baixar vídeo</button>
+      <p class="action-meta" id="vcEstimate" data-lift hidden></p>
+      <button class="btn btn-outline" id="vcPreview" disabled>Ver prévia de 3 s</button>
       <button class="btn btn-outline" id="vcClear" disabled>Limpar</button>
-      <p class="action-meta" id="vcEstimate" hidden></p>
     </div>
   </Fragment>
 
@@ -56,9 +58,18 @@ const sounds = [
         <div class="gt-view"><video id="vcBefore" controls playsinline preload="metadata" aria-label="Vídeo original" data-ah-mask></video></div>
       </figure>
       <figure class="gt-side" id="vcAfterBox" hidden>
-        <figcaption><span>Depois</span><span id="vcAfterInfo" class="gt-info"></span></figcaption>
+        <figcaption><span id="vcAfterLabel">Depois</span><span id="vcAfterInfo" class="gt-info"></span></figcaption>
         <div class="gt-view"><video id="vcAfter" controls playsinline preload="metadata" aria-label="Vídeo comprimido" data-ah-mask></video></div>
       </figure>
+    </div>
+    <div class="gif-video">
+      <div class="gif-video-head"><h3>Cortar o vídeo</h3></div>
+      <div class="gif-video-fields"><ClipFields prefix="vcClip" clock /></div>
+      <p class="gif-video-hint" id="vcClipHint" role="status" aria-live="polite"></p>
+      <div class="gif-video-actions">
+        <button type="button" class="btn btn-outline" id="vcClipPlay">Ver trecho</button>
+        <button type="button" class="btn btn-outline" id="vcClipReset">Usar o vídeo inteiro</button>
+      </div>
     </div>
   </div>
 </ToolSection>

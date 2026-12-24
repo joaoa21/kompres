@@ -123,8 +123,8 @@ const related: Record<PageKey, RelatedItem[]> = {
   ],
   compressVideo: [
     r('videoToGif', 'Só um trecho curto? Transforme em GIF'),
+    r('gifMaker', 'Junte cenas do vídeo e fotos num GIF'),
     r('compress', 'Diminua também as fotos antes de enviar'),
-    r('pdfCompress', 'Documento pesado? Comprima o PDF'),
   ],
   videoToGif: [
     r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),

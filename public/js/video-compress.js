@@ -7,11 +7,13 @@ kompres.register('video-compress', (signal, document) => {
   const $ = (id) => document.getElementById(id);
   const root = document.querySelector('.video-tool');
   const fileInput = $('vcFile'), dropZone = $('vcDrop'), stage = $('vcStage');
-  const runBtn = $('vcRun'), clearBtn = $('vcClear'), estimateLine = $('vcEstimate');
+  const runBtn = $('vcRun'), previewBtn = $('vcPreview'), clearBtn = $('vcClear'), estimateLine = $('vcEstimate');
   const setStatus = kompres.statusOf($('vcStatus'));
   const progress = $('vcProgress'), progressFill = progress.firstElementChild;
   const before = $('vcBefore'), beforeInfo = $('vcBeforeInfo');
   const afterBox = $('vcAfterBox'), after = $('vcAfter'), afterInfo = $('vcAfterInfo');
+  const afterLabel = $('vcAfterLabel');
+  const clipHint = $('vcClipHint'), playBtn = $('vcClipPlay'), resetBtn = $('vcClipReset');
   const done = kompres.shareDone({ signal, box: $('vcDone'), onError: () => setStatus('Não deu para abrir o compartilhamento. O arquivo já está na pasta de downloads.', true) });
 
   const MEDIABUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs';
@@ -25,12 +27,14 @@ kompres.register('video-compress', (signal, document) => {
   const MIN_DENSITY = 0.03;       // abaixo disto a imagem vira blocos: melhor diminuir a resolução
   const MIN_VIDEO_RATE = 80e3;
   const LOW_SOUND_RATES = [64e3, 96e3, 128e3]; // o Chrome no Windows, por exemplo, só aceita a partir de 96 kbps
+  const MIN_CLIP_SECONDS = 0.5, PREVIEW_SECONDS = 3;
   const FIRST_FRAME = '#t=0.01'; // no celular, sem isto o vídeo parado aparece vazio
   const RUN_LABEL = runBtn.textContent;
 
   let library = null;
   let source = null;       // { file, url, input, width, height, seconds, fps, videoRate, soundRate, lowSoundRate, hdr }
   let hasResult = false, afterUrl = '';
+  let playingClip = false; // "Ver trecho" tocando: para no fim escolhido
   let busy = false, job = 0, conversion = null;
 
   const checked = (name) => root.querySelector(`input[name="${name}"]:checked`).value;
@@ -67,6 +71,7 @@ kompres.register('video-compress', (signal, document) => {
       source = { file, url: URL.createObjectURL(file), ...opened };
       before.src = source.url + FIRST_FRAME;
       kompres.files.metaLine(beforeInfo, [formatBytes(file.size), `${source.width} × ${source.height} px`, duration(source.seconds)]);
+      clip.open(source.seconds);
       stage.hidden = false;
       setStatus(files.length > 1 ? 'Um vídeo por vez: só o primeiro foi aberto.' : '');
     } catch (err) {
@@ -118,7 +123,7 @@ kompres.register('video-compress', (signal, document) => {
   /** Taxa e resolução para os ajustes escolhidos; `null` se não couber no limite nem no menor tamanho. */
   function makePlan(extra = 1) {
     const level = LEVELS[checked('vcLevel')], limit = Number(checked('vcLimit')) * 1e6;
-    const longest = Math.max(source.width, source.height);
+    const longest = Math.max(source.width, source.height), seconds = clip.length;
     // Metade do peso para os quadros acima de 30 por segundo: eles mudam pouco de um para o outro.
     const fps = Math.min(source.fps, level.fps), weight = Math.min(fps, 30) + Math.max(0, fps - 30) / 2;
     const pixels = (side) => source.width * source.height * (side / longest) ** 2;
@@ -126,7 +131,7 @@ kompres.register('video-compress', (signal, document) => {
     let videoRate = Math.min(level.density * pixels(side) * weight, source.videoRate * level.share);
     let soundRate = checked('vcSound') === 'keep' ? source.soundRate : 0, lowerSound = false;
     if (limit) {
-      const budget = (limit * 8 * 0.95 * extra) / source.seconds;
+      const budget = (limit * 8 * 0.95 * extra) / seconds;
       const { lowSoundRate } = source;
       if (lowSoundRate && soundRate > lowSoundRate && soundRate > budget * 0.25) { soundRate = lowSoundRate; lowerSound = true; }
       videoRate = Math.min(videoRate, budget - soundRate);
@@ -140,7 +145,7 @@ kompres.register('video-compress', (signal, document) => {
     return {
       side, limit, soundRate, lowerSound, videoRate: Math.round(videoRate), fps: source.fps > fps + 1 ? fps : 0,
       width: even(source.width * scale), height: even(source.height * scale),
-      bytes: ((videoRate + soundRate) * source.seconds) / 8,
+      bytes: ((videoRate + soundRate) * seconds) / 8,
     };
   }
 
@@ -148,12 +153,43 @@ kompres.register('video-compress', (signal, document) => {
     const plan = source && makePlan();
     estimateLine.hidden = !source;
     if (!source) return;
-    if (!plan) { estimateLine.textContent = 'Este vídeo é longo demais para esse limite. Escolha um tamanho máximo maior.'; return; }
+    if (!plan) { estimateLine.textContent = 'Longo demais para esse limite. Corte o vídeo ou escolha um tamanho maior.'; return; }
     const size = document.createElement('b');
     const mb = plan.bytes / 1048576;
     size.textContent = mb < 1 ? `${formatNumber(plan.bytes / 1024, 0)}\u00a0KB` : `${formatNumber(mb, mb < 10 ? 1 : 0)}\u00a0MB`;
     estimateLine.replaceChildren('Deve ficar com cerca de ', size, ` em ${plan.width}\u00a0×\u00a0${plan.height}\u00a0px`);
   }
+
+  /* ---------- trecho ---------- */
+
+  const clip = kompres.clipRange({
+    signal, prefix: 'vcClip', min: MIN_CLIP_SECONDS, clock: true,
+    onChange(moved) {
+      before.pause();
+      before.currentTime = moved === 'end' ? Math.max(0, clip.end - 0.05) : clip.start;
+      settingsChanged();
+    },
+  });
+
+  function showClip() {
+    if (!source) return;
+    const plan = makePlan();
+    // O limite obrigou a baixar de 720p: cortar é o que mais ajuda.
+    const small = plan?.limit && Math.max(plan.width, plan.height) < Math.min(1280, source.width, source.height);
+    clipHint.textContent = `${clip.whole ? `Vídeo inteiro, com ${duration(source.seconds)}. Mude o início ou o fim para ficar só com uma parte.` : `Trecho de ${duration(clip.length)}, de um vídeo de ${duration(source.seconds)}.`}${small ? ` Para caber em ${plan.limit / 1e6}\u00a0MB a imagem cai para ${plan.width}\u00a0×\u00a0${plan.height}\u00a0px: um trecho mais curto sai com mais qualidade.` : ''}`;
+    resetBtn.disabled = busy || clip.whole;
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (playingClip) { before.pause(); return; }
+    before.currentTime = clip.start;
+    playingClip = true;
+    before.play().catch(() => { playingClip = false; });
+  }, { signal });
+  before.addEventListener('timeupdate', () => { if (playingClip && before.currentTime >= clip.end) before.pause(); }, { signal });
+  before.addEventListener('play', () => { if (playingClip) playBtn.textContent = 'Parar'; }, { signal });
+  before.addEventListener('pause', () => { playingClip = false; playBtn.textContent = 'Ver trecho'; }, { signal });
+  resetBtn.addEventListener('click', () => { clip.open(source.seconds); settingsChanged(); }, { signal });
 
   /* ---------- comprimir ---------- */
 
@@ -185,12 +221,13 @@ kompres.register('video-compress', (signal, document) => {
     return (sample) => { sample.draw(ctx, 0, 0, width, height); return canvas; };
   }
 
-  async function encode(plan, mine) {
+  /** `trim`: parte do vídeo a gerar, { start, end } em segundos; sem ele, o vídeo inteiro. */
+  async function encode(plan, mine, trim) {
     const { Conversion, Output, Mp4OutputFormat, Quality } = library;
     const { target, result } = blobTarget();
     const { width, height } = plan;
     const current = await Conversion.init({
-      input: source.input, tracks: 'primary', showWarnings: false,
+      input: source.input, tracks: 'primary', showWarnings: false, ...(trim && { trim }),
       output: new Output({ format: new Mp4OutputFormat({ fastStart: 'reserve' }), target }),
       tags: {}, // não leva título, aparelho nem local de gravação para o arquivo novo
       video: {
@@ -219,37 +256,16 @@ kompres.register('video-compress', (signal, document) => {
     return { blob: result(), width, height, lostSound };
   }
 
-  async function run() {
-    if (busy || !source) return;
-    let plan = makePlan();
-    if (!plan) return;
+  /** Trava a tela, faz o trabalho e cuida de erro e cancelamento. `task` recebe o número do trabalho. */
+  async function work(task) {
+    if (busy || !source || !makePlan()) return;
     const mine = ++job;
     busy = true; hideResult(); before.pause(); update();
     setStatus('Preparando o vídeo…'); showProgress(0);
     // Celular: sem isto a tela apaga no meio e o navegador para de trabalhar.
     const awake = await navigator.wakeLock?.request('screen').catch(() => null);
     try {
-      let made = await encode(await fitEncoder(plan), mine);
-      // Passou do limite (a taxa pedida é uma média): mais uma vez, com a folga que faltou.
-      if (made && plan.limit && made.blob.size > plan.limit) {
-        plan = makePlan((plan.limit / made.blob.size) * 0.95);
-        made = plan && await encode(await fitEncoder(plan), mine);
-        if (mine === job && (!made || made.blob.size > plan.limit)) throw friendly('Não deu para chegar nesse tamanho. Escolha um limite maior ou um vídeo mais curto.');
-      }
-      if (!made || mine !== job) return;
-      const { blob } = made, { file } = source;
-      if (blob.size >= file.size) {
-        setStatus(`O resultado (${formatBytes(blob.size)}) não ficou menor que o original (${formatBytes(file.size)}): esse vídeo já estava bem comprimido, então nada foi baixado.`, true);
-        return;
-      }
-      const name = `${baseName(file.name)}-comprimido.mp4`;
-      showResult(made);
-      kompres.downloadBlob(blob, name);
-      setStatus(`Vídeo comprimido: ${formatBytes(blob.size)}, ${formatNumber((1 - blob.size / file.size) * 100, 0)}% menor. O download começou.${made.lostSound ? ' O navegador não conseguiu converter o som, e o vídeo saiu mudo.' : ''}`, made.lostSound);
-      done.show(blob, name, {
-        share: 'O vídeo foi para a pasta de downloads. Também dá para mandar direto para uma conversa.',
-        noShare: 'O vídeo foi para a pasta de downloads.',
-      });
+      await task(mine);
     } catch (err) {
       if (mine !== job) return;
       fail(err, 'Não deu para comprimir este vídeo até o fim. Tente de novo ou escolha uma qualidade mais leve.');
@@ -257,6 +273,49 @@ kompres.register('video-compress', (signal, document) => {
       awake?.release().catch(() => {});
       if (mine === job) { busy = false; progress.hidden = true; update(); }
     }
+  }
+
+  async function compress(mine) {
+    const { file } = source, trim = clip.whole ? null : { start: clip.start, end: clip.end };
+    let plan = makePlan();
+    let made = await encode(await fitEncoder(plan), mine, trim);
+    // Passou do limite (a taxa pedida é uma média): mais uma vez, com a folga que faltou.
+    if (made && plan.limit && made.blob.size > plan.limit) {
+      plan = makePlan((plan.limit / made.blob.size) * 0.95);
+      made = plan && await encode(await fitEncoder(plan), mine, trim);
+      if (mine === job && (!made || made.blob.size > plan.limit)) throw friendly('Não deu para chegar nesse tamanho. Escolha um limite maior ou um trecho mais curto.');
+    }
+    if (!made || mine !== job) return;
+    const { blob } = made;
+    if (blob.size >= file.size) {
+      setStatus(`O resultado (${formatBytes(blob.size)}) não ficou menor que o original (${formatBytes(file.size)}): esse vídeo já estava bem comprimido, então nada foi baixado.`, true);
+      return;
+    }
+    const name = `${baseName(file.name)}${trim ? '-trecho' : ''}-comprimido.mp4`;
+    showResult(made, 'Depois', clip.length);
+    kompres.downloadBlob(blob, name);
+    const summary = trim
+      ? `Trecho de ${duration(clip.length)} pronto: ${formatBytes(blob.size)}.`
+      : `Vídeo comprimido: ${formatBytes(blob.size)}, ${formatNumber((1 - blob.size / file.size) * 100, 0)}% menor.`;
+    setStatus(`${summary} O download começou.${made.lostSound ? ' O navegador não conseguiu converter o som, e o vídeo saiu mudo.' : ''}`, made.lostSound);
+    done.show(blob, name, {
+      share: 'O vídeo foi para a pasta de downloads. Também dá para mandar direto para uma conversa.',
+      noShare: 'O vídeo foi para a pasta de downloads.',
+    });
+  }
+
+  /** Poucos segundos com os ajustes escolhidos, a partir do ponto em que o vídeo está parado. */
+  async function preview(mine) {
+    const at = before.currentTime, last = Math.max(clip.start, clip.end - PREVIEW_SECONDS);
+    const start = at >= clip.start && at < clip.end ? Math.min(at, last) : clip.start;
+    const end = Math.min(clip.end, start + PREVIEW_SECONDS);
+    const made = await encode(await fitEncoder(makePlan()), mine, { start, end });
+    if (!made || mine !== job) return;
+    before.currentTime = start;
+    showResult(made, 'Prévia', end - start);
+    // No celular o botão fica abaixo do vídeo: leva a pessoa até a comparação.
+    afterBox.scrollIntoView({ block: 'nearest' });
+    setStatus('Prévia pronta: compare com o original no mesmo ponto. Nada foi baixado.');
   }
 
   function fail(err, message) {
@@ -280,11 +339,12 @@ kompres.register('video-compress', (signal, document) => {
     progressFill.style.width = `${percent}%`;
   }
 
-  function showResult({ blob, width, height }) {
+  function showResult({ blob, width, height }, label, seconds) {
     hasResult = true;
+    afterLabel.textContent = label;
     afterUrl = URL.createObjectURL(blob);
     after.src = afterUrl + FIRST_FRAME;
-    kompres.files.metaLine(afterInfo, [formatBytes(blob.size), `${width} × ${height} px`, duration(source.seconds)]);
+    kompres.files.metaLine(afterInfo, [formatBytes(blob.size), `${width} × ${height} px`, duration(seconds)]);
     afterBox.hidden = false;
   }
 
@@ -303,16 +363,23 @@ kompres.register('video-compress', (signal, document) => {
     stage.hidden = true;
   }
 
+  /** Mudou um ajuste ou o trecho: o resultado mostrado deixa de valer. */
+  function settingsChanged() {
+    if (hasResult) { hideResult(); setStatus(); }
+    update();
+  }
+
   function update() {
-    showEstimate();
-    runBtn.disabled = busy || !source || !makePlan();
+    showEstimate(); showClip();
+    runBtn.disabled = previewBtn.disabled = busy || !source || !makePlan();
     runBtn.textContent = busy ? 'Comprimindo…' : RUN_LABEL;
     clearBtn.disabled = !source;
     clearBtn.textContent = busy ? 'Cancelar' : 'Limpar';
-    root.querySelectorAll('.controls input').forEach((input) => { input.disabled = busy; });
+    [...root.querySelectorAll('.controls input'), ...clip.inputs, playBtn].forEach((control) => { control.disabled = busy; });
   }
 
-  runBtn.addEventListener('click', run, { signal });
+  runBtn.addEventListener('click', () => work(compress), { signal });
+  previewBtn.addEventListener('click', () => work(preview), { signal });
   clearBtn.addEventListener('click', () => {
     const canceled = busy;
     stop();
@@ -320,12 +387,7 @@ kompres.register('video-compress', (signal, document) => {
     setStatus(canceled ? 'Compressão cancelada.' : '');
     update();
   }, { signal });
-  // Mudou um ajuste depois de comprimir: o resultado mostrado deixa de valer.
-  root.addEventListener('change', (event) => {
-    if (!event.target.matches('input[type="radio"]')) return;
-    if (hasResult) { hideResult(); setStatus(); }
-    update();
-  }, { signal });
+  root.addEventListener('change', (event) => { if (event.target.matches('input[type="radio"]')) settingsChanged(); }, { signal });
   signal.addEventListener('abort', () => { stop(); clearSource(); });
   update();
 });
