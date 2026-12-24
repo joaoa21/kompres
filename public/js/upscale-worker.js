@@ -1,32 +1,91 @@
-/* Melhorar imagem: super-resolução com o Swin2SR, fora da thread da interface. O resultado
- * sai em 2× ou 4×; em 2×, o modo "Foto real" usa um modelo 4× e reduz pela metade, o que dá
- * um 2× mais limpo em fotos com ruído ou compressão.
+/* Melhorar imagem: super-resolução fora da thread da interface, com o Swin2SR (modos Rápido
+ * e Mais fiel) ou o Real-ESRGAN compacto (modo Foto real). O resultado sai em 2× ou 4×; em
+ * 2×, os modelos de foto ampliam 4× e o worker reduz pela metade, o que dá um 2× mais limpo
+ * em fotos com ruído ou compressão.
  * O modelo carregado fica na memória do worker: a página manda as fotos da fila uma depois
  * da outra para o mesmo worker, e só a primeira paga o carregamento.
  * A página manda os pixels (RGBA) e recebe de volta um bloco pronto por vez, que ela
  * mesma encaixa no resultado (e onde recoloca a transparência). Nenhuma imagem é enviada:
- * só o modelo é baixado do Hugging Face, uma vez, e fica no cache do navegador. */
+ * só o modelo é baixado (do Hugging Face ou do próprio site), uma vez, e fica no cache do
+ * navegador. */
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js';
+// ONNX Runtime Web direto, para os modelos servidos pelo site (`file`), que não têm o formato
+// do transformers.js. Sem placa de vídeo entra o pacote só de WASM, que baixa bem menos.
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 // Modelos por modo (a página escolhe). `scale` é o quanto o modelo amplia por conta própria.
 const MODELS = {
   fast: { id: 'Xenova/swin2SR-lightweight-x2-64', revision: '92a21aca5713f20faf9a87590cdfbdce2e34112c', scale: 2 },
   // Treinado em fotos reais degradadas (ruído, JPG). Arquivo de ~50 MB, bem mais lento sem placa de vídeo.
   real: { id: 'Xenova/swin2SR-realworld-sr-x4-64-bsrgan-psnr', revision: 'd0e9926970c93e472ce2392373d72597fc849027', scale: 4 },
+  // Modo Foto real da página: Real-ESRGAN realesr-general-x4v3, rede convolucional compacta
+  // (SRVGGNetCompact, 1,2 M de parâmetros, BSD-3-Clause, licença ao lado do arquivo), servida
+  // pelo próprio site. De 13 a 23 vezes mais rápida que o `real`, que ficou como "Mais fiel".
+  // Rede convolucional aceita qualquer tamanho de bloco: 256 px (miolo de 224) dá menos idas
+  // à placa de vídeo.
+  compact: { file: '/models/realesr-general-x4v3.onnx', scale: 4, core: 224 },
 };
 // Blocos de 192 px: miolo de 160 px + 16 px de contexto de cada lado. A borda de um bloco
 // não tem vizinhos e sai pior, então só o miolo é aproveitado. 192 é múltiplo de 8 (a
 // janela de atenção do modelo) e todos os blocos têm o mesmo tamanho, o que evita
-// recompilar os shaders do WebGPU a cada bloco.
-const CORE = 160, PAD = 16, TILE = CORE + PAD * 2;
-// Escala entregue à página: 2× (padrão) ou 4× (só com o modelo que amplia 4×).
+// recompilar os shaders do WebGPU a cada bloco. O modelo compacto traz o miolo dele (`core`).
+const PAD = 16;
+let CORE = 160, TILE = CORE + PAD * 2;
+// Escala entregue à página: 2× (padrão) ou 4× (só com os modelos que ampliam 4×). O worker
+// também aceita 1× (amplia e reduz de volta, o que limpa a foto sem aumentar); a página
+// ainda não oferece.
 let SCALE = 2;
-let lib, model, device, current = 'fast';
+let lib, ort, model, device, current = 'fast';
 const post = (message, transfer = []) => self.postMessage(message, transfer);
+
+// Os dois caminhos deixam em `model` o mesmo contrato: infer(entrada, h, w) devolve
+// { data, width, height, free } com o resultado em [1, 3, height, width], e dispose().
+async function loadOrt(key, force) {
+  const { file } = MODELS[key];
+  let gpuReady = false;
+  if (!force && navigator.gpu) {
+    try { gpuReady = !!await navigator.gpu.requestAdapter(); } catch {}
+  }
+  ort ||= await import(`${ORT}ort.${gpuReady ? 'webgpu' : 'wasm'}.bundle.min.mjs`);
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+  // O arquivo é baixado aqui para mostrar o andamento; o cache é o do navegador.
+  const response = await fetch(new URL(file, import.meta.url));
+  if (!response.ok) throw new Error(`Modelo indisponível (${response.status}).`);
+  const total = Number(response.headers.get('content-length')) || 0, chunks = [];
+  let loaded = 0;
+  for (const reader = response.body.getReader(); ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); loaded += value.length;
+    if (total) post({ type: 'progress', phase: 'download', percent: Math.round(loaded / total * 100) });
+  }
+  const bytes = new Uint8Array(loaded);
+  chunks.reduce((offset, chunk) => (bytes.set(chunk, offset), offset + chunk.length), 0);
+  let error;
+  for (const candidate of force ? [force] : gpuReady ? ['webgpu', 'wasm'] : ['wasm']) {
+    try {
+      const session = await ort.InferenceSession.create(bytes, { executionProviders: [candidate] });
+      const [inputName] = session.inputNames, [outputName] = session.outputNames;
+      model = {
+        async infer(input, h, w) {
+          const tensor = new ort.Tensor('float32', input, [1, 3, h, w]);
+          try {
+            const result = (await session.run({ [inputName]: tensor }))[outputName];
+            return { data: result.data, width: result.dims[3], height: result.dims[2], free() { tensor.dispose(); result.dispose(); } };
+          } catch (err) { tensor.dispose(); throw err; }
+        },
+        dispose: () => session.release(),
+      };
+      device = candidate; return;
+    } catch (err) { error = err; model = null; }
+  }
+  throw error;
+}
 
 async function loadModel(key, force) {
   current = key;
-  const { id, revision } = MODELS[key];
+  const { id, revision, file } = MODELS[key];
   post({ type: 'progress', phase: 'load' });
+  if (file) return loadOrt(key, force);
   lib ||= await import(LIB);
   lib.env.allowLocalModels = false;
   // Várias threads no WASM só existem com isolamento de origem; sem ele, uma só.
@@ -41,7 +100,7 @@ async function loadModel(key, force) {
   // WASM também não baixa nada de novo, e o WebGPU não depende de shader-f16.
   for (const candidate of force ? [force] : gpuReady ? ['webgpu', 'wasm'] : ['wasm']) {
     try {
-      model = await lib.AutoModelForImageToImage.from_pretrained(id, {
+      const net = await lib.AutoModelForImageToImage.from_pretrained(id, {
         revision, device: candidate, dtype: 'fp32',
         progress_callback: event => {
           if (event.status === 'progress' && event.total && /\.onnx$/.test(event.file || '')) {
@@ -49,6 +108,20 @@ async function loadModel(key, force) {
           }
         },
       });
+      model = {
+        async infer(input, h, w) {
+          const tensor = new lib.Tensor('float32', input, [1, 3, h, w]);
+          let output;
+          const free = () => { tensor.dispose?.(); if (output) Object.values(output).forEach(t => t?.dispose?.()); };
+          try {
+            output = await net({ pixel_values: tensor });
+            let result = output.reconstruction;
+            if (result.type !== 'float32') result = result.to('float32');
+            return { data: result.data, width: result.dims[3], height: result.dims[2], free };
+          } catch (err) { free(); throw err; }
+        },
+        dispose: () => net.dispose?.(),
+      };
       device = candidate; return;
     } catch (err) { error = err; model = null; }
   }
@@ -78,13 +151,9 @@ async function runTile(rgba, width, height, xs, ys) {
       input[o] = rgba[p] / 255; input[o + plane] = rgba[p + 1] / 255; input[o + plane * 2] = rgba[p + 2] / 255;
     }
   }
-  const tensor = new lib.Tensor('float32', input, [1, 3, h, w]);
-  let output;
+  const result = await model.infer(input, h, w);
   try {
-    output = await model({ pixel_values: tensor });
-    let result = output.reconstruction;
-    if (result.type !== 'float32') result = result.to('float32');
-    const outWidth = result.dims[3], outPlane = result.dims[2] * outWidth, data = result.data;
+    const outWidth = result.width, outPlane = result.height * outWidth, data = result.data;
     // Recorta só o miolo do bloco. O modelo 4× é reduzido aqui para 2× (média de 2 × 2 pixels).
     const own = MODELS[current].scale, step = own / SCALE, area = step * step;
     const ox = (xs.core0 - xs.start) * own, oy = (ys.core0 - ys.start) * own;
@@ -107,8 +176,7 @@ async function runTile(rgba, width, height, xs, ys) {
     }
     return { pixels, width: tw, height: th };
   } finally {
-    tensor.dispose?.();
-    if (output) Object.values(output).forEach(t => t?.dispose?.());
+    result.free();
   }
 }
 
@@ -159,7 +227,9 @@ function isEmpty(rgba, width, height, xs, ys) {
 // com muito fundo vazio ficam prontos bem mais rápido).
 async function upscale({ pixels, width, height, model: wanted, scale, skipEmpty }) {
   const key = MODELS[wanted] ? wanted : 'fast';
-  SCALE = scale === 4 && MODELS[key].scale === 4 ? 4 : 2;
+  // Só escalas que dividem a do modelo: 4× no Rápido (que amplia 2×) continua saindo em 2×.
+  SCALE = [1, 2, 4].includes(scale) && MODELS[key].scale % scale === 0 ? scale : 2;
+  CORE = MODELS[key].core || 160; TILE = CORE + PAD * 2;
   // Trocou de modo: solta o modelo anterior antes de carregar o outro.
   if (model && current !== key) { try { await model.dispose?.(); } catch {} model = null; }
   if (!model) await loadModel(key);

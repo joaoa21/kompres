@@ -1,4 +1,5 @@
-/* Melhorar imagem com IA: amplia 2× ou 4× com o Swin2SR (public/js/upscale-worker.js).
+/* Melhorar imagem com IA: amplia 2× ou 4× com o Swin2SR ou o Real-ESRGAN compacto
+ * (public/js/upscale-worker.js).
  * Montado a cada exibição da página (src/scripts/app.ts); `document` é restrito à página
  * e `signal` é abortado ao navegar para outra ferramenta.
  * Aceita até 10 fotos: elas entram numa fila e são processadas uma por vez, com o mesmo modo
@@ -22,7 +23,7 @@ kompres.register('upscale', (signal, document) => {
   const strengthInput = $('upStrength');
 
   const MAX_ITEMS = 10;
-  // Ampliação: 2× (padrão) ou 4× (só no modo Foto real). O resultado sai com até 2560 px no
+  // Ampliação: 2× (padrão) ou 4× (só nos modos de foto). O resultado sai com até 2560 px no
   // maior lado; com placa de vídeo (WebGPU) e memória de sobra, até 3840 px (4K). O limite da
   // entrada vem daí, e as imagens são reabertas quando a escala muda.
   let SCALE = 2;
@@ -33,13 +34,19 @@ kompres.register('upscale', (signal, document) => {
   const deviceReady = (async () => {
     try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { /* sem WebGPU */ }
     roomy = gpu && (navigator.deviceMemory ?? 8) >= 8;
-    if (!signal.aborted) $('upScaleHint').textContent = `4x usa o modo Foto real e aceita imagens de até ${sideLimit(4)} px no maior lado.`;
+    if (signal.aborted) return;
+    $('upScaleHint').textContent = `4x usa um modo de foto e aceita imagens de até ${sideLimit(4)} px no maior lado.`;
+    // Sem placa de vídeo o Mais fiel leva dezenas de minutos por foto: aí ele nem aparece.
+    $('upModelFaithful').hidden = !gpu;
   })();
-  // Modo de melhoria: "fast" (modelo leve) ou "real" (modelo maior, para fotos).
+  // Modo de melhoria: "fast" (Swin2SR leve), "compact" (Real-ESRGAN compacto, o Foto real
+  // da página) ou "real" (Swin2SR maior, o Mais fiel, só com placa de vídeo).
   const MODEL_INFO = {
     fast: { size: 'cerca de 8 MB', hint: 'Modelo leve (8 MB). Bom para ilustrações, prints e fotos já limpas.' },
-    real: { size: 'cerca de 50 MB', hint: 'Modelo maior (50 MB), treinado em fotos com ruído e compressão. Recupera mais detalhe, mas é bem mais lento sem placa de vídeo.' },
+    compact: { size: 'cerca de 5 MB', hint: 'Modelo para fotos com ruído e compressão (5 MB). Deixa a foto mais nítida e é o mais rápido dos modos.' },
+    real: { size: 'cerca de 50 MB', hint: 'Modelo maior (50 MB). Resultado mais suave e mais fiel ao original, mas bem mais lento.' },
   };
+  const PHOTO_MODES = ['compact', 'real'];
   const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
   const FORMAT_OF = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
@@ -50,6 +57,7 @@ kompres.register('upscale', (signal, document) => {
   let items = [];
   let current = null;    // foto mostrada no visor
   let worker = null;
+  let loaded = null;     // modelo que o worker carregou ou está carregando
   let job = null;        // foto em processamento: { item, canvas, alpha, start, device, done, total, scale }
   let running = false;   // fila em andamento
   let stats = null;      // contagem da rodada: { finished, failed, started }
@@ -105,9 +113,11 @@ kompres.register('upscale', (signal, document) => {
 
   const runnable = (item) => item.state === 'queued';
   const doneItems = () => items.filter((item) => item.state === 'done');
-  // Mesma divisão em blocos do worker (miolo de 160 px, bloco de 192 px): serve para estimar o tempo.
+  // Mesma divisão em blocos do worker (miolo de 160 px, ou de 224 px no modelo compacto, mais
+  // 16 px de contexto de cada lado): serve para estimar o tempo.
   function tileCount(width, height) {
-    const n = (length) => (length <= 192 ? 1 : Math.ceil(length / 160));
+    const core = checked('upModel') === 'compact' ? 224 : 160;
+    const n = (length) => (length <= core + 32 ? 1 : Math.ceil(length / core));
     return n(width) * n(height);
   }
 
@@ -359,12 +369,13 @@ kompres.register('upscale', (signal, document) => {
     refresh();
 
     // O worker (e o modelo já carregado) é o mesmo para todas as fotos da fila.
-    startWorker().postMessage({ type: 'upscale', model: checked('upModel'), scale, pixels: pixels.buffer, width: item.width, height: item.height, skipEmpty: item.hasAlpha }, [pixels.buffer]);
+    loaded = checked('upModel');
+    startWorker().postMessage({ type: 'upscale', model: loaded, scale, pixels: pixels.buffer, width: item.width, height: item.height, skipEmpty: item.hasAlpha }, [pixels.buffer]);
   }
 
   function startWorker() {
     if (!worker) {
-      const created = new Worker('/js/upscale-worker.js?v=5', { type: 'module' });
+      const created = new Worker('/js/upscale-worker.js?v=7', { type: 'module' });
       created.onerror = () => { if (worker !== created) return; if (job) fatal('Não foi possível iniciar a IA. Verifique a conexão e tente novamente.'); else stopWorker(); };
       created.onmessage = ({ data }) => { if (worker === created) onMessage(data); };
       worker = created;
@@ -372,12 +383,15 @@ kompres.register('upscale', (signal, document) => {
     return worker;
   }
 
-  // Adianta o modelo leve (8 MB) assim que há foto na lista: o clique em Melhorar já o encontra
-  // pronto. O de 50 MB só desce quando a pessoa pede, e nada é adiantado com economia de dados.
+  // Adianta os modelos leves (8 MB e 5 MB) assim que há foto na lista: o clique em Melhorar já
+  // os encontra prontos. O de 50 MB só desce quando a pessoa pede, e nada é adiantado com
+  // economia de dados.
   function warm() {
     if (worker || running || !items.length || signal.aborted) return;
-    if (checked('upModel') !== 'fast' || navigator.connection?.saveData) return;
-    startWorker().postMessage({ type: 'warm', model: 'fast' });
+    const model = checked('upModel');
+    if (model === 'real' || navigator.connection?.saveData) return;
+    loaded = model;
+    startWorker().postMessage({ type: 'warm', model });
   }
 
   // Posição da foto atual na rodada ("foto 2 de 5").
@@ -470,7 +484,7 @@ kompres.register('upscale', (signal, document) => {
     step();
   }
 
-  function stopWorker() { worker?.terminate(); worker = null; }
+  function stopWorker() { worker?.terminate(); worker = null; loaded = null; }
 
   // Erro numa foto: ela fica marcada e a fila segue. O worker é recriado por segurança
   // (depois de uma falha de memória, por exemplo, ele pode não estar em bom estado).
@@ -545,14 +559,18 @@ kompres.register('upscale', (signal, document) => {
   });
 
   // Trocar o modo ou a ampliação descarta os resultados prontos (a fila toda usa o mesmo
-  // ajuste). 4× só existe no Foto real: escolher 4× liga o Foto real, e voltar para o Rápido
-  // volta para 2×.
+  // ajuste). 4× só existe nos modos de foto: escolher 4× no Rápido liga o Foto real, e voltar
+  // para o Rápido volta para 2×.
   const pick = (name, value) => document.querySelectorAll(`input[name="${name}"]`).forEach((input) => { input.checked = input.value === value; });
   function settingsChanged(source) {
-    if (source === 'scale' && checked('upScale') === '4') pick('upModel', 'real');
+    if (source === 'scale' && checked('upScale') === '4' && !PHOTO_MODES.includes(checked('upModel'))) pick('upModel', 'compact');
     if (source === 'model' && checked('upModel') === 'fast') pick('upScale', '2');
     $('upModelHint').textContent = MODEL_INFO[checked('upModel')].hint;
     if (running || saving || adding) return;
+    // O modelo adiantado era o do modo anterior: troca pelo do modo novo, em vez de deixar o
+    // pedido de verdade esperar um carregamento que não serve mais.
+    if (worker && loaded !== checked('upModel')) stopWorker();
+    warm();
     const hadResults = items.some((item) => item.state === 'done');
     items.forEach((item) => {
       if (item.state === 'queued') return;
@@ -754,13 +772,13 @@ kompres.register('upscale', (signal, document) => {
     let text = '', target = '';
     // Só antes de processar: depois, trocar o modo descartaria os resultados prontos.
     if (!tipDismissed && !running && !adding && items.length && items.every((item) => item.state === 'queued')) {
-      // Sem placa de vídeo o Foto real leva minutos por foto: aí a escolha fica com a pessoa.
-      if (checked('upModel') === 'fast' && photos && gpu) {
-        target = 'real';
-        text = `${photos === 1 ? (one ? 'Esta imagem é foto' : '1 imagem é foto') : `${photos} imagens são fotos`}. O modo Foto real recupera mais detalhe em fotos e baixa um modelo de 50 MB na primeira vez.`;
-      } else if (checked('upModel') === 'real' && SCALE === 2 && graphics && !photos) {
+      // O Foto real é leve e rápido também no processador: a sugestão vale em qualquer aparelho.
+      if (checked('upModel') === 'fast' && photos) {
+        target = 'compact';
+        text = `${photos === 1 ? (one ? 'Esta imagem é foto' : '1 imagem é foto') : `${photos} imagens são fotos`}. O modo Foto real recupera mais detalhe em fotos e baixa um modelo de 5 MB na primeira vez.`;
+      } else if (PHOTO_MODES.includes(checked('upModel')) && SCALE === 2 && graphics && !photos) {
         target = 'fast';
-        text = `${graphics === 1 ? (one ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. O modo Rápido dá conta e termina bem antes.`;
+        text = `${graphics === 1 ? (one ? 'Esta imagem parece' : '1 imagem parece') : `${graphics} imagens parecem`} print, logo ou desenho. O modo Rápido preserva melhor o texto e os traços.`;
       }
     }
     modeTip.hidden = !text;
@@ -769,8 +787,8 @@ kompres.register('upscale', (signal, document) => {
     modeTip.dataset.text = text;
     const message = document.createElement('span'); message.textContent = text;
     const use = document.createElement('button'); use.type = 'button'; use.className = 'format-tip-use';
-    use.textContent = target === 'real' ? 'Usar Foto real' : 'Usar Rápido';
-    use.setAttribute('data-ah-label', `Sugestão de modo: ${target === 'real' ? 'Foto real' : 'Rápido'}`);
+    use.textContent = target === 'compact' ? 'Usar Foto real' : 'Usar Rápido';
+    use.setAttribute('data-ah-label', `Sugestão de modo: ${target === 'compact' ? 'Foto real' : 'Rápido'}`);
     use.addEventListener('click', () => { pick('upModel', target); settingsChanged('model'); });
     const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'format-tip-skip'; skip.textContent = 'Agora não';
     skip.addEventListener('click', () => { tipDismissed = true; paintTip(); });
