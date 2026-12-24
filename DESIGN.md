@@ -117,6 +117,9 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - `.btn-primary`: verde-limão sólido, texto escuro. Um por área de ação.
 - `.action-bar.is-pinned`: no desktop, a barra de ação da coluna de ajustes fica presa embaixo da tela e a coluna acompanha a página (sem rolagem interna). Para ferramentas com muitos ajustes, em que o botão principal sairia da tela. Em uso no Melhorar imagem.
 - `.action-meta`: linha curta logo abaixo do botão principal com o dado que ele vai produzir (ex.: "Tamanho final: 2.048 × 1.536 px"); o valor vai em `<b>`, na fonte de números.
+- Menu do cabeçalho (`SiteHeader.astro`): três abas (Imagem, Vídeo, PDF) e "Todas as ferramentas", que abaixo de 1024px mostra só "Todas". Painel `.nav-panel-card` em três colunas; aba com até dois assuntos usa `.is-short`. No celular, a barra de baixo tem as mesmas abas.
+- `.progress-bar` com `.progress-fill`: progresso de trabalho demorado, com `role="progressbar"` e a porcentagem também no `.tool-status`.
+- `.art-play`: botão de tocar sobre a ilustração das ferramentas de vídeo.
 - `.btn-outline`: secundário (Limpar, Baixar ZIP, Cancelar).
 - `.fmt-btn` em `.format-toggle`: escolha entre poucas opções; o ativo leva o destaque.
   Quebra linha sozinho, tem 44px ou mais de altura (`--control-h`, a mesma dos campos) e o rádio dentro dele continua alcançável pelo teclado.

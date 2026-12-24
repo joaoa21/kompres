@@ -19,6 +19,8 @@ export interface Art {
   /** Rótulos da ilustração (formato ou tamanho de antes e depois). */
   from?: string;
   to?: string;
+  /** Botão de tocar sobre a foto: o arquivo é um vídeo. */
+  play?: boolean;
   /** Par de fotos (antes e recorte) da ilustração de remover fundo; sem isso, o retrato. */
   photo?: 'produto' | 'logo';
   /** Frase curta sob a ilustração no topo da página: o que a ferramenta faz, sem termos técnicos. */
@@ -56,6 +58,7 @@ export const artFor: Record<PageKey, Art> = {
   gifToMp4: a('convert', 'O GIF vira um vídeo curto, bem mais leve.', 'GIF', 'MP4'),
   compressGif: a('compress', 'O mesmo GIF, com bem menos KB.', '4,8 MB', '1,2 MB'),
   whatsappSticker: a('convert', 'O GIF vira figurinha animada para o WhatsApp.', 'GIF', 'WEBP'),
+  compressVideo: { ...a('compress', 'O mesmo vídeo, leve o bastante para enviar.', '48 MB', '9 MB'), play: true },
   videoToGif: a('videoGif', 'Você escolhe um trecho do vídeo e ele vira um GIF.', 'MP4', 'GIF'),
   profilePhoto: a('circle', 'A foto fica redonda, pronta para o perfil.'),
   qrCode: a('qr', 'Um link ou texto vira um código para apontar a câmera.'),
@@ -127,6 +130,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('compress', 'Comprimir imagem', 'A mesma foto, com muito menos KB', 'diminuir reduzir tamanho peso foto leve kb mb otimizar compactar whatsapp email'),
       card('compress100kb', 'Comprimir até um limite', 'Deixe com 100 KB, 200 KB ou 1 MB', 'diminuir reduzir limite maximo formulario inscricao concurso 50kb 100kb 200kb 500kb'),
       card('resize', 'Redimensionar', 'Mude a largura e a altura da foto', 'tamanho pixels medida dimensao largura altura diminuir aumentar 1080 instagram'),
+      card('compressVideo', 'Comprimir vídeo', 'O mesmo vídeo, com menos MB', 'diminuir reduzir tamanho peso video mp4 mov leve compactar whatsapp email mb celular iphone'),
       card('pdfCompress', 'Comprimir PDF', 'Reduza o PDF para enviar sem erro', 'diminuir reduzir tamanho peso leve compactar mb email'),
     ],
   },

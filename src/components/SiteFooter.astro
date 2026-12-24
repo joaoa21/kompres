@@ -9,7 +9,7 @@ const columns: { title: string; keys: PageKey[] }[] = [
   { title: 'Fundo e fotos', keys: ['background', 'bgSwap', 'bgProduct', 'bgDoc', 'bgLogo', 'fotoDatada', 'profilePhoto'] },
   { title: 'Editar', keys: ['editor', 'watermarkImage', 'blurImage', 'textOnImage', 'removeMetadata', 'splitImage', 'joinImages', 'qrCode'] },
   { title: 'Converter', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp'] },
-  { title: 'GIF e vídeo', keys: ['gifMaker', 'videoToGif', 'gifToMp4', 'compressGif', 'whatsappSticker'] },
+  { title: 'GIF e vídeo', keys: ['compressVideo', 'gifMaker', 'videoToGif', 'gifToMp4', 'compressGif', 'whatsappSticker'] },
   { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
   { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
 ];
@@ -28,7 +28,7 @@ const label = (page: PageInfo) => page.short ?? page.name;
         <img src="/favicon.svg" alt="" width="28" height="28">
         <span>Kompres</span>
       </a>
-      <p>Ferramentas grátis de imagem e PDF. Tudo acontece no seu navegador: seus arquivos não são enviados.</p>
+      <p>Ferramentas grátis de imagem, vídeo e PDF. Tudo acontece no seu navegador: seus arquivos não são enviados.</p>
       <button type="button" class="footer-cookies" onclick="showCookiePreferences()">Preferências de cookies</button>
     </div>
     <nav class="footer-tools" aria-label="Todas as ferramentas">

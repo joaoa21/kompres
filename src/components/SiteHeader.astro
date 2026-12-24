@@ -1,7 +1,9 @@
 ---
 import { menus } from '../data/menu';
 import { apoioAtivo } from '../data/apoio';
-interface Props { section: 'image' | 'pdf' }
+import type { PageGroup } from '../data/pages';
+import { icons } from '../data/tools';
+interface Props { section: PageGroup }
 const { section } = Astro.props;
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>';
@@ -22,7 +24,7 @@ const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="nav-panel" id={`menu-${key}`}>
-          <div class="nav-panel-card">
+          <div class:list={['nav-panel-card', { 'is-short': columns.length < 3 }]}>
             {columns.map(({ title, items }) => (
               <div class="nav-col">
                 <p class="nav-col-title">{title}</p>
@@ -43,9 +45,9 @@ const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3
       </div>
     ))}
     {/* Leva à galeria com todas as ferramentas, mais abaixo na página (ToolsGallery.astro). */}
-    <a class="nav-link nav-all" href="#ferramentas" data-ah-label="Todas as ferramentas">
+    <a class="nav-link nav-all" href="#ferramentas" aria-label="Todas as ferramentas" data-ah-label="Todas as ferramentas">
       <svg viewBox="0 0 24 24" aria-hidden="true" set:html={grid} />
-      <span>Todas as ferramentas</span>
+      <span>Todas<span class="nav-all-more"> as ferramentas</span></span>
     </a>
   </nav>
 
@@ -68,6 +70,10 @@ const grid = '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3
   <a class:list={{ active: section === 'image' }} href="/" data-ah-label="Barra: Imagem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
     Imagem
+  </a>
+  <a class:list={{ active: section === 'video' }} href="/comprimir-video/" data-ah-label="Barra: Vídeo">
+    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.film} />
+    Vídeo
   </a>
   <a class:list={{ active: section === 'pdf' }} href="/pdf/" data-ah-label="Barra: PDF">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>

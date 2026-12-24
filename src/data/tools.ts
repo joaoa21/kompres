@@ -3,7 +3,7 @@
  * "Próximo passo"). Os caminhos vêm do registro de páginas. Os cartões com ilustração
  * da galeria ficam em gallery.ts.
  */
-import { pages, type PageKey } from './pages';
+import { pages, type PageGroup, type PageKey } from './pages';
 
 type ToolKey = PageKey;
 
@@ -55,7 +55,7 @@ export const icons = {
 const item = (key: ToolKey, label: string, description: string, icon: keyof typeof icons): ToolNavItem =>
   ({ key, href: pages[key].path, label, description, icon: icons[icon] });
 
-export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
+const toolGroups: Record<PageGroup, ToolNavItem[]> = {
   image: [
     item('compress', 'Comprimir e converter', 'Menos KB em WebP, PNG ou JPG', 'shrink'),
     item('resize', 'Redimensionar', 'Largura, altura ou medida exata', 'scaling'),
@@ -70,8 +70,6 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('heicToJpg', 'HEIC para JPG/PNG', 'Fotos do iPhone em JPG ou PNG', 'phone'),
     item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow'),
     item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film'),
-    item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film'),
-    item('gifToMp4', 'GIF para MP4', 'O GIF vira vídeo para o Instagram', 'film'),
     item('compressGif', 'Comprimir GIF', 'O mesmo GIF, mais leve', 'shrink'),
     item('whatsappSticker', 'Figurinha para WhatsApp', 'GIF ou foto vira figurinha', 'film'),
     item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle'),
@@ -81,6 +79,11 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('removeMetadata', 'Remover metadados', 'Tire GPS, data e dados da câmera', 'shield'),
     item('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi', 'qr'),
     item('editor', 'Editor de fotos', 'Várias edições na mesma imagem', 'sliders'),
+  ],
+  video: [
+    item('compressVideo', 'Comprimir vídeo', 'O mesmo vídeo, com menos MB', 'shrink'),
+    item('videoToGif', 'Vídeo para GIF', 'Um trecho do vídeo vira GIF', 'film'),
+    item('gifToMp4', 'GIF para MP4', 'O GIF vira vídeo para o Instagram', 'film'),
   ],
   pdf: [
     item('pdfMerge', 'Juntar', 'Vários PDFs em um só', 'merge'),
@@ -100,3 +103,6 @@ export const toolGroups: Record<'image' | 'pdf', ToolNavItem[]> = {
     item('pdfCrop', 'Recortar', 'Corte as margens das páginas', 'crop'),
   ],
 };
+
+/** Todas as ferramentas, de todas as abas. */
+export const allTools = Object.values(toolGroups).flat();

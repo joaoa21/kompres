@@ -2213,10 +2213,13 @@ html.light .beta-tag { color: var(--white); }
 .tool-header h2 .beta-tag { font-size: max(var(--fs-caption), .36em); letter-spacing: .08em; }
 
 /* ── Cabeçalho: botão "Todas as ferramentas" ── */
-.nav-all { gap: var(--space-2); }
+.nav-all { gap: var(--space-2); white-space: nowrap; }
+/* Tablet deitado: com três abas, o rótulo inteiro não cabe numa linha. */
+@media (max-width: 1023px) { .nav-all-more { display: none; } }
+@media (max-width: 900px) { .site-nav { gap: var(--space-1); } .site-nav .nav-link { padding-inline: var(--space-2); } .nav-all svg { display: none; } }
 .nav-all svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ── Menus suspensos do cabeçalho ("Imagem" e "PDF") ──
+/* ── Menus suspensos do cabeçalho ("Imagem", "Vídeo" e "PDF") ──
    O painel é filho do .nav-drop: o mouse pode ir do botão até ele sem o menu fechar
    (o padding-top do painel cobre o vão entre os dois). */
 .nav-drop { display: flex; }
@@ -2248,6 +2251,8 @@ html.light .beta-tag { color: var(--white); }
 }
 .nav-col { break-inside: avoid; margin-bottom: var(--space-5); }
 @media (max-width: 900px) { .nav-panel-card { column-count: 2; } }
+/* Aba com até dois assuntos: cartão estreito, sem coluna vazia. */
+.nav-panel-card.is-short { width: min(100%, 460px); column-count: 2; }
 html.light .nav-panel-card { box-shadow: 0 8px 24px var(--shade-1); }
 .nav-col-title { margin-bottom: var(--space-2); font-size: var(--fs-caption); font-weight: 600; color: var(--muted); }
 .nav-col ul { display: grid; gap: var(--space-05); list-style: none; }

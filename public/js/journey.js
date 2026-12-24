@@ -12,6 +12,8 @@
   const IMAGE_TO_PDF = ['/pdf/jpg-para-pdf/', '/pdf/png-para-pdf/', '/pdf/svg-para-pdf/'];
   // Páginas que recebem um GIF pronto.
   const GIF_PAGES = ['/criar-gif/', '/converter/gif-para-mp4/', '/comprimir-gif/', '/figurinha-animada-whatsapp/'];
+  // Páginas que recebem um vídeo pronto.
+  const VIDEO_PAGES = ['/comprimir-video/', '/converter/video-para-gif/', '/criar-gif/'];
   const RECENT_KEY = 'kompres-recentes';
   const USES_KEY = 'kompres-usos';   // downloads feitos neste aparelho: o convite para instalar vem do segundo em diante
   const MAX_SHOWS = 2;        // vezes que o aviso de download aparece por visita à página
@@ -39,6 +41,7 @@
    *  de verdade é feita lá, pelo accept do campo). Serve para prometer só o que vai acontecer. */
   function willCarry(path, file) {
     if (isPdf(file)) return path.startsWith('/pdf/') && !IMAGE_TO_PDF.includes(path);
+    if (/^video\//.test(file.type)) return VIDEO_PAGES.includes(path);
     if (!/^image\//.test(file.type)) return false;
     if (file.type === 'image/gif') return GIF_PAGES.includes(path);
     if (IMAGE_TO_PDF.includes(path)) return /jpeg|png|svg/.test(file.type);

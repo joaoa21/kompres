@@ -23,7 +23,10 @@ kompres.register('share-target', (signal, document) => {
       ['/figurinha-animada-whatsapp/', 'Figurinha para WhatsApp', 'Uma foto vira figurinha'],
     ],
     heic: [['/converter/heic-para-jpg/', 'HEIC para JPG', 'Fotos do iPhone em JPG ou PNG']],
-    video: [['/converter/video-para-gif/', 'Vídeo para GIF', 'Escolha um trecho e baixe animado']],
+    video: [
+      ['/comprimir-video/', 'Comprimir vídeo', 'O mesmo vídeo, com menos MB'],
+      ['/converter/video-para-gif/', 'Vídeo para GIF', 'Escolha um trecho e baixe animado'],
+    ],
     pdf: [
       ['/pdf/comprimir/', 'Comprimir PDF', 'PDF mais leve'],
       ['/pdf/', 'Juntar PDF', 'Vários PDFs em um'],
