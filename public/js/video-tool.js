@@ -1,5 +1,5 @@
 /* Base das ferramentas de um vídeo (VideoTool.astro): Comprimir vídeo e Melhorar vídeo. No navegador:
- *  - mediabunny (MPL-2.0, baixado só quando chega um vídeo) lê o arquivo em partes e monta o MP4;
+ *  - mediabunny (video-file.js) lê o arquivo em partes e monta o MP4;
  *  - WebCodecs refaz a imagem em H.264; o som é copiado como está sempre que já é AAC;
  *  - o resultado vai sendo guardado em Blob, então nem o original nem o novo ficam inteiros na memória.
  *
@@ -28,7 +28,6 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
   const clipHint = $('vcClipHint'), playBtn = $('vcClipPlay'), resetBtn = $('vcClipReset');
   const done = kompres.shareDone({ signal, box: $('vcDone'), onError: () => setStatus('Não deu para abrir o compartilhamento. O arquivo já está na pasta de downloads.', true) });
 
-  const MEDIABUNNY = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs';
   const SIDES = [3840, 1920, 1280, 854, 640, 426];
   const MIN_VIDEO_RATE = 80e3;
   const LOW_SOUND_RATES = [64e3, 96e3, 128e3]; // o Chrome no Windows, por exemplo, só aceita a partir de 96 kbps
@@ -39,11 +38,10 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
   let library = null;
   let source = null;       // { file, url, input, width, height, seconds, fps, videoRate, soundRate, lowSoundRate, hdr }
   let hasResult = false, afterUrl = '';
-  let playingClip = false; // "Ver trecho" tocando: para no fim escolhido
   let busy = false, job = 0, conversion = null;
 
   const checked = (name) => root.querySelector(`input[name="${name}"]:checked`).value;
-  const friendly = (message) => Object.assign(new Error(message), { friendly: message });
+  const { friendly, flattenHdr, isVideo } = kompres.videoFile;
   const even = (value) => Math.max(2, Math.round(value / 2) * 2);
   const baseName = (name) => name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'kompres';
   const duration = (seconds) => {
@@ -54,7 +52,6 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
 
   /* ---------- abrir ---------- */
 
-  const isVideo = (file) => /^video\//.test(file.type) || /\.(mp4|m4v|mov|webm)$/i.test(file.name);
   fileInput.addEventListener('change', () => { const files = [...fileInput.files]; fileInput.value = ''; load(files); }, { signal });
   kompres.fileDrop({ signal, document, zone: dropZone, onFiles: (files) => load(files) });
 
@@ -88,30 +85,18 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
   }
 
   async function open(file) {
-    library ||= await import(MEDIABUNNY);
-    const { Input, BlobSource, MP4, QTFF, WEBM } = library;
-    const input = new Input({ source: new BlobSource(file), formats: [MP4, QTFF, WEBM] });
+    const opened = await kompres.videoFile.open(file);
     try {
-      const video = await input.getPrimaryVideoTrack();
-      if (!video) throw friendly('Este arquivo não tem imagem, só som.');
-      if (!(await video.canDecode())) {
-        throw friendly((await video.getCodec()) === 'hevc'
-          ? 'Este vídeo está em HEVC (H.265), o formato do iPhone, e este navegador não consegue abri-lo. Tente em outro navegador ou no próprio iPhone, pelo Safari.'
-          : 'Este navegador não consegue ler a imagem deste vídeo. Tente em outro navegador.');
-      }
-      const sound = await input.getPrimaryAudioTrack();
-      const seconds = await video.computeDuration();
-      if (!(seconds > 0)) throw friendly('Este vídeo não tem duração, então não dá para usá-lo.');
+      library ||= await kompres.videoFile.library();
+      const { video, sound, seconds } = opened;
       const { averagePacketRate: fps } = await video.computePacketStats(200);
       const soundRate = sound ? (await sound.computePacketStats(200)).averageBitrate : 0;
       return {
-        input, seconds, soundRate, lowSoundRate: sound ? await lowestSoundRate(sound) : 0,
+        ...opened, soundRate, lowSoundRate: sound ? await lowestSoundRate(sound) : 0,
         fps: Number.isFinite(fps) ? fps : 30,
-        width: await video.getDisplayWidth(), height: await video.getDisplayHeight(),
         videoRate: Math.max(MIN_VIDEO_RATE, (file.size * 8) / seconds - soundRate),
-        hdr: await video.hasHighDynamicRange(),
       };
-    } catch (err) { input.dispose(); throw err; }
+    } catch (err) { opened.input.dispose(); throw err; }
   }
 
   /** Menor taxa de som que este navegador sabe gerar; 0 se não gera AAC (aí o som é só copiado). */
@@ -155,16 +140,7 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
     resetBtn.disabled = busy || clip.whole;
   }
 
-  playBtn.addEventListener('click', () => {
-    if (playClip?.()) return;
-    if (playingClip) { before.pause(); return; }
-    before.currentTime = clip.start;
-    playingClip = true;
-    before.play().catch(() => { playingClip = false; });
-  }, { signal });
-  before.addEventListener('timeupdate', () => { if (playingClip && before.currentTime >= clip.end) before.pause(); }, { signal });
-  before.addEventListener('play', () => { if (playingClip) playBtn.textContent = 'Parar'; }, { signal });
-  before.addEventListener('pause', () => { playingClip = false; playBtn.textContent = 'Ver trecho'; }, { signal });
+  kompres.clipPlayer({ signal, video: before, button: playBtn, range: clip, handled: playClip });
   resetBtn.addEventListener('click', () => { clip.open(source.seconds); settingsChanged(); }, { signal });
 
   /* ---------- gerar o MP4 ---------- */
@@ -189,12 +165,6 @@ kompres.videoTool = ({ signal, document, words, makePlan, create, onOpen, clipNo
       if (await canEncodeVideo('avc', { width, height, quality: new Quality({ bitrate: plan.videoRate }) })) return { ...plan, width, height };
     }
     throw friendly('Este navegador não consegue gerar vídeo MP4 (H.264). Tente uma versão recente do Chrome, do Edge ou do Safari.');
-  }
-
-  // Vídeo HDR passa por um canvas comum: sem isso as cores sairiam lavadas num MP4 sem HDR.
-  function flattenHdr({ width, height }) {
-    const canvas = new OffscreenCanvas(width, height), ctx = canvas.getContext('2d');
-    return (sample) => { sample.draw(ctx, 0, 0, width, height); return canvas; };
   }
 
   /** `trim`: parte do vídeo a gerar, { start, end } em segundos; sem ele, o vídeo inteiro. */

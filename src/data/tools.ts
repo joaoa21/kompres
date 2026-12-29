@@ -82,7 +82,7 @@ const toolGroups: Record<PageGroup, ToolNavItem[]> = {
     item('pngToIco', 'Favicon (ICO)', 'Ícone de site em vários tamanhos', 'appWindow'),
     item('gifMaker', 'Criar GIF', 'Fotos viram um GIF animado', 'film'),
     item('compressGif', 'Comprimir GIF', 'O mesmo GIF, mais leve', 'shrink'),
-    item('whatsappSticker', 'Figurinha para WhatsApp', 'GIF ou foto vira figurinha', 'film'),
+    item('whatsappSticker', 'Figurinha para WhatsApp', 'Vídeo, GIF ou foto, com som', 'film'),
     item('profilePhoto', 'Foto de perfil redonda', 'Recorte circular para o perfil', 'userCircle'),
     item('textOnImage', 'Texto em imagem', 'Escreva sobre a foto', 'type'),
     item('splitImage', 'Dividir para carrossel', 'Uma imagem em várias partes', 'columns'),

@@ -2,7 +2,9 @@
  *  - numberField({ signal, input, parse, apply }): campo digitado, que vale ao sair dele ou com Enter;
  *  - clipRange({ signal, prefix, min, max, clock, onChange }): mantém início e fim válidos. Devolve
  *    { open(duração, fim), sync(), start, end, length, whole, inputs }. onChange(lado) recebe
- *    'start' ou 'end' quando a pessoa mexe. */
+ *    'start' ou 'end' quando a pessoa mexe;
+ *  - clipPlayer({ signal, video, button, range, handled }): "Ver trecho", que toca do início ao fim
+ *    escolhidos. handled(), opcional, devolve true se já cuidou do clique. */
 (() => {
   const plain = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
   const seconds = (text) => parseFloat(text.replace(',', '.'));
@@ -70,5 +72,19 @@
       });
     });
     return range;
+  };
+
+  kompres.clipPlayer = ({ signal, video, button, range, handled }) => {
+    let playing = false;
+    button.addEventListener('click', () => {
+      if (handled?.()) return;
+      if (playing) { video.pause(); return; }
+      video.currentTime = range.start;
+      playing = true;
+      video.play().catch(() => { playing = false; });
+    }, { signal });
+    video.addEventListener('timeupdate', () => { if (playing && video.currentTime >= range.end) video.pause(); }, { signal });
+    video.addEventListener('play', () => { if (playing) button.textContent = 'Parar'; }, { signal });
+    video.addEventListener('pause', () => { playing = false; button.textContent = 'Ver trecho'; }, { signal });
   };
 })();

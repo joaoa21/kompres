@@ -269,9 +269,9 @@ export const pages = {
   },
   whatsappSticker: {
     path: '/figurinha-animada-whatsapp/',
-    updated: '2026-12-21',
-    title: 'Figurinha animada para WhatsApp: GIF em figurinha | Kompres',
-    description: 'Transforme um GIF ou uma foto em figurinha do WhatsApp: WebP de 512 × 512 px dentro do limite de 500 KB. Grátis e sem enviar o arquivo.',
+    updated: '2026-12-29',
+    title: 'Figurinha com som e animada para WhatsApp | Kompres',
+    description: 'Faça figurinha com som para WhatsApp a partir de um vídeo, ou figurinha animada de vídeo, GIF e foto. Grátis, com passo a passo do áudio e direto no navegador.',
     name: 'Figurinha para WhatsApp',
     short: 'Figurinha',
     appName: 'Kompres Figurinha para WhatsApp',
