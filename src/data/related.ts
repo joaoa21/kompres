@@ -128,12 +128,12 @@ const related: Record<PageKey, RelatedItem[]> = {
   ],
   compressVideo: [
     r('videoToGif', 'Só um trecho curto? Transforme em GIF'),
-    r('gifMaker', 'Junte cenas do vídeo e fotos num GIF'),
+    r('whatsappSticker', 'Faça uma figurinha com som para o WhatsApp'),
     r('compress', 'Diminua também as fotos antes de enviar'),
   ],
   videoToGif: [
     r('compressGif', 'GIF pesado? Deixe o arquivo mais leve'),
-    r('whatsappSticker', 'Transforme o GIF em figurinha do WhatsApp'),
+    r('whatsappSticker', 'Do mesmo vídeo, uma figurinha com som'),
     r('gifMaker', 'Monte um GIF com fotos, na ordem que quiser'),
   ],
   gifToMp4: [

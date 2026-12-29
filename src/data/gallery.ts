@@ -160,7 +160,7 @@ export const gallery: { id: string; title: string; text: string; cards: GalleryC
       card('pngToIco', 'Favicon (ICO)', 'O ícone que aparece na aba do site', 'icone site ico aba'),
       card('gifMaker', 'Criar GIF', 'Várias fotos viram uma animação', 'gif animado animacao fotos juntar'),
       card('videoToGif', 'Vídeo para GIF', 'Escolha um trecho e baixe animado', 'mp4 mov webm converter video em gif transformar animado trecho'),
-      card('whatsappSticker', 'Figurinha para WhatsApp', 'Vídeo, GIF ou foto, com ou sem som', 'figurinha sticker whatsapp animada video gif foto webp audio som fazer criar'),
+      card('whatsappSticker', 'Figurinha para WhatsApp', 'Vídeo, GIF ou foto, com ou sem som', 'figurinha com som figurinha com audio sticker whatsapp animada video gif foto webp fazer criar'),
       card('gifToMp4', 'GIF para MP4', 'Vídeo para Instagram e status', 'gif em mp4 video converter instagram tiktok reels status transformar'),
       card('compressGif', 'Comprimir GIF', 'Mesmo GIF, arquivo mais leve', 'gif pesado reduzir diminuir tamanho otimizar compactar kb mb'),
       card('qrCode', 'Gerador de QR Code', 'Link, texto ou Wi-Fi vira código', 'qrcode qr codigo link wifi whatsapp pix cardapio'),

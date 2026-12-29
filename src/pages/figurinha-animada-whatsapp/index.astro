@@ -8,8 +8,8 @@ import { pages } from '../../data/pages';
 <Base page={pages.whatsappSticker} section="image" tool="gif-tools" styles={['/css/gif-maker.css?v=5', '/css/gif-tools.css?v=3']}>
   <Hero
     title="Figurinha animada para WhatsApp"
-    highlight="grátis"
-    text="Transforme um vídeo, GIF ou foto em figurinha de 512 px e até 500 KB. Do vídeo, dá para levar também o som."
+    highlight="com som"
+    text="Transforme um vídeo, GIF ou foto em figurinha, grátis e no seu navegador. Para levar o som do vídeo, você termina no WhatsApp do celular."
   />
 
   <GifConvertTool
@@ -19,10 +19,10 @@ import { pages } from '../../data/pages';
   />
 
   <Guide
-    title="Como fazer figurinha animada para WhatsApp"
+    title="Como fazer figurinha com som e animada para WhatsApp"
     faqs={[
+      { q: 'Como fazer figurinha com som no WhatsApp?', a: 'Para fazer uma figurinha com áudio, solte um vídeo que tenha som, escolha o trecho de até 10 segundos e marque <strong>Com som</strong>. O arquivo de figurinha (WebP) não guarda áudio, então a página entrega um vídeo MP4 curto e quem termina é o WhatsApp do celular: abra as figurinhas de uma conversa, toque em <strong>Criar</strong>, escolha o vídeo, toque no ícone de som, mantenha o som original e envie. Quem recebe toca na figurinha para ouvir. Isso não funciona pelo WhatsApp Web.' },
       { q: 'Como transformar um vídeo em figurinha do WhatsApp?', a: '1) Solte o vídeo na página ou toque na área pontilhada para escolher o arquivo (MP4, MOV ou WebM). 2) Marque o <strong>Início</strong> e o <strong>Fim</strong> do trecho, de até 10 segundos. 3) Escolha o enquadramento: <strong>Inteira</strong> mostra a imagem toda com sobras transparentes; <strong>Preencher</strong> ocupa o quadrado e corta as bordas. 4) Toque em <strong>Criar e baixar figurinha</strong>. Sai um arquivo WebP animado, pronto para enviar. Trechos de 2 a 5 segundos ficam mais nítidos, porque o limite é de 500 KB.' },
-      { q: 'Como fazer figurinha com áudio no WhatsApp?', a: 'Solte um vídeo que tenha som, escolha o trecho e marque <strong>Com som</strong>. O arquivo de figurinha (WebP) não guarda áudio, então a página entrega um vídeo MP4 curto e quem termina é o WhatsApp do celular: abra as figurinhas de uma conversa, toque em <strong>Criar</strong>, escolha o vídeo, toque no ícone de som, mantenha o som original e envie. Quem recebe toca na figurinha para ouvir. Isso não funciona pelo WhatsApp Web.' },
       { q: 'Por que o botão de som não aparece no meu WhatsApp?', a: 'O WhatsApp começou a liberar as figurinhas com som em novembro de 2026, aos poucos. Atualize o aplicativo na loja do seu celular. Se mesmo assim o ícone não aparecer, o recurso ainda não chegou à sua conta. Enquanto isso, crie a figurinha <strong>Sem som</strong> ou mande o trecho como vídeo comum.' },
       { q: 'Dá para fazer figurinha com GIF ou foto?', a: 'Dá. Um GIF vira figurinha animada e uma foto PNG, JPG ou WebP vira figurinha parada. Para montar a animação a partir de várias fotos, com texto por cima (Feliz aniversário, Bom dia, Parabéns), use antes o <a href="/criar-gif/">Criar GIF</a> e depois solte o GIF aqui.' },
       { q: 'Quais são as regras de figurinha do WhatsApp?', a: 'A figurinha é uma imagem WebP quadrada de 512 × 512 px. A animada pode ter até 500 KB e até 10 segundos; a parada, até 100 KB. A página segue essas medidas: do vídeo você escolhe até 10 segundos, e do GIF longo ficam os 10 primeiros; quando o arquivo passa do limite, ela baixa a qualidade e, se ainda não couber, usa menos quadros, avisando o que fez.' },
