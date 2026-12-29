@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfGray}
+  mode="gray"
+  hero={{
+    title: 'PDF em preto e branco',
+    highlight: 'para imprimir',
+    text: 'Converta as páginas coloridas para tons de cinza e gaste menos tinta. Escolha quais páginas mudam e a resolução.',
+  }}
+  guideTitle="Como deixar um PDF em preto e branco"
+  faqs={[
+    { q: 'Como converter um PDF colorido para preto e branco?', a: 'Adicione o PDF, escolha a resolução e clique em Converter para cinza. Para mudar só algumas páginas, informe-as no campo Páginas, como 1-3, 7.' },
+    { q: 'Fica preto e branco puro ou em tons de cinza?', a: 'Em tons de cinza: fotos e gráficos mantêm o sombreado, só sem cor. É o que as impressoras chamam de escala de cinza e o que evita o uso dos cartuchos coloridos.' },
+    { q: 'O texto continua selecionável?', a: 'Nas páginas convertidas, não: cada uma vira uma imagem em cinza. É o que permite funcionar com qualquer PDF, incluindo escaneados. As páginas que ficarem fora do campo Páginas continuam como estavam.' },
+    { q: 'Qual resolução escolher para o PDF em preto e branco?', a: '150 DPI serve para ler na tela e imprimir textos. Use 200 DPI se o PDF tem letras pequenas ou desenhos finos. 120 DPI gera o arquivo mais leve.' },
+    { q: 'O PDF em preto e branco fica maior ou menor?', a: 'Depende. PDFs escaneados costumam diminuir. PDFs só de texto podem crescer, porque o texto vira imagem. Se precisar, passe o resultado em <a href="/pdf/comprimir/">Comprimir PDF</a>.' },
+    { q: 'Os documentos são enviados ao servidor?', a: 'Não. As páginas são redesenhadas no navegador e o arquivo não sai do seu aparelho.' },
+  ]}
+/>

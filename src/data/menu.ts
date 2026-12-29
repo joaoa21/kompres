@@ -32,9 +32,10 @@ const menuKeys: Menu[] = [
     key: 'pdf', label: 'PDF',
     columns: [
       { title: 'Organizar', keys: ['pdfMerge', 'pdfSplit', 'pdfOrganize', 'pdfRemove', 'pdfRotate'] },
-      { title: 'Otimizar e editar', keys: ['pdfCompress', 'pdfCompress1mb', 'pdfSign', 'pdfNumber', 'pdfWatermark', 'pdfCrop'] },
-      { title: 'Criar PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfFromImages', 'pngToPdf', 'svgToPdf'] },
-      { title: 'Converter de PDF', keys: ['pdfToImages', 'pdfToText'] },
+      { title: 'Otimizar e editar', keys: ['pdfCompress', 'pdfCompress1mb', 'pdfSign', 'pdfFill', 'pdfNumber', 'pdfWatermark', 'pdfCrop', 'pdfGray', 'pdfOcr', 'pdfCompare'] },
+      { title: 'Proteger e imprimir', keys: ['pdfProtect', 'pdfUnlock', 'pdfRedact', 'pdfMetadata', 'pdfRepair', 'pdfNup', 'pdfResize'] },
+      { title: 'Criar PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfScan', 'pdfFromImages', 'pdfFromHtml', 'pngToPdf', 'svgToPdf'] },
+      { title: 'Converter de PDF', keys: ['pdfToImages', 'pdfExtractImages', 'pdfToText', 'pdfToMarkdown'] },
     ],
   },
 ];

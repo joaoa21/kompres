@@ -10,8 +10,8 @@ const columns: { title: string; keys: PageKey[] }[] = [
   { title: 'Editar', keys: ['editor', 'watermarkImage', 'blurImage', 'textOnImage', 'removeMetadata', 'splitImage', 'joinImages', 'qrCode'] },
   { title: 'Converter', keys: ['heicToJpg', 'svgToPng', 'pngToSvg', 'pngToIco', 'pngToJpg', 'jpgToPng', 'webpToJpg', 'webpToPng', 'pngToWebp', 'jpgToWebp'] },
   { title: 'GIF e vídeo', keys: ['compressVideo', 'enhanceVideo', 'gifMaker', 'videoToGif', 'gifToMp4', 'compressGif', 'whatsappSticker'] },
-  { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb'] },
-  { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfSign', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfToImages', 'pdfToText'] },
+  { title: 'Organizar PDF', keys: ['pdfMerge', 'pdfSplit', 'pdfRemove', 'pdfRotate', 'pdfOrganize', 'pdfCompress', 'pdfCompress1mb', 'pdfProtect', 'pdfUnlock', 'pdfRedact', 'pdfRepair'] },
+  { title: 'Editar e converter PDF', keys: ['resumeBuilder', 'lattesProofs', 'pdfSign', 'pdfFill', 'pdfOcr', 'pdfWatermark', 'pdfNumber', 'pdfCrop', 'pdfScan', 'pdfFromImages', 'pngToPdf', 'svgToPdf', 'pdfFromHtml', 'pdfToImages', 'pdfExtractImages', 'pdfCompare', 'pdfToText', 'pdfToMarkdown', 'pdfMetadata', 'pdfGray', 'pdfNup', 'pdfResize'] },
 ];
 // Página nova sem lugar no rodapé quebra o build, para nenhuma ficar sem link.
 const listed = new Set(columns.flatMap((column) => column.keys).map((key) => pages[key].path));

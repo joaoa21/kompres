@@ -33,19 +33,24 @@ kompres.register('pdf', (signal, document) => {
   // Modo definido pela página (/pdf/, /pdf/comprimir/, ...); trocar de modo é navegar.
   const mode = pdfControls.dataset.mode || 'merge';
   const banks = { pdf: [], single: [], images: [] };
-  const SINGLE = ['extract', 'export', 'rotate', 'remove', 'watermark', 'number', 'crop', 'text']; // um PDF por vez
+  const SINGLE = ['extract', 'export', 'rotate', 'remove', 'watermark', 'number', 'crop', 'text', 'nup', 'resize', 'gray', 'ocr', 'pictures', 'html', 'metadata', 'protect', 'unlock', 'repair']; // um arquivo por vez
+  const WHOLE = ['metadata', 'protect', 'unlock', 'repair', 'html']; // valem para o arquivo inteiro: sem o campo Páginas
+  const OPENS_ANY = ['unlock', 'repair']; // aceitam o PDF que o leitor não abre (com senha ou danificado)
   const bankKey = () => mode === 'images' ? 'images' : SINGLE.includes(mode) ? 'single' : 'pdf';
   let outputs = [];
+  let compareResult = null; // modo comparar: resumo e diferenças por página
+  let compareUrls = [];
   let textResult = null; // modo PDF para texto: o texto extraído (string)
   const field = id => document.getElementById(id);
   const setStatus = kompres.statusOf(field('pdfStatus'));
-  const reorderable = () => mode === 'merge' || mode === 'images';
+  const reorderable = () => mode === 'merge' || mode === 'images' || mode === 'compare';
   let items = banks[bankKey()];     // { id, name, size, pages, data, thumbUrl, status, outBlob, outSize }
   let busy = false;
   let uid = 0;
   // Cancelar: enquanto uma ação roda, o botão principal vira "Cancelar" nos modos que trabalham
   // em etapas (arquivo a arquivo ou página a página). A parada acontece entre uma etapa e outra.
-  const CANCELABLE = ['merge', 'compress', 'images', 'extract', 'export', 'text'];
+  const CANCELABLE = ['merge', 'compress', 'images', 'extract', 'export', 'text', 'nup', 'resize', 'gray', 'ocr', 'pictures', 'compare', 'html'];
+  const IMAGE_OUT = ['export', 'pictures', 'compare']; // o que se baixa são imagens, não PDF
   let running = false, cancelRequested = false;
   function checkCancel() { if (cancelRequested) throw Object.assign(new Error('Cancelado.'), { friendly: true, cancelled: true }); }
   const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
@@ -484,13 +489,19 @@ kompres.register('pdf', (signal, document) => {
       if (el.validity.badInput || el.value.trim() === '' || !Number.isInteger(start) || start < 0 || start > 999999) return { error: 'O número inicial precisa ser um inteiro entre 0 e 999999.', el };
     }
     if (mode === 'crop') { const read = cropMargins(); if (read.error) return read; }
+    if (mode === 'protect') {
+      const pass = field('protectPass'), again = field('protectPass2');
+      if (pass.value.length < 4) return { error: 'Digite uma senha com pelo menos 4 caracteres.', el: pass };
+      if (/[^\x20-\x7e]/.test(pass.value)) return { error: 'Use só letras sem acento, números e símbolos comuns na senha: leitores de PDF antigos erram com acentos.', el: pass };
+      if (pass.value !== again.value) return { error: 'As duas senhas não são iguais. Digite de novo.', el: again };
+    }
     if (mode === 'extract' && field('extractOutput').value === 'every') {
       const el = field('extractEvery'), size = Number(el.value);
       if (el.validity.badInput || el.value.trim() === '' || !Number.isInteger(size) || size < 1 || size > 9999) return { error: 'Informe de quantas em quantas páginas dividir: um número inteiro, de 1 a 9999.', el };
     }
     return null;
   }
-  function refresh() { renderList(); updateListTools(); renderOutputs(); renderText(); updateStats(); updateButtons(); updateRangePlaceholder(); updatePreview(); }
+  function refresh() { renderList(); updateListTools(); renderOutputs(); renderText(); renderCompare(); updateStats(); updateButtons(); updateRangePlaceholder(); updatePreview(); }
   function renderOutputs() {
     const root = field('pdfOutputs'); root.replaceChildren(); root.hidden = !outputs.length;
     outputs.forEach(output => {
@@ -504,6 +515,38 @@ kompres.register('pdf', (signal, document) => {
 
   /* ── PDF para texto: área de resultado, copiar e baixar ── */
   const textArea = field('pdfText');
+  /** Comparar: para cada página diferente, a imagem das diferenças e o texto com o que saiu
+   *  riscado e o que entrou marcado. */
+  function renderCompare() {
+    const root = document.getElementById('pdfCompare');
+    if (!root) return;
+    if (root.dataset.shown === (compareResult ? compareResult.id : '')) return;
+    compareUrls.forEach(url => URL.revokeObjectURL(url)); compareUrls = [];
+    root.replaceChildren(); root.hidden = !compareResult; root.dataset.shown = compareResult ? compareResult.id : '';
+    if (!compareResult) return;
+    const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };
+    const changed = compareResult.pages.filter(page => page.status !== 'same');
+    root.append(make('p', 'pdf-compare-legend', 'Vermelho e riscado: só no original. Verde: só na versão nova.'));
+    for (const page of changed) {
+      const block = make('section', 'pdf-compare-page');
+      const notes = { 'only-first': 'só existe no original', 'only-second': 'só existe na versão nova', visual: 'texto igual, aparência diferente', changed: `${plural(page.removed, 'palavra saiu', 'palavras saíram')}, ${plural(page.added, 'entrou', 'entraram')}` };
+      const head = make('h3', '', `Página ${page.number}`); head.append(make('small', '', notes[page.status])); block.append(head);
+      if (page.image) { const img = make('img'); img.alt = `Diferenças na página ${page.number}`; img.loading = 'lazy'; img.src = URL.createObjectURL(page.image); compareUrls.push(img.src); block.append(img); }
+      if (page.parts.length) {
+        const text = make('p', 'pdf-compare-text');
+        page.parts.forEach((part, i) => {
+          if (part.type === 'same') {
+            // Do que é igual, só o contexto: 8 palavras de cada lado da mudança.
+            const words = part.words, first = i === 0, last = i === page.parts.length - 1;
+            const shown = words.length <= 18 ? words.join(' ') : `${first ? '' : words.slice(0, 8).join(' ')} … ${last ? '' : words.slice(-8).join(' ')}`.trim();
+            text.append(`${shown} `);
+          } else { text.append(make(part.type === 'del' ? 'del' : 'ins', '', part.words.join(' ')), ' '); }
+        });
+        block.append(text);
+      }
+      root.append(block);
+    }
+  }
   function renderText() {
     if (mode !== 'text') return;
     field('pdfTextResult').hidden = !textResult;
@@ -527,10 +570,19 @@ kompres.register('pdf', (signal, document) => {
     if (!textResult || busy || !items[0]) return;
     // BOM + quebras CRLF: o Bloco de Notas abre com acentos e linhas certos.
     const blob = new Blob(['\uFEFF' + textResult.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
-    downloadBlob(blob, `${KompresPDF.safeBase(items[0].name)}-texto-kompres.txt`);
+    const md = field('textFormat')?.value === 'md';
+    downloadBlob(md ? new Blob([textResult], { type: 'text/markdown;charset=utf-8' }) : blob, `${KompresPDF.safeBase(items[0].name)}-${md ? 'kompres.md' : 'texto-kompres.txt'}`);
   });
   // Trocar "Separar páginas" refaz a extração na hora (é rápida e não muda o arquivo).
   field('rotateAngle')?.addEventListener('change', () => updateButtons());
+  field('textFormat')?.addEventListener('change', () => {
+    field('textDownload').textContent = field('textFormat').value === 'md' ? 'Baixar .md' : 'Baixar .txt';
+    if (!busy && items[0]?.status === 'ready') runAction();
+  });
+  // Mostrar a senha digitada: o olho troca o tipo dos campos de senha da página.
+  field('passShow')?.addEventListener('change', (event) => {
+    ['protectPass', 'protectPass2', 'unlockPass'].forEach((id) => { const el = field(id); if (el) el.type = event.target.checked ? 'text' : 'password'; });
+  });
   field('textSeparate')?.addEventListener('change', () => { if (mode === 'text' && !busy && items[0]?.status === 'ready') runAction(); });
   field('pageRange')?.addEventListener('keydown', event => { if (mode === 'text' && event.key === 'Enter') { event.preventDefault(); runAction(); } });
 
@@ -560,22 +612,28 @@ kompres.register('pdf', (signal, document) => {
 
   async function handleFiles(files) {
     if (!files.length) return;
-    const imageMode = mode === 'images';
+    const imageMode = mode === 'images', htmlMode = mode === 'html';
     const single = bankKey() === 'single';
     if (busy) return;
     const isImage = file => /^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type) || /\.(png|jpe?g|webp|svg)$/i.test(file.name);
-    const valid = files.filter(file => imageMode ? isImage(file) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
+    const valid = files.filter(file => imageMode ? isImage(file) : htmlMode ? /\.html?$/i.test(file.name) || file.type === 'text/html' : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
     // Arquivos de outro tipo ficam de fora, com aviso; os que servem entram (antes, um só errado barrava todos).
     const ignored = files.length - valid.length;
     if (!valid.length) {
       setStatus(imageMode
         ? 'Nenhum destes arquivos é uma imagem aceita. Use JPG, PNG, WebP ou SVG; foto HEIC do iPhone precisa ser convertida para JPG antes.'
+        : htmlMode ? 'Este arquivo não é HTML. Escolha um arquivo com final .html ou .htm, ou cole o código no campo ao lado.'
         : 'Nenhum destes arquivos é PDF. Escolha arquivos com final .pdf.', true);
       return;
     }
     const notes = [];
     if (ignored) notes.push(`${plural(ignored, 'arquivo ficou', 'arquivos ficaram')} de fora por não ${ignored === 1 ? 'ser' : 'serem'} ${imageMode ? 'imagem JPG, PNG, WebP ou SVG' : 'PDF'}.`);
-    if (single && valid.length > 1) { valid.length = 1; notes.push('Esta ferramenta trabalha com um PDF por vez: ficou o primeiro.'); }
+    if (single && valid.length > 1) { valid.length = 1; notes.push(htmlMode ? 'Esta ferramenta converte um arquivo HTML por vez: ficou o primeiro.' : 'Esta ferramenta trabalha com um PDF por vez: ficou o primeiro.'); }
+    if (mode === 'compare') {
+      const room = Math.max(0, 2 - items.length);
+      if (!room) { setStatus('Já há dois PDFs na lista. Remova um (botão ×) para trocar.', true); return; }
+      if (valid.length > room) { valid.length = room; notes.push('A comparação é entre dois PDFs: os outros ficaram de fora.'); }
+    }
     if (single) { items.length = 0; field('pageRange').value = ''; }
     invalidateResults(); busy = true;
     let problem = ''; // motivo do último arquivo que não pôde ser lido, para ficar à vista depois da leitura
@@ -585,11 +643,23 @@ kompres.register('pdf', (signal, document) => {
         items.push(item); setStatus(valid.length > 1 ? `Lendo arquivo ${n + 1} de ${valid.length}…` : 'Lendo o arquivo…'); refresh();
         try {
           if (imageMode) { Object.assign(item, await KompresPDF.imageInfo(file)); item.pages = 1; }
+          else if (htmlMode) { if (file.size > 20 * 1024 * 1024) throw KompresPDF.fail('Este HTML passa de 20 MB. Use um arquivo menor.'); item.html = true; }
           else {
             item.data = await file.arrayBuffer();
-            const doc = await KompresPDF.loadPdf(item.data);
-            try { item.pages = doc.numPages; item.thumbUrl = await renderThumb(doc); }
-            finally { await doc.destroy(); }
+            let doc = null;
+            try { doc = await KompresPDF.loadPdf(item.data); }
+            catch (err) {
+              // Com senha ou danificado: é justamente o arquivo que estas ferramentas recebem. Só confere se parece PDF.
+              if (!OPENS_ANY.includes(mode)) throw err;
+              const head = new TextDecoder('latin1').decode(new Uint8Array(item.data, 0, Math.min(1024, item.data.byteLength)));
+              if (mode === 'unlock' && !/password|encrypt/i.test(`${err?.name} ${err?.message}`)) throw err;
+              if (mode === 'repair' && !head.includes('%PDF')) throw KompresPDF.fail('Este arquivo não começa como um PDF. Confira se escolheu o arquivo certo.');
+              item.locked = mode === 'unlock'; item.broken = mode === 'repair';
+            }
+            if (doc) {
+              try { item.pages = doc.numPages; item.thumbUrl = await renderThumb(doc); }
+              finally { await doc.destroy(); }
+            }
           }
           item.status = 'ready';
         } catch (err) {
@@ -606,6 +676,9 @@ kompres.register('pdf', (signal, document) => {
       } else {
         const ready = items.filter(item => item.status === 'ready');
         if (mode === 'merge' && ready.length === 1) notes.push('Adicione pelo menos mais um PDF para juntar.');
+        if (mode === 'compare' && ready.length === 1) notes.push('Agora adicione a versão nova do PDF.');
+        if (mode === 'unlock') notes.push(items[0]?.locked ? 'Este PDF pede senha para abrir: digite a senha e clique em Desbloquear PDF.' : 'Este PDF abre sem senha. Se ele bloqueia copiar, imprimir ou editar, clique em Desbloquear PDF com o campo de senha vazio.');
+        if (mode === 'repair') notes.push(items[0]?.broken ? 'O leitor não conseguiu abrir este arquivo. Clique em Reparar PDF para tentar recuperá-lo.' : 'Este PDF abre normalmente. Reparar regrava a estrutura do arquivo, o que resolve avisos de erro em alguns leitores.');
         if (ready.reduce((sum, item) => sum + item.size, 0) > BIG_TOTAL) notes.push('Arquivos grandes: o processamento pode demorar e, no celular, pode faltar memória. Se falhar, use menos arquivos por vez.');
         setStatus(notes.join(' '));
       }
@@ -638,20 +711,22 @@ kompres.register('pdf', (signal, document) => {
     document.querySelectorAll('.compress-only').forEach(el => el.classList.toggle('hidden', mode !== 'compress'));
     document.querySelectorAll('[data-for]').forEach(el => el.classList.toggle('hidden', !el.dataset.for.split(' ').includes(mode)));
     if (mode === 'export') field('exportQualityGroup').classList.toggle('hidden', field('exportFormat').value === 'png');
-    const titles = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto' };
-    const descriptions = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
+    const titles = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto', nup: 'Várias páginas por folha', resize: 'Ajustar o tamanho das páginas', gray: 'PDF em preto e branco', ocr: 'OCR: PDF pesquisável', pictures: 'Extrair imagens do PDF', compare: 'Comparar PDFs', html: 'HTML para PDF', metadata: 'Remover metadados do PDF', protect: 'Proteger PDF com senha', unlock: 'Desbloquear PDF', repair: 'Reparar PDF' };
+    const descriptions = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.', nup: 'Escolha quantas páginas cabem em cada folha.', resize: 'Escolha o tamanho da folha; cada página é ajustada para caber.', gray: 'As páginas saem em tons de cinza, para gastar menos tinta.', ocr: 'O texto do PDF escaneado passa a aceitar busca, seleção e cópia.', pictures: 'Salve as fotos e figuras que estão dentro do PDF.', compare: 'Adicione o original e a versão nova para ver o que mudou.', html: 'Envie um arquivo .html ou cole o código para gerar o PDF.', metadata: 'Apague autor, título, programa e datas guardados no arquivo.', protect: 'Defina a senha que será pedida para abrir o arquivo.', unlock: 'Tire a senha de um PDF que você tem o direito de abrir.', repair: 'Recupere um PDF que não abre ou abre com erro.' };
+    if (mode === 'images' && pdfControls.dataset.format === 'scan') { titles.images = 'Digitalizar para PDF'; descriptions.images = 'Adicione as fotos do documento, na ordem das páginas.'; }
+    if (mode === 'text' && pdfControls.dataset.format === 'md') { titles.text = 'PDF para Markdown'; descriptions.text = 'Copie ou baixe o texto do PDF em Markdown.'; }
     field('toolTitle').textContent = titles[mode]; field('toolDescription').textContent = descriptions[mode];
-    const hints = { remove: 'Separe por vírgula e use hífen para intervalos: 2, 5-7.', number: 'Deixe vazio para numerar todas. Páginas fora da lista ficam sem número, mas contam na sequência.', watermark: 'Deixe vazio para marcar todas as páginas.', crop: 'Deixe vazio para recortar todas as páginas.', text: 'Deixe vazio para extrair o texto de todas as páginas.' };
-    if (SINGLE.includes(mode)) field('rangeHint').textContent = hints[mode] || 'Deixe vazio para todas as páginas.';
+    const hints = { remove: 'Separe por vírgula e use hífen para intervalos: 2, 5-7.', number: 'Deixe vazio para numerar todas. Páginas fora da lista ficam sem número, mas contam na sequência.', watermark: 'Deixe vazio para marcar todas as páginas.', crop: 'Deixe vazio para recortar todas as páginas.', text: 'Deixe vazio para extrair o texto de todas as páginas.', nup: 'Deixe vazio para usar todas as páginas.', resize: 'Deixe vazio para ajustar todas. As outras páginas ficam de fora do arquivo novo.', gray: 'Deixe vazio para converter todas. As outras páginas continuam coloridas.', ocr: 'Deixe vazio para ler todas. Páginas que já têm texto são puladas.', pictures: 'Deixe vazio para procurar em todas as páginas.' };
+    if (SINGLE.includes(mode) && !WHOLE.includes(mode)) field('rangeHint').textContent = hints[mode] || 'Deixe vazio para todas as páginas.';
     syncWatermarkUi();
     syncExtractUi();
     if (mode === 'export') field('exportDpiHint').classList.toggle('hidden', field('exportDpi').value !== '300');
     updateRangePlaceholder();
-    const imageMode = mode === 'images', single = bankKey() === 'single';
-    fileInput.accept = imageMode ? 'image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg,.png,.webp,.svg' : 'application/pdf,.pdf'; fileInput.multiple = !single;
-    fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG, PNG, WebP ou SVG' : 'Selecionar arquivos PDF');
+    const imageMode = mode === 'images', htmlMode = mode === 'html', single = bankKey() === 'single';
+    fileInput.accept = imageMode ? 'image/jpeg,image/png,image/webp,image/svg+xml,.jpg,.jpeg,.png,.webp,.svg' : htmlMode ? 'text/html,.html,.htm' : 'application/pdf,.pdf'; fileInput.multiple = !single;
+    fileInput.setAttribute('aria-label', imageMode ? 'Selecionar imagens JPG, PNG, WebP ou SVG' : htmlMode ? 'Selecionar arquivo HTML' : 'Selecionar arquivos PDF');
     downloadBtn.classList.toggle('hidden', mode === 'text'); // no modo texto, os botões ficam junto do resultado
-    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : 'PDF'}`;
+    field('dropText').innerHTML = `<strong>${imageMode ? 'Arraste as imagens aqui' : htmlMode ? 'Arraste o arquivo HTML aqui' : mode === 'compare' ? 'Arraste os dois PDFs aqui' : single ? 'Arraste um PDF aqui' : 'Arraste os PDFs aqui'}</strong><br>ou clique para selecionar · ${imageMode ? 'JPG, PNG, WebP, SVG' : htmlMode ? 'HTML' : 'PDF'}`;
     invalidateResults(); refresh();
     if (window.updateAllRangeFills) window.updateAllRangeFills();
   }
@@ -663,14 +738,14 @@ kompres.register('pdf', (signal, document) => {
 
   // O campo de páginas mostra o total do PDF carregado: "Todas (1-12)".
   function updateRangePlaceholder() {
-    if (!SINGLE.includes(mode)) return; // só os modos de um PDF têm o campo Páginas
+    if (!SINGLE.includes(mode) || WHOLE.includes(mode)) return; // só os modos de um PDF têm o campo Páginas
     const pages = items[0]?.pages;
     if (mode === 'extract' && field('extractOutput').value === 'ranges') { field('pageRange').placeholder = pages ? `Ex.: 1-3, 4-8 (o PDF tem ${pages})` : 'Ex.: 1-3, 4-8'; return; }
     field('pageRange').placeholder = mode === 'remove' ? (pages ? `Ex.: 2, 5-7 (o PDF tem ${pages})` : 'Ex.: 2, 5-7') : pages ? `Todas (1-${pages})` : 'Todas ou 1-3, 7';
   }
 
   function invalidateResults() {
-    outputs = []; textResult = null; setStatus();
+    outputs = []; textResult = null; compareResult = null; setStatus();
     items.forEach((item) => {
       if (item.status === 'done' || item.status === 'working') item.status = 'ready';
       item.outBlob = null;
@@ -693,11 +768,11 @@ kompres.register('pdf', (signal, document) => {
         ? 'lendo arquivo…'
         : item.status === 'error'
           ? item.error
-          : `${mode === 'images' ? `${item.width} × ${item.height} px` : `${item.pages} ${item.pages === 1 ? 'página' : 'páginas'}`} · ${formatBytes(item.size)}${mode === 'compress' && item.status === 'ready' && sizeLimit() && item.size <= sizeLimit() ? ' · já cabe no limite' : ''}`;
+          : `${mode === 'images' ? `${item.width} × ${item.height} px` : item.pages ? `${item.pages} ${item.pages === 1 ? 'página' : 'páginas'}` : item.html ? 'página HTML' : item.locked ? 'com senha' : 'não abre no leitor'} · ${formatBytes(item.size)}${mode === 'compress' && item.status === 'ready' && sizeLimit() && item.size <= sizeLimit() ? ' · já cabe no limite' : ''}`;
 
       const thumb = item.thumbUrl
         ? `<img class="pdf-thumb" src="${item.thumbUrl}" alt="">`
-        : '<span class="pdf-thumb pdf-thumb-empty">PDF</span>';
+        : `<span class="pdf-thumb pdf-thumb-empty">${item.html ? 'HTML' : 'PDF'}</span>`;
 
       let result = '';
       if (mode === 'compress' && item.status === 'done') {
@@ -904,17 +979,17 @@ kompres.register('pdf', (signal, document) => {
   function updateButtons() {
     const ready = items.filter(item => item.status === 'ready' || item.status === 'done');
     document.querySelectorAll('#pdfControls input, #pdfControls select, #pdfControls button, #allow-rasterize, #fileInput, #cameraBtn, #cameraInput').forEach(el => el.disabled = busy);
-    const labels = { merge: 'Juntar PDFs', compress: 'Comprimir tudo', images: 'Criar PDF', extract: 'Extrair páginas', remove: 'Remover páginas', rotate: field('rotateAngle')?.value.startsWith('flip-') ? 'Espelhar páginas' : 'Girar páginas', export: 'Converter páginas', watermark: "Aplicar marca d'água", number: 'Numerar páginas', crop: 'Recortar margens', text: 'Extrair texto' };
+    const labels = { merge: 'Juntar PDFs', compress: 'Comprimir tudo', images: 'Criar PDF', extract: 'Extrair páginas', remove: 'Remover páginas', rotate: field('rotateAngle')?.value.startsWith('flip-') ? 'Espelhar páginas' : 'Girar páginas', export: 'Converter páginas', watermark: "Aplicar marca d'água", number: 'Numerar páginas', crop: 'Recortar margens', text: 'Extrair texto', nup: 'Montar folhas', resize: 'Ajustar páginas', gray: 'Converter para cinza', ocr: 'Reconhecer texto', pictures: 'Extrair imagens', compare: 'Comparar', html: 'Criar PDF', metadata: 'Remover metadados', protect: 'Proteger PDF', unlock: 'Desbloquear PDF', repair: 'Reparar PDF' };
     // Durante a ação: "Cancelar" nos modos em etapas; nos de um passo só, o botão fica parado.
     const cancelable = running && CANCELABLE.includes(mode);
     actionBtn.textContent = running ? (cancelRequested ? 'Cancelando…' : cancelable ? 'Cancelar' : 'Processando…') : busy ? 'Aguarde…' : labels[mode];
-    actionBtn.disabled = running ? (!cancelable || cancelRequested) : busy || ready.length < (mode === 'merge' ? 2 : 1) || items.some(item => item.status === 'error');
+    actionBtn.disabled = running ? (!cancelable || cancelRequested) : busy || ready.length < (mode === 'merge' || mode === 'compare' ? 2 : 1) || items.some(item => item.status === 'error');
     const files = downloadable();
     downloadBtn.disabled = busy || !files.length;
     // Vários arquivos: a setinha ao lado oferece separados, numa pasta ou em ZIP (kompres.downloads).
     if (dl) dl.update(files.length);
-    if (files.length <= 1 || !dl) downloadBtn.textContent = files.length > 1 ? 'Baixar ZIP' : mode === 'export' ? 'Baixar imagem' : 'Baixar PDF';
-    else if (kompres.downloads.getMode() === 'separate') downloadBtn.textContent = mode === 'export' ? 'Baixar todas' : 'Baixar todos';
+    if (files.length <= 1 || !dl) downloadBtn.textContent = files.length > 1 ? 'Baixar ZIP' : IMAGE_OUT.includes(mode) ? 'Baixar imagem' : 'Baixar PDF';
+    else if (kompres.downloads.getMode() === 'separate') downloadBtn.textContent = IMAGE_OUT.includes(mode) ? 'Baixar todas' : 'Baixar todos';
     clearBtn.disabled = busy || !items.length;
   }
   function downloadable() {
@@ -941,7 +1016,7 @@ kompres.register('pdf', (signal, document) => {
     busy = true; setStatus(how === 'zip' ? 'Preparando o ZIP…' : how === 'folder' ? 'Escolha a pasta onde salvar os arquivos…' : `Baixando ${files.length} arquivos…`); refresh();
     try {
       // Imagens já são comprimidas: o ZIP só empacota (mais rápido). PDFs ainda encolhem um pouco.
-      const result = await kompres.downloads.saveFiles(files, { zipName, mode: how, store: mode === 'export' });
+      const result = await kompres.downloads.saveFiles(files, { zipName, mode: how, store: IMAGE_OUT.includes(mode) });
       setStatus(result === 'folder' ? `${files.length} arquivos salvos na pasta escolhida.`
         : result === 'separate' ? `${files.length} arquivos baixados. Se o navegador perguntar, permita vários downloads deste site.` : '');
     } catch (err) {
@@ -950,13 +1025,23 @@ kompres.register('pdf', (signal, document) => {
     }
     finally { busy = false; refresh(); }
   }
+  // HTML para PDF: o código colado vira um arquivo como outro qualquer.
+  field('htmlSource')?.addEventListener('change', event => {
+    const code = event.target.value;
+    if (code.trim()) handleFiles([new File([code], 'pagina.html', { type: 'text/html' })]);
+  }, { signal });
+  field('htmlPrint')?.addEventListener('click', async () => {
+    if (busy || items[0]?.status !== 'ready') { setStatus('Envie o arquivo HTML ou cole o código primeiro.', true); return; }
+    try { await KompresPDF.printHtml(items[0]); setStatus('Na janela de impressão, escolha Salvar como PDF no campo Destino.'); }
+    catch (err) { setStatus(explain(err, 'Não foi possível abrir a impressão deste HTML.', { pdf: false }), true); }
+  }, { signal });
   downloadBtn.addEventListener('click', downloadAll);
   clearBtn.addEventListener('click', () => { if (busy) return; items.length = 0; invalidateResults(); refresh(); });
   async function runAction() {
     if (busy || actionBtn.disabled) return;
     let indices;
     try {
-      if (SINGLE.includes(mode)) {
+      if (SINGLE.includes(mode) && !WHOLE.includes(mode)) {
         if (mode === 'remove' && !field('pageRange').value.trim()) throw new Error('Informe as páginas que devem ser removidas.');
         if (mode === 'extract' && field('extractOutput').value === 'ranges' && !field('pageRange').value.trim()) throw new Error('Informe os intervalos no campo Páginas, por exemplo 1-3, 4-8. Cada um vira um PDF.');
         indices = KompresPDF.parsePages(field('pageRange').value, items[0].pages);
@@ -982,7 +1067,7 @@ kompres.register('pdf', (signal, document) => {
     }
     invalidateResults(); busy = true; running = true; cancelRequested = false; refresh();
     // Progresso com a unidade de cada modo; é também o ponto onde o cancelamento é conferido.
-    const steps = { merge: 'Juntando arquivo', images: 'Montando página', extract: 'Criando arquivo', export: 'Convertendo página', text: 'Lendo página', compress: 'Comprimindo arquivo' };
+    const steps = { merge: 'Juntando arquivo', images: 'Montando página', extract: 'Criando arquivo', export: 'Convertendo página', text: 'Lendo página', compress: 'Comprimindo arquivo', nup: 'Montando página', resize: 'Ajustando página', gray: 'Convertendo página', pictures: 'Procurando na página', compare: 'Comparando página', html: 'Montando folha' };
     const progress = (current, total) => { checkCancel(); setStatus(`${steps[mode] || 'Processando'} ${current} de ${total}…`); };
     setStatus('Processando…');
     let done = ''; // frase de conclusão, mostrada se nada falhar
@@ -1005,8 +1090,8 @@ kompres.register('pdf', (signal, document) => {
         outputs = [{ name: `${KompresPDF.safeBase(items[0].name)}-unido-kompres.pdf`, blob: new Blob([await out.save()], { type: 'application/pdf' }) }];
         done = `PDF pronto: ${plural(out.getPageCount(), 'página', 'páginas')} de ${items.length} arquivos, na ordem da lista.`;
       } else if (mode === 'images') {
-        outputs = [{ name: `${KompresPDF.safeBase(items[0].name)}-kompres.pdf`, blob: await KompresPDF.imagesToPdf(items, { pageSize: field('imagePageSize').value, marginMM: field('imageMargin').value }, progress) }];
-        done = `PDF pronto com ${plural(items.length, 'página', 'páginas')}.`;
+        outputs = [{ name: `${KompresPDF.safeBase(items[0].name)}-kompres.pdf`, blob: await KompresPDF.imagesToPdf(items, { pageSize: field('imagePageSize').value, marginMM: field('imageMargin').value, filter: field('imageFilter')?.value || '', perPage: Number(field('imagePerPage')?.value) || 1 }, progress) }];
+        done = `PDF pronto com ${plural(Math.ceil(items.length / (Number(field('imagePerPage')?.value) || 1)), 'página', 'páginas')}.`;
       } else if (mode === 'extract') {
         outputs = await KompresPDF.extract(items[0], extractGroups(indices), field('extractOutput').value === 'single', progress);
         done = outputs.length > 1 ? `${outputs.length} PDFs prontos. Baixe um a um na lista ou todos de uma vez.` : `PDF pronto com ${plural(indices.length, 'página', 'páginas')}.`;
@@ -1027,8 +1112,63 @@ kompres.register('pdf', (signal, document) => {
         outputs = await KompresPDF.numberPages(items[0], indices, { position: field('numberPosition').value, format: field('numberFormat').value, start: Number(field('numberStart').value), fontSize: Number(field('numberSize').value) });
       } else if (mode === 'crop') {
         outputs = await KompresPDF.crop(items[0], indices, cropMargins().margins);
+      } else if (mode === 'nup' || mode === 'resize') {
+        const perSheet = mode === 'nup' ? Number(field('nupCount').value) : 1;
+        outputs = await KompresPDF.impose(items[0], indices, { perSheet, size: field('sheetSize').value, marginMM: field('sheetMargin').value, orientation: field('sheetOrientation').value }, progress);
+        const sheets = Math.ceil(indices.length / perSheet);
+        done = mode === 'nup' ? `PDF pronto: ${plural(indices.length, 'página', 'páginas')} em ${plural(sheets, 'folha', 'folhas')}.` : `PDF pronto com ${plural(sheets, 'página ajustada', 'páginas ajustadas')}.`;
+      } else if (mode === 'gray') {
+        outputs = await KompresPDF.grayscale(items[0], indices, { dpi: Number(field('grayDpi').value), quality: .85 }, progress);
+        done = `PDF pronto: ${plural(indices.length, 'página', 'páginas')} em tons de cinza.`;
+      } else if (mode === 'pictures') {
+        const result = await KompresPDF.extractImages(items[0], indices, { format: field('picturesFormat').value, minSide: field('picturesSmall').checked ? 48 : 1 }, progress);
+        if (!result.outputs.length) throw KompresPDF.fail(result.small ? `Só há imagens pequenas (ícones e enfeites) nestas páginas. Desmarque "Ignorar imagens pequenas" para salvar as ${result.small}.` : 'Não há imagens nestas páginas: o conteúdo é texto e desenho vetorial. Para salvar a página inteira como imagem, use PDF para JPG (no menu PDF).');
+        outputs = result.outputs;
+        done = `${plural(outputs.length, 'imagem encontrada', 'imagens encontradas')}${result.small ? ` (${plural(result.small, 'pequena ignorada', 'pequenas ignoradas')})` : ''}. ${outputs.length > 1 ? 'Baixe uma a uma na lista ou todas de uma vez.' : 'Pronta para baixar.'}`;
+      } else if (mode === 'compare') {
+        const result = await KompresPDF.compare(items[0], items[1], progress);
+        const changed = result.pages.filter(page => page.status !== 'same');
+        outputs = changed.filter(page => page.image).map(page => ({ name: `diferencas-pagina-${String(page.number).padStart(3, '0')}.png`, blob: page.image }));
+        compareResult = changed.length ? { ...result, id: `c${uid++}` } : null;
+        done = changed.length
+          ? `${plural(changed.length, 'página diferente', 'páginas diferentes')} em ${result.total}${result.firstPages !== result.secondPages ? ` (o original tem ${result.firstPages} e a versão nova, ${result.secondPages})` : ''}. Veja abaixo o que mudou.`
+          : `Nenhuma diferença: as ${result.total} páginas têm o mesmo texto e a mesma aparência.`;
+      } else if (mode === 'html') {
+        setStatus('Abrindo a página…');
+        outputs = await KompresPDF.htmlToPdf(items[0], { width: Number(field('htmlWidth').value), marginMM: field('htmlMargin').value, landscape: field('htmlOrientation').value === 'landscape' }, progress);
+        done = 'PDF pronto para baixar. As folhas são imagens da página: para manter o texto selecionável, use Salvar pelo navegador.';
+      } else if (mode === 'ocr') {
+        // O leitor avisa o andamento de dentro de outro processo: o cancelamento vai por sinal, não por exceção.
+        const abort = new AbortController();
+        setStatus('Baixando o leitor de texto e o idioma (só na primeira vez)…');
+        const result = await KompresPDF.ocr(items[0], indices, { lang: field('ocrLang').value }, (current, total) => {
+          if (cancelRequested) { abort.abort(); return; }
+          setStatus(`Lendo página ${Math.min(total, Math.floor(current) + 1)} de ${total}…`);
+        }, abort.signal).catch((err) => { checkCancel(); throw err; });
+        checkCancel();
+        if (!result.read) throw KompresPDF.fail('As páginas escolhidas já têm texto selecionável: este PDF não precisa de OCR. Para copiar o texto, use PDF para texto (no menu PDF).');
+        if (!result.words) throw KompresPDF.fail('Nenhum texto foi reconhecido. A imagem pode estar muito clara, borrada ou em outro idioma.');
+        outputs = result.outputs;
+        done = `PDF pesquisável pronto: ${plural(result.words, 'palavra reconhecida', 'palavras reconhecidas')} em ${plural(result.read, 'página', 'páginas')}${result.skipped ? ` (${plural(result.skipped, 'página já tinha', 'páginas já tinham')} texto)` : ''}. Confira nomes e números: a leitura pode errar em imagem ruim.`;
+      } else if (mode === 'metadata') {
+        const result = await KompresPDF.stripMetadata(items[0]);
+        outputs = result.outputs;
+        done = result.found.length ? `Metadados removidos: ${result.found.join(', ')}.` : 'Este PDF não tinha metadados preenchidos. O arquivo novo sai limpo do mesmo jeito.';
+      } else if (mode === 'protect') {
+        setStatus('Cifrando o PDF…');
+        outputs = await KompresPDF.protect(items[0], { password: field('protectPass').value, noPrint: field('protectNoPrint').checked, noCopy: field('protectNoCopy').checked, noEdit: field('protectNoEdit').checked });
+        done = 'PDF protegido. Guarde a senha: sem ela não há como abrir o arquivo.';
+      } else if (mode === 'unlock') {
+        setStatus('Abrindo o PDF…');
+        outputs = await KompresPDF.unlock(items[0], field('unlockPass').value);
+        done = 'PDF sem senha, pronto para baixar.';
+      } else if (mode === 'repair') {
+        setStatus('Reconstruindo o arquivo…');
+        outputs = await KompresPDF.repair(items[0]);
+        done = items[0].broken ? 'PDF reparado. Abra e confira se todas as páginas voltaram.' : 'PDF regravado com a estrutura refeita.';
       } else if (mode === 'text') {
-        textResult = await KompresPDF.extractText(items[0], indices, { separatePages: field('textSeparate').checked }, progress);
+        const markdown = field('textFormat')?.value === 'md';
+        textResult = await KompresPDF.extractText(items[0], indices, { separatePages: field('textSeparate').checked, markdown }, progress);
       } else {
         for (let i = 0; i < items.length; i++) {
           checkCancel();
@@ -1051,7 +1191,7 @@ kompres.register('pdf', (signal, document) => {
       if (!done && outputs.length === 1) done = 'PDF pronto para baixar.';
       setStatus(failed.length === 1 ? failed[0].error : failed.length ? 'Alguns arquivos não puderam ser processados. O motivo aparece em cada um.' : done, failed.length > 0);
     } catch (err) {
-      outputs = []; textResult = null;
+      outputs = []; textResult = null; compareResult = null;
       if (err?.cancelled) {
         // Cancelado: nada pela metade fica para baixar. No comprimir, os arquivos já prontos continuam valendo.
         items.forEach(item => { if (item.status === 'working') item.status = 'ready'; });

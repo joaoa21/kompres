@@ -495,7 +495,7 @@ html.light { caret-color: var(--accent-ink); }
 input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Campos de texto dentro de um grupo: mesmo visual de number e select. */
-.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea) {
+.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], input[type="password"], textarea) {
   display: block;
   width: 100%;
   min-height: var(--control-h);
@@ -508,7 +508,7 @@ input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
   transition: border-color var(--dur-fast);
 }
 .control-group :where(textarea) { min-height: 5rem; resize: vertical; }
-.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea):focus-visible {
+.control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], input[type="password"], textarea):focus-visible {
   border-color: var(--accent-text);
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
@@ -517,7 +517,7 @@ input[type="range"]:disabled { opacity: .45; cursor: not-allowed; }
 .control-group ::placeholder { color: var(--muted); opacity: .75; }
 /* 16px no celular: abaixo disso o iPhone dá zoom ao tocar no campo. */
 @media (max-width: 768px) {
-  .control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], textarea) { font-size: var(--fs-body); }
+  .control-group :where(input[type="text"], input[type="url"], input[type="tel"], input[type="email"], input[type="password"], textarea) { font-size: var(--fs-body); }
 }
 
 /* Amostra de cor. */

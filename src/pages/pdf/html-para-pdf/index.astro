@@ -1,0 +1,23 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfFromHtml}
+  mode="html"
+  hero={{
+    title: 'Converter HTML para PDF',
+    highlight: 'em folhas A4',
+    text: 'Envie um arquivo .html ou cole o código e baixe o PDF. A página é montada no seu navegador, sem enviar o arquivo.',
+  }}
+  guideTitle="Como converter HTML em PDF"
+  faqs={[
+    { q: 'Como converter um arquivo HTML em PDF?', a: 'Adicione o arquivo .html, ou cole o código no campo ao lado, escolha a largura da página e a margem e clique em Criar PDF. A página é dividida em folhas A4 e o PDF fica pronto para baixar.' },
+    { q: 'Dá para converter um site pelo link?', a: 'Não. Um site não consegue ler outro pelo navegador, então a conversão por link exigiria um servidor. Para salvar uma página da internet, abra a página, aperte Ctrl+P (ou Cmd+P no Mac) e escolha Salvar como PDF.' },
+    { q: 'O texto do PDF fica selecionável?', a: 'No botão Criar PDF, não: cada folha é uma imagem da página. Para manter o texto selecionável e os links funcionando, use o botão Salvar pelo navegador, que abre a impressão com o seu HTML, e escolha Salvar como PDF em Destino.' },
+    { q: 'Por que as imagens ou o estilo não apareceram?', a: 'Porque o arquivo aponta para imagens e folhas de estilo que estavam na mesma pasta dele, e só o .html foi enviado. Funciona quando o estilo está dentro do próprio HTML e as imagens estão embutidas ou em endereços públicos que permitem o uso em outros sites.' },
+    { q: 'O JavaScript da página é executado?', a: 'Não. Por segurança, o código é aberto num quadro isolado e os scripts não rodam. Conteúdo que só aparece depois de um script, como gráficos gerados na hora, fica de fora.' },
+    { q: 'Como evitar que uma linha seja cortada entre duas folhas?', a: 'A página é fatiada na altura da folha, então uma linha ou imagem pode ficar dividida. Para controlar as quebras, use o botão Salvar pelo navegador, que respeita as regras de impressão do CSS, como break-inside: avoid.' },
+    { q: 'Meu arquivo é enviado para algum servidor?', a: 'Não. O HTML é lido e convertido no navegador. Só são buscados na internet os arquivos que o próprio código pede, como imagens e fontes em endereços públicos.' },
+  ]}
+/>

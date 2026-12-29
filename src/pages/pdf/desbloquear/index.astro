@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfUnlock}
+  mode="unlock"
+  hero={{
+    title: 'Desbloquear PDF',
+    highlight: 'e tirar a senha',
+    text: 'Tire a senha de um PDF que você sabe abrir, ou libere copiar e imprimir. O arquivo e a senha ficam no seu navegador.',
+  }}
+  guideTitle="Como tirar a senha de um PDF"
+  faqs={[
+    { q: 'Como tirar a senha de um PDF?', a: 'Adicione o PDF, digite a senha que abre o arquivo e clique em Desbloquear PDF. A cópia baixada abre direto, sem pedir senha, e passa a funcionar nas outras ferramentas.' },
+    { q: 'Dá para desbloquear um PDF sem saber a senha?', a: 'Só quando o PDF abre normalmente e apenas bloqueia copiar, imprimir ou editar: nesse caso deixe o campo de senha vazio. Se o arquivo pede senha para abrir, é preciso informá-la. O Kompres não quebra nem adivinha senhas.' },
+    { q: 'Posso tirar a senha de qualquer PDF?', a: 'Use em arquivos seus ou que você tem autorização para alterar, como extratos, holerites e boletos que chegam com senha. Remover a proteção de um documento de outra pessoa sem permissão pode ser ilegal.' },
+    { q: 'A senha é enviada para algum servidor?', a: 'Não. O arquivo é aberto e regravado no próprio navegador. Nem o PDF nem a senha saem do seu aparelho.' },
+    { q: 'Apareceu "senha incorreta". O que conferir?', a: 'Maiúsculas e minúsculas contam, e espaços também. Em faturas e extratos, a senha costuma ser parte do CPF ou do CEP: confira na mensagem de quem enviou quais dígitos usar.' },
+    { q: 'O conteúdo do PDF muda depois de desbloquear?', a: 'Não. Páginas, texto, imagens e assinaturas visuais continuam iguais. Só a criptografia e as restrições saem. Assinaturas digitais com certificado deixam de valer, porque o arquivo foi regravado.' },
+  ]}
+/>

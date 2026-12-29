@@ -72,6 +72,17 @@
 
 /* PDF para texto: caixa "Separar páginas" e área com o texto extraído. */
 .tool-workspace .pdf-text-result { order: 8; }
+/* Comparar PDFs: uma seção por página diferente, com a imagem das diferenças e o texto marcado. */
+.tool-workspace .pdf-compare { order: 8; }
+.pdf-compare { display: grid; gap: var(--space-6); margin-bottom: var(--space-8); min-width: 0; }
+.pdf-compare-legend { color: var(--muted); font-size: var(--fs-small); }
+.pdf-compare-page { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); min-width: 0; }
+.pdf-compare-page h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--fs-body); }
+.pdf-compare-page h3 small { color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.pdf-compare-page img { display: block; width: 100%; max-width: 900px; height: auto; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--white); }
+.pdf-compare-text { font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere; }
+.pdf-compare-text del { color: var(--danger-text); }
+.pdf-compare-text ins { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .pdf-text-result { margin-block: var(--space-1) var(--space-8); min-width: 0; }
 .pdf-text-result > label { display: block; margin-bottom: var(--space-2); color: var(--muted); font-size: var(--fs-small); }
 .pdf-text-result textarea { display: block; width: 100%; box-sizing: border-box; min-height: 420px; resize: vertical; padding: var(--space-4); background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-sm); font: inherit; font-size: var(--fs-ui); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }

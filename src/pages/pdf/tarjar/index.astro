@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Guide from '../../../components/Guide.astro';
+import PdfSignTool from '../../../components/tools/PdfSignTool.astro';
+import { pages } from '../../../data/pages';
+import { PDF_LIBS } from '../../../data/libs';
+---
+<Base
+  page={pages.pdfRedact}
+  section="pdf"
+  tool="pdf-sign"
+  styles={['/css/pdf-sign.css?v=7']}
+>
+  <Hero
+    title="Tarjar PDF"
+    highlight="e ocultar dados"
+    text="Cubra CPF, endereço, assinatura ou valores com tarja preta. O texto de baixo é apagado do arquivo, e o PDF não sai do navegador."
+  />
+  <PdfSignTool variant="redact" />
+  <Guide
+    title="Como tarjar um PDF online"
+    faqs={[
+      { q: 'Como ocultar texto ou dados em um PDF?', a: 'Adicione o PDF e arraste o mouse, ou o dedo, sobre o trecho que deve sumir: aparece uma tarja preta. Ajuste pela alça do canto, repita nas outras páginas e clique em Baixar PDF tarjado.' },
+      { q: 'O texto embaixo da tarja é apagado mesmo?', a: 'Sim. Desenhar um retângulo preto por cima não basta, porque o texto continua no arquivo e pode ser copiado. Por isso cada página com tarja é refeita como imagem, já com a tarja pintada: o que estava embaixo deixa de existir no PDF.' },
+      { q: 'As páginas tarjadas mudam em alguma coisa?', a: 'Elas viram imagem a 150 pontos por polegada: continuam legíveis na tela e na impressão, mas o texto delas não pode mais ser selecionado nem pesquisado. As páginas sem tarja são copiadas como estão.' },
+      { q: 'Serve para anonimizar documentos e atender à LGPD?', a: 'Serve para tirar dados pessoais de um documento antes de enviar ou publicar. Confira o resultado página por página, e lembre que o nome do autor e as datas do arquivo ficam nos metadados: tire com <a href="/pdf/remover-metadados/">Remover metadados</a>.' },
+      { q: 'Posso tarjar a mesma área em várias páginas?', a: 'Cada tarja vale para a página em que foi desenhada. Use as miniaturas para passar pelas páginas e marcar cada uma; as que têm tarja ficam sinalizadas.' },
+      { q: 'Meu documento é enviado para algum servidor?', a: 'Não. O PDF é aberto, tarjado e montado no seu navegador. PDFs protegidos por senha precisam passar antes por <a href="/pdf/desbloquear/">Desbloquear PDF</a>.' },
+    ]}
+  />
+
+  {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
+  <script slot="scripts" is:inline src="/js/pdf-tools.js?v=ferramentas-1"></script>
+  <script slot="scripts" is:inline src="/js/pdf-sign.js?v=ferramentas-1"></script>
+</Base>

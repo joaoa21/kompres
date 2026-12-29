@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfMetadata}
+  mode="metadata"
+  hero={{
+    title: 'Remover metadados',
+    highlight: 'de um PDF',
+    text: 'Todo PDF guarda autor, programa usado e datas. Apague esses dados antes de enviar, sem mexer no conteúdo das páginas.',
+  }}
+  guideTitle="Como apagar os metadados de um PDF"
+  faqs={[
+    { q: 'O que são os metadados de um PDF?', a: 'São informações gravadas junto com o arquivo e que não aparecem nas páginas: título, autor (muitas vezes o nome do usuário do computador), assunto, palavras-chave, programa que criou o PDF e datas de criação e de alteração.' },
+    { q: 'Como remover os metadados de um PDF?', a: 'Adicione o PDF e clique em Remover metadados. O aviso mostra quais campos foram apagados, e o arquivo baixado sai com as propriedades em branco.' },
+    { q: 'Quais metadados são apagados do PDF?', a: 'O dicionário de informações do documento (título, autor, assunto, palavras-chave, programa e datas) e o bloco XMP, que repete esses dados em outro formato. O conteúdo das páginas, os links e os marcadores não mudam.' },
+    { q: 'Isso remove dados escondidos dentro das páginas?', a: 'Não. Texto coberto por tarjas, comentários, camadas ocultas e dados dentro de imagens continuam no arquivo. Para apagar de verdade um trecho da página, use <a href="/pdf/tarjar/">Tarjar PDF</a>. Para fotos, use <a href="/remover-metadados/">Remover metadados de imagens</a> antes de montar o PDF.' },
+    { q: 'Como conferir se os metadados foram removidos?', a: 'Abra o PDF baixado no leitor e veja Propriedades do documento (no Adobe Reader, Ctrl+D). Os campos devem aparecer vazios.' },
+    { q: 'O arquivo é enviado para algum servidor?', a: 'Não. A limpeza é feita no navegador e o documento não sai do seu aparelho.' },
+  ]}
+/>

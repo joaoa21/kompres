@@ -291,6 +291,81 @@ const related: Record<PageKey, RelatedItem[]> = {
     r('compress', 'Deixe o resultado mais leve'),
     r('upscaleImage', 'Dobre a resolução antes de editar'),
   ],
+  pdfFill: [
+    r('pdfSign', 'Falta assinar? Desenhe a assinatura'),
+    r('pdfCompress', 'Diminua o tamanho para enviar'),
+    r('pdfMerge', 'Junte com os outros documentos'),
+  ],
+  pdfRedact: [
+    r('pdfMetadata', 'Tire também autor e datas do arquivo'),
+    r('pdfProtect', 'Coloque senha no documento'),
+    r('pdfCompress', 'Diminua o tamanho para enviar'),
+  ],
+  pdfOcr: [
+    r('pdfToText', 'Copie o texto do PDF'),
+    r('pdfToMarkdown', 'Leve o texto para Markdown'),
+    r('pdfCompress', 'Diminua o tamanho do PDF escaneado'),
+  ],
+  pdfScan: [
+    r('pdfOcr', 'Deixe o texto do documento pesquisável'),
+    r('pdfCompress', 'Diminua o tamanho para enviar'),
+    r('pdfRedact', 'Cubra o CPF e outros dados antes de enviar'),
+  ],
+  pdfExtractImages: [
+    r('pdfToImages', 'Quer a página inteira? Converta em JPG'),
+    r('pdfToText', 'Copie também o texto do PDF'),
+    r('pdfCompress', 'Diminua o tamanho do PDF'),
+  ],
+  pdfCompare: [
+    r('pdfMerge', 'Junte as versões num arquivo só'),
+    r('pdfToText', 'Copie o texto do PDF'),
+    r('pdfSign', 'Conferiu? Assine o documento'),
+  ],
+  pdfFromHtml: [
+    r('pdfCompress', 'Diminua o tamanho do PDF'),
+    r('pdfNumber', 'Numere as páginas'),
+    r('pdfMerge', 'Junte com outros PDFs'),
+  ],
+  pdfProtect: [
+    r('pdfCompress', 'Vai enviar por e-mail? Comprima antes de proteger'),
+    r('pdfMetadata', 'Apague autor e datas guardados no arquivo'),
+    r('pdfWatermark', 'Marque as páginas como confidencial'),
+  ],
+  pdfUnlock: [
+    r('pdfMerge', 'Agora dá para juntar com outros PDFs'),
+    r('pdfToText', 'Copie o texto do PDF liberado'),
+    r('pdfProtect', 'Coloque uma senha nova'),
+  ],
+  pdfRepair: [
+    r('pdfCompress', 'Diminua o tamanho do arquivo recuperado'),
+    r('pdfOrganize', 'Confira as páginas e tire as que vieram em branco'),
+    r('pdfToImages', 'Salve as páginas como imagem por garantia'),
+  ],
+  pdfMetadata: [
+    r('pdfProtect', 'Coloque senha antes de enviar'),
+    r('removeMetadata', 'Fotos também guardam dados: limpe as imagens'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfGray: [
+    r('pdfNup', 'Imprima várias páginas em cada folha'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+    r('pdfCrop', 'Corte as margens antes de imprimir'),
+  ],
+  pdfNup: [
+    r('pdfGray', 'Imprima em preto e branco e gaste menos tinta'),
+    r('pdfNumber', 'Numere as folhas'),
+    r('pdfCompress', 'Diminua o tamanho do arquivo'),
+  ],
+  pdfResize: [
+    r('pdfMerge', 'Junte com outros PDFs do mesmo tamanho'),
+    r('pdfNumber', 'Numere as páginas'),
+    r('pdfCrop', 'Corte as margens que sobraram'),
+  ],
+  pdfToMarkdown: [
+    r('pdfToText', 'Prefere texto simples? Extraia em .txt'),
+    r('pdfSplit', 'Salve só as páginas que importam'),
+    r('pdfToImages', 'PDF escaneado? Converta as páginas em JPG'),
+  ],
   pdfToText: [
     r('pdfToImages', 'PDF escaneado? Converta as páginas em JPG'),
     r('pdfSplit', 'Salve só as páginas que importam'),

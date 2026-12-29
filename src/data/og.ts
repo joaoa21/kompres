@@ -73,6 +73,21 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   editor: { headline: 'Editor de fotos', subline: 'Recorte, filtros, texto, retoque de pele, remover fundo e melhorar com IA, tudo na mesma tela.', icon: 'sliders' },
   pdfToText: { headline: 'PDF para texto', subline: 'Copie ou baixe o texto do PDF em .txt.', icon: 'fileText' },
   pdfCrop: { headline: 'Recortar PDF', subline: 'Corte as margens de todas as páginas.', icon: 'crop' },
+  pdfFill: { headline: 'Preencher PDF', subline: 'Escreva nome, CPF e datas direto na página.', icon: 'type' },
+  pdfRedact: { headline: 'Tarjar PDF', subline: 'Cubra dados sensíveis e apague o texto de baixo.', icon: 'eyeOff' },
+  pdfOcr: { headline: 'OCR de PDF', subline: 'Deixe o PDF escaneado pesquisável, no navegador.', icon: 'scanText' },
+  pdfScan: { headline: 'Digitalizar para PDF', subline: 'A foto do documento vira PDF limpo, como de scanner.', icon: 'scanLine' },
+  pdfExtractImages: { headline: 'Extrair imagens de PDF', subline: 'Salve as fotos e figuras de dentro do PDF.', icon: 'images' },
+  pdfCompare: { headline: 'Comparar PDFs', subline: 'Veja o que mudou entre duas versões.', icon: 'columns2' },
+  pdfFromHtml: { headline: 'HTML para PDF', subline: 'Arquivo ou código HTML em folhas A4.', icon: 'codeXml' },
+  pdfProtect: { headline: 'Proteger PDF com senha', subline: 'Criptografia AES de 256 bits, sem enviar o arquivo.', icon: 'lock' },
+  pdfUnlock: { headline: 'Desbloquear PDF', subline: 'Tire a senha de um PDF que você sabe abrir.', icon: 'lockOpen' },
+  pdfRepair: { headline: 'Reparar PDF', subline: 'Recupere um arquivo que não abre ou dá erro.', icon: 'wrench' },
+  pdfMetadata: { headline: 'Remover metadados de PDF', subline: 'Apague autor, programa e datas antes de enviar.', icon: 'tag' },
+  pdfGray: { headline: 'PDF em preto e branco', subline: 'Tons de cinza para gastar menos tinta.', icon: 'contrast' },
+  pdfNup: { headline: 'Várias páginas por folha', subline: '2, 4, 6, 9 ou 16 páginas em cada folha.', icon: 'grid' },
+  pdfResize: { headline: 'Ajustar PDF para A4', subline: 'Todas as páginas no mesmo tamanho, sem cortar.', icon: 'scaling' },
+  pdfToMarkdown: { headline: 'PDF para Markdown', subline: 'Texto com títulos e listas, pronto para IA.', icon: 'fileCode' },
 };
 
 export const ogCards: OgCard[] = (Object.keys(cards) as PageKey[]).map((key) => ({

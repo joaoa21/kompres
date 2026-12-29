@@ -1,0 +1,24 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfScan}
+  mode="images"
+  scan
+  hero={{
+    title: 'Digitalizar documento',
+    highlight: 'para PDF',
+    text: 'Fotografe o documento com o celular e transforme em PDF com cara de scanner: papel branco, sem sombra e texto nítido. A foto não sai do aparelho.',
+  }}
+  guideTitle="Como digitalizar um documento pelo celular"
+  faqs={[
+    { q: 'Como escanear um documento pelo celular, sem scanner?', a: 'Fotografe cada página com o celular, de cima e com boa luz, e adicione as fotos aqui. Em Aparência, a opção Documento deixa o papel branco e tira a sombra. Arraste as fotos para acertar a ordem e clique em Criar PDF.' },
+    { q: 'Como colocar frente e verso do RG ou da CNH na mesma folha?', a: 'Adicione a foto da frente e a do verso e escolha <strong>Duas · frente e verso</strong> em Imagens por página. As duas ficam na mesma folha A4, uma acima da outra, prontas para imprimir ou enviar.' },
+    { q: 'O que a aparência Documento faz na foto?', a: 'Ela compara cada ponto da foto com a luz ao redor: o papel amarelado ou sombreado vira branco e o texto fica mais escuro, como numa digitalização. Carimbos e assinaturas coloridos continuam coloridos. Em Preto e branco, tudo sai em tons de cinza e o arquivo fica menor.' },
+    { q: 'Como tirar uma boa foto do documento?', a: 'Apoie a folha numa superfície lisa e escura, deixe o celular paralelo ao papel, enquadre a folha inteira e evite o flash, que cria reflexo. Se sobrar mesa em volta, recorte antes no <a href="/recortar/">recortador de imagens</a>.' },
+    { q: 'O PDF digitalizado fica pesado?', a: 'Não. Cada foto é reduzida para até 2.480 pontos no lado maior, o equivalente a uma folha A4 a 300 DPI, e gravada em JPEG. Uma página costuma ficar entre 200 e 600 KB. Se o site de destino pedir menos, use <a href="/pdf/comprimir-para-1mb/">Comprimir PDF para 1 MB</a>.' },
+    { q: 'Dá para pesquisar o texto do documento digitalizado?', a: 'Depois de criar o PDF, passe o arquivo pelo <a href="/pdf/ocr/">OCR de PDF</a>: ele reconhece o texto das páginas e o PDF passa a aceitar busca, seleção e cópia.' },
+    { q: 'Minhas fotos são enviadas para algum servidor?', a: 'Não. As fotos são tratadas e o PDF é montado no seu navegador. Isso vale para RG, CNH, comprovantes e contratos: nada é enviado ao Kompres.' },
+  ]}
+/>

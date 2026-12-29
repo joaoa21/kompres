@@ -11,7 +11,7 @@ import { PDF_LIBS } from '../../../data/libs';
   section="pdf"
  
   tool="pdf-sign"
-  styles={['/css/pdf-sign.css?v=6']}
+  styles={['/css/pdf-sign.css?v=7']}
 >
   <Hero
     title="Assinar PDF"
@@ -33,6 +33,6 @@ import { PDF_LIBS } from '../../../data/libs';
   />
 
   {PDF_LIBS.map((src) => <script is:inline slot="libs" src={src}></script>)}
-  <script slot="scripts" is:inline src="/js/pdf-tools.js?v=vistoria-1"></script>
-  <script slot="scripts" is:inline src="/js/pdf-sign.js?v=vistoria-1"></script>
+  <script slot="scripts" is:inline src="/js/pdf-tools.js?v=ferramentas-1"></script>
+  <script slot="scripts" is:inline src="/js/pdf-sign.js?v=ferramentas-1"></script>
 </Base>
