@@ -226,3 +226,11 @@ Teste com medição e, depois dele, a decisão do João de oferecer os dois: o R
 - **Comparação:** `public/js/video-compare.js` + `.video-compare` (`gif-tools.css`), com a linha do Melhorar imagem e os dois vídeos tocando juntos.
 - **Textos:** não prometer recuperar detalhe perdido, foco ou tremido. O ganho é maior em vídeo pequeno ou muito comprimido.
 - **Falta testar:** celular, computador sem placa dedicada, Safari, Firefox e um vídeo real recebido pelo WhatsApp.
+
+## Rodada de 29/12/2026: figurinha com vídeo e com som
+
+- **`/figurinha-animada-whatsapp/` recebe vídeo** (MP4, MOV, WebM), com trecho de até 10 s (`ClipFields`, abre em 5 s). Continua em `GifConvertTool.astro` com `mode="sticker"` + `gif-tools.js`.
+- **Sem som:** WebP animado de até 500 KB. Do segundo quadro em diante só entram os blocos de 16 px que mudaram (`changeEncoder`, com cor e transparência codificadas à parte para não marcar as bordas), com 15, 12 ou 10 quadros por segundo conforme o trecho. Se não couber, baixa a qualidade e depois os quadros.
+- **Com som:** WebP não guarda áudio e pacote com som só entra no WhatsApp por aplicativo instalado. A página entrega um MP4 de até 720 px e mostra o passo a passo do editor do WhatsApp (Figurinhas, Criar, som original). O botão de enviar fica escondido, porque mandaria um vídeo comum; no iPhone vira "Salvar nas Fotos".
+- **Peças comuns:** `video-file.js` (`kompres.videoFile`: abrir vídeo, mensagens, HDR) saiu do `video-tool.js`; `kompres.clipPlayer` ("Ver trecho") foi para o `clip-range.js`; `ShareDone` aceita conteúdo.
+- **Falta testar num celular:** a figurinha sem som chegando como figurinha e o caminho com som dentro do WhatsApp (Android e iPhone).

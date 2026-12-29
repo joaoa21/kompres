@@ -148,7 +148,7 @@ const related: Record<PageKey, RelatedItem[]> = {
   ],
   whatsappSticker: [
     r('gifMaker', 'Monte o GIF com fotos e texto antes'),
-    r('videoToGif', 'Um trecho de vídeo também vira GIF'),
+    r('videoToGif', 'O mesmo trecho de vídeo, em GIF'),
     r('compressGif', 'GIF muito pesado? Comprima primeiro'),
   ],
   jpgToPng: [

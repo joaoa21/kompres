@@ -39,7 +39,7 @@ const cards: Record<PageKey, Omit<OgCard, 'slug'>> = {
   gifMaker: { headline: 'Criar GIF', subline: 'Junte fotos em um GIF animado, com ordem e velocidade.', icon: 'film' },
   gifToMp4: { headline: 'GIF para MP4', subline: 'O GIF vira vídeo para postar no Instagram e no status, bem mais leve.', icon: 'film' },
   compressGif: { headline: 'Comprimir GIF', subline: 'GIF mais leve escolhendo largura, cores e quadros, com o antes e depois.', icon: 'shrink' },
-  whatsappSticker: { headline: 'Figurinha animada para WhatsApp', subline: 'GIF ou foto viram figurinha de 512 px, dentro do limite do WhatsApp.', icon: 'film' },
+  whatsappSticker: { headline: 'Figurinha animada para WhatsApp', subline: 'Vídeo, GIF ou foto viram figurinha, com ou sem som.', icon: 'film' },
   enhanceVideo: { headline: 'Melhorar vídeo com IA', subline: 'Mais resolução e nitidez em vídeos pequenos ou comprimidos, sem enviar o vídeo.', icon: 'sparkles' },
   compressVideo: { headline: 'Comprimir vídeo', subline: 'MP4 e MOV com menos MB para o WhatsApp e o e-mail, sem enviar o vídeo.', icon: 'shrink' },
   videoToGif: { headline: 'Vídeo para GIF', subline: 'Escolha um trecho de até 15 segundos e baixe em GIF, sem enviar o vídeo.', icon: 'film' },
