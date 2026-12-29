@@ -5,7 +5,7 @@ import Guide from '../../components/Guide.astro';
 import VideoTool from '../../components/tools/VideoTool.astro';
 import { pages } from '../../data/pages';
 ---
-<Base page={pages.compressVideo} section="video" tool="video-compress" styles={['/css/gif-maker.css?v=4', '/css/gif-tools.css?v=2']}>
+<Base page={pages.compressVideo} section="video" tool="video-compress" styles={['/css/gif-maker.css?v=5', '/css/gif-tools.css?v=3']}>
   <Hero
     title="Comprimir vídeo"
     highlight="grátis e com som"
@@ -33,8 +33,9 @@ import { pages } from '../../data/pages';
     ]}
   />
 
-  <script slot="scripts" is:inline src="/js/share-done.js?v=1"></script>
-  <script slot="scripts" is:inline src="/js/clip-range.js?v=1"></script>
-  <script slot="scripts" is:inline src="/js/video-tool.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/share-done.js?v=2"></script>
+  <script slot="scripts" is:inline src="/js/clip-range.js?v=2"></script>
+  <script slot="scripts" is:inline src="/js/video-file.js?v=1"></script>
+  <script slot="scripts" is:inline src="/js/video-tool.js?v=2"></script>
   <script slot="scripts" is:inline src="/js/video-compress.js?v=1"></script>
 </Base>

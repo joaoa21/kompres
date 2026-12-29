@@ -1,18 +1,19 @@
 ---
 /** GIF para MP4, Comprimir GIF e Figurinha animada para WhatsApp (gif-tools.js).
- *  Recebem um GIF pronto (a figurinha também aceita uma foto), mostram o antes e o depois
+ *  Recebem um GIF pronto (a figurinha também aceita vídeo e foto), mostram o antes e o depois
  *  e baixam o resultado. Tudo no navegador. */
 interface Props { mode: 'mp4' | 'compress' | 'sticker'; heading: string; intro: string }
+import ClipFields from './ClipFields.astro';
 import OptionGroup from './OptionGroup.astro';
 import ShareDone from './ShareDone.astro';
 import DropZone from '../DropZone.astro';
 import ToolSection from '../ToolSection.astro';
 const { mode, heading, intro } = Astro.props;
 
-const accept = mode === 'sticker' ? 'image/gif,image/png,image/jpeg,image/webp,.gif' : 'image/gif,.gif';
+const accept = mode === 'sticker' ? 'video/mp4,video/quicktime,video/webm,image/gif,image/png,image/jpeg,image/webp,.mp4,.m4v,.mov,.webm,.gif' : 'image/gif,.gif';
 const run = { mp4: 'Converter e baixar MP4', compress: 'Comprimir e baixar GIF', sticker: 'Criar e baixar figurinha' }[mode];
 const dropText = mode === 'sticker'
-  ? { title: 'Arraste um GIF ou uma foto aqui', formats: 'GIF, PNG, JPG, WebP' }
+  ? { title: 'Arraste um vídeo, GIF ou foto aqui', formats: 'MP4, MOV, WebM, GIF, PNG, JPG, WebP' }
   : { title: 'Arraste um GIF aqui', formats: 'um GIF animado por vez' };
 const widthsCompress = [
   { value: '0', label: 'Original' },
@@ -36,9 +37,13 @@ const fits = [
   { value: 'fit', label: 'Inteira' },
   { value: 'fill', label: 'Preencher' },
 ];
+const sounds = [
+  { value: 'remove', label: 'Sem som' },
+  { value: 'keep', label: 'Com som' },
+];
 ---
 <ToolSection heading={heading} class="gif-tool gif-convert" data-mode={mode}>
-  <Fragment slot="intro">{intro} Não tem GIF? <a href="/criar-gif/" data-ah-label="Sem GIF: criar com fotos">Crie&nbsp;um com&nbsp;fotos</a> ou <a href="/converter/video-para-gif/" data-ah-label="Sem GIF: criar com vídeo">com&nbsp;um&nbsp;vídeo</a>.</Fragment>
+  <Fragment slot="intro">{intro}{mode !== 'sticker' && <> Não tem GIF? <a href="/criar-gif/" data-ah-label="Sem GIF: criar com fotos">Crie&nbsp;um com&nbsp;fotos</a> ou <a href="/converter/video-para-gif/" data-ah-label="Sem GIF: criar com vídeo">com&nbsp;um&nbsp;vídeo</a>.</>}</Fragment>
 
   <Fragment slot="side">
     <div class="controls page-inner controls-gif">
@@ -56,9 +61,12 @@ const fits = [
         <OptionGroup label="Largura" name="gtWidth" options={widthsMp4} ariaLabel="Largura do vídeo"
           hint="O MP4 costuma sair bem menor que o GIF, mesmo na largura original." />
       </>}
-      {mode === 'sticker' &&
+      {mode === 'sticker' && <>
+        <OptionGroup label="Som" name="gtSound" options={sounds} ariaLabel="Som da figurinha" hidden
+          hint="Sem som, sai a figurinha pronta. Com som, sai um vídeo curto, e você termina a figurinha no WhatsApp do celular." />
         <OptionGroup label="Enquadramento" name="gtFit" options={fits} ariaLabel="Enquadramento da figurinha"
-          hint="A figurinha é quadrada, de 512 × 512 px. Inteira deixa sobras transparentes; Preencher corta as bordas. O WhatsApp aceita até 500 KB (parada, 100 KB): a página ajusta a qualidade sozinha para caber." />}
+          hint="A figurinha é quadrada, de 512 × 512 px. Inteira deixa sobras transparentes; Preencher corta as bordas. O WhatsApp aceita até 500 KB (parada, 100 KB): a página ajusta a qualidade sozinha para caber." />
+      </>}
     </div>
 
     <div class="action-bar page-inner">
@@ -69,15 +77,25 @@ const fits = [
 
   <p class="tool-status page-inner" id="gtStatus" role="status" aria-live="polite" hidden></p>
 
-  <DropZone id="gtDrop" inputId="gtFile" accept={accept} label={mode === 'sticker' ? 'Selecionar GIF ou foto' : 'Selecionar GIF'}
+  <DropZone id="gtDrop" inputId="gtFile" accept={accept} label={mode === 'sticker' ? 'Selecionar vídeo, GIF ou foto' : 'Selecionar GIF'}
     title={dropText.title} formats={dropText.formats} hint="" />
 
   <div class="tool-stage page-inner gif-stage" id="gtStage" hidden>
-    <ShareDone id="gtDone" what={what} />
+    <ShareDone id="gtDone" what={what}>
+      {mode === 'sticker' && <div class="share-done-steps" id="gtSoundSteps" hidden>
+        <ol>
+          <li>Numa conversa do WhatsApp, abra as figurinhas e toque em <strong>Criar</strong>.</li>
+          <li>Escolha este vídeo na galeria.</li>
+          <li>Toque no ícone de som, mantenha o som original e envie.</li>
+        </ol>
+        <small>Se o ícone de som não aparecer, atualize o WhatsApp: a novidade está chegando aos poucos. Enviado direto na conversa, o arquivo chega como vídeo comum.</small>
+      </div>}
+    </ShareDone>
     <div class="gt-compare">
       <figure class="gt-side">
         <figcaption><span>Antes</span><span id="gtBeforeInfo" class="gt-info"></span></figcaption>
-        <div class="gt-view"><img id="gtBefore" alt="GIF original" data-ah-mask></div>
+        <div class="gt-view"><img id="gtBefore" alt={mode === 'sticker' ? 'Imagem original' : 'GIF original'} data-ah-mask>
+          {mode === 'sticker' && <video id="gtBeforeVideo" controls playsinline preload="metadata" aria-label="Vídeo original" data-ah-mask hidden></video>}</div>
       </figure>
       <figure class="gt-side" id="gtAfterBox" hidden>
         <figcaption><span>Depois</span><span id="gtAfterInfo" class="gt-info"></span></figcaption>
@@ -85,8 +103,15 @@ const fits = [
           {mode === 'mp4'
             ? <video id="gtAfterVideo" muted loop playsinline autoplay aria-label="Vídeo MP4 gerado"></video>
             : <img id="gtAfter" alt={mode === 'sticker' ? 'Figurinha gerada' : 'GIF comprimido'}>}
+          {mode === 'sticker' && <video id="gtAfterVideo" controls loop playsinline aria-label="Vídeo com som gerado" hidden></video>}
         </div>
       </figure>
     </div>
+    {mode === 'sticker' && <div class="gif-video" id="gtClip" hidden>
+      <div class="gif-video-head"><h3>Escolha o trecho</h3></div>
+      <div class="gif-video-fields"><ClipFields prefix="gtClip" clock /></div>
+      <p class="gif-video-hint" id="gtClipHint" role="status" aria-live="polite"></p>
+      <div class="gif-video-actions"><button type="button" class="btn btn-outline" id="gtClipPlay">Ver trecho</button></div>
+    </div>}
   </div>
 </ToolSection>

@@ -1990,7 +1990,7 @@ html.light .dl-menu { box-shadow: 0 12px 32px var(--shade-1); }
 .support-btn svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 @media (hover: hover) { .support-btn:hover { background: transparent; color: var(--accent-text); } }
 html.light .support-btn { color: var(--white); }
-@media (hover: hover) { html.light .support-btn:hover { background: transparent; } }
+@media (hover: hover) { html.light .support-btn:hover { color: var(--accent-text); } }
 @media (max-width: 600px) { .support-btn span { display: none; } .support-btn { padding: var(--space-2); } }
 
 .support-dialog {

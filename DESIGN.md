@@ -121,6 +121,7 @@ Assinatura: o verde-limão sobre grafite, usado só em ação e resultado.
 - `.progress-bar` com `.progress-fill`: progresso de trabalho demorado, com `role="progressbar"` e a porcentagem também no `.tool-status`.
 - `.art-play`: botão de tocar sobre a ilustração das ferramentas de vídeo.
 - `ClipFields.astro` (com `/js/clip-range.js`): início e fim de um trecho de vídeo, com controle deslizante e tempo digitável. Vai dentro de `.gif-video-fields`; `clock` mostra minutos e segundos.
+- `ShareDone.astro` (com `/js/share-done.js`): aviso depois de baixar, com enviar e baixar de novo. Aceita um passo a passo dentro (`.share-done-steps`: lista numerada e uma observação em `small`), para quando a pessoa termina em outro aplicativo.
 - `VideoTool.astro` (com `/js/video-tool.js`): ferramenta de um vídeo só. `mode="compress"` ou `mode="enhance"`; ferramenta nova desse tipo entra como outro `mode` e um script com `makePlan` e `create`.
 - `.video-compare` (com `/js/video-compare.js`): antes e depois de um vídeo no mesmo quadro, com a linha `.up-compare` do Melhorar imagem. Precisa de `upscale.css`.
 - `.action-meta[data-lift]`: no computador, sobe para o cabeçalho junto com o botão de baixar.
