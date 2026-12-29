@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfNup}
+  mode="nup"
+  hero={{
+    title: 'Várias páginas',
+    highlight: 'por folha',
+    text: 'Coloque 2, 4, 6, 9 ou 16 páginas do PDF em cada folha. Bom para imprimir slides e apostilas gastando menos papel.',
+  }}
+  guideTitle="Como imprimir várias páginas do PDF em uma folha"
+  faqs={[
+    { q: 'Como colocar várias páginas em uma folha?', a: 'Adicione o PDF, escolha quantas páginas cabem em cada folha e clique em Montar folhas. O PDF novo já sai com as páginas reduzidas e arrumadas, pronto para imprimir em qualquer impressora.' },
+    { q: 'Em que ordem as páginas ficam na folha?', a: 'Da esquerda para a direita e de cima para baixo, como a leitura. Com o campo Páginas você escolhe quais entram e em que ordem, por exemplo 1-8 ou 3, 1, 2.' },
+    { q: 'O texto perde nitidez ao reduzir as páginas?', a: 'Não. As páginas são reduzidas como desenho vetorial, sem virar imagem: o texto continua nítido e selecionável em qualquer ampliação.' },
+    { q: 'Quantas páginas por folha dá para ler bem?', a: 'Slides em 2 ou 4 por folha continuam legíveis. Textos corridos ficam bons em 2 por folha. Em 9 ou 16, serve como índice visual ou rascunho.' },
+    { q: 'O que muda com a orientação automática?', a: 'A folha fica em pé ou deitada conforme o que deixa as páginas maiores. Duas páginas em pé, por exemplo, ficam lado a lado em uma folha deitada.' },
+    { q: 'Os links e campos de formulário continuam?', a: 'Não. O conteúdo visível das páginas vai para a folha nova, mas links clicáveis, campos de formulário e comentários ficam de fora.' },
+  ]}
+/>

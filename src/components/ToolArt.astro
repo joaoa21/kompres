@@ -101,7 +101,7 @@ const turn = '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path
   {kind === 'pdfRotate' && <><span class="art-pg art-side"></span><svg class="art-turn" viewBox="0 0 24 24" set:html={turn} /></>}
   {kind === 'sign' && <span class="art-pg art-l"><svg class="art-ink" viewBox="0 0 80 30" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"><path d="M3 22c8-18 12-18 12-6s6 8 10-2 6-8 8 2 8 6 12-4 8 2 10 6 12 2 20-4"/></svg></span>}
   {kind === 'proofs' && <><span class="art-pg art-s"></span><span class="art-pg art-s"></span><span class="art-sign">→</span><span class="art-pg art-stack"><b>1 2 3</b></span></>}
-  {kind === 'number' && <span class="art-pg art-l"><b>1 de 12</b></span>}
+  {kind === 'number' && <span class="art-pg art-l"><b>{to ?? '1 de 12'}</b></span>}
   {kind === 'pdfWatermark' && <span class="art-pg art-l"><strong>CÓPIA</strong></span>}
   {kind === 'circle' && <>
     <img class="art-ghost" src={src.retrato} alt="" loading={load} decoding="async" width="560" height="560">

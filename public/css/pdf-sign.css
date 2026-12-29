@@ -218,6 +218,11 @@ html.light .sign-page { box-shadow: 0 2px 14px var(--shade-2); }
 @media (hover: hover) { .sign-place:hover { outline-color: var(--accent-text); } }
 .sign-place:focus-visible { outline: 2px solid var(--accent-text); }
 .sign-place.dragging { opacity: .85; }
+/* Tarjar: a peça é um retângulo preto; os grupos de assinatura e texto somem sem mudar o espaçamento da coluna. */
+.sign-box { background: var(--black); }
+.sign-rest { display: contents; }
+.sign-rest[hidden] { display: none; }
+.sign-tool[data-variant="redact"] .sign-layer { cursor: crosshair; }
 /* Data em Helvetica abaixo da assinatura, no mesmo tamanho (em pontos) que vai para o PDF. */
 .sign-date {
   position: absolute;

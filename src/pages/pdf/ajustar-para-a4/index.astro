@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfResize}
+  mode="resize"
+  hero={{
+    title: 'Ajustar PDF',
+    highlight: 'para A4',
+    text: 'Deixe todas as páginas do PDF em A4, Carta ou Ofício. O conteúdo é ampliado ou reduzido para caber, sem cortar nem distorcer.',
+  }}
+  guideTitle="Como deixar todas as páginas do PDF em A4"
+  faqs={[
+    { q: 'Como mudar o tamanho das páginas de um PDF para A4?', a: 'Adicione o PDF, deixe o Tamanho da folha em A4 e clique em Ajustar páginas. Cada página é ampliada ou reduzida até caber na folha, centralizada.' },
+    { q: 'O conteúdo é cortado ou esticado?', a: 'Não. A proporção da página é mantida. Se o formato for diferente do A4, sobram faixas em branco em dois lados, nunca um corte.' },
+    { q: 'Para que serve ajustar o PDF para A4?', a: 'Para PDFs com páginas de tamanhos misturados, como fotos de celular, prints e documentos escaneados, e para portais e gráficas que só aceitam A4. Também resolve PDFs em Carta que saem cortados na impressora.' },
+    { q: 'O que acontece com as páginas deitadas?', a: 'Na orientação automática, página deitada vai para folha deitada e página em pé para folha em pé. Para forçar tudo em pé, escolha Em pé.' },
+    { q: 'O texto continua selecionável?', a: 'Sim. As páginas são redimensionadas como desenho vetorial, sem virar imagem. Links clicáveis e campos de formulário não são levados para o arquivo novo.' },
+    { q: 'Os documentos são enviados ao servidor?', a: 'Não. O ajuste é feito no navegador e o arquivo não sai do seu aparelho.' },
+  ]}
+/>

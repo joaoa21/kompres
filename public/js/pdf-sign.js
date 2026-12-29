@@ -23,6 +23,7 @@ kompres.register('pdf-sign', (signal, document) => {
   const allBtn = field('signAll');
   const initialsBtn = field('signInitials');
   const textBtn = field('signText');
+  const boxBtn = document.getElementById('signBox'); // só existe em /pdf/tarjar/
   const textSizeInput = field('signTextSize');
   const textSizeValue = field('signTextSizeValue');
   const dateBox = field('signDate');
@@ -44,6 +45,7 @@ kompres.register('pdf-sign', (signal, document) => {
   const ASSET_MAX = 1400;   // maior lado da imagem da assinatura gravada no PDF, em px
   const IMAGE_MAX = 1600;   // imagens enviadas são reduzidas antes de processar
   const THUMB_PX = 96;      // lado maior das miniaturas, em px CSS
+  const MIN_BOX = 0.01;     // lado mínimo da tarja, em fração da página
   const MIN_W = 0.04;       // largura mínima da assinatura, em fração da página
   const CAP_HEIGHT = 0.72;  // altura das maiúsculas da Helvetica em relação ao tamanho
   const TEXT_MIN = 6;       // tamanho da letra das caixas de texto, em pontos
@@ -61,7 +63,12 @@ kompres.register('pdf-sign', (signal, document) => {
   let placements = [];
   let textSize = 12;        // tamanho e cor das próximas caixas de texto
   let textInk = 'black';
-  let clickTool = 'sign';   // o que o clique na página coloca: o último tipo adicionado
+  // /pdf/preencher/ é a mesma ferramenta com o texto na frente: o clique na página já escreve.
+  const fill = document.querySelector('.sign-tool')?.dataset.variant === 'fill';
+  // /pdf/tarjar/ usa o mesmo editor: as peças são tarjas pretas e as páginas tarjadas viram imagem.
+  const redact = document.querySelector('.sign-tool')?.dataset.variant === 'redact';
+  const REDACT_DPI = 150;   // nitidez das páginas tarjadas, que saem como imagem
+  let clickTool = redact ? 'box' : fill ? 'text' : 'sign';   // o que o clique na página coloca: o último tipo adicionado
   let editingAtDown = false; // havia um texto em edição quando o clique começou
   let baselineRatio = 0;
   let selected = null;
@@ -99,6 +106,7 @@ kompres.register('pdf-sign', (signal, document) => {
   const isImage = (file) => /^image\/(png|jpeg)$/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name);
 
   const isText = (p) => p.kind === 'text';
+  const isBox = (p) => p.kind === 'box';
   /** Texto como vai para o PDF: acentos compostos, sem tabulação nem espaço especial. */
   function cleanText(text) {
     return text.normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/\u00a0/g, ' ');
@@ -451,6 +459,11 @@ kompres.register('pdf-sign', (signal, document) => {
   }
   function clampPlacement(p) {
     if (isText(p)) return null; // o texto é medido na tela (layoutText)
+    if (isBox(p)) {
+      p.w = clamp(p.w, MIN_BOX, 1); p.h = clamp(p.h, MIN_BOX, 1);
+      p.x = clamp(p.x, 0, 1 - p.w); p.y = clamp(p.y, 0, 1 - p.h);
+      return null;
+    }
     const { W, H } = pageSize(p.page);
     const g = geometry(p, W, H);
     p.x = g.left / W; p.y = g.top / H; p.w = g.w / W;
@@ -662,6 +675,18 @@ kompres.register('pdf-sign', (signal, document) => {
 
   function buildPlacementEl(p) {
     if (isText(p)) return buildTextEl(p);
+    if (isBox(p)) {
+      const box = document.createElement('div');
+      box.className = 'sign-place sign-box';
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', 'Tarja. Arraste para mover; com o foco, as setas movem, + e − mudam o tamanho e Delete remove.');
+      box.innerHTML = `
+      <button type="button" class="sign-remove" aria-label="Remover esta tarja"><span class="ico i-x" aria-hidden="true"></span></button>
+      <span class="sign-resize" aria-hidden="true"></span>`;
+      p.el = box;
+      return box;
+    }
     const el = document.createElement('div');
     el.className = 'sign-place';
     el.tabIndex = 0;
@@ -678,6 +703,11 @@ kompres.register('pdf-sign', (signal, document) => {
   }
   function positionEl(p) {
     if (isText(p)) { layoutText(p); return; }
+    if (isBox(p)) {
+      Object.assign(p.el.style, { left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, height: `${p.h * 100}%` });
+      p.el.classList.toggle('selected', p === selected);
+      return;
+    }
     const style = p.el.style;
     style.left = `${p.x * 100}%`;
     style.top = `${p.y * 100}%`;
@@ -740,6 +770,18 @@ kompres.register('pdf-sign', (signal, document) => {
     setStatus();
     renderLayer();
     p.el.focus({ preventScroll: true });
+  }
+  /** Tarja nova: no ponto clicado, ou no meio da página pelo botão. */
+  function addBox(at = null, size = null) {
+    if (!source || busy) return null;
+    const w = size?.w ?? 0.3, h = size?.h ?? 0.03;
+    const p = { id: ++seq, kind: 'box', page: current, x: at ? at.x - (size ? 0 : w / 2) : 0.35, y: at ? at.y - (size ? 0 : h / 2) : 0.4 + placements.filter((item) => item.page === current).length * 0.05, w, h, el: null };
+    placements.push(p);
+    selected = p;
+    setStatus();
+    renderLayer();
+    p.el.focus({ preventScroll: true });
+    return p;
   }
   function removePlacement(p) {
     placements = placements.filter((item) => item !== p);
@@ -941,6 +983,7 @@ kompres.register('pdf-sign', (signal, document) => {
     document.execCommand('insertText', false, event.clipboardData?.getData('text/plain') || '');
   }, { signal });
 
+  boxBtn?.addEventListener('click', () => addBox(), { signal });
   addBtn.addEventListener('click', () => addPlacement(), { signal });
   allBtn.addEventListener('click', applyToAll, { signal });
   initialsBtn.addEventListener('click', applyInitials, { signal });
@@ -957,6 +1000,7 @@ kompres.register('pdf-sign', (signal, document) => {
     const at = { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height };
     const wasEditing = editingAtDown;
     editingAtDown = false;
+    if (clickTool === 'box') { if (drewBox) drewBox = false; else addBox(at); return; }
     if (clickTool === 'text') { addText(at); return; }
     // Clicar fora de um texto em edição só encerra a edição: não cria assinatura sem querer.
     if (wasEditing) { pruneEmptyTexts(); return; }
@@ -984,10 +1028,10 @@ kompres.register('pdf-sign', (signal, document) => {
       case 'ArrowRight': p.x += step; break;
       case 'ArrowUp': p.y -= step; break;
       case 'ArrowDown': p.y += step; break;
-      case '+': case '=': if (isText(p)) setTextSize(p, p.size + 1); else p.w *= 1.08; break;
-      case '-': case '_': if (isText(p)) setTextSize(p, p.size - 1); else p.w = Math.max(MIN_W, p.w / 1.08); break;
+      case '+': case '=': if (isText(p)) setTextSize(p, p.size + 1); else { p.w *= 1.08; if (isBox(p)) p.h *= 1.08; } break;
+      case '-': case '_': if (isText(p)) setTextSize(p, p.size - 1); else if (isBox(p)) { p.w /= 1.08; p.h /= 1.08; } else p.w = Math.max(MIN_W, p.w / 1.08); break;
       case 'Enter': if (isText(p)) { event.preventDefault(); enterEdit(p); } return;
-      case 'Delete': case 'Backspace': removePlacement(p); addBtn.focus(); event.preventDefault(); return;
+      case 'Delete': case 'Backspace': removePlacement(p); (redact ? boxBtn : addBtn)?.focus(); event.preventDefault(); return;
       default: return;
     }
     event.preventDefault();
@@ -997,11 +1041,19 @@ kompres.register('pdf-sign', (signal, document) => {
 
   /* ── Arrastar e redimensionar (Pointer Events: mouse, caneta e toque) ── */
 
+  let drewBox = false;
   let gesture = null; // { pointerId, p, kind, startX, startY, x0, y0, w0, rect, moved, size0, box }
 
   layer.addEventListener('pointerdown', (event) => {
     editingAtDown = !!layer.querySelector('.sign-text.editing');
     const el = event.target.closest('.sign-place');
+    if (redact && !el && !gesture && !busy && source && (event.pointerType !== 'mouse' || event.button === 0)) {
+      // Arrastar na página vazia desenha a tarja do tamanho do arrasto.
+      const rect = layer.getBoundingClientRect();
+      gesture = { kind: 'draw', p: null, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, rect, moved: false };
+      try { layer.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
+      return;
+    }
     if (!el || gesture || busy || event.target.closest('.sign-remove')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const p = placementOf(el);
@@ -1014,7 +1066,7 @@ kompres.register('pdf-sign', (signal, document) => {
     gesture = {
       moved: false, size0: p.size, box: el.getBoundingClientRect(),
       pointerId: event.pointerId, p, kind: event.target.closest('.sign-resize') ? 'resize' : 'move',
-      startX: event.clientX, startY: event.clientY, x0: p.x, y0: p.y, w0: p.w, rect: layer.getBoundingClientRect(),
+      startX: event.clientX, startY: event.clientY, x0: p.x, y0: p.y, w0: p.w, h0: p.h, rect: layer.getBoundingClientRect(),
     };
     try { el.setPointerCapture(event.pointerId); } catch { /* segue sem captura */ }
     el.classList.add('dragging');
@@ -1022,9 +1074,31 @@ kompres.register('pdf-sign', (signal, document) => {
 
   layer.addEventListener('pointermove', (event) => {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const { p, rect } = gesture;
+    const { rect } = gesture;
     const dx = (event.clientX - gesture.startX) / rect.width;
     const dy = (event.clientY - gesture.startY) / rect.height;
+    if (gesture.kind === 'draw') {
+      if (!gesture.moved) {
+        if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 6) return;
+        gesture.moved = true;
+        gesture.p = addBox({ x: (gesture.startX - rect.left) / rect.width, y: (gesture.startY - rect.top) / rect.height }, { w: MIN_BOX, h: MIN_BOX });
+        if (!gesture.p) { gesture = null; return; }
+      }
+      const box = gesture.p;
+      const x0 = (gesture.startX - rect.left) / rect.width, y0 = (gesture.startY - rect.top) / rect.height;
+      const x1 = clamp(x0 + dx, 0, 1), y1 = clamp(y0 + dy, 0, 1);
+      box.x = Math.min(x0, x1); box.y = Math.min(y0, y1);
+      box.w = Math.abs(x1 - x0); box.h = Math.abs(y1 - y0);
+      clampPlacement(box); positionEl(box);
+      return;
+    }
+    const { p } = gesture;
+    if (isBox(p)) {
+      if (gesture.kind === 'move') { p.x = gesture.x0 + dx; p.y = gesture.y0 + dy; }
+      else { p.w = clamp(gesture.w0 + dx, MIN_BOX, 1 - p.x); p.h = clamp(gesture.h0 + dy, MIN_BOX, 1 - p.y); }
+      clampPlacement(p); positionEl(p);
+      return;
+    }
     if (isText(p)) {
       const px = event.clientX - gesture.startX, py = event.clientY - gesture.startY;
       // Um toque sem arrastar abre a edição: só move depois de alguns pixels.
@@ -1058,6 +1132,13 @@ kompres.register('pdf-sign', (signal, document) => {
   function endGesture(event) {
     if (!gesture || (event && event.pointerId !== gesture.pointerId)) return;
     const { p, kind, moved } = gesture;
+    if (kind === 'draw') {
+      try { layer.releasePointerCapture(gesture.pointerId); } catch { /* já solto */ }
+      gesture = null;
+      drewBox = moved; // o clique que vem depois do arrasto não cria outra tarja
+      if (moved) setTimeout(() => { drewBox = false; }, 0);
+      return;
+    }
     p.el?.classList.remove('dragging');
     try { p.el?.releasePointerCapture(gesture.pointerId); } catch { /* já solto */ }
     gesture = null;
@@ -1075,8 +1156,9 @@ kompres.register('pdf-sign', (signal, document) => {
     allBtn.disabled = !ready || source.count < 2 || !placements.some((p) => p.page === current && !isText(p));
     initialsBtn.disabled = !ready;
     textBtn.disabled = !ready;
+    if (boxBtn) boxBtn.disabled = !ready;
     downloadBtn.disabled = !ready || !placements.some((p) => !isText(p) || p.text.trim());
-    downloadBtn.textContent = busy ? 'Montando PDF…' : 'Baixar PDF assinado';
+    downloadBtn.textContent = busy ? 'Montando PDF…' : redact ? 'Baixar PDF tarjado' : fill ? 'Baixar PDF preenchido' : 'Baixar PDF assinado';
     clearBtn.disabled = (!source && !loading) || busy;
     fileInput.disabled = busy;
     prevBtn.disabled = !source || current <= 0;
@@ -1104,7 +1186,7 @@ kompres.register('pdf-sign', (signal, document) => {
     source = null;
     if (doc) { try { await doc.destroy(); } catch { /* já liberado */ } }
     placements = []; selected = null; sizes = []; current = 0; loading = false;
-    setClickTool('sign');
+    setClickTool(redact ? 'box' : fill ? 'text' : 'sign');
     revokeAll();
     layer.replaceChildren();
     thumbs.replaceChildren();
@@ -1117,6 +1199,7 @@ kompres.register('pdf-sign', (signal, document) => {
 
   async function exportPdf() {
     if (!source || busy) return;
+    if (redact) { await exportRedacted(); return; }
     // A lista pode mudar durante as esperas abaixo; caixas de texto vazias não contam.
     const items = placements.filter((p) => !isText(p) || p.text.trim());
     if (!items.length) { setStatus('Coloque a assinatura ou um texto em pelo menos uma página antes de baixar.', true); return; }
@@ -1124,7 +1207,7 @@ kompres.register('pdf-sign', (signal, document) => {
     endGesture();
     if (layer.contains(document.activeElement)) document.activeElement.blur(); // encerra a edição de texto
     updateButtons();
-    setStatus('Montando o PDF assinado…');
+    setStatus(fill ? 'Montando o PDF preenchido…' : 'Montando o PDF assinado…');
     try {
       const doc = await PDFLib.PDFDocument.load(source.data, { ignoreEncryption: false });
       const pages = doc.getPages();
@@ -1209,6 +1292,56 @@ kompres.register('pdf-sign', (signal, document) => {
       setStatus(`PDF pronto: ${parts.join(' e ')} em ${plural(usedPages.size, 'página', 'páginas')}. O download começou.${dropped ? ' Emoji e símbolos que a fonte do PDF não escreve ficaram de fora.' : ''}`);
     } catch (err) {
       setStatus(KompresPDF.explainError(err, 'Não foi possível montar o PDF assinado. Tente de novo; se continuar, o arquivo pode ter uma estrutura que a ferramenta não lê.'), true);
+    } finally {
+      busy = false;
+      updateButtons();
+    }
+  }
+
+  /** Tarjar: a página com tarja é refeita como imagem, já com os retângulos pintados, para o
+   *  texto de baixo não existir mais no arquivo. As outras páginas são copiadas como estão. */
+  async function exportRedacted() {
+    const boxes = placements.filter(isBox);
+    if (!boxes.length) { setStatus('Desenhe pelo menos uma tarja na página antes de baixar.', true); return; }
+    busy = true;
+    endGesture();
+    updateButtons();
+    const marked = [...new Set(boxes.map((p) => p.page))].sort((a, b) => a - b);
+    try {
+      const original = await PDFLib.PDFDocument.load(source.data, { ignoreEncryption: false });
+      const out = await PDFLib.PDFDocument.create();
+      // Só as páginas sem tarja são copiadas: uma página tarjada copiada e não usada ficaria
+      // escondida dentro do arquivo, com o texto original.
+      const kept = original.getPageIndices().filter((i) => !marked.includes(i));
+      const copies = await out.copyPages(original, kept);
+      for (let i = 0; i < source.count; i++) {
+        if (!marked.includes(i)) { out.addPage(copies[kept.indexOf(i)]); continue; }
+        setStatus(`Tarjando a página ${i + 1} (${marked.indexOf(i) + 1} de ${marked.length})…`);
+        const page = await source.doc.getPage(i + 1);
+        const base = page.getViewport({ scale: 1 });
+        // Páginas enormes: limita a imagem a cerca de 16 megapixels.
+        const scale = Math.min(REDACT_DPI / 72, Math.sqrt(16e6 / (base.width * base.height)));
+        const viewport = page.getViewport({ scale });
+        const sheet = document.createElement('canvas');
+        sheet.width = Math.ceil(viewport.width); sheet.height = Math.ceil(viewport.height);
+        const ctx = sheet.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport, background: '#ffffff', intent: 'print' }).promise;
+        ctx.fillStyle = '#000';
+        for (const p of boxes) if (p.page === i) ctx.fillRect(Math.floor(p.x * sheet.width), Math.floor(p.y * sheet.height), Math.ceil(p.w * sheet.width), Math.ceil(p.h * sheet.height));
+        const blob = await new Promise((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.85));
+        sheet.width = 0; sheet.height = 0;
+        page.cleanup();
+        if (!blob) throw new Error('Sem memória para montar a página.');
+        if (signal.aborted || !source) return;
+        const image = await out.embedJpg(await blob.arrayBuffer());
+        out.addPage([base.width, base.height]).drawImage(image, { x: 0, y: 0, width: base.width, height: base.height });
+      }
+      const bytes = await out.save({ useObjectStreams: true });
+      if (signal.aborted || !source) return;
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${KompresPDF.safeBase(source.name)}-tarjado-kompres.pdf`);
+      setStatus(`PDF pronto: ${plural(boxes.length, 'tarja', 'tarjas')} em ${plural(marked.length, 'página', 'páginas')}. O download começou. As páginas tarjadas viraram imagem: o que estava embaixo não existe mais no arquivo.`);
+    } catch (err) {
+      setStatus(KompresPDF.explainError(err, 'Não foi possível montar o PDF tarjado. Tente de novo; se continuar, o arquivo pode ter uma estrutura que a ferramenta não lê.'), true);
     } finally {
       busy = false;
       updateButtons();

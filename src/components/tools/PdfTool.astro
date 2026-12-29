@@ -6,19 +6,29 @@
 import PresetBar from '../PresetBar.astro';
 import DropZone from '../DropZone.astro';
 import ToolSection from '../ToolSection.astro';
-export type PdfMode = 'merge' | 'compress' | 'images' | 'extract' | 'remove' | 'rotate' | 'export' | 'watermark' | 'number' | 'crop' | 'text';
+export type PdfMode = 'merge' | 'compress' | 'images' | 'extract' | 'remove' | 'rotate' | 'export' | 'watermark' | 'number' | 'crop' | 'text' | 'nup' | 'resize' | 'gray' | 'ocr' | 'pictures' | 'compare' | 'html' | 'metadata' | 'protect' | 'unlock' | 'repair';
 interface Props {
   mode?: PdfMode;
   /** Comprimir: limite de tamanho já escolhido ao abrir (bytes; /pdf/comprimir-para-1mb/). */
   limit?: number;
+  /** PDF para texto: formato que já vem escolhido (/pdf/pdf-para-markdown/ abre em Markdown). */
+  format?: 'txt' | 'md';
+  /** Imagens para PDF como digitalização (/pdf/digitalizar/): filtro de documento já escolhido. */
+  scan?: boolean;
 }
-const { mode = 'merge', limit = 0 } = Astro.props;
+const { mode = 'merge', limit = 0, format = 'txt', scan = false } = Astro.props;
+// A página de Markdown é o modo texto com outro formato e outros textos (os mesmos que o pdf.js aplica).
+const markdown = mode === 'text' && format === 'md';
+const scanning = mode === 'images' && scan;
+const mdTitle = 'PDF para Markdown', mdIntro = 'Copie ou baixe o texto do PDF em Markdown.';
+// Modos que valem para o arquivo inteiro: o campo Páginas existe (o pdf.js conta com ele), mas não aparece.
+const wholeFile = (['metadata', 'protect', 'unlock', 'repair'] as PdfMode[]).includes(mode);
 const limits = [[0, 'Sem limite'], [500_000, '500 KB'], [1_000_000, '1 MB'], [2_000_000, '2 MB'], [5_000_000, '5 MB'], [10_000_000, '10 MB']] as const;
 // Modos de um PDF só, os que têm o campo Páginas (a lista SINGLE do pdf.js).
-const usesPageRange = (['extract', 'export', 'remove', 'rotate', 'watermark', 'number', 'crop', 'text'] as PdfMode[]).includes(mode);
+const usesPageRange = (['extract', 'export', 'remove', 'rotate', 'watermark', 'number', 'crop', 'text', 'nup', 'resize', 'gray', 'ocr', 'pictures', 'html', 'metadata', 'protect', 'unlock', 'repair'] as PdfMode[]).includes(mode);
 // Mesmos textos que o pdf.js aplica ao trocar de modo.
-const titles: Record<PdfMode, string> = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto' };
-const descriptions: Record<PdfMode, string> = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.' };
+const titles: Record<PdfMode, string> = { merge: 'Juntar PDFs', compress: 'Comprimir PDFs', images: 'Imagens para PDF', extract: 'Extrair ou dividir PDF', remove: 'Remover páginas do PDF', rotate: 'Girar páginas do PDF', export: 'PDF para imagens', watermark: "Marca d'água no PDF", number: 'Numerar páginas do PDF', crop: 'Recortar margens do PDF', text: 'PDF para texto', nup: 'Várias páginas por folha', resize: 'Ajustar o tamanho das páginas', gray: 'PDF em preto e branco', ocr: 'OCR: PDF pesquisável', pictures: 'Extrair imagens do PDF', compare: 'Comparar PDFs', html: 'HTML para PDF', metadata: 'Remover metadados do PDF', protect: 'Proteger PDF com senha', unlock: 'Desbloquear PDF', repair: 'Reparar PDF' };
+const descriptions: Record<PdfMode, string> = { merge: 'Adicione os PDFs e organize a ordem.', compress: 'Adicione seus PDFs e escolha a compressão.', images: 'Adicione as imagens e organize a ordem das páginas.', extract: 'Escolha as páginas que deseja salvar.', remove: 'Informe as páginas que devem sair do arquivo.', rotate: 'Gire ou espelhe todas as páginas ou só algumas.', export: 'Transforme as páginas do PDF em JPG ou PNG.', watermark: 'Escolha texto ou imagem e a posição, ou arraste a marca na prévia.', number: 'Escolha posição, formato e número inicial.', crop: 'Informe quanto cortar de cada margem.', text: 'Copie ou baixe o texto do PDF em .txt.', nup: 'Escolha quantas páginas cabem em cada folha.', resize: 'Escolha o tamanho da folha; cada página é ajustada para caber.', gray: 'As páginas saem em tons de cinza, para gastar menos tinta.', ocr: 'O texto do PDF escaneado passa a aceitar busca, seleção e cópia.', pictures: 'Salve as fotos e figuras que estão dentro do PDF.', compare: 'Adicione o original e a versão nova para ver o que mudou.', html: 'Envie um arquivo .html ou cole o código para gerar o PDF.', metadata: 'Apague autor, título, programa e datas guardados no arquivo.', protect: 'Defina a senha que será pedida para abrir o arquivo.', unlock: 'Tire a senha de um PDF que você tem o direito de abrir.', repair: 'Recupere um PDF que não abre ou abre com erro.' };
 // Comprimir sem limite definido pela página: barra de presets (valores em /js/pdf.js, PDF_PRESETS).
 const compressPresets = [
   ['email', 'E-mail', 'Até 10 MB, boa leitura na tela'],
@@ -42,7 +52,7 @@ const exportPresets = [
 ] as const;
 ---
 
-<ToolSection heading={titles[mode]} headingId="toolTitle" introId="toolDescription" intro={descriptions[mode]}>
+<ToolSection heading={scanning ? 'Digitalizar para PDF' : markdown ? mdTitle : titles[mode]} headingId="toolTitle" introId="toolDescription" intro={scanning ? 'Adicione as fotos do documento, na ordem das páginas.' : markdown ? mdIntro : descriptions[mode]}>
   <Fragment slot="before">
     {mode === "compress" && !limit && <PresetBar presets={compressPresets} customHint="Você escolhe o limite, a resolução e a qualidade" label="Ajustes da compressão" />}
     {mode === "images" && <PresetBar presets={imagePresets} customHint="Você escolhe o tamanho da página e a margem" label="Ajustes da página" />}
@@ -50,7 +60,7 @@ const exportPresets = [
   </Fragment>
 
   <Fragment slot="side">
-    <div class="controls page-inner controls-pdf" id="pdfControls" data-mode={mode}>
+    <div class="controls page-inner controls-pdf" id="pdfControls" data-mode={mode} data-format={markdown ? 'md' : scanning ? 'scan' : undefined}>
       {mode === 'compress' && (
         <>
           <div class="control-group compress-only hidden" id="limitGroup">
@@ -77,6 +87,16 @@ const exportPresets = [
       {mode === 'images' && (
         <>
           <div class="control-group hidden" data-for="images">
+            <label for="imageFilter">Aparência</label>
+            <select id="imageFilter" aria-describedby="imageFilterHint"><option value="" selected={!scanning}>Original</option><option value="doc" selected={scanning}>Documento · papel branco</option><option value="bw">Preto e branco</option></select>
+            <small id="imageFilterHint" class="pdf-field-hint">Documento tira a sombra e o amarelado da foto, como um scanner, e mantém a cor de carimbos e assinaturas.</small>
+          </div>
+          <div class="control-group hidden" data-for="images">
+            <label for="imagePerPage">Imagens por página</label>
+            <select id="imagePerPage" aria-describedby="imagePerPageHint"><option value="1" selected>Uma</option><option value="2">Duas · frente e verso</option></select>
+            <small id="imagePerPageHint" class="pdf-field-hint">Duas por página coloca frente e verso de RG, CNH ou cartão na mesma folha.</small>
+          </div>
+          <div class="control-group hidden" data-for="images">
             <label for="imagePageSize">Tamanho da página</label>
             <select id="imagePageSize" aria-describedby="imagePageSizeHint"><option value="a4-auto" selected>A4 · automático</option><option value="a4">A4 · retrato</option><option value="a4-landscape">A4 · paisagem</option><option value="letter">Carta · 216 × 279 mm</option><option value="legal">Ofício · 216 × 356 mm</option><option value="image">Tamanho da imagem</option></select>
             <small id="imagePageSizeHint" class="pdf-field-hint">No automático, cada página fica em pé ou deitada conforme a imagem.</small>
@@ -88,10 +108,125 @@ const exportPresets = [
         </>
       )}
       {usesPageRange && (
-        <div class="control-group hidden" id="pageRangeGroup" data-for={mode} data-preset-ignore>
+        <div class="control-group hidden" id="pageRangeGroup" data-for={wholeFile ? 'nenhum' : mode} data-preset-ignore>
           <label for="pageRange">Páginas</label>
           <input type="text" id="pageRange" placeholder="Todas ou 1-3, 7" autocomplete="off" spellcheck="false" aria-describedby="rangeHint">
           <small id="rangeHint" class="pdf-field-hint">Deixe vazio para todas as páginas.</small>
+        </div>
+      )}
+      {mode === 'text' && (
+        <div class="control-group hidden" data-for="text">
+          <label for="textFormat">Formato</label>
+          <select id="textFormat" aria-describedby="textFormatHint"><option value="txt" selected={format === 'txt'}>Texto simples (.txt)</option><option value="md" selected={format === 'md'}>Markdown (.md)</option></select>
+          <small id="textFormatHint" class="pdf-field-hint">No Markdown, títulos e listas saem marcados, prontos para assistentes de IA e editores de notas.</small>
+        </div>
+      )}
+      {(mode === 'nup' || mode === 'resize') && (
+        <>
+          {mode === 'nup' && (
+            <div class="control-group hidden" data-for="nup">
+              <label for="nupCount">Páginas por folha</label>
+              <select id="nupCount"><option value="2" selected>2 páginas</option><option value="4">4 páginas</option><option value="6">6 páginas</option><option value="9">9 páginas</option><option value="16">16 páginas</option></select>
+            </div>
+          )}
+          <div class="control-group hidden" data-for={mode}>
+            <label for="sheetSize">Tamanho da folha</label>
+            <select id="sheetSize"><option value="a4" selected>A4 · 210 × 297 mm</option><option value="letter">Carta · 216 × 279 mm</option><option value="legal">Ofício · 216 × 356 mm</option><option value="a3">A3 · 297 × 420 mm</option><option value="a5">A5 · 148 × 210 mm</option></select>
+          </div>
+          <div class="control-group hidden" data-for={mode}>
+            <label for="sheetOrientation">Orientação</label>
+            <select id="sheetOrientation" aria-describedby="sheetOrientationHint"><option value="auto" selected>Automática</option><option value="portrait">Em pé</option><option value="landscape">Deitada</option></select>
+            <small id="sheetOrientationHint" class="pdf-field-hint">{mode === 'nup' ? 'Na automática, a folha fica do jeito que deixa as páginas maiores.' : 'Na automática, cada folha fica em pé ou deitada conforme a página.'}</small>
+          </div>
+          <div class="control-group hidden" data-for={mode}>
+            <label for="sheetMargin">Margem</label>
+            <select id="sheetMargin"><option value="0" selected={mode === 'resize'}>Sem margem</option><option value="5">5 mm</option><option value="10" selected={mode === 'nup'}>10 mm</option><option value="20">20 mm</option></select>
+          </div>
+        </>
+      )}
+      {mode === 'pictures' && (
+        <div class="control-group hidden" data-for="pictures">
+          <label for="picturesFormat">Formato das imagens</label>
+          <select id="picturesFormat" aria-describedby="picturesFormatHint"><option value="png" selected>PNG · sem perdas</option><option value="jpg">JPG · arquivos menores</option></select>
+          <small id="picturesFormatHint" class="pdf-field-hint">Cada imagem sai no tamanho em que foi guardada no PDF. PNG mantém a transparência.</small>
+          <label class="check-row"><input type="checkbox" id="picturesSmall" checked><span>Ignorar imagens pequenas</span></label>
+        </div>
+      )}
+      {mode === 'compare' && (
+        <div class="control-group" data-for="compare">
+          <label>Ordem dos arquivos</label>
+          <small class="pdf-field-hint">O primeiro PDF da lista é o original e o segundo, a versão nova. Use as setas da lista para trocar. As páginas são comparadas na mesma posição: a 1 com a 1, a 2 com a 2.</small>
+        </div>
+      )}
+      {mode === 'html' && (
+        <>
+          <div class="control-group" data-for="html">
+            <label for="htmlSource">Ou cole o código HTML</label>
+            <textarea id="htmlSource" spellcheck="false" autocomplete="off" placeholder="<h1>Título</h1>" aria-describedby="htmlSourceHint" data-ah-mask></textarea>
+            <small id="htmlSourceHint" class="pdf-field-hint">Scripts não são executados. Imagens e estilos precisam estar no próprio código ou em endereços públicos da internet.</small>
+          </div>
+          <div class="control-group" data-for="html">
+            <label for="htmlWidth">Largura da página</label>
+            <select id="htmlWidth"><option value="794" selected>Folha A4 · 794 px</option><option value="1024">Tablet · 1024 px</option><option value="1280">Computador · 1280 px</option></select>
+          </div>
+          <div class="control-group" data-for="html">
+            <label for="htmlOrientation">Folha</label>
+            <select id="htmlOrientation"><option value="portrait" selected>A4 em pé</option><option value="landscape">A4 deitada</option></select>
+          </div>
+          <div class="control-group" data-for="html">
+            <label for="htmlMargin">Margem</label>
+            <select id="htmlMargin"><option value="0">Sem margem</option><option value="10" selected>10 mm</option><option value="20">20 mm</option></select>
+          </div>
+          <div class="control-group" data-for="html">
+            <label>Texto selecionável</label>
+            <button type="button" class="btn btn-outline" id="htmlPrint">Salvar pelo navegador</button>
+            <small class="pdf-field-hint">Abre a impressão do navegador: em Destino, escolha Salvar como PDF. O texto continua selecionável e os links funcionam.</small>
+          </div>
+        </>
+      )}
+      {mode === 'ocr' && (
+        <div class="control-group hidden" data-for="ocr">
+          <label for="ocrLang">Idioma do documento</label>
+          <select id="ocrLang" aria-describedby="ocrLangHint"><option value="por" selected>Português</option><option value="por+eng">Português e inglês</option><option value="eng">Inglês</option><option value="spa">Espanhol</option></select>
+          <small id="ocrLangHint" class="pdf-field-hint">A leitura roda no seu navegador. Na primeira vez, baixa o modelo do idioma (alguns megabytes).</small>
+        </div>
+      )}
+      {mode === 'gray' && (
+        <div class="control-group hidden" data-for="gray">
+          <label for="grayDpi">Resolução</label>
+          <select id="grayDpi" aria-describedby="grayDpiHint"><option value="120">Leve · 120 DPI</option><option value="150" selected>Equilibrado · 150 DPI</option><option value="200">Nítido · 200 DPI</option></select>
+          <small id="grayDpiHint" class="pdf-field-hint">As páginas convertidas viram imagens: o texto delas deixa de ser selecionável.</small>
+        </div>
+      )}
+      {mode === 'protect' && (
+        <>
+          <div class="control-group hidden" data-for="protect">
+            <label for="protectPass">Senha</label>
+            <input type="password" id="protectPass" maxlength="60" autocomplete="new-password" spellcheck="false" data-ah-mask aria-describedby="protectPassHint">
+            <small id="protectPassHint" class="pdf-field-hint">Será pedida toda vez que alguém abrir o PDF. Se você a perder, não há como recuperar o arquivo.</small>
+          </div>
+          <div class="control-group hidden" data-for="protect">
+            <label for="protectPass2">Repita a senha</label>
+            <input type="password" id="protectPass2" maxlength="60" autocomplete="new-password" spellcheck="false" data-ah-mask>
+            <label class="check-row" for="passShow"><input type="checkbox" id="passShow"><span>Mostrar a senha</span></label>
+          </div>
+          <div class="control-group hidden" data-for="protect">
+            <label id="protectLimitsLabel">Também bloquear</label>
+            <div role="group" aria-labelledby="protectLimitsLabel">
+              <label class="check-row" for="protectNoPrint"><input type="checkbox" id="protectNoPrint"><span>Imprimir</span></label>
+              <label class="check-row" for="protectNoCopy"><input type="checkbox" id="protectNoCopy"><span>Copiar texto e imagens</span></label>
+              <label class="check-row" for="protectNoEdit"><input type="checkbox" id="protectNoEdit"><span>Editar o conteúdo</span></label>
+            </div>
+            <small class="pdf-field-hint">Esses bloqueios dependem do leitor de PDF respeitar. A proteção forte é a senha para abrir.</small>
+          </div>
+        </>
+      )}
+      {mode === 'unlock' && (
+        <div class="control-group hidden" data-for="unlock">
+          <label for="unlockPass">Senha do PDF</label>
+          <input type="password" id="unlockPass" maxlength="127" autocomplete="off" spellcheck="false" data-ah-mask aria-describedby="unlockPassHint">
+          <label class="check-row" for="passShow"><input type="checkbox" id="passShow"><span>Mostrar a senha</span></label>
+          <small id="unlockPassHint" class="pdf-field-hint">Deixe vazio se o PDF abre sem senha e só bloqueia copiar, imprimir ou editar.</small>
         </div>
       )}
       {mode === 'text' && (
@@ -308,10 +443,12 @@ const exportPresets = [
       <textarea id="pdfText" readonly spellcheck="false" data-ah-mask></textarea>
       <div class="pdf-text-actions">
         <button class="btn btn-primary" type="button" id="textCopy" disabled>Copiar texto</button>
-        <button class="btn btn-outline dl-ico" type="button" id="textDownload" disabled>Baixar .txt</button>
+        <button class="btn btn-outline dl-ico" type="button" id="textDownload" disabled>{markdown ? 'Baixar .md' : 'Baixar .txt'}</button>
       </div>
     </div>
   )}
+  {/* Comparar: o pdf.js monta aqui as páginas que mudaram. */}
+  {mode === 'compare' && <div class="page-inner pdf-compare" id="pdfCompare" data-ah-mask data-ah-label="Diferenças entre os PDFs" hidden></div>}
   <div class="page-inner pdf-outputs" id="pdfOutputs" data-ah-mask hidden></div>
 
   {/* Marca d'água: prévia de uma página com a marca arrastável. O pdf.js só a mostra com um PDF carregado. */}

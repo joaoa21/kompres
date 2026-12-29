@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfRepair}
+  mode="repair"
+  hero={{
+    title: 'Reparar PDF',
+    highlight: 'que não abre',
+    text: 'O PDF dá erro ao abrir ou veio cortado no download? A estrutura do arquivo é reconstruída no navegador, sem enviar o documento.',
+  }}
+  guideTitle="Como recuperar um PDF corrompido"
+  faqs={[
+    { q: 'Como reparar um PDF corrompido?', a: 'Adicione o arquivo e clique em Reparar PDF. O Kompres lê o que ainda existe no arquivo, reconstrói o índice interno e grava um PDF novo. Abra o resultado e confira as páginas.' },
+    { q: 'Que erros de PDF dá para reparar?', a: 'Índice interno quebrado, final do arquivo faltando, download interrompido perto do fim e PDFs gerados por programas que não seguem o padrão. São os casos em que o leitor diz que o arquivo está danificado, mas o conteúdo ainda está lá.' },
+    { q: 'Quando um PDF corrompido não tem conserto?', a: 'Se o arquivo foi cortado no meio, as páginas que não chegaram não existem mais e não podem ser recriadas. Arquivos que não são PDF de verdade, como um Word renomeado, também não são recuperados. Nesses casos, peça o arquivo de novo a quem enviou.' },
+    { q: 'O reparo altera o conteúdo do PDF?', a: 'Não de propósito. Texto, imagens e páginas que estavam legíveis são copiados como estão. Só a estrutura que liga as partes do arquivo é refeita.' },
+    { q: 'O PDF pede senha. Dá para reparar?', a: 'Primeiro tire a senha em <a href="/pdf/desbloquear/">Desbloquear PDF</a> e depois repare a cópia.' },
+    { q: 'Meu arquivo é enviado para análise?', a: 'Não. O reparo roda no navegador. Documentos com dados pessoais continuam só no seu aparelho.' },
+  ]}
+/>

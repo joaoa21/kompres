@@ -1,0 +1,23 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfToMarkdown}
+  mode="text"
+  format="md"
+  hero={{
+    title: 'PDF para Markdown',
+    highlight: 'com títulos e listas',
+    text: 'Extraia o texto do PDF em Markdown: títulos e listas saem marcados, prontos para colar em assistentes de IA e editores de notas.',
+  }}
+  guideTitle="Como converter PDF em Markdown"
+  faqs={[
+    { q: 'Como converter um PDF para Markdown?', a: 'Adicione o PDF: o texto aparece na hora, já em Markdown. Copie com um clique ou baixe o arquivo .md. Para converter só algumas páginas, informe-as no campo Páginas.' },
+    { q: 'O que a conversão marca no Markdown?', a: 'Linhas com letra bem maior que o corpo do texto viram títulos (#, ## e ###), marcadores de lista viram itens com hífen e os parágrafos são separados por uma linha em branco.' },
+    { q: 'Tabelas, negrito e imagens são convertidos?', a: 'Não. O texto das tabelas sai linha a linha, sem as colunas, e negrito, itálico e imagens não são levados. Para o conteúdo visual, use <a href="/pdf/pdf-para-jpg/">PDF para imagens</a>.' },
+    { q: 'Por que usar Markdown com assistentes de IA?', a: 'Porque o texto fica leve e com a estrutura à vista: o assistente entende o que é título e o que é lista, e você cola só o que interessa, sem enviar o arquivo inteiro.' },
+    { q: 'PDF escaneado pode virar Markdown?', a: 'Direto, não: um PDF escaneado é uma imagem, sem texto para extrair, e o Kompres avisa quando isso acontece. Passe o arquivo antes pelo <a href="/pdf/ocr/">OCR de PDF</a>, que reconhece o texto das páginas, e volte com o PDF pesquisável.' },
+    { q: 'O texto do meu PDF é enviado para algum lugar?', a: 'Não. A extração é feita no navegador. O texto só sai do seu aparelho quando você mesmo o cola em outro lugar.' },
+  ]}
+/>

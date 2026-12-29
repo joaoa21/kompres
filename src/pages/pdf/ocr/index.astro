@@ -1,0 +1,23 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfOcr}
+  mode="ocr"
+  hero={{
+    title: 'OCR de PDF',
+    highlight: 'pesquisável',
+    text: 'Reconheça o texto de um PDF escaneado para buscar, selecionar e copiar. A leitura é feita no seu navegador, sem enviar o documento.',
+  }}
+  guideTitle="Como fazer OCR em um PDF escaneado"
+  faqs={[
+    { q: 'Como transformar um PDF escaneado em PDF pesquisável?', a: 'Adicione o PDF, escolha o idioma do documento e clique em Reconhecer texto. O OCR lê cada página e grava o texto reconhecido, invisível, por cima da imagem. No PDF baixado, Ctrl+F encontra as palavras e o texto pode ser selecionado e copiado.' },
+    { q: 'O que é OCR?', a: 'OCR é o reconhecimento óptico de caracteres: o programa olha para a imagem de uma página e identifica as letras. É o que permite pesquisar e copiar o texto de um documento que foi escaneado ou fotografado.' },
+    { q: 'O OCR muda a aparência do PDF?', a: 'Não. As páginas continuam iguais, com a mesma imagem e a mesma qualidade. Só entra uma camada de texto invisível, na posição de cada palavra, e o arquivo cresce poucos kilobytes por página.' },
+    { q: 'Quais idiomas o OCR reconhece?', a: 'Português, inglês e espanhol, além da opção português e inglês juntos para documentos mistos. Escolher o idioma certo melhora a leitura de acentos e de palavras parecidas.' },
+    { q: 'O reconhecimento acerta tudo?', a: 'Em página nítida e reta, quase tudo. Em foto torta, escura, borrada ou manuscrita, erra mais. Confira nomes, valores e números antes de usar o texto. Digitalizar a 300 DPI e em preto no branco dá o melhor resultado.' },
+    { q: 'Como converter um PDF escaneado em texto?', a: 'Faça o OCR aqui e depois abra o PDF pesquisável em <a href="/pdf/pdf-para-texto/">PDF para texto</a> para copiar ou baixar tudo de uma vez, ou em <a href="/pdf/pdf-para-markdown/">PDF para Markdown</a> para levar a uma IA ou a um editor de notas.' },
+    { q: 'Meu documento é enviado para algum servidor?', a: 'Não. O leitor de texto (Tesseract) roda dentro do navegador. Na primeira vez ele baixa o programa e o modelo do idioma, alguns megabytes; o seu PDF não sai do aparelho.' },
+  ]}
+/>

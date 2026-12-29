@@ -29,8 +29,8 @@
   /* ── Mensagens de erro ──
      Erros criados aqui (fail) já estão em português e vão direto para a tela. Os das bibliotecas
      (pdf-lib, pdf.js) vêm em inglês: explainError reconhece os motivos comuns e devolve um texto claro. */
-  // Diz o caminho que qualquer pessoa consegue seguir: abrir com a senha e "imprimir" para um PDF novo.
-  const PASSWORD_MSG = 'Este PDF é protegido por senha. Abra o arquivo no navegador ou no leitor de PDF, digite a senha, escolha Imprimir e depois Salvar como PDF: a cópia sai sem senha e funciona aqui. Se a impressão estiver bloqueada, peça uma cópia sem senha a quem enviou o arquivo.';
+  // Aponta para a ferramenta do próprio site que tira a senha.
+  const PASSWORD_MSG = 'Este PDF é protegido por senha. Tire a senha em Desbloquear PDF (no menu PDF) e volte com a cópia sem senha.';
   const MEMORY_MSG = 'O arquivo é grande demais para a memória deste aparelho. Feche outras abas ou divida o arquivo em partes e tente de novo.';
   const CORRUPT_MSG = 'Este PDF parece estar corrompido ou incompleto. Abra o arquivo no programa que o criou, salve de novo e tente outra vez.';
   function fail(message) { return Object.assign(new Error(message), { friendly: true }); }
@@ -107,8 +107,25 @@
     const doc = await PDFLib.PDFDocument.create();
     const margin = Number(options.marginMM) * 72 / 25.4;
     if (!Number.isFinite(margin) || margin < 0 || margin > 40 * 72 / 25.4) throw fail('Margem inválida.');
+    // Duas imagens por página (frente e verso de RG ou CNH): uma em cima da outra, na folha em pé.
+    const perPage = options.perPage === 2 ? 2 : 1;
+    let sheet = null;
     for (let index = 0; index < items.length; index++) {
-      try { await addImagePage(doc, items[index], options, margin); }
+      try {
+        if (perPage === 1) await addImagePage(doc, items[index], options, margin);
+        else {
+          const { embedded } = await embedImage(doc, items[index], options);
+          const [width, height] = PAGE_SIZES[options.pageSize] && options.pageSize !== 'a4-landscape' ? PAGE_SIZES[options.pageSize] : PAGE_SIZES.a4;
+          const slot = index % 2;
+          if (slot === 0) sheet = doc.addPage([width, height]);
+          const pad = Math.max(margin, 24), cellH = (height - pad * 3) / 2;
+          // Documento pequeno não é esticado até a borda: no máximo 60% da largura útil.
+          const scale = Math.min(((width - pad * 2) * .6) / embedded.width, cellH / embedded.height);
+          const w = embedded.width * scale, h = embedded.height * scale;
+          const top = pad + slot * (cellH + pad);
+          sheet.drawImage(embedded, { x: (width - w) / 2, y: height - top - (cellH + h) / 2, width: w, height: h });
+        }
+      }
       catch (err) {
         if (err?.friendly) throw err;
         throw fail(`Imagem ${index + 1} da lista: ${explainError(err, 'não foi possível ler o arquivo. Ele pode estar corrompido.', { pdf: false })}`);
@@ -163,11 +180,11 @@
     return tag(12) === 'VP8X' && !(b[20] & 0x10) && tag(30) === 'VP8 ';
   }
   // Acrescenta ao PDF uma página com a imagem do item.
-  async function addImagePage(doc, item, options, margin) {
+  async function embedImage(doc, item, options) {
     const file = item.file;
     let embedded = null, natural = null; // natural: medidas em px que definem a página em "Tamanho da imagem"
     // JPEG sem rotação EXIF: os bytes originais entram direto no PDF, sem recodificar (não perde qualidade nem incha).
-    if (isJpegFile(file)) {
+    if (isJpegFile(file) && !options.filter) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (jpegOrientation(bytes) === 1) {
         try { embedded = await doc.embedJpg(bytes); natural = { width: embedded.width, height: embedded.height }; }
@@ -182,18 +199,52 @@
       try {
         natural = svg ? { width: svg.width, height: svg.height } : { width: bitmap.width, height: bitmap.height };
         // Fotos (JPEG e WebP com perdas, sem transparência) saem em JPEG; o resto em PNG, sem perdas.
-        const photo = isJpegFile(file) || (isWebpFile(file) && webpIsOpaquePhoto(new Uint8Array(await file.slice(0, 40).arrayBuffer())));
+        const photo = (!!options.filter && !svg) || isJpegFile(file) || (isWebpFile(file) && webpIsOpaquePhoto(new Uint8Array(await file.slice(0, 40).arrayBuffer())));
         if (!svg) {
-          canvas.width = bitmap.width; canvas.height = bitmap.height;
-          const ctx = canvas.getContext('2d');
+          // Digitalizar: 2480 px no lado maior (A4 a 300 DPI) bastam e deixam o PDF leve.
+          const shrink = options.filter ? Math.min(1, 2480 / Math.max(bitmap.width, bitmap.height)) : 1;
+          canvas.width = Math.round(bitmap.width * shrink); canvas.height = Math.round(bitmap.height * shrink);
+          const ctx = canvas.getContext('2d', { willReadFrequently: !!options.filter });
           if (photo) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-          ctx.drawImage(bitmap, 0, 0);
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          if (options.filter) { scanFilter(canvas, options.filter); natural = { width: canvas.width, height: canvas.height }; }
         }
-        const blob = await toBlob(canvas, photo ? 'image/jpeg' : 'image/png', .92);
+        const blob = await toBlob(canvas, photo ? 'image/jpeg' : 'image/png', options.filter ? .8 : .92);
         const bytes = await blob.arrayBuffer();
         embedded = photo ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
       } finally { bitmap?.close(); canvas.width = 0; canvas.height = 0; }
     }
+    return { embedded, natural };
+  }
+  /** Filtro de digitalização: tira a sombra e o amarelado do papel dividindo cada ponto pela luz
+   *  ao redor dele (a foto bem reduzida e ampliada de volta) e reforça o texto. 'bw' sai em cinza. */
+  function scanFilter(canvas, kind) {
+    const { width, height } = canvas;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const small = document.createElement('canvas'), light = document.createElement('canvas');
+    small.width = Math.max(8, Math.round(width / 40)); small.height = Math.max(8, Math.round(height / 40));
+    light.width = width; light.height = height;
+    const sctx = small.getContext('2d'), lctx = light.getContext('2d', { willReadFrequently: true });
+    sctx.imageSmoothingQuality = 'high'; sctx.drawImage(canvas, 0, 0, small.width, small.height);
+    lctx.imageSmoothingQuality = 'high'; lctx.drawImage(small, 0, 0, width, height);
+    const image = ctx.getImageData(0, 0, width, height), px = image.data, bg = lctx.getImageData(0, 0, width, height).data;
+    small.width = 0; light.width = 0;
+    // Curva: abaixo de 55% fica mais escuro (texto), acima de 88% vira branco (papel).
+    const curve = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) { const t = Math.min(1, Math.max(0, (v / 255 - .35) / .53)); curve[v] = Math.round(255 * t * t * (3 - 2 * t)); }
+    for (let i = 0; i < px.length; i += 4) {
+      const r = Math.min(255, px[i] * 255 / Math.max(40, bg[i])), g = Math.min(255, px[i + 1] * 255 / Math.max(40, bg[i + 1])), b = Math.min(255, px[i + 2] * 255 / Math.max(40, bg[i + 2]));
+      if (kind === 'bw') { px[i] = px[i + 1] = px[i + 2] = curve[Math.round((r * 299 + g * 587 + b * 114) / 1000)]; }
+      else {
+        // Colorido: a curva vale para o brilho, e a cor de carimbos e assinaturas é mantida.
+        const y = (r * 299 + g * 587 + b * 114) / 1000, k = y > 0 ? curve[Math.round(y)] / y : 0;
+        px[i] = r * k; px[i + 1] = g * k; px[i + 2] = b * k;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  async function addImagePage(doc, item, options, margin) {
+    const { embedded, natural } = await embedImage(doc, item, options);
     // "A4 · automático": cada página fica em pé ou deitada conforme a imagem, para ela ocupar a folha.
     const size = options.pageSize === 'image'
       ? [natural.width * .75 + margin * 2, natural.height * .75 + margin * 2]
@@ -517,7 +568,7 @@
      { str, x, y (linha de base), w (largura), h (altura da fonte), eol (hasEOL do pdf.js) }.
      Agrupa por linha (y com tolerância), ordena cada linha por x e separa parágrafos pelos
      saltos verticais grandes. É pura, para poder ser testada fora do navegador. */
-  function layoutText(items) {
+  function layoutText(items, options = {}) {
     const parts = [];
     for (const item of items || []) {
       if (!item || typeof item.str !== 'string' || !Number.isFinite(item.x) || !Number.isFinite(item.y)) continue;
@@ -554,18 +605,37 @@
     // Parágrafo: salto bem maior que o espaçamento típico entre linhas da página.
     const gaps = lines.slice(1).map((line, i) => line.y - lines[i].y).filter(gap => gap > 0).sort((a, b) => a - b);
     const typical = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+    // Markdown: o corpo é a altura de letra mais comum (pelo total de caracteres); linhas curtas e
+    // bem maiores viram títulos, e marcadores de lista viram "- ". Tabelas e negrito não são detectados.
+    let body = 0;
+    if (options.markdown) {
+      const weight = new Map();
+      for (const line of lines) { const key = Math.round(line.h * 2) / 2; weight.set(key, (weight.get(key) || 0) + line.text.length); }
+      body = [...weight].sort((a, b) => b[1] - a[1])[0]?.[0] || 0;
+    }
+    const mark = (line) => {
+      if (!body || !line.text) return line.text;
+      const bullet = line.text.match(/^[•◦▪‣·●○■\-–—*]\s+(.*)$/);
+      if (bullet) return `- ${bullet[1]}`;
+      if (line.text.length > 120) return line.text;
+      const ratio = line.h / body;
+      return ratio >= 1.7 ? `# ${line.text}` : ratio >= 1.35 ? `## ${line.text}` : ratio >= 1.15 ? `### ${line.text}` : line.text;
+    };
     let out = '';
     lines.forEach((line, i) => {
+      const text = mark(line), heading = text !== line.text && text.startsWith('#');
       if (i) {
         const gap = line.y - lines[i - 1].y, h = Math.max(line.h, lines[i - 1].h);
-        out += gap > 1.9 * h || (typical && gap > 1.45 * typical && gap > 1.3 * h) ? '\n\n' : '\n';
+        out += heading || lines[i - 1].heading || gap > 1.9 * h || (typical && gap > 1.45 * typical && gap > 1.3 * h) ? '\n\n' : '\n';
       }
-      out += line.text;
+      line.heading = heading;
+      out += text;
     });
     return out.replace(/\n{3,}/g, '\n\n').trim();
   }
   // Junta as páginas; com "Separar páginas", cada uma ganha um cabeçalho.
   function joinPages(pages, separate) {
+    if (separate === 'markdown') return pages.map(page => `<!-- Página ${page.number} -->\n\n${page.text || '(página sem texto)'}`).join('\n\n');
     if (separate) return pages.map(page => `--- Página ${page.number} ---\n${page.text || '(página sem texto)'}`).join('\n\n');
     return pages.map(page => page.text).filter(Boolean).join('\n\n');
   }
@@ -583,7 +653,7 @@
             const m = scope.pdfjsLib.Util.transform(viewport.transform, entry.transform);
             return { str: entry.str, x: m[4], y: m[5], w: entry.width, h: Math.hypot(m[2], m[3]) || entry.height, eol: entry.hasEOL };
           });
-          pages.push({ number: indices[i] + 1, text: layoutText(parts) });
+          pages.push({ number: indices[i] + 1, text: layoutText(parts, { markdown: !!options.markdown }) });
         } finally { page.cleanup(); }
         progress(i + 1, indices.length);
       }
@@ -591,10 +661,485 @@
     if (!pages.some(page => page.text)) {
       throw fail(indices.length < item.pages
         ? 'As páginas escolhidas não têm texto; podem ser imagens escaneadas. Tente outras páginas.'
-        : 'Este PDF parece ser uma imagem escaneada; não há texto para extrair.');
+        : 'Este PDF parece ser uma imagem escaneada; não há texto para extrair. Passe o arquivo pelo OCR de PDF (no menu PDF) e volte com o PDF pesquisável.');
     }
-    return joinPages(pages, !!options.separatePages);
+    return joinPages(pages, options.separatePages ? (options.markdown ? 'markdown' : true) : false);
   }
 
-  scope.KompresPDF = { parsePages, parsePageGroups, fail, explainError, PASSWORD_MSG, MEMORY_MSG, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, encodable, crop, layoutText, joinPages, extractText, mirror };
+  /* ── Folha nova: várias páginas por folha e ajuste de tamanho ──
+     Cada página original entra como um desenho (form XObject) reduzido ou ampliado para caber
+     na célula, centralizada. O conteúdo continua vetorial; links, campos e anotações não vão junto. */
+  const SHEETS = { a4: [595.28, 841.89], letter: [612, 792], legal: [612, 1008], a3: [841.89, 1190.55], a5: [419.53, 595.28] };
+  const GRIDS = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3], 9: [3, 3], 16: [4, 4] };
+  // Desenha a página incorporada dentro da célula, do jeito que o leitor a mostra (respeita /Rotate).
+  function drawFitted(sheet, embedded, frame, cell) {
+    const scale = Math.min(cell.w / frame.width, cell.h / frame.height);
+    const w = frame.box.width * scale, h = frame.box.height * scale;
+    const x = cell.x + (cell.w - frame.width * scale) / 2, y = cell.y + (cell.h - frame.height * scale) / 2;
+    const origin = frame.rotation === 90 ? [x, y + w] : frame.rotation === 180 ? [x + w, y + h] : frame.rotation === 270 ? [x + h, y] : [x, y];
+    sheet.drawPage(embedded, { x: origin[0], y: origin[1], xScale: scale, yScale: scale, rotate: PDFLib.degrees(-frame.rotation) });
+  }
+  async function impose(item, indices, options, progress = () => {}) {
+    const source = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
+    const output = await PDFLib.PDFDocument.create();
+    const pages = source.getPages();
+    const perSheet = GRIDS[options.perSheet] ? Number(options.perSheet) : 1;
+    const base = SHEETS[options.size] || SHEETS.a4;
+    const margin = Math.max(0, Number(options.marginMM) || 0) * MM, gap = perSheet > 1 ? 4 * MM : 0;
+    const frames = indices.map(index => pageFrame(pages[index]));
+    for (let start = 0; start < indices.length; start += perSheet) {
+      const group = indices.slice(start, start + perSheet);
+      const first = frames[start];
+      // Uma página por folha: a folha acompanha a página (em pé ou deitada). Várias: a grade deitada
+      // quando há mais colunas que linhas depois de girar (2 e 6 por folha com páginas em pé).
+      let [cols, rows] = GRIDS[perSheet];
+      const portraitPage = first.height >= first.width;
+      let landscape = options.orientation === 'landscape' || (options.orientation !== 'portrait' && (perSheet === 1 ? !portraitPage : (cols !== rows) === portraitPage));
+      if (perSheet > 1 && cols !== rows && landscape) [cols, rows] = [rows, cols];
+      const [sw, sh] = landscape ? [base[1], base[0]] : base;
+      const sheet = output.addPage([sw, sh]);
+      const cw = (sw - 2 * margin - gap * (cols - 1)) / cols, ch = (sh - 2 * margin - gap * (rows - 1)) / rows;
+      if (cw < 10 || ch < 10) throw fail('A margem é grande demais para esta folha. Escolha uma margem menor.');
+      for (let n = 0; n < group.length; n++) {
+        const page = pages[group[n]], frame = frames[start + n];
+        const box = frame.box;
+        const embedded = await output.embedPage(page, { left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height });
+        const col = n % cols, row = Math.floor(n / cols);
+        drawFitted(sheet, embedded, frame, { x: margin + col * (cw + gap), y: sh - margin - (row + 1) * ch - row * gap, w: cw, h: ch });
+      }
+      progress(Math.min(start + perSheet, indices.length), indices.length);
+    }
+    const bytes = await output.save({ useObjectStreams: true });
+    return [{ name: `${safeBase(item.name)}-${perSheet > 1 ? `${perSheet}-por-folha` : 'ajustado'}-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
+  }
+
+  /* ── Escala de cinza ──
+     Cada página escolhida é redesenhada como imagem em tons de cinza; as outras seguem como estão.
+     O texto dessas páginas deixa de ser selecionável (é o preço de valer para qualquer PDF). */
+  async function grayscale(item, indices, options, progress = () => {}) {
+    const doc = await loadPdf(item.data);
+    const source = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
+    const output = await PDFLib.PDFDocument.create();
+    const chosen = new Set(indices);
+    let made = 0;
+    try {
+      for (let index = 0; index < source.getPageCount(); index++) {
+        if (!chosen.has(index)) { const [copy] = await output.copyPages(source, [index]); output.addPage(copy); continue; }
+        const page = await doc.getPage(index + 1);
+        const viewport = page.getViewport({ scale: options.dpi / 72 });
+        if (viewport.width * viewport.height > 24000000 || Math.max(viewport.width, viewport.height) > 8192) throw fail(`A página ${index + 1} é grande demais para ${options.dpi} DPI. Escolha uma resolução menor.`);
+        const canvas = document.createElement('canvas');
+        try {
+          canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          await page.render({ canvasContext: ctx, viewport, background: '#ffffff', intent: 'print' }).promise;
+          // Luminância Rec. 601 direto nos pixels: funciona também onde o filtro do canvas não existe (Safari antigo).
+          const image = ctx.getImageData(0, 0, canvas.width, canvas.height), px = image.data;
+          for (let i = 0; i < px.length; i += 4) { const v = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000; px[i] = px[i + 1] = px[i + 2] = v; }
+          ctx.putImageData(image, 0, 0);
+          const jpg = await output.embedJpg(await (await toBlob(canvas, 'image/jpeg', options.quality)).arrayBuffer());
+          const base = page.getViewport({ scale: 1 });
+          output.addPage([base.width, base.height]).drawImage(jpg, { x: 0, y: 0, width: base.width, height: base.height });
+        } finally { canvas.width = 0; canvas.height = 0; page.cleanup(); }
+        progress(++made, indices.length);
+      }
+    } finally { await doc.destroy(); }
+    const bytes = await output.save({ useObjectStreams: true });
+    return [{ name: `${safeBase(item.name)}-cinza-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }];
+  }
+
+  /* ── Extrair imagens ──
+     Percorre os comandos de desenho de cada página e salva cada imagem no tamanho em que foi
+     guardada no PDF. O leitor entrega os pontos já decodificados, então o arquivo é regravado
+     (PNG sem perdas ou JPG): não é o JPEG original byte a byte. Máscaras de recorte ficam de fora. */
+  async function extractImages(item, indices, options, progress = () => {}) {
+    const doc = await loadPdf(item.data);
+    const OPS = scope.pdfjsLib.OPS;
+    const files = [], seen = new Set();
+    const pad = n => String(n).padStart(3, '0');
+    let small = 0;
+    try {
+      for (let i = 0; i < indices.length; i++) {
+        const page = await doc.getPage(indices[i] + 1);
+        try {
+          const list = await page.getOperatorList();
+          let onPage = 0;
+          for (let k = 0; k < list.fnArray.length; k++) {
+            const fn = list.fnArray[k];
+            if (fn !== OPS.paintImageXObject && fn !== OPS.paintInlineImageXObject && fn !== OPS.paintImageXObjectRepeat) continue;
+            const arg = list.argsArray[k][0];
+            const image = typeof arg === 'string'
+              ? await new Promise(resolve => { try { (arg.startsWith('g_') ? page.commonObjs : page.objs).get(arg, resolve); } catch { resolve(null); } })
+              : arg;
+            if (!image?.width || !image.height) continue;
+            if (Math.min(image.width, image.height) < options.minSide) { small++; continue; }
+            const canvas = document.createElement('canvas');
+            try {
+              canvas.width = image.width; canvas.height = image.height;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              if (image.bitmap) ctx.drawImage(image.bitmap, 0, 0);
+              else if (image.data) {
+                const out = ctx.createImageData(image.width, image.height), px = out.data, src = image.data, count = image.width * image.height;
+                if (image.kind === 3) px.set(src.subarray(0, count * 4));
+                else if (image.kind === 2) for (let p = 0; p < count; p++) { px[p * 4] = src[p * 3]; px[p * 4 + 1] = src[p * 3 + 1]; px[p * 4 + 2] = src[p * 3 + 2]; px[p * 4 + 3] = 255; }
+                else { // 1 bit por ponto, linhas alinhadas em bytes
+                  const stride = (image.width + 7) >> 3;
+                  for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) { const v = (src[y * stride + (x >> 3)] >> (7 - (x & 7))) & 1 ? 255 : 0, p = (y * image.width + x) * 4; px[p] = px[p + 1] = px[p + 2] = v; px[p + 3] = 255; }
+                }
+                ctx.putImageData(out, 0, 0);
+              } else continue;
+              // A mesma imagem repetida em várias páginas (logo, cabeçalho) sai uma vez só.
+              const sample = ctx.getImageData(0, 0, Math.min(64, canvas.width), Math.min(64, canvas.height)).data;
+              let hash = 2166136261; for (let b = 0; b < sample.length; b += 3) hash = Math.imul(hash ^ sample[b], 16777619);
+              const key = `${canvas.width}x${canvas.height}:${hash >>> 0}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+              let target = canvas, flat = null;
+              if (options.format === 'jpg') { // JPG não tem transparência: fundo branco
+                flat = document.createElement('canvas'); flat.width = canvas.width; flat.height = canvas.height;
+                const fctx = flat.getContext('2d'); fctx.fillStyle = '#ffffff'; fctx.fillRect(0, 0, flat.width, flat.height); fctx.drawImage(canvas, 0, 0); target = flat;
+              }
+              const blob = await toBlob(target, options.format === 'jpg' ? 'image/jpeg' : 'image/png', .92);
+              if (flat) { flat.width = 0; flat.height = 0; }
+              files.push({ name: `${safeBase(item.name)}-pagina-${pad(indices[i] + 1)}-imagem-${String(++onPage).padStart(2, '0')}.${options.format === 'jpg' ? 'jpg' : 'png'}`, blob });
+            } finally { canvas.width = 0; canvas.height = 0; }
+          }
+        } finally { page.cleanup(); }
+        progress(i + 1, indices.length);
+      }
+    } finally { await doc.destroy(); }
+    return { outputs: files, small };
+  }
+
+  /* ── Comparar ──
+     Página a página: o texto das duas versões é comparado palavra por palavra e as páginas são
+     desenhadas e comparadas ponto a ponto. A imagem de diferenças mostra em vermelho o que só
+     existe no original e em verde o que só existe na versão nova. */
+  function diffWords(a, b) {
+    // Maior subsequência comum, com o começo e o fim iguais aparados antes (páginas quase iguais ficam baratas).
+    let start = 0; while (start < a.length && start < b.length && a[start] === b[start]) start++;
+    let endA = a.length, endB = b.length; while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+    const x = a.slice(start, endA), y = b.slice(start, endB), parts = [];
+    const push = (type, word) => { const last = parts[parts.length - 1]; if (last && last.type === type) last.words.push(word); else parts.push({ type, words: [word] }); };
+    a.slice(0, start).forEach(word => push('same', word));
+    if (x.length * y.length > 6e6) { x.forEach(word => push('del', word)); y.forEach(word => push('ins', word)); } // página enorme toda diferente: sem alinhamento fino
+    else {
+      const cols = y.length + 1, table = new Uint16Array((x.length + 1) * cols);
+      for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) table[i * cols + j] = x[i] === y[j] ? table[(i + 1) * cols + j + 1] + 1 : Math.max(table[(i + 1) * cols + j], table[i * cols + j + 1]);
+      let i = 0, j = 0;
+      while (i < x.length && j < y.length) {
+        if (x[i] === y[j]) { push('same', x[i]); i++; j++; }
+        else if (table[(i + 1) * cols + j] >= table[i * cols + j + 1]) push('del', x[i++]);
+        else push('ins', y[j++]);
+      }
+      while (i < x.length) push('del', x[i++]);
+      while (j < y.length) push('ins', y[j++]);
+    }
+    a.slice(endA).forEach(word => push('same', word));
+    return parts;
+  }
+  async function pageWords(doc, number) {
+    if (number > doc.numPages) return null;
+    const page = await doc.getPage(number);
+    try {
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const parts = content.items.filter(entry => typeof entry.str === 'string').map(entry => {
+        const m = scope.pdfjsLib.Util.transform(viewport.transform, entry.transform);
+        return { str: entry.str, x: m[4], y: m[5], w: entry.width, h: Math.hypot(m[2], m[3]) || entry.height, eol: entry.hasEOL };
+      });
+      return layoutText(parts, {}).split(/\s+/).filter(Boolean);
+    } finally { page.cleanup(); }
+  }
+  async function pagePixels(doc, number, width, height) {
+    const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
+    if (number <= doc.numPages) {
+      const page = await doc.getPage(number);
+      try {
+        const base = page.getViewport({ scale: 1 });
+        await page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: Math.min(width / base.width, height / base.height) }), background: '#ffffff' }).promise;
+      } finally { page.cleanup(); }
+    }
+    return { canvas, ctx };
+  }
+  async function compare(first, second, progress = () => {}) {
+    const a = await loadPdf(first.data), b = await loadPdf(second.data).catch(async err => { await a.destroy(); throw err; });
+    const firstPages = a.numPages, secondPages = b.numPages;
+    const total = Math.max(firstPages, secondPages), pages = [];
+    try {
+      for (let number = 1; number <= total; number++) {
+        const wordsA = await pageWords(a, number), wordsB = await pageWords(b, number);
+        const entry = { number, status: 'same', parts: [], removed: 0, added: 0, image: null };
+        if (!wordsA || !wordsB) {
+          entry.status = wordsA ? 'only-first' : 'only-second';
+        } else {
+          const parts = diffWords(wordsA, wordsB);
+          entry.removed = parts.reduce((sum, part) => sum + (part.type === 'del' ? part.words.length : 0), 0);
+          entry.added = parts.reduce((sum, part) => sum + (part.type === 'ins' ? part.words.length : 0), 0);
+          if (entry.removed || entry.added) { entry.status = 'changed'; entry.parts = parts; }
+          // Mesma área de desenho para as duas (900 px de largura), para comparar ponto a ponto.
+          const sizeOf = async (doc) => { const page = await doc.getPage(number); const v = page.getViewport({ scale: 1 }); return v; };
+          const va = await sizeOf(a), vb = await sizeOf(b);
+          const width = 900, height = Math.round(width * Math.max(va.height / va.width, vb.height / vb.width));
+          const pa = await pagePixels(a, number, width, height), pb = await pagePixels(b, number, width, height);
+          const da = pa.ctx.getImageData(0, 0, width, height).data, image = pb.ctx.getImageData(0, 0, width, height), db = image.data;
+          let differing = 0;
+          for (let p = 0; p < db.length; p += 4) {
+            const la = (da[p] * 299 + da[p + 1] * 587 + da[p + 2] * 114) / 1000, lb = (db[p] * 299 + db[p + 1] * 587 + db[p + 2] * 114) / 1000;
+            if (Math.abs(la - lb) > 48) { differing++; if (la < lb) { db[p] = 214; db[p + 1] = 40; db[p + 2] = 40; } else { db[p] = 22; db[p + 1] = 150; db[p + 2] = 70; } }
+            else { const soft = 255 - (255 - lb) * .35; db[p] = db[p + 1] = db[p + 2] = soft; } // o que é igual fica em cinza claro
+          }
+          pa.canvas.width = 0;
+          // Mudou na imagem sem mudar no texto: figura trocada, fonte, posição. Ruído de desenho (menos de 0,05%) não conta.
+          entry.visual = differing / (width * height);
+          if (entry.visual > .0005) {
+            if (entry.status === 'same') entry.status = 'visual';
+            pb.ctx.putImageData(image, 0, 0);
+            entry.image = await toBlob(pb.canvas, 'image/png');
+          }
+          pb.canvas.width = 0;
+        }
+        pages.push(entry);
+        progress(number, total);
+      }
+    } finally { await a.destroy(); await b.destroy(); }
+    return { pages, total, firstPages, secondPages };
+  }
+
+  /* ── HTML para PDF ──
+     O HTML é aberto num quadro isolado, sem rodar scripts, e fotografado folha a folha pela
+     html2canvas (cdnjs, baixada ao usar). Cada folha entra no PDF como imagem. */
+  const HTML2CANVAS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  let html2canvasLoading = null;
+  function loadHtml2canvas() {
+    if (scope.html2canvas) return Promise.resolve(scope.html2canvas);
+    html2canvasLoading ||= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = HTML2CANVAS_URL;
+      script.onload = () => resolve(scope.html2canvas);
+      script.onerror = () => { html2canvasLoading = null; reject(fail('Não foi possível baixar o conversor. Confira a internet e tente de novo.')); };
+      document.head.append(script);
+    });
+    return html2canvasLoading;
+  }
+  /** Quadro fora da tela com o HTML do usuário. Sem allow-scripts: o código da página não roda. */
+  async function htmlFrame(html, width) {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
+    frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+    Object.assign(frame.style, { position: 'fixed', left: '-10000px', top: '0', width: `${width}px`, height: '1200px', border: '0', background: '#fff' });
+    const loaded = new Promise(resolve => { frame.onload = resolve; setTimeout(resolve, 8000); });
+    frame.srcdoc = html;
+    document.body.append(frame);
+    await loaded;
+    const inner = frame.contentDocument;
+    if (!inner?.body) { frame.remove(); throw fail('Não foi possível abrir este HTML.'); }
+    // Imagens e fontes de fora: espera até 6 segundos; o que não chegar fica de fora.
+    const pending = [...inner.images].filter(img => !img.complete).map(img => new Promise(resolve => { img.onload = img.onerror = resolve; }));
+    await Promise.race([Promise.all([...pending, inner.fonts?.ready]), new Promise(resolve => setTimeout(resolve, 6000))]);
+    return frame;
+  }
+  async function htmlToPdf(item, options, progress = () => {}) {
+    const html = await item.file.text();
+    if (!html.trim()) throw fail('Este arquivo está vazio.');
+    const html2canvas = await loadHtml2canvas();
+    const width = options.width;
+    const frame = await htmlFrame(html, width);
+    try {
+      const inner = frame.contentDocument, root = inner.documentElement;
+      const [sheetW, sheetH] = options.landscape ? PAGE_SIZES['a4-landscape'] : PAGE_SIZES.a4;
+      const margin = Number(options.marginMM) * 72 / 25.4;
+      // Altura de conteúdo que cabe em cada folha, na mesma proporção da área útil.
+      const slice = Math.floor(width * (sheetH - margin * 2) / (sheetW - margin * 2));
+      const full = Math.max(root.scrollHeight, inner.body.scrollHeight);
+      const count = Math.ceil(full / slice);
+      if (count > 60) throw fail('Esta página passaria de 60 folhas. Divida o HTML em partes menores.');
+      const doc = await PDFLib.PDFDocument.create();
+      const background = inner.defaultView.getComputedStyle(inner.body).backgroundColor;
+      for (let n = 0; n < count; n++) {
+        const height = Math.min(slice, full - n * slice);
+        const canvas = await html2canvas(root, { x: 0, y: n * slice, width, height, windowWidth: width, windowHeight: slice, scale: 2, useCORS: true, logging: false, backgroundColor: /rgba?\(0, 0, 0, 0\)|transparent/.test(background) ? '#ffffff' : background });
+        const jpg = await doc.embedJpg(await (await toBlob(canvas, 'image/jpeg', .9)).arrayBuffer());
+        canvas.width = 0; canvas.height = 0;
+        const drawW = sheetW - margin * 2, drawH = drawW * height / width;
+        doc.addPage([sheetW, sheetH]).drawImage(jpg, { x: margin, y: sheetH - margin - drawH, width: drawW, height: drawH });
+        progress(n + 1, count);
+      }
+      const title = inner.title?.trim();
+      if (title) doc.setTitle(title);
+      return [{ name: `${safeBase(item.name)}-kompres.pdf`, blob: new Blob([await doc.save()], { type: 'application/pdf' }) }];
+    } finally { frame.remove(); }
+  }
+  /** O mesmo HTML pela impressão do navegador, que mantém o texto selecionável e os links. */
+  async function printHtml(item) {
+    const frame = await htmlFrame(await item.file.text(), 794);
+    const done = () => frame.remove();
+    frame.contentWindow.addEventListener('afterprint', done, { once: true });
+    setTimeout(done, 10 * 60 * 1000);
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  }
+
+  /* ── OCR (PDF pesquisável) ──
+     O Tesseract em WebAssembly lê cada página escaneada e o texto reconhecido é escrito invisível
+     por cima dela, palavra por palavra, na posição em que aparece: a página continua igual, mas
+     passa a aceitar busca, seleção e cópia. Páginas que já têm texto são deixadas como estão.
+     A biblioteca (jsDelivr) e o modelo do idioma só são baixados quando a ferramenta é usada. */
+  const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  let tesseractLoading = null;
+  function loadTesseract() {
+    if (scope.Tesseract) return Promise.resolve(scope.Tesseract);
+    tesseractLoading ||= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = TESSERACT_URL;
+      script.onload = () => resolve(scope.Tesseract);
+      script.onerror = () => { tesseractLoading = null; reject(fail('Não foi possível baixar o leitor de texto. Confira a internet e tente de novo.')); };
+      document.head.append(script);
+    });
+    return tesseractLoading;
+  }
+  async function ocr(item, indices, options, progress = () => {}, signal = null) {
+    const Tesseract = await loadTesseract();
+    const doc = await loadPdf(item.data);
+    const output = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false });
+    const font = await output.embedFont(PDFLib.StandardFonts.Helvetica);
+    const pages = output.getPages();
+    const encodable = (word) => [...word].filter((ch) => { try { font.encodeText(ch); return true; } catch { return false; } }).join('');
+    let worker = null, current = 0, read = 0, skipped = 0, words = 0;
+    const text = [];
+    const stop = () => { worker?.terminate().catch(() => {}); };
+    signal?.addEventListener('abort', stop, { once: true });
+    try {
+      try {
+        worker = await Tesseract.createWorker(options.lang, 1, { logger: (m) => { if (m.status === 'recognizing text') progress(current + m.progress, indices.length); } });
+      } catch { throw fail('Não foi possível baixar o modelo do idioma. Confira a internet e tente de novo.'); }
+      for (const index of indices) {
+        if (signal?.aborted) throw fail('Leitura cancelada.');
+        const page = await doc.getPage(index + 1);
+        // Página que já tem texto de verdade não precisa de leitura (e ficaria com o texto dobrado).
+        const existing = (await page.getTextContent()).items.reduce((sum, it) => sum + it.str.trim().length, 0);
+        if (existing > 20) { skipped++; page.cleanup(); progress(++current, indices.length); continue; }
+        const base = page.getViewport({ scale: 1 });
+        const scale = Math.min(200 / 72, Math.sqrt(12e6 / (base.width * base.height)));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        let data;
+        try {
+          canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport, background: '#ffffff', intent: 'print' }).promise;
+          ({ data } = await worker.recognize(canvas));
+        } finally { canvas.width = 0; canvas.height = 0; page.cleanup(); }
+        if (signal?.aborted) throw fail('Leitura cancelada.');
+        const target = pages[index], frame = pageFrame(target);
+        const rotate = PDFLib.degrees(frame.rotation);
+        for (const word of data.words || []) {
+          const str = encodable((word.text || '').trim());
+          if (!str || word.confidence < 30) continue;
+          const { x0, y0, x1, y1 } = word.bbox;
+          const width = (x1 - x0) / scale, height = (y1 - y0) / scale;
+          // Letra do tamanho que faz a palavra ocupar a mesma largura da imagem, sem passar muito da altura.
+          const size = Math.max(2, Math.min(width / font.widthOfTextAtSize(str, 1), height * 1.4));
+          const bottom = (word.baseline?.y1 ?? y1) / scale;
+          const at = toPagePoint(frame, x0 / scale, frame.height - bottom);
+          target.drawText(str, { x: at.x, y: at.y, size, font, rotate, opacity: 0 });
+          words++;
+        }
+        text.push((data.text || '').trim());
+        read++;
+        progress(++current, indices.length);
+      }
+    } finally {
+      signal?.removeEventListener('abort', stop);
+      await worker?.terminate().catch(() => {});
+      await doc.destroy();
+    }
+    const bytes = await output.save({ useObjectStreams: true });
+    return { read, skipped, words, text: text.filter(Boolean).join('\n\n'), outputs: [{ name: `${safeBase(item.name)}-pesquisavel-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }] };
+  }
+
+  /* ── Metadados ──
+     Lê o que o arquivo conta sobre si (título, autor, programa, datas) e apaga: o dicionário Info
+     fica vazio e o bloco XMP do catálogo sai. O conteúdo das páginas não muda. */
+  const META_FIELDS = [['Title', 'título'], ['Author', 'autor'], ['Subject', 'assunto'], ['Keywords', 'palavras-chave'], ['Creator', 'programa de origem'], ['Producer', 'programa que gerou o PDF'], ['CreationDate', 'data de criação'], ['ModDate', 'data de alteração']];
+  async function stripMetadata(item) {
+    const doc = await PDFLib.PDFDocument.load(item.data, { ignoreEncryption: false, updateMetadata: false });
+    const { PDFName, PDFDict } = PDFLib;
+    const info = doc.context.lookup(doc.context.trailerInfo.Info);
+    const found = [];
+    if (info instanceof PDFDict) {
+      for (const [key, label] of META_FIELDS) if (info.has(PDFName.of(key))) found.push(label);
+      for (const key of info.keys()) info.delete(key);
+    }
+    if (doc.catalog.has(PDFName.of('Metadata'))) { doc.catalog.delete(PDFName.of('Metadata')); if (!found.length) found.push('bloco XMP'); }
+    const bytes = await doc.save({ useObjectStreams: true });
+    return { found, outputs: [{ name: `${safeBase(item.name)}-sem-metadados-kompres.pdf`, blob: new Blob([bytes], { type: 'application/pdf' }) }] };
+  }
+
+  /* ── qpdf (senha, desbloqueio e reparo) ──
+     A pdf-lib não cifra nem decifra. O qpdf compilado para WebAssembly (ISC; o qpdf é Apache 2.0) faz
+     isso no navegador: vem do jsDelivr só quando uma dessas ferramentas é usada (cerca de 1,4 MB). */
+  const QPDF = 'https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist';
+  let qpdfScript = null;
+  function loadQpdf() {
+    qpdfScript ||= new Promise((resolve, reject) => {
+      if (typeof scope.Module === 'function') return resolve();
+      const el = document.createElement('script');
+      el.src = `${QPDF}/qpdf.js`; el.onload = resolve;
+      el.onerror = () => { qpdfScript = null; reject(fail('Não foi possível baixar o componente de senha. Confira a conexão e tente de novo.')); };
+      document.head.append(el);
+    });
+    return qpdfScript;
+  }
+  // Uma instância por chamada: o qpdf encerra o módulo ao terminar, como um programa de linha de comando.
+  // Esta compilação não devolve as mensagens de erro, só o código de saída: 0 = certo, 3 = certo com avisos.
+  async function qpdf(data, args) {
+    await loadQpdf();
+    let code = 0;
+    const module = await scope.Module({ locateFile: () => `${QPDF}/qpdf.wasm`, noInitialRun: true, print: () => {}, printErr: () => {} });
+    module.FS.writeFile('/in.pdf', new Uint8Array(data.slice(0)));
+    try { code = module.callMain(args.map(arg => arg === '@in' ? '/in.pdf' : arg === '@out' ? '/out.pdf' : arg)) ?? 0; }
+    catch (error) { code = typeof error?.status === 'number' ? error.status : 2; }
+    let bytes = null;
+    try { bytes = module.FS.readFile('/out.pdf'); } catch { /* sem saída: vale o código */ }
+    return { code, bytes: code === 0 || code === 3 ? bytes : null };
+  }
+  // O qpdf desta compilação não diz por que falhou; o leitor (pdf.js) diz: sem senha, senha errada ou outro motivo.
+  async function passwordProblem(data, password) {
+    try { await (await scope.pdfjsLib.getDocument({ data: data.slice(0), password: password || undefined, isEvalSupported: false }).promise).destroy(); return false; }
+    catch (error) { return error?.name === 'PasswordException'; }
+  }
+  const pdfBlob = bytes => new Blob([bytes], { type: 'application/pdf' });
+  async function protect(item, options) {
+    const user = options.password, owner = options.ownerPassword || options.password;
+    const flags = [];
+    if (options.noPrint) flags.push('--print=none');
+    if (options.noCopy) flags.push('--extract=n');
+    if (options.noEdit) flags.push('--modify=none');
+    const result = await qpdf(item.data, ['@in', '--encrypt', user, owner, '256', ...flags, '--', '@out']);
+    if (!result.bytes) {
+      if (await passwordProblem(item.data, '')) throw fail('Este PDF já tem senha. Tire a senha em Desbloquear PDF e proteja de novo.');
+      throw fail('Não foi possível proteger este PDF. O arquivo pode estar corrompido: tente Reparar PDF antes.');
+    }
+    return [{ name: `${safeBase(item.name)}-protegido-kompres.pdf`, blob: pdfBlob(result.bytes) }];
+  }
+  async function unlock(item, password) {
+    const result = await qpdf(item.data, [`--password=${password || ''}`, '--decrypt', '@in', '@out']);
+    if (!result.bytes) {
+      if (await passwordProblem(item.data, password)) throw fail(password ? 'Senha incorreta. Confira maiúsculas, minúsculas e espaços e tente de novo.' : 'Este PDF pede senha para abrir. Digite a senha no campo Senha do PDF.');
+      throw fail('Não foi possível abrir este PDF. O arquivo pode estar corrompido: tente Reparar PDF.');
+    }
+    return [{ name: `${safeBase(item.name)}-desbloqueado-kompres.pdf`, blob: pdfBlob(result.bytes) }];
+  }
+  async function repair(item) {
+    const result = await qpdf(item.data, ['@in', '@out']);
+    if (!result.bytes) {
+      if (await passwordProblem(item.data, '')) throw fail('Este PDF pede senha. Tire a senha em Desbloquear PDF e repare a cópia.');
+      throw fail('Não deu para recuperar este arquivo: falta uma parte grande demais dele ou ele não é um PDF.');
+    }
+    return [{ name: `${safeBase(item.name)}-reparado-kompres.pdf`, blob: pdfBlob(result.bytes) }];
+  }
+
+  scope.KompresPDF = { extractImages, compare, htmlToPdf, printHtml, ocr, impose, grayscale, stripMetadata, protect, unlock, repair, parsePages, parsePageGroups, fail, explainError, PASSWORD_MSG, MEMORY_MSG, safeBase, loadPdf, imageInfo, imagesToPdf, extract, exportImages, rotate, removePages, watermark, watermarkLayout, watermarkPlacements, watermarkText, imageDims, WATERMARK_COLORS, pageFrame, toPagePoint, numberPages, encodable, crop, layoutText, joinPages, extractText, mirror };
 })(window);

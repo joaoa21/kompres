@@ -1,0 +1,22 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfProtect}
+  mode="protect"
+  hero={{
+    title: 'Proteger PDF',
+    highlight: 'com senha',
+    text: 'Coloque uma senha para abrir o PDF. A criptografia é feita no seu navegador: nem o arquivo nem a senha são enviados.',
+  }}
+  guideTitle="Como colocar senha em um PDF"
+  faqs={[
+    { q: 'Como colocar senha em um PDF?', a: 'Adicione o PDF, digite a senha duas vezes e clique em Proteger PDF. O arquivo baixado pede a senha toda vez que for aberto, em qualquer leitor: Adobe Reader, navegador, celular.' },
+    { q: 'A senha ou o arquivo são enviados para algum servidor?', a: 'Não. O PDF é cifrado no próprio navegador, com o programa qpdf rodando em WebAssembly. A senha não sai da página e não fica guardada depois que você a fecha.' },
+    { q: 'Qual criptografia protege o PDF com senha?', a: 'Criptografia AES de 256 bits, a mais forte do padrão PDF. A segurança depende da senha: prefira uma frase longa a uma palavra curta, e evite datas e nomes.' },
+    { q: 'Esqueci a senha do PDF. Dá para recuperar?', a: 'Não. Sem a senha, o conteúdo não pode ser lido, e o Kompres não guarda cópia do arquivo nem da senha. Mantenha o PDF original sem senha em um lugar seguro ou anote a senha em um gerenciador.' },
+    { q: 'Para que servem as opções de bloquear impressão, cópia e edição?', a: 'Elas marcam no arquivo que imprimir, copiar ou editar não é permitido. Os leitores mais usados respeitam, mas é um aviso, não uma trava forte. A proteção de verdade é a senha para abrir.' },
+    { q: 'Como tirar a senha do PDF depois?', a: 'Use <a href="/pdf/desbloquear/">Desbloquear PDF</a>: informe a senha e baixe uma cópia sem ela.' },
+  ]}
+/>

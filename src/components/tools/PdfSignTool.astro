@@ -1,8 +1,23 @@
 ---
 import DropZone from '../DropZone.astro';
 import ToolSection from '../ToolSection.astro';
+import SignTextGroup from './SignTextGroup.astro';
 /** Assinar PDF (lógica em /js/pdf-sign.js): cria a assinatura (desenho, nome digitado
  *  ou imagem), posiciona sobre as páginas e grava com pdf-lib, tudo no navegador. */
+interface Props {
+  /** 'fill' (/pdf/preencher/): a mesma ferramenta com o texto na frente e os rótulos de preencher.
+   *  'redact' (/pdf/tarjar/): o mesmo editor só com tarjas; assinatura e texto ficam ocultos
+   *  (continuam no HTML porque o pdf-sign.js conta com eles). */
+  variant?: 'sign' | 'fill' | 'redact';
+}
+const { variant = 'sign' } = Astro.props;
+const fill = variant === 'fill';
+const redact = variant === 'redact';
+const copy = {
+  sign: ['Assinar PDF', 'Crie sua assinatura, clique na página para colocá-la, ajuste a posição e o tamanho e baixe o PDF assinado. Também dá para escrever nome, CPF e outros dados em caixas de texto.', 'Baixar PDF assinado'],
+  fill: ['Preencher PDF', 'Clique na página para escrever: nome, CPF, datas ou um X num quadradinho. Arraste cada texto para o lugar certo e, se precisar, assine no fim.', 'Baixar PDF preenchido'],
+  redact: ['Tarjar PDF', 'Arraste sobre o que deve sumir: CPF, endereço, valores. A página tarjada é refeita como imagem, sem o texto de baixo.', 'Baixar PDF tarjado'],
+}[variant];
 const modes = [
   { value: 'draw', label: 'Desenhar' },
   { value: 'type', label: 'Digitar' },
@@ -13,10 +28,20 @@ const inks = [
   { value: 'blue', label: 'Azul' },
 ];
 ---
-<ToolSection heading="Assinar PDF" class="sign-tool"
-  intro="Crie sua assinatura, clique na página para colocá-la, ajuste a posição e o tamanho e baixe o PDF assinado. Também dá para escrever nome, CPF e outros dados em caixas de texto.">
+<ToolSection heading={copy[0]} class="sign-tool" data-variant={variant} intro={copy[1]}>
   <Fragment slot="side">
     <div class="controls page-inner controls-sign">
+      {fill && <SignTextGroup inks={inks} />}
+      {redact && (
+        <div class="control-group">
+          <label>Tarjas</label>
+          <div class="sign-place-btns">
+            <button type="button" class="btn btn-outline" id="signBox" disabled>Adicionar tarja</button>
+          </div>
+          <small class="field-hint">Arraste sobre a página para desenhar a tarja do tamanho certo, ou clique para criar uma e ajuste pela alça do canto. Confira todas as páginas pelas miniaturas antes de baixar.</small>
+        </div>
+      )}
+      <div class="sign-rest" hidden={redact}>
       <div class="control-group">
         <label>Sua assinatura</label>
         <div class="format-toggle sign-modes" role="group" aria-label="Como criar a assinatura">
@@ -82,31 +107,16 @@ const inks = [
         <small class="field-hint">Também dá para clicar na página para colocar a assinatura ali. Arraste para mover e use a alça do canto para mudar o tamanho. Rubricar coloca a assinatura pequena no canto inferior direito de todas as páginas.</small>
       </div>
 
-      <div class="control-group">
-        <label>Texto no PDF</label>
-        <div class="sign-place-btns">
-          <button type="button" class="btn btn-outline" id="signText" disabled>Adicionar texto</button>
-        </div>
-        <div class="sign-row">
-          <label class="sign-inline-label" for="signTextSize">Tamanho da letra <span id="signTextSizeValue">12</span></label>
-          <input type="range" id="signTextSize" min="6" max="48" step="1" value="12" data-ah-label="Tamanho da letra">
-        </div>
-        <div class="sign-ink">
-          <span class="sign-inline-label" id="signTextInkLabel">Cor</span>
-          <div class="format-toggle" role="group" aria-labelledby="signTextInkLabel">
-            {inks.map((ink, i) => (
-              <label class:list={['fmt-btn', 'sign-ink-btn', { active: i === 0 }]} data-ink={ink.value}><input type="radio" name="signTextInk" value={ink.value} checked={i === 0}><span class="sign-swatch" aria-hidden="true"></span>{ink.label}</label>
-            ))}
-          </div>
-        </div>
-        <small class="field-hint">Para nome, CPF, cidade ou um X num quadradinho. Depois de adicionar um texto, clicar na página cria outra caixa ali. Toque na caixa para escrever, arraste para mover e use a alça do canto para mudar o tamanho da letra.</small>
+      {!fill && <SignTextGroup inks={inks} />}
       </div>
 
-      <p class="sign-notice">Assinatura visual. Não substitui assinatura digital com certificado (ICP-Brasil).</p>
+      {redact
+        ? <p class="sign-notice">As páginas tarjadas perdem o texto selecionável. As outras ficam como estão.</p>
+        : <p class="sign-notice">Assinatura visual. Não substitui assinatura digital com certificado (ICP-Brasil).</p>}
     </div>
 
     <div class="action-bar page-inner">
-      <button class="btn btn-primary" id="signDownload" disabled>Baixar PDF assinado</button>
+      <button class="btn btn-primary" id="signDownload" disabled>{copy[2]}</button>
       <button class="btn btn-outline" id="signClear" disabled>Limpar</button>
     </div>
   </Fragment>
@@ -128,7 +138,7 @@ const inks = [
     <div class="sign-view" id="signView">
       <div class="sign-page" id="signPage">
         <canvas id="signCanvas" aria-hidden="true"></canvas>
-        <div class="sign-layer" id="signLayer" role="group" aria-label="Página do PDF. Clique para colocar a assinatura ou um texto." data-ah-mask></div>
+        <div class="sign-layer" id="signLayer" role="group" aria-label={redact ? 'Página do PDF. Arraste para desenhar uma tarja.' : 'Página do PDF. Clique para colocar a assinatura ou um texto.'} data-ah-mask></div>
       </div>
     </div>
     <div class="sign-thumbs" id="signThumbs" role="group" aria-label="Miniaturas das páginas"></div>

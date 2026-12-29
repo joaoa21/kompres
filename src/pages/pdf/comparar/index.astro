@@ -1,0 +1,23 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfCompare}
+  mode="compare"
+  hero={{
+    title: 'Comparar PDFs',
+    highlight: 'e ver as diferenças',
+    text: 'Envie duas versões do mesmo documento e veja o que mudou: o texto que saiu, o que entrou e onde a página ficou diferente. Nada sai do navegador.',
+  }}
+  guideTitle="Como comparar dois arquivos PDF"
+  faqs={[
+    { q: 'Como comparar dois PDFs?', a: 'Adicione o PDF original e depois a versão nova, e clique em Comparar. O Kompres confere página por página e mostra só as que mudaram, com a imagem das diferenças e o texto marcado.' },
+    { q: 'Como as diferenças aparecem?', a: 'Em cada página que mudou, o texto que só existe no original aparece riscado em vermelho e o que só existe na versão nova, em verde. Na imagem da página, o que saiu fica vermelho, o que entrou fica verde e o que é igual fica em cinza claro.' },
+    { q: 'Serve para conferir alterações em contrato?', a: 'Serve para achar rápido o que mudou entre duas versões de um contrato, edital ou proposta, como um valor, uma data ou uma cláusula. É uma conferência visual: leia os trechos marcados antes de assinar.' },
+    { q: 'O que acontece se uma página foi incluída no meio do documento?', a: 'As páginas são comparadas na mesma posição: a 1 com a 1, a 2 com a 2. Se entrou uma página no meio, as seguintes aparecem como diferentes. Nesse caso, tire a página extra com <a href="/pdf/remover-paginas/">Remover páginas</a> e compare de novo.' },
+    { q: 'Funciona com PDF escaneado?', a: 'A imagem das diferenças funciona, mas o texto não, porque o PDF escaneado não tem texto. Passe os dois arquivos antes pelo <a href="/pdf/ocr/">OCR de PDF</a> para comparar também as palavras.' },
+    { q: 'Posso salvar o resultado da comparação?', a: 'Sim. A imagem das diferenças de cada página pode ser baixada em PNG, uma a uma ou todas em ZIP.' },
+    { q: 'Os documentos são enviados para algum servidor?', a: 'Não. Os dois PDFs são lidos e comparados no seu navegador, o que importa em contratos e documentos sigilosos.' },
+  ]}
+/>

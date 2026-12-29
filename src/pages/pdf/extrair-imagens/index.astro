@@ -1,0 +1,23 @@
+---
+import PdfPage from '../../../layouts/PdfPage.astro';
+import { pages } from '../../../data/pages';
+---
+<PdfPage
+  page={pages.pdfExtractImages}
+  mode="pictures"
+  hero={{
+    title: 'Extrair imagens',
+    highlight: 'de um PDF',
+    text: 'Salve as fotos, logos e figuras que estão dentro do PDF, cada uma em um arquivo PNG ou JPG. O documento não sai do navegador.',
+  }}
+  guideTitle="Como extrair imagens de um PDF"
+  faqs={[
+    { q: 'Como extrair as imagens de um PDF?', a: 'Adicione o PDF e clique em Extrair imagens. A ferramenta procura as fotos e figuras de cada página e lista todas, com o tamanho de cada uma. Baixe uma a uma ou todas de uma vez, em arquivos separados ou em ZIP.' },
+    { q: 'As imagens saem com a qualidade original?', a: 'Saem no tamanho em pontos em que foram guardadas no PDF, sem reduzir. O arquivo é regravado em PNG, sem perdas, ou em JPG, mais leve; não é o arquivo original byte a byte, então o peso pode ser diferente.' },
+    { q: 'Qual a diferença para o PDF para JPG?', a: 'Aqui saem só as imagens que estão dentro do documento, soltas, sem o texto em volta. O <a href="/pdf/pdf-para-jpg/">PDF para JPG</a> transforma a página inteira em imagem, com texto, tabelas e tudo que aparece nela.' },
+    { q: 'Por que nenhuma imagem foi encontrada?', a: 'Porque o PDF só tem texto e desenhos vetoriais, como gráficos e logos feitos de linhas, que não são imagens guardadas no arquivo. Nesse caso, converta a página com o <a href="/pdf/pdf-para-jpg/">PDF para JPG</a> e recorte a área no <a href="/recortar/">recortador de imagens</a>.' },
+    { q: 'O que a opção Ignorar imagens pequenas faz?', a: 'Ela deixa de fora imagens com menos de 48 pontos de lado, que costumam ser ícones, marcadores e enfeites. Desmarque para salvar tudo.' },
+    { q: 'Dá para extrair as imagens só de algumas páginas?', a: 'Sim. No campo Páginas, escreva os números separados por vírgula ou em intervalos, como 2, 5-8. Vazio, a busca passa por todas. Imagens repetidas em várias páginas, como o logo do cabeçalho, saem uma vez só.' },
+    { q: 'Meu PDF é enviado para algum servidor?', a: 'Não. O PDF é aberto e as imagens são salvas dentro do seu navegador; nada é enviado ao Kompres.' },
+  ]}
+/>
